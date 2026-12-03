@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Nuevo
+- **Volumen a la vista:** el widget Volumen deja la barra de la música siempre en el inicio; se toca o se arrastra, y
+  en pantallas con el volumen por tecla quedan + y −.
+
 ## [1.7.1] - 2026-12-03
 
 ### Cambiado

@@ -715,6 +715,8 @@
     <string name="sys_home">Pantalla de inicio</string>
     <string name="tile_radio">Radio</string>
     <string name="tile_radio_help">La radio de tu pantalla (FM) o por internet, la que elijas en Ajustes; un toque la abre en grande</string>
+    <string name="tile_volume">Volumen</string>
+    <string name="tile_volume_help">La barra del volumen de la música, siempre a la vista; tócala o arrástrala</string>
     <string name="radio_mode_title">Escuchar radio con</string>
     <string name="radio_mode_help">Elige una: es la que suena en el widget Radio. Al cambiar, la otra se calla.</string>
     <string name="radio_fm_app">Radio de tu pantalla</string>

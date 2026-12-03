@@ -203,6 +203,8 @@ object TileTypes {
     const val MUSIC = "music"
     /** La radio de la pantalla (FM) o la de LiteDash por internet. */
     const val RADIO = "radio"
+    /** El volumen de la música, con su barra siempre a la vista. */
+    const val VOLUME = "volume"
     /** Mapa de OpenStreetMap con tu posición (feature/map). */
     const val MAP = "map"
     const val CLOCK = "clock"

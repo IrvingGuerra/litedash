@@ -691,6 +691,8 @@
     <string name="sys_home">Home screen</string>
     <string name="tile_radio">Radio</string>
     <string name="tile_radio_help">Your screen\'s radio (FM) or internet radio, whichever you pick in Settings; tap to open it big</string>
+    <string name="tile_volume">Volume</string>
+    <string name="tile_volume_help">The music volume bar, always on screen; tap or drag it</string>
     <string name="radio_mode_title">Listen to radio with</string>
     <string name="radio_mode_help">Pick one: it is what plays in the Radio widget. Switching stops the other one.</string>
     <string name="radio_fm_app">Your screen\'s radio</string>

@@ -88,6 +88,7 @@ val TileSpecs = listOf(
     TileSpec(TileTypes.IMAGE, R.string.tile_image, SizeLimits(4, 2), 6 to 4, R.string.tile_image_help),
     TileSpec(TileTypes.MUSIC, R.string.tile_music, SizeLimits(6, 2), 8 to 2, R.string.tile_music_help),
     TileSpec(TileTypes.RADIO, R.string.tile_radio, SizeLimits(6, 2), 8 to 2, R.string.tile_radio_help),
+    TileSpec(TileTypes.VOLUME, R.string.tile_volume, SizeLimits(4, 2), 6 to 2, R.string.tile_volume_help),
     // También hace lo del widget Navegar (hasta la 1.4.68): en una fila se ve como él (vuelta, Casa, Trabajo).
     TileSpec(TileTypes.MAP, R.string.tile_map, SizeLimits(4, 2), 6 to 4, R.string.tile_map_help),
     TileSpec(TileTypes.CLOCK, R.string.tile_clock, SizeLimits(4, 2), 6 to 2, R.string.tile_clock_help),

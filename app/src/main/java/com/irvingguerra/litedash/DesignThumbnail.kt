@@ -212,6 +212,21 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
             bar(inner.left, inner.bottom - inner.height * 0.1f, inner.width * 0.6f, inner.height * 0.06f, c.accent)
         }
         TileTypes.TIRES -> drawTires(inner, k)
+        TileTypes.VOLUME -> {
+            val f = 0.6f
+            if (t.width >= t.height) {
+                val h = inner.height * 0.16f
+                val y = inner.center.y - h / 2
+                bar(inner.left, y, inner.width, h, c.line)
+                bar(inner.left, y, inner.width * f, h, c.accent)
+            } else {
+                val w = inner.width * 0.16f
+                val x = inner.center.x - w / 2
+                drawRoundRect(c.line, Offset(x, inner.top), Size(w, inner.height), CornerRadius(w / 2))
+                val fill = inner.height * f
+                drawRoundRect(c.accent, Offset(x, inner.bottom - fill), Size(w, fill), CornerRadius(w / 2))
+            }
+        }
         else -> {
             // Lo demás (apps, teléfono…): su botón redondo y su nombre.
             val s = min(inner.width, inner.height) * 0.45f

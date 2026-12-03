@@ -289,7 +289,7 @@ private fun ColumnScope.ScrollingColumns(minWidth: Dp, gap: Dp, content: @Compos
 /** Los grupos de "Agregar al inicio", en orden, con sus widgets. */
 private enum class AddGroup(val title: Int, val types: List<String>) {
     CAR(R.string.add_group_car, listOf(TileTypes.CAR, TileTypes.ROAD, TileTypes.IMAGE, TileTypes.SPEEDOMETER, TileTypes.GAUGE, TileTypes.TIRES, TileTypes.WORKSHOP, TileTypes.TRIP)),
-    MEDIA(R.string.add_group_media, listOf(TileTypes.MUSIC, TileTypes.RADIO)),
+    MEDIA(R.string.add_group_media, listOf(TileTypes.MUSIC, TileTypes.RADIO, TileTypes.VOLUME)),
     ROAD(R.string.add_group_nav, listOf(TileTypes.MAP, TileTypes.PROJECTION, TileTypes.PHONE)),
     INFO(R.string.add_group_info, listOf(TileTypes.CLOCK, TileTypes.WEATHER)),
     APPS(R.string.add_group_apps, listOf(TileTypes.APP)),
@@ -369,6 +369,7 @@ internal fun iconOf(type: String) = when (type) {
     TileTypes.IMAGE -> Icons.image
     TileTypes.MUSIC -> Icons.music
     TileTypes.RADIO -> Icons.radio
+    TileTypes.VOLUME -> Icons.volume
     TileTypes.MAP -> Icons.map
     TileTypes.CLOCK -> Icons.clock
     TileTypes.PHONE -> Icons.phone
