@@ -30,6 +30,7 @@ import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
+import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.apps.App
@@ -54,11 +55,29 @@ object WidgetFlags {
     const val ART = "art"
     const val SKIP = "skip"
     const val NAME = "name"
+    const val BUTTONS = "buttons"
+    const val NUMBER = "number"
+    const val BAR = "bar"
+
+    const val NUMBER_MINUS = "minus"
+    const val NUMBER_PLUS = "plus"
+    const val NUMBER_OFF = "off"
+    const val BAR_THIN = "thin"
+    const val BAR_NORMAL = "normal"
+    const val BAR_THICK = "thick"
 
     fun on(data: String, key: String) = data.split(';').none { it == "$key=off" }
 
     fun set(data: String, key: String, on: Boolean): String =
         (data.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") } + if (on) emptyList() else listOf("$key=off")).joinToString(";")
+
+    /** El valor guardado de una opción que no es solo prendida/apagada, o null si no se eligió. */
+    fun value(data: String, key: String): String? =
+        data.split(';').firstOrNull { it.startsWith("$key=") }?.substringAfter('=')
+
+    /** [data] con la opción [key] en [value] (null la borra); las demás no se tocan. */
+    fun put(data: String, key: String, value: String?): String =
+        (data.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") } + listOfNotNull(value?.let { "$key=$it" })).joinToString(";")
 }
 
 /** La app que eligió el widget (lo de antes del primer ";", si no es una opción), o null. */
@@ -75,7 +94,7 @@ fun clockWeather(d: Dependencies, data: String): WeatherRepository? =
 /** Los tipos que se personalizan aquí (los demás tienen su propio panel: medidores, mapa, imagen, auto). */
 val WIDGET_OPTIONS = setOf(
     TileTypes.CLOCK, TileTypes.WEATHER, TileTypes.TRIP, TileTypes.TIRES, TileTypes.WORKSHOP, TileTypes.MUSIC,
-    TileTypes.RADIO, TileTypes.APP, TileTypes.PHONE,
+    TileTypes.RADIO, TileTypes.VOLUME, TileTypes.APP, TileTypes.PHONE,
 )
 
 /**
@@ -193,6 +212,29 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
         TileTypes.MUSIC, TileTypes.RADIO -> {
             FlagRow(d, tile, WidgetFlags.ART, if (tile.type == TileTypes.RADIO) R.string.option_logo else R.string.option_artwork)
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
+        }
+        TileTypes.VOLUME -> {
+            FlagRow(d, tile, WidgetFlags.BUTTONS, R.string.option_volume_buttons)
+            Label(stringResource(R.string.option_volume_number), Typography.label, c.textMuted)
+            Segmented(
+                listOf(
+                    WidgetFlags.NUMBER_MINUS to stringResource(R.string.option_volume_number_minus),
+                    WidgetFlags.NUMBER_PLUS to stringResource(R.string.option_volume_number_plus),
+                    WidgetFlags.NUMBER_OFF to stringResource(R.string.option_volume_number_off),
+                ),
+                WidgetFlags.value(tile.data, WidgetFlags.NUMBER) ?: WidgetFlags.NUMBER_PLUS,
+                { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.NUMBER, it)) },
+            )
+            Label(stringResource(R.string.option_volume_bar), Typography.label, c.textMuted)
+            Segmented(
+                listOf(
+                    WidgetFlags.BAR_THIN to stringResource(R.string.option_volume_bar_thin),
+                    WidgetFlags.BAR_NORMAL to stringResource(R.string.option_volume_bar_normal),
+                    WidgetFlags.BAR_THICK to stringResource(R.string.option_volume_bar_thick),
+                ),
+                WidgetFlags.value(tile.data, WidgetFlags.BAR) ?: WidgetFlags.BAR_NORMAL,
+                { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.BAR, it)) },
+            )
         }
         TileTypes.APP -> {
             FlagRow(d, tile, WidgetFlags.NAME, R.string.option_app_name)

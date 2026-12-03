@@ -40,6 +40,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -188,7 +190,10 @@ fun Volume(buttonSize: Dp, vertical: Boolean = false) {
             ) {
                 IconButton(Icons.plus, { adjust(AudioManager.ADJUST_RAISE) }, size = 48.dp)
                 if (!fixed) {
-                    VolumeBar(level.toFloat() / max, ::set, horizontal = false, label = label, modifier = Modifier.width(48.dp).height(VOLUME_BAR_LENGTH))
+                    VolumeBar(
+                        level.toFloat() / max, ::set, horizontal = false, thickness = 14.dp, label = label,
+                        modifier = Modifier.width(48.dp).height(VOLUME_BAR_LENGTH),
+                    )
                     Label(level.toString(), Typography.subtitle, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
                 }
                 IconButton(Icons.minus, { adjust(AudioManager.ADJUST_LOWER) }, size = 48.dp)
@@ -249,36 +254,64 @@ private fun rememberVolumeLevel(): VolumeLevel {
  * Con el volumen por tecla solo quedan + y −, como en la barra.
  */
 @Composable
-fun VolumeTile() {
+fun VolumeTile(data: String) {
     val volume = rememberVolumeLevel()
     val level = volume.level
     val max = volume.max
     val up = stringResource(R.string.wheel_volume_up)
     val down = stringResource(R.string.wheel_volume_down)
     val label = stringResource(R.string.bar_item_volume)
-    BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
-        if (maxWidth >= maxHeight) Row(
-            Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        ) {
-            IconButton(Icons.minus, { volume.adjust(AudioManager.ADJUST_LOWER) }, size = 44.dp, label = down)
-            if (!volume.fixed) {
-                VolumeBar(level.toFloat() / max, volume::set, horizontal = true, label = label, modifier = Modifier.weight(1f).height(44.dp))
-                Label(level.toString(), Typography.subtitle, maxLines = 1)
+    val buttons = WidgetFlags.on(data, WidgetFlags.BUTTONS)
+    val number = WidgetFlags.value(data, WidgetFlags.NUMBER)
+        ?.takeIf { it == WidgetFlags.NUMBER_MINUS || it == WidgetFlags.NUMBER_PLUS || it == WidgetFlags.NUMBER_OFF }
+        ?: WidgetFlags.NUMBER_PLUS
+    val thickness = when (WidgetFlags.value(data, WidgetFlags.BAR)) {
+        WidgetFlags.BAR_THIN -> 8.dp
+        WidgetFlags.BAR_THICK -> 22.dp
+        else -> 14.dp
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // En una fila o una columna el aire de siempre se come la barra: ahí va más pegada a la orilla.
+        val pad = if (minOf(maxWidth, maxHeight) < 48.dp) 2.dp else TilePadding
+        val horizontal = maxWidth >= maxHeight
+        val innerW = maxWidth - pad * 2
+        val innerH = maxHeight - pad * 2
+        val barThickness = minOf(thickness, (if (horizontal) innerH else innerW) - 2.dp).coerceAtLeast(4.dp)
+        val buttonsFit = if (horizontal) innerW >= 96.dp else innerH >= 112.dp
+        val numberFit = if (horizontal) innerW >= 64.dp else innerH >= 64.dp
+        val showButtons = (buttons || volume.fixed) && buttonsFit
+        // Con el volumen por tecla y sin lugar para botones, el número es lo único que puede quedar.
+        val showNumber = numberFit && (if (volume.fixed) !showButtons else number != WidgetFlags.NUMBER_OFF)
+        val showBar = !volume.fixed
+        val buttonSize = minOf(44.dp, if (horizontal) innerH else innerW)
+        Box(Modifier.fillMaxSize().padding(pad)) {
+            if (horizontal) Row(
+                Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            ) {
+                if (showButtons) IconButton(Icons.minus, { volume.adjust(AudioManager.ADJUST_LOWER) }, size = buttonSize, label = down)
+                if (showNumber && number == WidgetFlags.NUMBER_MINUS) Label(level.toString(), Typography.subtitle, maxLines = 1)
+                if (showBar) VolumeBar(
+                    level.toFloat() / max, volume::set, horizontal = true, thickness = barThickness, label = label,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                if (showNumber && number != WidgetFlags.NUMBER_MINUS) Label(level.toString(), Typography.subtitle, maxLines = 1)
+                if (showButtons) IconButton(Icons.plus, { volume.adjust(AudioManager.ADJUST_RAISE) }, size = buttonSize, label = up)
+            } else Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            ) {
+                if (showButtons) IconButton(Icons.plus, { volume.adjust(AudioManager.ADJUST_RAISE) }, size = buttonSize, label = up)
+                if (showNumber && number != WidgetFlags.NUMBER_MINUS) Label(level.toString(), Typography.subtitle, maxLines = 1)
+                if (showBar) VolumeBar(
+                    level.toFloat() / max, volume::set, horizontal = false, thickness = barThickness, label = label,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+                if (showNumber && number == WidgetFlags.NUMBER_MINUS) Label(level.toString(), Typography.subtitle, maxLines = 1)
+                if (showButtons) IconButton(Icons.minus, { volume.adjust(AudioManager.ADJUST_LOWER) }, size = buttonSize, label = down)
             }
-            IconButton(Icons.plus, { volume.adjust(AudioManager.ADJUST_RAISE) }, size = 44.dp, label = up)
-        } else Column(
-            Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-        ) {
-            IconButton(Icons.plus, { volume.adjust(AudioManager.ADJUST_RAISE) }, size = 44.dp, label = up)
-            if (!volume.fixed) {
-                VolumeBar(level.toFloat() / max, volume::set, horizontal = false, label = label, modifier = Modifier.weight(1f).width(48.dp))
-                Label(level.toString(), Typography.subtitle, maxLines = 1)
-            }
-            IconButton(Icons.minus, { volume.adjust(AudioManager.ADJUST_LOWER) }, size = 44.dp, label = down)
         }
     }
 }
@@ -296,7 +329,7 @@ internal fun volumeFraction(offset: Float, length: Int, horizontal: Boolean): Fl
 
 /** La barra del volumen: se toca o se arrastra a cualquier punto; lleno = [fraction]. */
 @Composable
-private fun VolumeBar(fraction: Float, onChange: (Float) -> Unit, horizontal: Boolean, label: String, modifier: Modifier = Modifier) {
+private fun VolumeBar(fraction: Float, onChange: (Float) -> Unit, horizontal: Boolean, thickness: Dp, label: String, modifier: Modifier = Modifier) {
     val c = LocalColors.current
     val change by rememberUpdatedState(onChange)
     fun at(position: Offset, size: IntSize) =
@@ -317,7 +350,7 @@ private fun VolumeBar(fraction: Float, onChange: (Float) -> Unit, horizontal: Bo
                 }
             },
     ) {
-        val thick = 14.dp.toPx()
+        val thick = thickness.toPx()
         val f = fraction.coerceIn(0f, 1f)
         if (horizontal) {
             val y = size.height / 2

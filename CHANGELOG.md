@@ -8,7 +8,8 @@ Todos los cambios que nota quien usa LiteDash. Formato
 
 ### Nuevo
 - **Volumen a la vista:** el widget Volumen deja la barra de la música siempre en el inicio; se toca o se arrastra, y
-  en pantallas con el volumen por tecla quedan + y −.
+  en pantallas con el volumen por tecla quedan + y −. Elige si lleva + y −, de qué lado va el número y el grosor de la
+  barra; cabe en una fila o una columna.
 
 ## [1.7.1] - 2026-12-03
 

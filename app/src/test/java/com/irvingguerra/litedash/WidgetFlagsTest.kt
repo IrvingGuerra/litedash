@@ -23,6 +23,18 @@ class WidgetFlagsTest {
     }
 
     @Test
+    fun optionsKeepTheirValue() {
+        val thick = WidgetFlags.put("", WidgetFlags.BAR, WidgetFlags.BAR_THICK)
+        assertEquals("bar=thick", thick)
+        assertEquals(WidgetFlags.BAR_THICK, WidgetFlags.value(thick, WidgetFlags.BAR))
+        assertEquals("bar=thin", WidgetFlags.put(thick, WidgetFlags.BAR, WidgetFlags.BAR_THIN))
+        assertEquals("bar=thin;number=minus", WidgetFlags.put("bar=thin", WidgetFlags.NUMBER, WidgetFlags.NUMBER_MINUS))
+        // Las opciones no se confunden con claves que empiezan igual, ni con la app del principio.
+        assertNull(WidgetFlags.value("bars=thick", WidgetFlags.BAR))
+        assertEquals(WidgetFlags.NUMBER_PLUS, WidgetFlags.value("com.app;number=plus", WidgetFlags.NUMBER))
+    }
+
+    @Test
     fun appKeyLivesBeforeTheOptions() {
         assertEquals("com.app", appKeyOf("com.app;name=off"))
         assertNull(appKeyOf("name=off"))
