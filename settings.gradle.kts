@@ -31,3 +31,11 @@ include(":feature:obd")
 include(":feature:tpms")
 include(":feature:link")
 include(":benchmark")
+
+// Módulo Pro (repo privado litedash-pro, junto a esta carpeta): solo entra en la APK oficial. Sin él todo compila
+// igual y las funciones de paga no existen (feature/car solo trae el enchufe, CarExtras).
+val proModule = file("../litedash-pro/pro")
+if (proModule.isDirectory) {
+    include(":pro")
+    project(":pro").projectDir = proModule
+}

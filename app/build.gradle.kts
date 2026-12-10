@@ -158,6 +158,8 @@ kotlin {
 }
 
 dependencies {
+    // El módulo Pro, si está (ver settings.gradle.kts).
+    if (findProject(":pro") != null) implementation(project(":pro"))
     implementation(project(":core:ui"))
     implementation(project(":feature:apps"))
     implementation(project(":feature:dashboard"))

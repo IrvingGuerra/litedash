@@ -17,6 +17,7 @@ import com.irvingguerra.litedash.feature.tpms.CarTires
 import com.irvingguerra.litedash.feature.tpms.TpmsRepository
 import com.irvingguerra.litedash.feature.tpms.UsbAttachActivity
 import com.irvingguerra.litedash.feature.apps.AppRepository
+import com.irvingguerra.litedash.feature.car.CarExtras
 import com.irvingguerra.litedash.feature.car.CarRepository
 import com.irvingguerra.litedash.feature.link.PhoneLink
 import com.irvingguerra.litedash.feature.link.PhoneSound
@@ -107,7 +108,8 @@ class LiteDashApp : Application() {
             reminders = ReminderRepository(this),
             wheel = WheelKeys(this, prefs),
             stats = Stats(this) { prefs.stats },
-            pro = ProAccess(this),
+            // Lo de paga del auto (si su módulo viene en esta APK) se prende solo con Pro.
+            pro = ProAccess(this).also { pro -> CarExtras.hasPro = { pro.isPro } },
             bus = bus,
             obdLazy = lazy { ObdRepository(this, bus) },
             obdSaved = { ObdRepository.hasSavedTarget(this) },

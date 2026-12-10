@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.irvingguerra.litedash.core.ui.LocalColors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -79,6 +80,7 @@ fun CarTurntable(
 ) {
     val frames = remember(p) { spinFrames(p) }
     val n = frames.size
+    val extra = rememberCarExtra(p)
     var size by remember { mutableStateOf(IntSize.Zero) }
     val widthPx = size.width
     val saved = angle?.let { (it * n).roundToInt().mod(n) } ?: restFrame(n)
@@ -94,16 +96,16 @@ fun CarTurntable(
     // Se preparan los cuadros que siguen (con sus capas), para que aparezcan al instante.
     // Solo al cambiar de cuadro: al arrastrar el selector de color no se precargan colores de paso.
     val currentPaint by rememberUpdatedState(paint)
-    LaunchedEffect(p, frame, widthPx) {
+    LaunchedEffect(p, frame, widthPx, extra) {
         if (widthPx <= 0) return@LaunchedEffect
-        for (k in 1..PREFETCH) repo.layers(p, frames[(frame + direction * k + n) % n], currentPaint, widthPx)
+        for (k in 1..PREFETCH) repo.layers(p, frames[(frame + direction * k + n) % n], currentPaint, widthPx, extra = extra)
     }
     // Girar solo: un cuadro a la vez, al ritmo de una vuelta lenta; tocarlo lo detiene y,
     // ya suelto, sigue tras una pausa. Cada paso es un cuadro del paquete (con los de en medio si la fluidez es Media).
     // Solo si la vuelta entera cabe en la caché: si no (auto muy grande para la memoria), se queda quieto.
     var lapFits by remember(p, widthPx) { mutableStateOf(false) }
-    LaunchedEffect(p, widthPx, spin) {
-        if (spin && widthPx > 0) lapFits = repo.lapFits(p, frames[frame], currentPaint, widthPx, n)
+    LaunchedEffect(p, widthPx, spin, extra) {
+        if (spin && widthPx > 0) lapFits = repo.lapFits(p, frames[frame], currentPaint, widthPx, n, extra)
     }
     LaunchedEffect(p, spin, dragging, lapFits) {
         if (!spin || dragging || !lapFits) return@LaunchedEffect
@@ -135,7 +137,7 @@ fun CarTurntable(
         }
     }
     Box(modifier.onSizeChanged { size = it }.then(turn)) {
-        CarLayersImage(repo, p, frames[frame], paint, widthPx, Modifier, onReady, onShown = { shown = frames.indexOf(it) })
+        CarLayersImage(repo, p, frames[frame], paint, widthPx, Modifier, onReady, onShown = { shown = frames.indexOf(it) }, extra = extra)
         // Los datos van en medios pasos (00, m00, 01…): en calidad normal, un cuadro sí y uno no. El
         // cuadro se lee al acomodar (no al componer): al girar las pastillas solo se mueven.
         val w = p.wheels
@@ -169,7 +171,8 @@ fun CarStill(
 ) {
     var widthPx by remember { mutableIntStateOf(0) }
     val frame = turn?.let { (it * p.spin).roundToInt().mod(p.spin) } ?: restFrame(p.spin)
-    CarLayersImage(repo, p, baseFrame(frame), paint, widthPx, modifier.onSizeChanged { widthPx = it.width }, onReady, reflection = reflection)
+    val extra = rememberCarExtra(p)
+    CarLayersImage(repo, p, baseFrame(frame), paint, widthPx, modifier.onSizeChanged { widthPx = it.width }, onReady, reflection = reflection, extra = extra)
 }
 
 /** El auto desde arriba ([CarViews.TOP_VIEW] del paquete) pintado del [color] (satinado); solo si [CarPackage.topView]. */
@@ -196,12 +199,13 @@ private fun CarLayersImage(
     onReady: (() -> Unit)?,
     reflection: Boolean = true,
     onShown: ((String) -> Unit)? = null,
+    extra: String = "",
 ) {
     var layers by remember(p.id) { mutableStateOf<CarLayers?>(null) }
     val shown by rememberUpdatedState(onShown)
     var notified by remember(p.id) { mutableStateOf(false) }
     val ready by rememberUpdatedState(onReady)
-    val wanted by rememberUpdatedState(Wanted(name, paint, widthPx))
+    val wanted by rememberUpdatedState(Wanted(name, paint, widthPx, extra))
     LaunchedEffect(p) {
         // La imagen que se está cargando siempre termina y luego se pasa a la más reciente
         // (las de en medio se saltan): al girar rápido o al arrastrar el selector de color,
@@ -209,7 +213,7 @@ private fun CarLayersImage(
         // cancelara al anterior, ninguno terminaría y el auto se quedaría quieto.
         snapshotFlow { wanted }.conflate().collect { w ->
             if (w.widthPx <= 0) return@collect
-            layers = repo.layers(p, w.name, w.paint, w.widthPx) ?: return@collect
+            layers = repo.layers(p, w.name, w.paint, w.widthPx, extra = w.extra) ?: return@collect
             shown?.invoke(w.name)
             if (!notified) {
                 notified = true
@@ -236,12 +240,15 @@ private fun DrawScope.drawCarLayersAt(c: CarLayers, car: Rect, reflection: Boole
         c.shadow?.let { drawLayer(it, box) }
         if (reflection) c.reflection?.let { drawLayer(it, box) }
     }
+    c.under?.let { u -> c.underBox?.let { drawLayer(u, it.inCar(car)) } }
     drawLayer(c.car, car)
 }
 
 /** Dónde caen la sombra y el reflejo si el auto ocupa [car]; null sin piso. */
-private fun CarLayers.floorBox(car: Rect) =
-    floor?.let { f -> Rect(Offset(car.left + f.x * car.width, car.top + f.y * car.width), Size(f.width * car.width, f.height * car.width)) }
+private fun CarLayers.floorBox(car: Rect) = floor?.inCar(car)
+
+/** La caja (en anchos del auto) cuando el auto ocupa [car]. */
+private fun FloorBox.inCar(car: Rect) = Rect(Offset(car.left + x * car.width, car.top + y * car.width), Size(width * car.width, height * car.width))
 
 /**
  * El auto quieto en tres cuartos, como en el inicio, en una imagen suelta de [widthPx] de ancho (el auto; la
@@ -317,7 +324,11 @@ private fun ImageBitmap.drawOffscreen(block: DrawScope.() -> Unit) =
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(this), Size(width.toFloat(), height.toFloat()), block)
 
 /** Qué imagen debe verse: cuadro, pintura y ancho. */
-private data class Wanted(val name: String, val paint: CarPaint, val widthPx: Int)
+private data class Wanted(val name: String, val paint: CarPaint, val widthPx: Int, val extra: String)
+
+/** Lo que agrega ahora el módulo de [CarExtras] al auto [p] ("" sin módulo: entonces no corre nada). */
+@Composable
+private fun rememberCarExtra(p: CarPackage): String = CarExtras.module?.look(p, LocalColors.current.dark) ?: ""
 
 private fun DrawScope.drawLayer(img: ImageBitmap, box: Rect) = drawImage(
     img,

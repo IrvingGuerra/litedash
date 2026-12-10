@@ -171,8 +171,18 @@ data class CarPackage(
 @Immutable
 data class FloorBox(val x: Float, val y: Float, val width: Float, val height: Float)
 
-/** Una imagen lista para dibujar: el auto pintado y, si trae piso, su sombra y su reflejo. */
-class CarLayers(val car: ImageBitmap, val shadow: ImageBitmap?, val reflection: ImageBitmap?, val floor: FloorBox?)
+/**
+ * Una imagen lista para dibujar: el auto pintado y, si trae piso, su sombra y su reflejo; con un módulo de
+ * [CarExtras], también lo que pone bajo el auto ([under] en la caja [underBox]).
+ */
+class CarLayers(
+    val car: ImageBitmap,
+    val shadow: ImageBitmap?,
+    val reflection: ImageBitmap?,
+    val floor: FloorBox?,
+    val under: ImageBitmap? = null,
+    val underBox: FloorBox? = null,
+)
 
 /**
  * Autos con imágenes (ADR 0008): el catálogo se lee de [catalogUrl] y cada
@@ -660,20 +670,31 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * si esa imagen trae piso, su sombra y su reflejo (a la mitad: son suaves; el reflejo
      * siempre satinado). La usan la vista y la precarga del giro, así cada cuadro llega con
      * todas sus capas. Sin [keep] (una foto suelta, como la de Connect) lo que no estaba en la caché no se
-     * guarda: no saca de ella los cuadros del giro.
+     * guarda: no saca de ella los cuadros del giro. [extra] = lo que agrega el módulo de [CarExtras] ("" = nada).
      */
-    suspend fun layers(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, keep: Boolean = true): CarLayers? {
-        val car = painted(p, name, paint, widthPx, keep) ?: return null
-        val floor = p.floor[name] ?: return CarLayers(car, null, null, null)
+    suspend fun layers(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, keep: Boolean = true, extra: String = ""): CarLayers? {
+        val car = painted(p, name, paint, widthPx, keep, extra) ?: return null
+        val under = if (extra.isEmpty()) null else under(p, name, extra, widthPx, keep)
+        val floor = p.floor[name] ?: return CarLayers(car, null, null, null, under?.first, under?.second)
         // La sombra y el reflejo son suaves: a la mitad del ancho se ven igual y ocupan
         // la cuarta parte de memoria.
         val floorWidth = (widthPx * floor.width / 2).roundToInt()
         return CarLayers(
             car,
             image(p, name + CarViews.SHADOW_SUFFIX, floorWidth, keep),
-            painted(p, name + CarViews.REFLECTION_SUFFIX, CarPaint(paint.color), floorWidth, keep),
+            painted(p, name + CarViews.REFLECTION_SUFFIX, CarPaint(paint.color), floorWidth, keep, extra),
             floor,
+            under?.first,
+            under?.second,
         )
+    }
+
+    /** La capa que el módulo de [CarExtras] pone bajo el auto en [name], en caché como las demás. */
+    private suspend fun under(p: CarPackage, name: String, extra: String, widthPx: Int, keep: Boolean): Pair<ImageBitmap, FloorBox>? {
+        val module = CarExtras.module ?: return null
+        val box = module.underBox(p, name, extra) ?: return null
+        val image = cached("${p.cacheKey}/$name~under~$extra@$widthPx", keep) { module.under(p, name, extra, widthPx) } ?: return null
+        return image to box
     }
 
     /**
@@ -681,9 +702,9 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * la caché con aire para lo demás. Si no, dar vueltas en círculo borraría siempre el cuadro que sigue y se
      * decodificaría cada uno sin parar (en el auto grande de pie, ~20 % de un núcleo en el emulador).
      */
-    suspend fun lapFits(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, frames: Int): Boolean {
-        val c = layers(p, name, paint, widthPx) ?: return false
-        val each = listOfNotNull(c.car, c.shadow, c.reflection).sumOf { it.width.toLong() * it.height * 4 }
+    suspend fun lapFits(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, frames: Int, extra: String = ""): Boolean {
+        val c = layers(p, name, paint, widthPx, extra = extra) ?: return false
+        val each = listOfNotNull(c.car, c.shadow, c.reflection, c.under).sumOf { it.width.toLong() * it.height * 4 }
         return each * frames <= images.maxSize() * LAP_SHARE
     }
 
@@ -699,12 +720,17 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * La imagen [name] ya pintada con [paint] (con su máscara "-pintura"). Se
      * tiñe una vez aquí y queda en caché: los brillos que se pasarían de blanco se
      * suavizan en vez de cortarse, así un auto blanco conserva su volumen. Sin las
-     * capas del acabado ([CarPackage.finish]) se pinta satinado.
+     * capas del acabado ([CarPackage.finish]) se pinta satinado. Con [extra], el módulo de [CarExtras] la cambia
+     * después de pintarla.
      */
-    private suspend fun painted(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, keep: Boolean): ImageBitmap? {
+    private suspend fun painted(p: CarPackage, name: String, paint: CarPaint, widthPx: Int, keep: Boolean, extra: String = ""): ImageBitmap? {
         val width = decodeWidth(p, name, widthPx) ?: return null
         val used = if (p.finish) paint else CarPaint(paint.color)
-        return cached("${p.cacheKey}/$name#${used.color.toArgb()}${used.cacheTag}@$width", keep) { paint(p, name, width, used) }
+        val module = CarExtras.module.takeIf { extra.isNotEmpty() }
+        val tag = if (module != null) "~x~$extra" else ""
+        return cached("${p.cacheKey}/$name#${used.color.toArgb()}${used.cacheTag}$tag@$width", keep) {
+            paint(p, name, width, used)?.also { module?.paint(p, name, extra, it) }
+        }
     }
 
     /**

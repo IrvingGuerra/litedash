@@ -54,6 +54,7 @@ import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
 import com.irvingguerra.litedash.feature.car.CarDrawing
+import com.irvingguerra.litedash.feature.car.CarExtras
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.CarRepository
 import com.irvingguerra.litedash.feature.car.CarStill
@@ -119,6 +120,8 @@ internal fun CarSettings(d: Dependencies) {
         CarColorPicker(prefs)
         if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
         if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
+        // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
+        CarExtras.module?.Settings(pkg)
     }
     if (tab == 0 && pkg != null) {
         SettingsCard("${pkg.make} ${pkg.name} ${entry?.years ?: pkg.year}") {
