@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">İle göre</string>
     <string name="map_offline_by_zone">Bölgeye göre</string>
     <string name="map_request_country">Ülken yok mu? İste</string>
+    <string name="map_pack_no_match">“%1$s” bulunamadı. İlinizin veya ülkenizin adını deneyin.</string>
+    <string name="map_request_found">Zaten LiteDash\'te var, istemene gerek yok:</string>
+    <string name="map_request_see_states">İllerini gör</string>
     <string name="search_hint">Nereye?</string>
     <string name="search_clear">Temizle</string>
     <string name="search_recent">Son aramalar</string>

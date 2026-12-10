@@ -71,6 +71,9 @@
     <string name="map_offline_by_state">Par région</string>
     <string name="map_offline_by_zone">Par zone</string>
     <string name="map_request_country">Ton pays n\'y est pas ? Demande-le</string>
+    <string name="map_pack_no_match">Nous n\'avons pas trouvé « %1$s ». Essayez le nom de votre région ou de votre pays.</string>
+    <string name="map_request_found">C\'est déjà dans LiteDash, pas besoin de le demander :</string>
+    <string name="map_request_see_states">Voir ses régions</string>
     <string name="search_hint">Où allez-vous ?</string>
     <string name="search_clear">Effacer</string>
     <string name="search_recent">Récents</string>

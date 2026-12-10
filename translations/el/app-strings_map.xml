@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Ανά περιφέρεια</string>
     <string name="map_offline_by_zone">Ανά ζώνη</string>
     <string name="map_request_country">Λείπει η χώρα σου; Ζήτησέ την</string>
+    <string name="map_pack_no_match">Δεν βρήκαμε «%1$s». Δοκιμάστε το όνομα της περιφέρειας ή της χώρας σας.</string>
+    <string name="map_request_found">Υπάρχει ήδη στο LiteDash, δεν χρειάζεται να το ζητήσεις:</string>
+    <string name="map_request_see_states">Δείτε τις περιφέρειές της</string>
     <string name="search_hint">Πού πάτε;</string>
     <string name="search_clear">Εκκαθάριση</string>
     <string name="search_recent">Πρόσφατα</string>

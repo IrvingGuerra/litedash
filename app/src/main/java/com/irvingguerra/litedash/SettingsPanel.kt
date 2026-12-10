@@ -144,7 +144,10 @@ fun SettingsPanel(
                         SettingsSection.TIRES -> TiresSettings(d)
                         SettingsSection.MODULES -> Modules(d, revision, open = { section = it })
                         SettingsSection.PHONE -> PhoneSettings(d)
-                        SettingsSection.SYSTEM -> SystemSettings(d)
+                        SettingsSection.SYSTEM -> SystemSettings(d, openMaps = { query ->
+                            openOfflineMaps(query)
+                            section = SettingsSection.APPS
+                        })
                     }
                 }
             }

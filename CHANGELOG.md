@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.11.3] - 2026-12-10
+
+### Arreglado
+- **Pedías un mapa que ya existía y no lo sabías:** al escribir en «Quiero el mapa de mi país», LiteDash revisa si ya
+  está y te lo dice ahí mismo, con su botón para bajar el estado o «Ver sus estados» si escribiste el país.
+- **El buscador de mapas no encontraba tu estado** si lo escribías con su nombre local (Melaka, no Malaca) o con una
+  letra de más o de menos (uttrakhand). Ahora sí, y si no encuentra nada lo dice en lugar de quedarse en blanco.
+- **El clima ya no deja al mapa sin la ubicación precisa:** al prenderlo pide también la ubicación exacta, así el mapa
+  te encuentra en pantallas sin red de ubicación.
+
 ## [1.11.2] - 2026-12-09
 
 ### Agregado

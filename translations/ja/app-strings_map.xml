@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">都道府県で</string>
     <string name="map_offline_by_zone">エリアで</string>
     <string name="map_request_country">あなたの国がない？リクエストする</string>
+    <string name="map_pack_no_match">「%1$s」が見つかりませんでした。都道府県名か国名で探してみてください。</string>
+    <string name="map_request_found">すでにLiteDashにあります。リクエストは不要です：</string>
+    <string name="map_request_see_states">都道府県を見る</string>
     <string name="search_hint">目的地を検索</string>
     <string name="search_clear">クリア</string>
     <string name="search_recent">最近</string>

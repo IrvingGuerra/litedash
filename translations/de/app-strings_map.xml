@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Nach Bundesland</string>
     <string name="map_offline_by_zone">Nach Zone</string>
     <string name="map_request_country">Dein Land fehlt? Fordere es an</string>
+    <string name="map_pack_no_match">„%1$s“ nicht gefunden. Versuch es mit dem Namen deines Bundeslands oder Landes.</string>
+    <string name="map_request_found">Schon in LiteDash, du musst es nicht anfordern:</string>
+    <string name="map_request_see_states">Bundesländer ansehen</string>
     <string name="search_hint">Wohin?</string>
     <string name="search_clear">Löschen</string>
     <string name="search_recent">Zuletzt</string>

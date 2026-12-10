@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Per provincie</string>
     <string name="map_offline_by_zone">Per zone</string>
     <string name="map_request_country">Staat je land er niet bij? Vraag het aan</string>
+    <string name="map_pack_no_match">We konden „%1$s” niet vinden. Probeer de naam van je provincie of je land.</string>
+    <string name="map_request_found">Staat al in LiteDash, je hoeft het niet aan te vragen:</string>
+    <string name="map_request_see_states">Bekijk de provincies</string>
     <string name="search_hint">Waarheen?</string>
     <string name="search_clear">Wissen</string>
     <string name="search_recent">Recent</string>

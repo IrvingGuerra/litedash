@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">राज्य के हिसाब से</string>
     <string name="map_offline_by_zone">ज़ोन के हिसाब से</string>
     <string name="map_request_country">आपका देश नहीं है? उसे माँगें</string>
+    <string name="map_pack_no_match">“%1$s” नहीं मिला। अपने राज्य या देश का नाम आज़माएँ।</string>
+    <string name="map_request_found">यह LiteDash में पहले से है, माँगने की ज़रूरत नहीं:</string>
+    <string name="map_request_see_states">इसके राज्य देखें</string>
     <string name="search_hint">कहाँ जाना है?</string>
     <string name="search_clear">साफ़ करें</string>
     <string name="search_recent">हाल के</string>

@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Efter län</string>
     <string name="map_offline_by_zone">Efter zon</string>
     <string name="map_request_country">Saknas ditt land? Be om det</string>
+    <string name="map_pack_no_match">Vi hittade inte ”%1$s”. Prova namnet på ditt län eller ditt land.</string>
+    <string name="map_request_found">Finns redan i LiteDash, du behöver inte be om det:</string>
+    <string name="map_request_see_states">Visa dess län</string>
     <string name="search_hint">Vart?</string>
     <string name="search_clear">Rensa</string>
     <string name="search_recent">Senaste</string>

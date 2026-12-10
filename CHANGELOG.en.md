@@ -3,6 +3,17 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.11.3] - 2026-12-10
+
+### Fixed
+- **You requested a map that was already there and didn't know:** when you type in "I want my country's map",
+  LiteDash checks whether it already exists and tells you right there, with a button to download the state, or
+  "See its states" if you typed the country.
+- **The map search didn't find your state** if you wrote its local name (Melaka) or with one letter too many or too
+  few (uttrakhand). Now it does, and when nothing matches it says so instead of staying blank.
+- **Weather no longer leaves the map without precise location:** turning it on also asks for exact location, so the
+  map finds you on head units with no network location.
+
 ## [1.11.2] - 2026-12-09
 
 ### Added

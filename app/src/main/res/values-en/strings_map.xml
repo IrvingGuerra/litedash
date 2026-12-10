@@ -85,6 +85,9 @@
     <string name="map_offline_by_state">By state</string>
     <string name="map_offline_by_zone">By zone</string>
     <string name="map_request_country">Your country isn\'t here? Request it</string>
+    <string name="map_pack_no_match">We couldn\'t find “%1$s”. Try the name of your state or your country.</string>
+    <string name="map_request_found">It\'s already in LiteDash, no need to request it:</string>
+    <string name="map_request_see_states">See its states</string>
     <string name="search_hint">Where to?</string>
     <string name="search_clear">Clear</string>
     <string name="search_recent">Recent</string>

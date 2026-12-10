@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Podle kraje</string>
     <string name="map_offline_by_zone">Podle oblasti</string>
     <string name="map_request_country">Chybí tvoje země? Požádej o ni</string>
+    <string name="map_pack_no_match">„%1$s“ jsme nenašli. Zkus název svého kraje nebo své země.</string>
+    <string name="map_request_found">Už je v LiteDash, není třeba o to žádat:</string>
+    <string name="map_request_see_states">Zobrazit její kraje</string>
     <string name="search_hint">Kam?</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_recent">Nedávné</string>

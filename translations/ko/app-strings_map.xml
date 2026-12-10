@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">지역별</string>
     <string name="map_offline_by_zone">구역별</string>
     <string name="map_request_country">내 나라가 없나요? 요청하기</string>
+    <string name="map_pack_no_match">“%1$s”을(를) 찾지 못했어요. 지역이나 국가 이름으로 검색해 보세요.</string>
+    <string name="map_request_found">이미 LiteDash에 있어요. 요청하지 않아도 돼요:</string>
+    <string name="map_request_see_states">지역 보기</string>
     <string name="search_hint">어디로 갈까요?</string>
     <string name="search_clear">지우기</string>
     <string name="search_recent">최근</string>

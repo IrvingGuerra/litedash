@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Megyénként</string>
     <string name="map_offline_by_zone">Zónánként</string>
     <string name="map_request_country">Nincs itt az országod? Kérd</string>
+    <string name="map_pack_no_match">Nem találtuk: „%1$s”. Próbáld a megyéd vagy az országod nevével.</string>
+    <string name="map_request_found">Már benne van a LiteDashben, nem kell kérned:</string>
+    <string name="map_request_see_states">Megyék megtekintése</string>
     <string name="search_hint">Hová mész?</string>
     <string name="search_clear">Törlés</string>
     <string name="search_recent">Legutóbbiak</string>

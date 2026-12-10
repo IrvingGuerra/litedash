@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">Theo tỉnh</string>
     <string name="map_offline_by_zone">Theo khu vực</string>
     <string name="map_request_country">Không có nước bạn? Yêu cầu ngay</string>
+    <string name="map_pack_no_match">Không tìm thấy “%1$s”. Hãy thử tên tỉnh hoặc quốc gia của bạn.</string>
+    <string name="map_request_found">Đã có trong LiteDash, không cần yêu cầu:</string>
+    <string name="map_request_see_states">Xem các tỉnh</string>
     <string name="search_hint">Bạn muốn đi đâu?</string>
     <string name="search_clear">Xóa</string>
     <string name="search_recent">Gần đây</string>

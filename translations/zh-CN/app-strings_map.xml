@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">按省份</string>
     <string name="map_offline_by_zone">按区域</string>
     <string name="map_request_country">没有你的国家？申请添加</string>
+    <string name="map_pack_no_match">未找到“%1$s”。试试你所在省份或国家的名称。</string>
+    <string name="map_request_found">LiteDash 中已有，无需申请：</string>
+    <string name="map_request_see_states">查看其省份</string>
     <string name="search_hint">去哪儿？</string>
     <string name="search_clear">清除</string>
     <string name="search_recent">最近</string>

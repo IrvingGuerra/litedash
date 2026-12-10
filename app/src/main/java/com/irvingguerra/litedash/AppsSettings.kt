@@ -96,7 +96,8 @@ internal fun openMapLook() {
 }
 
 /** Ajustes → Apps abre en Navegación → Sin conexión (desde la tarjeta de la ruta, para bajar el mapa de tu estado, y desde el engrane del widget Mapa). */
-internal fun openOfflineMaps() {
+internal fun openOfflineMaps(query: String = "") {
+    pendingPackQuery = query
     selectAppsTab(AppsTab.NAVIGATION)
     selectTab(NAVIGATION_TABS, OFFLINE_TAB)
 }

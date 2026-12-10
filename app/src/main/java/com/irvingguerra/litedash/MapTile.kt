@@ -118,6 +118,8 @@ import java.text.Collator
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -1023,6 +1025,8 @@ private fun OfflineSection(d: Dependencies) {
     val outside = remember(packs.catalog, packs.regions, packs.countryState, spot) { spot != null && packs.knownOutside(spot.first, spot.second) }
     val noState = packs.installed.isEmpty() && outside
     var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // Desde un pedido de mapa («Ver sus estados»): por estado, con lo buscado ya escrito.
+    if (pendingPackQuery.isNotEmpty()) picked = false
     val byZone = picked ?: noState
     Segmented(
         listOf(false to stringResource(R.string.map_offline_by_state), true to stringResource(R.string.map_offline_by_zone)),
@@ -1128,7 +1132,12 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
     val shown = (listOfNotNull(here) + mine).distinctBy { it.id }
     for (r in shown) StatePackRow(packs, r, language, free)
     // Escribiendo, de cualquier país (también por el nombre en otro idioma o por el del país).
+    // Desde un pedido de mapa («Ver sus estados») llega ya escrito.
     var query by rememberSaveable { mutableStateOf("") }
+    if (pendingPackQuery.isNotEmpty()) {
+        query = pendingPackQuery
+        pendingPackQuery = ""
+    }
     TextInput(query, { query = it }, stringResource(R.string.map_pack_search), Modifier.fillMaxWidth(), icon = true)
     val q = normalize(query.trim())
     val shownIds = shown.map { it.id }.toSet()
@@ -1149,7 +1158,11 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         // piden los países de lo encontrado, si no son demasiados (escribiendo más se acota).
         val keys = remember(packs.catalog, locale) { packs.catalog.associate { it.id to regionSearchKeys(it, locale) } }
         val matches = remember(packs.catalog, q, countryHits) {
-            packs.catalog.filter { it.country !in countryHits && keys[it.id].orEmpty().any { k -> q in k } }
+            packs.catalog.filter { it.country !in countryHits }.let { all ->
+                // Si ya es un país, solo lo que coincide tal cual (con faltas, «paraguay» traería Aragua).
+                if (countryHits.isEmpty()) packMatches(q, all) { keys[it.id].orEmpty() }
+                else all.filter { r -> keys[r.id].orEmpty().any { q in it } }
+            }
         }
         LaunchedEffect(matches) {
             if (matches.size <= SEARCH_LOAD_MAX) matches.map { it.country }.distinct().forEach { packs.need(it, retry = false) }
@@ -1159,6 +1172,8 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
             packs.regions.filter { it.id in ids && it.id !in shownIds }.sortedBy { it.name(language) }
         }
         for (r in found) StatePackRow(packs, r, language, free)
+        // Sin nada que mostrar, decirlo (antes solo quedaba «¿No está tu país? Pídelo» y la gente pedía lo que ya hay).
+        if (countryHits.isEmpty() && matches.isEmpty()) Label(stringResource(R.string.map_pack_no_match, query.trim()), Typography.small, c.textMuted)
         return
     }
     // Los países, siempre a la vista (escondidos, la gente pedía países que ya estaban): unos cuantos (el tuyo, los que
@@ -1313,9 +1328,79 @@ private fun countryName(code: String, locale: Locale): String = Locale("", code)
  * (en inglés, «Mexico City»; en español, «Ciudad de México») y el de su país en tu idioma y en inglés.
  */
 internal fun regionSearchKeys(region: NamedRegion, locale: Locale): Set<String> =
-    ((REGION_NAME_LANGUAGES + locale.language).map { region.name(it) } +
-        countryName(region.country, locale) + countryName(region.country, Locale.ENGLISH))
-        .map { normalize(it) }.toSet()
+    regionOwnKeys(region, locale) + listOf(countryName(region.country, locale), countryName(region.country, Locale.ENGLISH)).map { normalize(it) }
+
+/** Las llaves del estado mismo, sin las de su país: sus nombres y el de su id, que suele ser el local («melaka»). */
+internal fun regionOwnKeys(region: NamedRegion, locale: Locale): Set<String> =
+    ((REGION_NAME_LANGUAGES + locale.language).map { region.name(it) } + idName(region.id)).map { normalize(it) }.toSet()
+
+/** Lo que el buscador de estados trae escrito la próxima vez que se abre ([openOfflineMaps]). */
+internal var pendingPackQuery = ""
+
+/**
+ * Bajo «Quiero el mapa de mi país»: si lo escrito en [note] ya existe, decirlo antes de mandar el pedido. Los estados que
+ * nombra, con su botón para bajarlos ahí mismo; si solo nombra un país que ya está, cuántos estados tiene y «Ver sus
+ * estados», que abre Sin conexión con el país buscado ([openMaps]). Sin nada que coincida no se ve nada.
+ */
+@Composable
+internal fun MapRequestFound(note: String, openMaps: (String) -> Unit) {
+    val c = LocalColors.current
+    val context = LocalContext.current
+    val packs = remember { MapPacks.get(context) }
+    val locale = currentLocale()
+    val language = locale.language
+    LaunchedEffect(Unit) { packs.refresh(maxAgeMs = MapPacks.INDEX_SCREEN_MAX_AGE_MS) }
+    val text = normalize(note.trim())
+    // Las llaves de cada estado y los nombres de todos los países (también los que no tenemos), una vez por lista.
+    val keys = remember(packs.catalog, locale) { packs.catalog.associate { it.id to regionOwnKeys(it, locale) } }
+    val countryNames = remember(locale) {
+        Locale.getISOCountries().flatMap { code -> listOf(locale, SPANISH, Locale.ENGLISH).map { normalize(countryName(code, it)) } }.toSet()
+    }
+    // Con faltas se prueba contra todos los estados: fuera del hilo principal, tras una pausa al escribir y cancelable.
+    val states by produceState(emptyList<NamedRegion>(), keys, text, countryNames) {
+        if (text.length < REQUEST_NOTE_MIN) { value = emptyList(); return@produceState }
+        delay(REQUEST_TYPING_PAUSE_MS)
+        value = withContext(Dispatchers.Default) {
+            namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, skip = countryNames, check = { ensureActive() })
+        }
+    }
+    // Un país escrito completo sale siempre (también si uno de sus estados se llama igual: Guatemala, Panamá).
+    val countries = remember(packs.catalog, text, locale) {
+        val written = " " + words(text).joinToString(" ") + " "
+        packs.catalog.map { it.country }.distinct().filter { code ->
+            listOf(locale, SPANISH, Locale.ENGLISH).map { normalize(countryName(code, it)) }.distinct()
+                .any { it.length >= COUNTRY_MATCH_MIN && " $it " in written }
+        }
+    }
+    if (states.isEmpty() && countries.isEmpty()) return
+    LaunchedEffect(states) { states.map { it.country }.distinct().forEach { packs.need(it, retry = false) } }
+    val free by produceState<Long?>(null, packs.installed) { value = withContext(Dispatchers.IO) { freeBytes(context) } }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.inner)).background(c.surfaceHigh).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Label(stringResource(R.string.map_request_found), Typography.label, c.text)
+        for (s in states) {
+            val region = packs.regions.firstOrNull { it.id == s.id }
+            if (region != null) StatePackRow(packs, region, language, free)
+            else Label(s.name(language), Typography.body, c.text)
+        }
+        for (code in countries) {
+            val count = packs.countryCount(code)
+            Label(
+                countryName(code, locale) + " · " + pluralStringResource(R.plurals.map_pack_country_states, count, count),
+                Typography.body, c.text,
+            )
+            Button(stringResource(R.string.map_request_see_states), { openMaps(countryName(code, locale)) }, primary = true)
+        }
+    }
+}
+
+/** Desde cuántas letras se revisa si un pedido de mapa ya existe. */
+private const val REQUEST_NOTE_MIN = 3
+
+/** Cuánto se espera a que deje de escribir antes de buscar en el pedido de mapa. */
+private const val REQUEST_TYPING_PAUSE_MS = 300L
 
 /** Hasta cuántos estados encontrados se piden sus países (índice por país): «a» encontraría casi todos. */
 private const val SEARCH_LOAD_MAX = 60

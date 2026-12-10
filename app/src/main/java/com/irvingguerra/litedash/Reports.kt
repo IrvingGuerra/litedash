@@ -180,7 +180,7 @@ private fun forgetLastResult() {
 /** La tarjeta con el flujo por pasos; siempre se puede regresar al anterior. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SendReport(d: Dependencies) {
+internal fun SendReport(d: Dependencies, openMaps: (String) -> Unit) {
     val c = LocalColors.current
     val context = LocalContext.current.applicationContext
     val sound = remember { pendingSound.also { pendingSound = null } }
@@ -244,6 +244,8 @@ internal fun SendReport(d: Dependencies) {
                 // Al pedir un mapa, la nota pide el país y la región.
                 val hint = if (problem == ReportProblem.WANT_MAP) R.string.report_want_map_hint else R.string.report_note
                 TextInput(note, { note = it.take(NOTE_MAX) }, stringResource(hint), Modifier.fillMaxWidth())
+                // Si lo que pide ya existe, se dice aquí mismo (con su botón para bajarlo) antes de mandar el pedido.
+                if (problem == ReportProblem.WANT_MAP) MapRequestFound(note, openMaps)
                 if (m.audio) Label(stringResource(R.string.report_play_first), Typography.small, c.textMuted)
                 val chosen = problem
                 val sending = state == ReportState.Sending

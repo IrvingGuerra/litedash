@@ -69,6 +69,9 @@
     <string name="map_offline_by_state">După județ</string>
     <string name="map_offline_by_zone">După zonă</string>
     <string name="map_request_country">Nu e țara ta? Cere-o</string>
+    <string name="map_pack_no_match">Nu am găsit „%1$s”. Încearcă numele județului sau al țării tale.</string>
+    <string name="map_request_found">E deja în LiteDash, nu trebuie să o ceri:</string>
+    <string name="map_request_see_states">Vezi județele</string>
     <string name="search_hint">Unde mergi?</string>
     <string name="search_clear">Șterge</string>
     <string name="search_recent">Recente</string>
