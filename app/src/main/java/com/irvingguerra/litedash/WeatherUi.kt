@@ -1,6 +1,5 @@
 package com.irvingguerra.litedash
 
-import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -67,17 +66,20 @@ fun textOf(sky: Sky) = when (sky) {
     Sky.SNOW -> R.string.weather_snow
 }
 
-/** Pide la ubicación aproximada y, si la dan, trae el clima al momento. */
+/**
+ * Pide la ubicación (precisa y aproximada, como el mapa) y, si dan cualquiera, trae el clima al momento. Antes pedía
+ * solo la aproximada y quien prendía el clima primero se quedaba sin la precisa: el mapa no lo encontraba (ABE48D).
+ */
 @Composable
 fun rememberEnableWeather(repo: WeatherRepository): () -> Unit {
     val scope = rememberCoroutineScope()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) {
             repo.enable()
             scope.launch { repo.refreshIfStale(force = true) }
         }
     }
-    return { launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+    return { launcher.launch(LOCATION_PERMISSIONS) }
 }
 
 /**
