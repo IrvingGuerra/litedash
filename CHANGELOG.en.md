@@ -3,6 +3,17 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.11.4] - 2026-12-11
+
+### Added
+- **Display platform:** your car on a round base, like at a dealership, on the home screen and in Settings → Your
+  car. Pick its color (match theme, graphite, silver, white or gloss black), thickness (thin, medium or thick) and a
+  light along its bottom edge, in the interface color or any color you like. Off by default.
+
+### Changed
+- **In Settings → Your car the car stays in view while you edit it:** in landscape it sits on the left and the
+  options scroll on their own on the right. In portrait everything stays in one column.
+
 ## [1.11.3] - 2026-12-10
 
 ### Fixed

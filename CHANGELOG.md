@@ -4,6 +4,17 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.11.4] - 2026-12-11
+
+### Agregado
+- **Plataforma de exhibición:** tu auto sobre una base redonda, como en las agencias, en el inicio y en Ajustes → Tu
+  auto. Eliges el color (del tema, grafito, plata, blanco o negro brillante), el grosor (fina, media o gruesa) y una
+  luz en la orilla de abajo, del color de la interfaz o el que quieras. Viene apagada.
+
+### Cambiado
+- **En Ajustes → Tu auto el auto se queda a la vista mientras lo editas:** con la pantalla acostada va a la
+  izquierda y las opciones bajan solas a la derecha. De pie sigue todo en una columna.
+
 ## [1.11.3] - 2026-12-10
 
 ### Arreglado
