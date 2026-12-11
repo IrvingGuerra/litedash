@@ -14,6 +14,12 @@ import android.text.format.Formatter
 import java.io.IOException
 import org.json.JSONException
 import androidx.compose.foundation.Image
+import com.irvingguerra.litedash.core.ui.Card
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -109,28 +115,32 @@ internal fun CarSettings(d: Dependencies) {
     val tab = tabs(listOf(R.string.tab_my_car, R.string.tab_models, R.string.reminders), CAR_TABS)
     val entry = pkg?.let { p -> catalog?.firstOrNull { it.id == p.id } }
 
-    if (tab == 0) SettingsCard {
-        // A lo más la mitad del alto de la pantalla (en una pantalla ancha y bajita el auto se salía): el ancho se ajusta.
-        val most = minOf(CAR_PREVIEW_WIDTH, LocalConfiguration.current.screenHeightDp.dp * CAR_PREVIEW_HEIGHT * CAR_PREVIEW_RATIO)
-        Box(Modifier.widthIn(max = most).fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO).align(Alignment.CenterHorizontally)) {
-            if (pkg != null) {
-                // Arriba el auto; abajo queda lugar para su sombra y su reflejo en el piso.
-                CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStageLook)
-            } else {
-                CarDrawing(prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
+    if (tab == 0) BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val screen = LocalConfiguration.current
+        // Acostada y con lugar: el auto se queda fijo a la izquierda y las opciones bajan solas a la derecha,
+        // así se ve el cambio mientras se edita. De pie (o angosta) todo va en una columna como antes.
+        val side = screen.screenWidthDp > screen.screenHeightDp && maxWidth >= CAR_SIDE_MIN_WIDTH
+        if (side) {
+            val height = (screen.screenHeightDp.dp - CAR_SIDE_MARGIN).coerceAtLeast(CAR_SIDE_MIN_HEIGHT)
+            Card(Modifier.fillMaxWidth().widthIn(max = CAR_SIDE_MAX_WIDTH).height(height)) {
+                Row(Modifier.fillMaxSize().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                        CarPicture(prefs, cars, pkg, Modifier.fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO))
+                        Label(stringResource(R.string.car_home_help), Typography.small, c.textMuted)
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) { CarLook(prefs, cars, pkg, entry) }
+                }
             }
+        } else SettingsCard {
+            // A lo más la mitad del alto de la pantalla (en una pantalla ancha y bajita el auto se salía): el ancho se ajusta.
+            val most = minOf(CAR_PREVIEW_WIDTH, screen.screenHeightDp.dp * CAR_PREVIEW_HEIGHT * CAR_PREVIEW_RATIO)
+            CarPicture(prefs, cars, pkg, Modifier.widthIn(max = most).fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO).align(Alignment.CenterHorizontally))
+            Label(stringResource(R.string.car_home_help), Typography.small, c.textMuted)
+            CarLook(prefs, cars, pkg, entry)
         }
-        Label(stringResource(R.string.car_home_help), Typography.small, c.textMuted)
-        Label(stringResource(R.string.name), Typography.label, c.textMuted)
-        CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
-        Label(stringResource(R.string.color), Typography.label, c.textMuted)
-        CarColorPicker(prefs)
-        if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
-        if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
-        if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
-        if (pkg != null && prefs.carStage) StageOptions(prefs)
-        // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
-        CarExtras.module?.Settings(pkg)
     }
     if (tab == 0 && pkg != null) {
         SettingsCard("${pkg.make} ${pkg.name} ${entry?.years ?: pkg.year}") {
@@ -161,6 +171,34 @@ internal fun CarSettings(d: Dependencies) {
     if (tab == 2) SettingsCard(stringResource(R.string.reminders), stringResource(R.string.reminders_help)) {
         ReminderSettings(d.reminders)
     }
+}
+
+/** El auto elegido que gira (o el dibujo de fábrica), con lugar abajo para su sombra y su reflejo. */
+@Composable
+private fun CarPicture(prefs: Preferences, cars: CarRepository, pkg: CarPackage?, modifier: Modifier) {
+    Box(modifier) {
+        if (pkg != null) {
+            CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStageLook)
+        } else {
+            CarDrawing(prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
+        }
+    }
+}
+
+/** Nombre, color, acabado, giro y plataforma del auto (lo que se edita viéndolo). */
+@Composable
+private fun ColumnScope.CarLook(prefs: Preferences, cars: CarRepository, pkg: CarPackage?, entry: CatalogEntry?) {
+    val c = LocalColors.current
+    Label(stringResource(R.string.name), Typography.label, c.textMuted)
+    CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
+    Label(stringResource(R.string.color), Typography.label, c.textMuted)
+    CarColorPicker(prefs)
+    if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
+    if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
+    if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
+    if (pkg != null && prefs.carStage) StageOptions(prefs)
+    // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
+    CarExtras.module?.Settings(pkg)
 }
 
 /**
@@ -413,6 +451,12 @@ private fun CarPreview(e: CatalogEntry, cars: CarRepository, progress: Float?, f
 /** El auto de Tu auto → Auto: proporción, ancho máximo y cuánto del alto de la pantalla puede ocupar. */
 private const val CAR_PREVIEW_RATIO = 1.8f
 private val CAR_PREVIEW_WIDTH = 520.dp
+/** Desde este ancho (acostada) el auto va a la izquierda y las opciones a la derecha. */
+private val CAR_SIDE_MIN_WIDTH = 680.dp
+private val CAR_SIDE_MAX_WIDTH = 1240.dp
+/** Lo que se le resta al alto de la pantalla (barra de Android, título y pestañas) para que la tarjeta quepa entera a la vista. */
+private val CAR_SIDE_MARGIN = 192.dp
+private val CAR_SIDE_MIN_HEIGHT = 320.dp
 private const val CAR_PREVIEW_HEIGHT = 0.5f
 
 /** Cómo se ve la plataforma: color de la base, grosor y la luz de la orilla (la de la interfaz o una propia). */
