@@ -378,6 +378,8 @@
     <string name="brightness_permission">Falta a permissão: ative \"Modificar configurações do sistema\" para o LiteDash.</string>
     <string name="car_home_help">Na tela inicial, gire o carro com o dedo. Um toque o mostra em tela cheia (ou os pneus, se você escolheu isso em Pneus).</string>
     <string name="car_spin">Girar sozinho</string>
+    <string name="car_stage">Plataforma de exposição</string>
+    <string name="car_stage_help">Coloca o carro sobre uma base redonda, como numa concessionária.</string>
     <string name="car_spin_help">Gira devagar na tela inicial enquanto você não toca nele. Se o carro for grande demais para a memória da tela, ele fica parado.</string>
     <string name="car_update">Atualizar · %1$s</string>
     <string name="car_update_notice">Há um modelo 3D novo do seu %1$s</string>

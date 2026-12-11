@@ -77,7 +77,7 @@ fun HomeCar(
         onClick = onClick,
         modifier = modifier,
         drawing = pkg?.let { p ->
-            { m -> CarTurntable(d.cars, p, d.prefs.carPaint, m, d.prefs.carAngle, { d.prefs.carAngle = it }, onReady, wheels, spin) }
+            { m -> CarTurntable(d.cars, p, d.prefs.carPaint, m, d.prefs.carAngle, { d.prefs.carAngle = it }, onReady, wheels, spin, d.prefs.carStage) }
         },
         hasFloor = pkg?.hasFloor == true,
     )

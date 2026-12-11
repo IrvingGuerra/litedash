@@ -146,7 +146,7 @@ internal fun coverBleed(src: Bitmap, side: BleedSide, width: Int, height: Int): 
     val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(out)
     val filled = cropped(src, w, h)
-        when (side) {
+    when (side) {
         BleedSide.BOTTOM -> {
             // La carátula tal cual (como en StradaOS): solo un velo abajo, donde va el texto.
             canvas.drawBitmap(filled, 0f, 0f, null)

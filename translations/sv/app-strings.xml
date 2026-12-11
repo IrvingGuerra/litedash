@@ -376,6 +376,8 @@
     <string name="brightness_permission">Behörighet saknas: tillåt \"Ändra systeminställningar\" för LiteDash.</string>
     <string name="car_home_help">Snurra bilen med fingret på startskärmen. Ett tryck visar den stor (eller dess däck, om du valde det i Däck).</string>
     <string name="car_spin">Snurra av sig själv</string>
+    <string name="car_stage">Utställningsplattform</string>
+    <string name="car_stage_help">Ställer bilen på en rund sockel, som hos en bilhandlare.</string>
     <string name="car_spin_help">Snurrar långsamt på startskärmen så länge du inte rör den. Om bilen är för stor för skärmens minne står den still.</string>
     <string name="car_update">Uppdatera · %1$s</string>
     <string name="car_update_notice">Det finns en ny 3D-modell av din %1$s</string>

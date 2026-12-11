@@ -382,6 +382,8 @@
     <string name="brightness_permission">Нет разрешения: разреши LiteDash «Изменение системных настроек».</string>
     <string name="car_home_help">На главном экране крути машину пальцем. Нажатие покажет её крупно (или её шины, если так выбрано в «Шинах»).</string>
     <string name="car_spin">Вращаться самому</string>
+    <string name="car_stage">Выставочный подиум</string>
+    <string name="car_stage_help">Ставит машину на круглую подставку, как в автосалоне.</string>
     <string name="car_spin_help">Медленно вращается на главном экране, пока ты её не трогаешь. Если машина слишком большая для памяти экрана, она стоит на месте.</string>
     <string name="car_update">Обновить · %1$s</string>
     <string name="car_update_notice">Есть новая 3D-модель: %1$s</string>

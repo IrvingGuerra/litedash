@@ -376,6 +376,8 @@
     <string name="brightness_permission">Manca un permesso: consenti \"Modifica impostazioni di sistema\" a LiteDash.</string>
     <string name="car_home_help">Nella Home, ruota l\'auto con il dito. Un tocco la mostra in grande (o le sue gomme, se l\'hai scelto in Gomme).</string>
     <string name="car_spin">Gira da solo</string>
+    <string name="car_stage">Pedana espositiva</string>
+    <string name="car_stage_help">Mette l\'auto su una base rotonda, come in concessionaria.</string>
     <string name="car_spin_help">Gira lentamente nella schermata iniziale finché non lo tocchi. Se l\'auto è troppo grande per la memoria dello schermo, resta ferma.</string>
     <string name="car_update">Aggiorna · %1$s</string>
     <string name="car_update_notice">C\'è un nuovo modello 3D della tua %1$s</string>

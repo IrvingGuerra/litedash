@@ -96,6 +96,7 @@ internal object PrefKeys {
     const val WHEEL_KEYS = "wheel_keys"
     const val CAR_ANGLE = "car_angle"
     const val CAR_SPIN = "car_spin"
+    const val CAR_STAGE = "car_stage"
     const val BRIGHTNESS_BY_SUN = "brightness_by_sun"
     const val DAY_BRIGHTNESS = "day_brightness"
     const val NIGHT_BRIGHTNESS = "night_brightness"
@@ -578,6 +579,7 @@ class Preferences(context: Context) {
 
     /** «Girar solo»: el auto del inicio da vueltas despacio mientras nadie lo toca (#54). */
     var carSpin by bool(PrefKeys.CAR_SPIN, false)
+    var carStage by bool(PrefKeys.CAR_STAGE, false)
 
     var welcomeSeen by bool(PrefKeys.WELCOME_SEEN, false)
 

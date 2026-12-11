@@ -382,6 +382,8 @@
     <string name="brightness_permission">Chybí oprávnění: povol LiteDash „Měnit nastavení systému“.</string>
     <string name="car_home_help">Na ploše auto otáčíš prstem. Klepnutím ho zobrazíš ve velkém (nebo jeho pneumatiky, pokud sis to vybral v Pneumatikách).</string>
     <string name="car_spin">Otáčet se samo</string>
+    <string name="car_stage">Výstavní plošina</string>
+    <string name="car_stage_help">Postaví auto na kulatý podstavec jako v autosalonu.</string>
     <string name="car_spin_help">Na domovské obrazovce se pomalu otáčí, dokud se ho nedotkneš. Pokud je auto pro paměť obrazovky moc velké, zůstane stát.</string>
     <string name="car_update">Aktualizovat · %1$s</string>
     <string name="car_update_notice">Je tu nový 3D model tvého %1$s</string>

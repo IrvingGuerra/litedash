@@ -108,7 +108,7 @@ internal fun CarSettings(d: Dependencies) {
         Box(Modifier.widthIn(max = most).fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO).align(Alignment.CenterHorizontally)) {
             if (pkg != null) {
                 // Arriba el auto; abajo queda lugar para su sombra y su reflejo en el piso.
-                CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it })
+                CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStage)
             } else {
                 CarDrawing(prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
             }
@@ -120,6 +120,7 @@ internal fun CarSettings(d: Dependencies) {
         CarColorPicker(prefs)
         if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
         if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
+        if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
         // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
         CarExtras.module?.Settings(pkg)
     }

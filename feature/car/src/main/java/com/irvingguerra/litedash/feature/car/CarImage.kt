@@ -21,9 +21,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
@@ -77,8 +79,12 @@ fun CarTurntable(
     onReady: (() -> Unit)? = null,
     wheels: (@Composable (spots: () -> WheelSpots) -> Unit)? = null,
     spin: Boolean = false,
+    stage: Boolean = false,
 ) {
     val frames = remember(p) { spinFrames(p) }
+    // La plataforma sale de dónde pisan las ruedas: si aún no están, se bajan (sin ellas, sin plataforma).
+    if (stage) LaunchedEffect(p.id) { repo.fetchWheels(p) }
+    val carStage = rememberCarStage(p.wheels.takeIf { stage })
     val n = frames.size
     val extra = rememberCarExtra(p)
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -137,7 +143,7 @@ fun CarTurntable(
         }
     }
     Box(modifier.onSizeChanged { size = it }.then(turn)) {
-        CarLayersImage(repo, p, frames[frame], paint, widthPx, Modifier, onReady, onShown = { shown = frames.indexOf(it) }, extra = extra)
+        CarLayersImage(repo, p, frames[frame], paint, widthPx, Modifier, onReady, onShown = { shown = frames.indexOf(it) }, extra = extra, stage = carStage)
         // Los datos van en medios pasos (00, m00, 01…): en calidad normal, un cuadro sí y uno no. El
         // cuadro se lee al acomodar (no al componer): al girar las pastillas solo se mueven.
         val w = p.wheels
@@ -200,6 +206,7 @@ private fun CarLayersImage(
     reflection: Boolean = true,
     onShown: ((String) -> Unit)? = null,
     extra: String = "",
+    stage: CarStage? = null,
 ) {
     var layers by remember(p.id) { mutableStateOf<CarLayers?>(null) }
     val shown by rememberUpdatedState(onShown)
@@ -222,25 +229,31 @@ private fun CarLayersImage(
         }
     }
     Canvas(modifier.fillMaxSize()) {
-        drawCarLayers(layers ?: return@Canvas, reflection)
+        drawCarLayers(layers ?: return@Canvas, reflection, stage)
     }
 }
 
 /** El auto con su sombra y (si [reflection]) su reflejo, centrado en el lienzo. */
-private fun DrawScope.drawCarLayers(c: CarLayers, reflection: Boolean = true) {
+private fun DrawScope.drawCarLayers(c: CarLayers, reflection: Boolean = true, stage: CarStage? = null) {
     val scale = minOf(size.width / c.car.width, size.height / c.car.height)
     val w = c.car.width * scale
     val h = c.car.height * scale
-    drawCarLayersAt(c, Rect(Offset((size.width - w) / 2, (size.height - h) / 2), Size(w, h)), reflection)
+    drawCarLayersAt(c, Rect(Offset((size.width - w) / 2, (size.height - h) / 2), Size(w, h)), reflection, stage)
 }
 
 /** Las capas con el auto en [car]: la sombra y el reflejo se salen de esa caja. */
-private fun DrawScope.drawCarLayersAt(c: CarLayers, car: Rect, reflection: Boolean) {
-    c.floorBox(car)?.let { box ->
-        c.shadow?.let { drawLayer(it, box) }
-        if (reflection) c.reflection?.let { drawLayer(it, box) }
+private fun DrawScope.drawCarLayersAt(c: CarLayers, car: Rect, reflection: Boolean, stage: CarStage? = null) {
+    // La plataforma va hasta abajo: la sombra, el reflejo y lo de abajo quedan sobre ella.
+    stage?.run { draw(car) }
+    // Lo que cae al piso (sombra, reflejo y lo de abajo): sobre la plataforma se queda en su disco.
+    val floor = {
+        c.floorBox(car)?.let { box ->
+            c.shadow?.let { drawLayer(it, box) }
+            if (reflection) c.reflection?.let { drawLayer(it, box) }
+        }
+        c.under?.let { u -> c.underBox?.let { drawLayer(u, it.inCar(car)) } }
     }
-    c.under?.let { u -> c.underBox?.let { drawLayer(u, it.inCar(car)) } }
+    if (stage == null) floor() else clipPath(Path().apply { addOval(stage.top(car)) }) { floor() }
     drawLayer(c.car, car)
 }
 

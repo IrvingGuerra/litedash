@@ -29,6 +29,19 @@ class CarWheels private constructor(val frames: Int, private val aspect: Float, 
         )
     }
 
+    /**
+     * La elipse del piso por donde pasan las ruedas en la vuelta: centro y semiejes (x, y, rx, ry) en fracción del
+     * cuadro. Es donde va la plataforma ([CarStage]).
+     */
+    val ground: FloatArray by lazy {
+        var x0 = 1f; var x1 = 0f; var y0 = 1f; var y1 = 0f
+        for (d in data) for (i in 0 until frames) {
+            val x = d[i * 3]; val y = d[i * 3 + 1]
+            x0 = minOf(x0, x); x1 = maxOf(x1, x); y0 = minOf(y0, y); y1 = maxOf(y1, y)
+        }
+        floatArrayOf((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2)
+    }
+
     companion object {
         /** El orden de [WheelSpots]: delantera izquierda, delantera derecha, trasera izquierda, trasera derecha. */
         private val KEYS = listOf("fl", "fr", "rl", "rr")

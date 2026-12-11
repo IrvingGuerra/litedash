@@ -379,6 +379,8 @@
     <string name="brightness_permission">Lipsește permisiunea: permite „Modificarea setărilor sistemului” pentru LiteDash.</string>
     <string name="car_home_help">Pe ecranul principal, rotește mașina cu degetul. O atingere o arată mare (sau anvelopele, dacă ai ales asta la Anvelope).</string>
     <string name="car_spin">Se rotește singură</string>
+    <string name="car_stage">Platformă de expunere</string>
+    <string name="car_stage_help">Așază mașina pe o bază rotundă, ca la o reprezentanță auto.</string>
     <string name="car_spin_help">Se rotește încet pe ecranul de pornire cât timp nu o atingi. Dacă mașina e prea mare pentru memoria ecranului, rămâne nemișcată.</string>
     <string name="car_update">Actualizează · %1$s</string>
     <string name="car_update_notice">Există un model 3D nou pentru %1$s</string>

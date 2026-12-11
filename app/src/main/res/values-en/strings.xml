@@ -383,6 +383,8 @@
     <string name="brightness_permission">Permission missing: allow “Modify system settings” for LiteDash.</string>
     <string name="car_home_help">On the home screen, spin the car with your finger. A tap shows it big (or its tires, if you chose that in Tires).</string>
     <string name="car_spin">Spin on its own</string>
+    <string name="car_stage">Display platform</string>
+    <string name="car_stage_help">Puts the car on a round base, like at a dealership.</string>
     <string name="car_spin_help">Slowly turns on the home screen while you\'re not touching it. If the car is too big for the screen\'s memory, it stays still.</string>
     <string name="car_update">Update · %1$s</string>
     <string name="car_update_notice">There\'s a new 3D model of your %1$s</string>

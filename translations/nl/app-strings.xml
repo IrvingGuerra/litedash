@@ -376,6 +376,8 @@
     <string name="brightness_permission">Toestemming ontbreekt: sta \"Systeeminstellingen wijzigen\" toe voor LiteDash.</string>
     <string name="car_home_help">Draai de auto op het startscherm met je vinger. Eén tik toont hem groot (of zijn banden, als je dat in Banden koos).</string>
     <string name="car_spin">Vanzelf draaien</string>
+    <string name="car_stage">Presentatieplateau</string>
+    <string name="car_stage_help">Zet de auto op een rond plateau, zoals bij een dealer.</string>
     <string name="car_spin_help">Draait langzaam op het startscherm zolang je hem niet aanraakt. Is de auto te groot voor het geheugen van het scherm, dan blijft hij stilstaan.</string>
     <string name="car_update">Bijwerken · %1$s</string>
     <string name="car_update_notice">Er is een nieuw 3D-model van je %1$s</string>

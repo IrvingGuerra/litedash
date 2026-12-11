@@ -376,6 +376,8 @@
     <string name="brightness_permission">Berechtigung fehlt: erlaube LiteDash \"Systemeinstellungen ändern\".</string>
     <string name="car_home_help">Dreh das Auto auf dem Startbildschirm mit dem Finger. Ein Tipp zeigt es groß (oder seine Reifen, wenn du das unter Reifen gewählt hast).</string>
     <string name="car_spin">Von selbst drehen</string>
+    <string name="car_stage">Ausstellungsplattform</string>
+    <string name="car_stage_help">Stellt das Auto auf einen runden Sockel wie im Autohaus.</string>
     <string name="car_spin_help">Dreht sich langsam auf dem Startbildschirm, solange du es nicht berührst. Ist das Auto zu groß für den Speicher des Bildschirms, bleibt es stehen.</string>
     <string name="car_update">Aktualisieren · %1$s</string>
     <string name="car_update_notice">Es gibt ein neues 3D-Modell deines %1$s</string>

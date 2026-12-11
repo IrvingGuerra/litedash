@@ -370,6 +370,8 @@
     <string name="brightness_permission">ขาดสิทธิ์: อนุญาต \"แก้ไขการตั้งค่าระบบ\" ให้ LiteDash</string>
     <string name="car_home_help">บนหน้าหลัก ใช้นิ้วหมุนรถได้ แตะครั้งเดียวจะแสดงรถขนาดใหญ่ (หรือยาง ถ้าเลือกไว้ใน ยาง)</string>
     <string name="car_spin">หมุนเอง</string>
+    <string name="car_stage">แท่นจัดแสดง</string>
+    <string name="car_stage_help">วางรถบนแท่นทรงกลม เหมือนในโชว์รูมรถยนต์</string>
     <string name="car_spin_help">หมุนช้า ๆ บนหน้าหลักขณะที่คุณไม่ได้แตะ ถ้ารถใหญ่เกินไปสำหรับหน่วยความจำของหน้าจอ รถจะอยู่นิ่ง</string>
     <string name="car_update">อัปเดต · %1$s</string>
     <string name="car_update_notice">มีโมเดล 3D ใหม่ของ %1$s ของคุณ</string>

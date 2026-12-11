@@ -390,6 +390,8 @@
     <string name="brightness_permission">Falta el permiso: activa «Modificar ajustes del sistema» para LiteDash.</string>
     <string name="car_home_help">En el inicio gira el auto con el dedo. Un toque lo muestra en grande (o sus llantas, si así lo elegiste en Llantas).</string>
     <string name="car_spin">Girar solo</string>
+    <string name="car_stage">Plataforma de exhibición</string>
+    <string name="car_stage_help">Pone el auto sobre una base redonda, como en una agencia.</string>
     <string name="car_spin_help">Da vueltas despacio en el inicio mientras no lo tocas. Si el auto es muy grande para la memoria de la pantalla, se queda quieto.</string>
     <string name="car_update">Actualizar · %1$s</string>
     <string name="car_update_notice">Hay un modelo 3D nuevo de tu %1$s</string>

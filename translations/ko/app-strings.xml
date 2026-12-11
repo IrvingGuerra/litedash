@@ -373,6 +373,8 @@
     <string name="brightness_permission">권한 없음: LiteDash에 \"시스템 설정 수정\"을 허용하세요.</string>
     <string name="car_home_help">홈 화면에서 손가락으로 차를 돌려 보세요. 탭하면 크게 보여요(타이어에서 선택했다면 타이어를 보여 줘요).</string>
     <string name="car_spin">자동으로 회전</string>
+    <string name="car_stage">전시대</string>
+    <string name="car_stage_help">대리점 전시장처럼 차를 둥근 받침대 위에 올립니다.</string>
     <string name="car_spin_help">만지지 않는 동안 홈 화면에서 천천히 돌아갑니다. 차가 화면 메모리에 비해 너무 크면 움직이지 않습니다.</string>
     <string name="car_update">업데이트 · %1$s</string>
     <string name="car_update_notice">%1$s의 새 3D 모델이 있어요</string>

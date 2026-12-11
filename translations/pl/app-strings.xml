@@ -382,6 +382,8 @@
     <string name="brightness_permission">Brak uprawnienia: zezwól LiteDash na „Modyfikowanie ustawień systemu”.</string>
     <string name="car_home_help">Na ekranie głównym obracaj auto palcem. Dotknięcie pokazuje je w dużym rozmiarze (lub jego opony, jeśli tak ustawiono w Oponach).</string>
     <string name="car_spin">Obracaj się samo</string>
+    <string name="car_stage">Podest wystawowy</string>
+    <string name="car_stage_help">Stawia auto na okrągłej podstawie, jak w salonie samochodowym.</string>
     <string name="car_spin_help">Powoli obraca się na ekranie głównym, dopóki go nie dotykasz. Jeśli auto jest za duże dla pamięci ekranu, stoi w miejscu.</string>
     <string name="car_update">Aktualizuj · %1$s</string>
     <string name="car_update_notice">Jest nowy model 3D: %1$s</string>

@@ -376,6 +376,8 @@
     <string name="brightness_permission">Λείπει άδεια: επιτρέψτε την «Τροποποίηση ρυθμίσεων συστήματος» για το LiteDash.</string>
     <string name="car_home_help">Στην αρχική, περιστρέψτε το αυτοκίνητο με το δάχτυλο. Ένα πάτημα το δείχνει μεγάλο (ή τα ελαστικά του, αν το επιλέξατε στα Ελαστικά).</string>
     <string name="car_spin">Περιστροφή μόνο του</string>
+    <string name="car_stage">Πλατφόρμα έκθεσης</string>
+    <string name="car_stage_help">Τοποθετεί το αυτοκίνητο σε στρογγυλή βάση, όπως σε αντιπροσωπεία.</string>
     <string name="car_spin_help">Γυρίζει αργά στην αρχική οθόνη όσο δεν το αγγίζετε. Αν το αυτοκίνητο είναι πολύ μεγάλο για τη μνήμη της οθόνης, μένει ακίνητο.</string>
     <string name="car_update">Ενημέρωση · %1$s</string>
     <string name="car_update_notice">Υπάρχει νέο μοντέλο 3D για το %1$s σας</string>

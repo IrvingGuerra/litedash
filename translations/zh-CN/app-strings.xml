@@ -373,6 +373,8 @@
     <string name="brightness_permission">缺少权限：请允许 LiteDash“修改系统设置”。</string>
     <string name="car_home_help">在主屏幕上用手指旋转车辆。点一下放大显示（如果在“轮胎”中选择了，则显示轮胎）。</string>
     <string name="car_spin">自动旋转</string>
+    <string name="car_stage">展示台</string>
+    <string name="car_stage_help">把车辆放在圆形展台上，就像在汽车经销店里一样。</string>
     <string name="car_spin_help">不触碰时，会在主屏幕上缓慢旋转。如果车辆对屏幕内存来说太大，就会保持静止。</string>
     <string name="car_update">更新 · %1$s</string>
     <string name="car_update_notice">你的 %1$s 有新的 3D 模型</string>
