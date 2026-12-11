@@ -79,12 +79,13 @@ fun CarTurntable(
     onReady: (() -> Unit)? = null,
     wheels: (@Composable (spots: () -> WheelSpots) -> Unit)? = null,
     spin: Boolean = false,
-    stage: Boolean = false,
+    /** La plataforma de exhibición; null = sin ella. */
+    stage: StageLook? = null,
 ) {
     val frames = remember(p) { spinFrames(p) }
     // La plataforma sale de dónde pisan las ruedas: si aún no están, se bajan (sin ellas, sin plataforma).
-    if (stage) LaunchedEffect(p.id) { repo.fetchWheels(p) }
-    val carStage = rememberCarStage(p.wheels.takeIf { stage })
+    if (stage != null) LaunchedEffect(p.id) { repo.fetchWheels(p) }
+    val carStage = rememberCarStage(p.wheels.takeIf { stage != null }, stage ?: StageLook())
     val n = frames.size
     val extra = rememberCarExtra(p)
     var size by remember { mutableStateOf(IntSize.Zero) }

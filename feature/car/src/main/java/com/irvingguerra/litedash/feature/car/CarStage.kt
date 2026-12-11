@@ -25,7 +25,10 @@ class CarStage(
     private val side: Color,
     private val sideLight: Color,
     private val rim: Color,
-    private val glow: Color,
+    /** La luz de la orilla; null = sin luz. */
+    private val glow: Color?,
+    /** Grosor del canto en fracción del semieje vertical. */
+    private val thickness: Float,
 ) {
     /** La cara de arriba del disco con el auto en [car]: a la altura de donde pisan las ruedas. */
     fun top(car: Rect): Rect {
@@ -42,17 +45,17 @@ class CarStage(
         val rx = top.width / 2
         val cx = top.center.x
         val cy = top.center.y
-        val t = top.height / 2 * THICKNESS
+        val t = top.height / 2 * thickness
         // Las líneas (luz y filo) van con el tamaño del disco, no con su grosor.
         val line = top.height / 2 * LINE
         val bottom = top.translate(0f, t)
         // La luz de abajo, de ancha y tenue a delgada: solo asoma por delante (el disco tapa la de atrás).
-        for ((width, alpha) in GLOW) drawOval(glow.copy(alpha = alpha), bottom.topLeft, bottom.size, style = Stroke(line * width))
+        if (glow != null) for ((width, alpha) in GLOW) drawOval(glow.copy(alpha = alpha), bottom.topLeft, bottom.size, style = Stroke(line * width))
         // El canto como un cilindro: más claro al frente, oscuro hacia los lados.
         val wall = Brush.horizontalGradient(listOf(side, sideLight, side), cx - rx, cx + rx)
         drawRect(wall, Offset(cx - rx, cy), Size(rx * 2, t))
         drawOval(wall, bottom.topLeft, bottom.size)
-        drawOval(glow, bottom.topLeft, bottom.size, style = Stroke(line * 0.15f))
+        if (glow != null) drawOval(glow, bottom.topLeft, bottom.size, style = Stroke(line * 0.15f))
         drawOval(Brush.radialGradient(listOf(topCenter, topEdge), top.center, rx), top.topLeft, top.size)
         // Un filo claro en la orilla de arriba, como el canto pulido de las de agencia.
         drawOval(rim, top.topLeft, top.size, style = Stroke(line * 0.12f))
@@ -62,9 +65,6 @@ class CarStage(
         /** Cuánto más grande que el círculo de las ruedas (el auto sale de él con la defensa). */
         const val REACH = 1.55f
 
-        /** Grosor del canto en fracción del semieje vertical. */
-        const val THICKNESS = 0.1f
-
         /** Medida de las líneas (luz y filo) en fracción del semieje vertical. */
         const val LINE = 0.16f
 
@@ -73,16 +73,49 @@ class CarStage(
     }
 }
 
-/** La plataforma con los colores del tema (oscura o clara) y la luz del color de la interfaz; null sin [wheels]. */
+/** El color de la base: el del tema (grafito en oscuro, blanca en claro) o uno fijo. */
+enum class StageColor(val stored: String) {
+    THEME("theme"), GRAPHITE("graphite"), SILVER("silver"), WHITE("white"), BLACK("black");
+
+    companion object {
+        /** Sin elegir (o algo desconocido), la del tema. */
+        fun fromStored(value: String?) = entries.firstOrNull { it.stored == value } ?: THEME
+    }
+}
+
+/** Qué tan gruesa es la base: fina (lo de fábrica), media o gruesa. */
+enum class StageThickness(val stored: String, val value: Float) {
+    THIN("thin", 0.1f), MEDIUM("medium", 0.22f), THICK("thick", 0.4f);
+
+    companion object {
+        fun fromStored(value: String?) = entries.firstOrNull { it.stored == value } ?: THIN
+    }
+}
+
+/** Cómo se ve la plataforma: color, grosor y la luz de la orilla ([glow] null = del color de la interfaz). */
+@Immutable
+data class StageLook(
+    val color: StageColor = StageColor.THEME,
+    val thickness: StageThickness = StageThickness.THIN,
+    val glowOn: Boolean = true,
+    val glow: Color? = null,
+)
+
+/** La plataforma como se eligió en [look], con la luz del color de la interfaz si no hay otro; null sin [wheels]. */
 @Composable
-fun rememberCarStage(wheels: CarWheels?): CarStage? {
+fun rememberCarStage(wheels: CarWheels?, look: StageLook): CarStage? {
     val c = LocalColors.current
-    return remember(wheels, c.dark, c.accent) {
+    return remember(wheels, look, c.dark, c.accent) {
         wheels?.ground?.let { g ->
-            if (c.dark) {
-                CarStage(g, Color(0xFF2C3038), Color(0xFF16181D), Color(0xFF0B0C0F), Color(0xFF2A2E35), Color.White.copy(alpha = 0.16f), c.accent)
-            } else {
-                CarStage(g, Color(0xFFF4F5F7), Color(0xFFD6D9DE), Color(0xFF9CA1A9), Color(0xFFC9CDD3), Color.White.copy(alpha = 0.7f), c.accent)
+            val glow = if (look.glowOn) look.glow ?: c.accent else null
+            val color = if (look.color == StageColor.THEME) (if (c.dark) StageColor.GRAPHITE else StageColor.WHITE) else look.color
+            val t = look.thickness.value
+            when (color) {
+                StageColor.WHITE -> CarStage(g, Color(0xFFF4F5F7), Color(0xFFD6D9DE), Color(0xFF9CA1A9), Color(0xFFC9CDD3), Color.White.copy(alpha = 0.7f), glow, t)
+                StageColor.SILVER -> CarStage(g, Color(0xFFD3D7DC), Color(0xFF8F959D), Color(0xFF4E535A), Color(0xFFA9AEB6), Color.White.copy(alpha = 0.55f), glow, t)
+                // Negra con brillo: el centro más claro hace de reflejo y el filo se nota más.
+                StageColor.BLACK -> CarStage(g, Color(0xFF2A2C31), Color(0xFF050506), Color(0xFF000000), Color(0xFF26282D), Color.White.copy(alpha = 0.32f), glow, t)
+                else -> CarStage(g, Color(0xFF2C3038), Color(0xFF16181D), Color(0xFF0B0C0F), Color(0xFF2A2E35), Color.White.copy(alpha = 0.16f), glow, t)
             }
         }
     }

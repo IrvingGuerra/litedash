@@ -384,6 +384,16 @@
     <string name="car_spin">Вращаться самому</string>
     <string name="car_stage">Выставочный подиум</string>
     <string name="car_stage_help">Ставит машину на круглую подставку, как в автосалоне.</string>
+    <string name="car_stage_color">Цвет подставки</string>
+    <string name="car_stage_theme">Как в теме</string>
+    <string name="car_stage_graphite">Графитовая</string>
+    <string name="car_stage_silver">Серебристая</string>
+    <string name="car_stage_white">Белая</string>
+    <string name="car_stage_black">Чёрная глянцевая</string>
+    <string name="car_stage_thickness">Толщина подставки</string>
+    <string name="car_stage_glow">Подсветка края</string>
+    <string name="car_stage_glow_off">Без подсветки</string>
+    <string name="car_stage_glow_on">С подсветкой</string>
     <string name="car_spin_help">Медленно вращается на главном экране, пока ты её не трогаешь. Если машина слишком большая для памяти экрана, она стоит на месте.</string>
     <string name="car_update">Обновить · %1$s</string>
     <string name="car_update_notice">Есть новая 3D-модель: %1$s</string>

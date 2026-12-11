@@ -1,5 +1,8 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.car.StageThickness
+import com.irvingguerra.litedash.feature.car.StageLook
+import com.irvingguerra.litedash.feature.car.StageColor
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -97,6 +100,10 @@ internal object PrefKeys {
     const val CAR_ANGLE = "car_angle"
     const val CAR_SPIN = "car_spin"
     const val CAR_STAGE = "car_stage"
+    const val CAR_STAGE_COLOR = "car_stage_color"
+    const val CAR_STAGE_THICKNESS = "car_stage_thickness"
+    const val CAR_STAGE_GLOW = "car_stage_glow"
+    const val CAR_STAGE_GLOW_COLOR = "car_stage_glow_color"
     const val BRIGHTNESS_BY_SUN = "brightness_by_sun"
     const val DAY_BRIGHTNESS = "day_brightness"
     const val NIGHT_BRIGHTNESS = "night_brightness"
@@ -580,6 +587,27 @@ class Preferences(context: Context) {
     /** «Girar solo»: el auto del inicio da vueltas despacio mientras nadie lo toca (#54). */
     var carSpin by bool(PrefKeys.CAR_SPIN, false)
     var carStage by bool(PrefKeys.CAR_STAGE, false)
+    var carStageColor by mapped(PrefKeys.CAR_STAGE_COLOR, StageColor::fromStored) { it.stored }
+    var carStageThickness by mapped(PrefKeys.CAR_STAGE_THICKNESS, StageThickness::fromStored) { it.stored }
+    var carStageGlow by bool(PrefKeys.CAR_STAGE_GLOW, true)
+
+    // El color de la luz de la orilla; null = el de la interfaz.
+    private var _stageGlow by mutableStateOf(if (p.contains(PrefKeys.CAR_STAGE_GLOW_COLOR)) p.getInt(PrefKeys.CAR_STAGE_GLOW_COLOR, 0) else null)
+    var carStageGlowColor: Color?
+        get() = _stageGlow?.let { Color(it) }
+        set(v) {
+            _stageGlow = v?.toArgb()
+            p.edit { if (v == null) remove(PrefKeys.CAR_STAGE_GLOW_COLOR) else putInt(PrefKeys.CAR_STAGE_GLOW_COLOR, v.toArgb()) }
+        }
+
+    /** Mientras se arrastra el selector: la luz cambia en vivo y se guarda al soltar ([carStageGlowColor]). */
+    fun previewCarStageGlowColor(v: Color) {
+        _stageGlow = v.toArgb()
+    }
+
+    /** La plataforma del auto como se eligió; null si está apagada. */
+    val carStageLook: StageLook?
+        get() = if (carStage) StageLook(carStageColor, carStageThickness, carStageGlow, carStageGlowColor) else null
 
     var welcomeSeen by bool(PrefKeys.WELCOME_SEEN, false)
 

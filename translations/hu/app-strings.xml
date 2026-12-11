@@ -378,6 +378,16 @@
     <string name="car_spin">Magától forog</string>
     <string name="car_stage">Kiállítási emelvény</string>
     <string name="car_stage_help">Kerek talapzatra állítja az autót, mint egy autószalonban.</string>
+    <string name="car_stage_color">Talapzat színe</string>
+    <string name="car_stage_theme">A témához</string>
+    <string name="car_stage_graphite">Grafit</string>
+    <string name="car_stage_silver">Ezüst</string>
+    <string name="car_stage_white">Fehér</string>
+    <string name="car_stage_black">Fényes fekete</string>
+    <string name="car_stage_thickness">Talapzat vastagsága</string>
+    <string name="car_stage_glow">Peremfény</string>
+    <string name="car_stage_glow_off">Fény nélkül</string>
+    <string name="car_stage_glow_on">Fénnyel</string>
     <string name="car_spin_help">A kezdőképernyőn lassan forog, amíg nem érsz hozzá. Ha az autó túl nagy a kijelző memóriájához, nem mozdul.</string>
     <string name="car_update">Frissítés · %1$s</string>
     <string name="car_update_notice">Új 3D modell érhető el: %1$s</string>

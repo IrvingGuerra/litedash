@@ -378,6 +378,16 @@
     <string name="car_spin">Περιστροφή μόνο του</string>
     <string name="car_stage">Πλατφόρμα έκθεσης</string>
     <string name="car_stage_help">Τοποθετεί το αυτοκίνητο σε στρογγυλή βάση, όπως σε αντιπροσωπεία.</string>
+    <string name="car_stage_color">Χρώμα βάσης</string>
+    <string name="car_stage_theme">Όπως το θέμα</string>
+    <string name="car_stage_graphite">Γραφίτης</string>
+    <string name="car_stage_silver">Ασημί</string>
+    <string name="car_stage_white">Λευκή</string>
+    <string name="car_stage_black">Γυαλιστερή μαύρη</string>
+    <string name="car_stage_thickness">Πάχος βάσης</string>
+    <string name="car_stage_glow">Φως στην άκρη</string>
+    <string name="car_stage_glow_off">Χωρίς φως</string>
+    <string name="car_stage_glow_on">Με φως</string>
     <string name="car_spin_help">Γυρίζει αργά στην αρχική οθόνη όσο δεν το αγγίζετε. Αν το αυτοκίνητο είναι πολύ μεγάλο για τη μνήμη της οθόνης, μένει ακίνητο.</string>
     <string name="car_update">Ενημέρωση · %1$s</string>
     <string name="car_update_notice">Υπάρχει νέο μοντέλο 3D για το %1$s σας</string>

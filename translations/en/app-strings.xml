@@ -386,6 +386,16 @@
     <string name="car_spin">Spin on its own</string>
     <string name="car_stage">Display platform</string>
     <string name="car_stage_help">Puts the car on a round base, like at a dealership.</string>
+    <string name="car_stage_color">Base color</string>
+    <string name="car_stage_theme">Match theme</string>
+    <string name="car_stage_graphite">Graphite</string>
+    <string name="car_stage_silver">Silver</string>
+    <string name="car_stage_white">White</string>
+    <string name="car_stage_black">Gloss black</string>
+    <string name="car_stage_thickness">Base thickness</string>
+    <string name="car_stage_glow">Edge light</string>
+    <string name="car_stage_glow_off">No light</string>
+    <string name="car_stage_glow_on">Light</string>
     <string name="car_spin_help">Slowly turns on the home screen while you\'re not touching it. If the car is too big for the screen\'s memory, it stays still.</string>
     <string name="car_update">Update · %1$s</string>
     <string name="car_update_notice">There\'s a new 3D model of your %1$s</string>

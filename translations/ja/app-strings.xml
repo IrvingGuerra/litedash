@@ -375,6 +375,16 @@
     <string name="car_spin">自動で回転</string>
     <string name="car_stage">展示台</string>
     <string name="car_stage_help">販売店のショールームのように、車を丸い台に載せます。</string>
+    <string name="car_stage_color">台の色</string>
+    <string name="car_stage_theme">テーマに合わせる</string>
+    <string name="car_stage_graphite">グラファイト</string>
+    <string name="car_stage_silver">シルバー</string>
+    <string name="car_stage_white">ホワイト</string>
+    <string name="car_stage_black">グロスブラック</string>
+    <string name="car_stage_thickness">台の厚さ</string>
+    <string name="car_stage_glow">縁のライト</string>
+    <string name="car_stage_glow_off">ライトなし</string>
+    <string name="car_stage_glow_on">ライトあり</string>
     <string name="car_spin_help">触れていない間、ホーム画面でゆっくり回ります。車が画面のメモリに対して大きすぎる場合は、止まったままになります。</string>
     <string name="car_update">アップデート · %1$s</string>
     <string name="car_update_notice">%1$s の新しい 3D モデルがあります</string>

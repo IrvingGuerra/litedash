@@ -375,6 +375,16 @@
     <string name="car_spin">자동으로 회전</string>
     <string name="car_stage">전시대</string>
     <string name="car_stage_help">대리점 전시장처럼 차를 둥근 받침대 위에 올립니다.</string>
+    <string name="car_stage_color">받침대 색상</string>
+    <string name="car_stage_theme">테마에 맞춤</string>
+    <string name="car_stage_graphite">그래파이트</string>
+    <string name="car_stage_silver">실버</string>
+    <string name="car_stage_white">화이트</string>
+    <string name="car_stage_black">유광 블랙</string>
+    <string name="car_stage_thickness">받침대 두께</string>
+    <string name="car_stage_glow">가장자리 조명</string>
+    <string name="car_stage_glow_off">조명 없음</string>
+    <string name="car_stage_glow_on">조명 있음</string>
     <string name="car_spin_help">만지지 않는 동안 홈 화면에서 천천히 돌아갑니다. 차가 화면 메모리에 비해 너무 크면 움직이지 않습니다.</string>
     <string name="car_update">업데이트 · %1$s</string>
     <string name="car_update_notice">%1$s의 새 3D 모델이 있어요</string>

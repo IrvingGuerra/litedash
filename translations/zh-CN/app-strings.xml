@@ -375,6 +375,16 @@
     <string name="car_spin">自动旋转</string>
     <string name="car_stage">展示台</string>
     <string name="car_stage_help">把车辆放在圆形展台上，就像在汽车经销店里一样。</string>
+    <string name="car_stage_color">展台颜色</string>
+    <string name="car_stage_theme">跟随主题</string>
+    <string name="car_stage_graphite">石墨灰</string>
+    <string name="car_stage_silver">银色</string>
+    <string name="car_stage_white">白色</string>
+    <string name="car_stage_black">亮黑色</string>
+    <string name="car_stage_thickness">展台厚度</string>
+    <string name="car_stage_glow">边缘灯光</string>
+    <string name="car_stage_glow_off">无灯光</string>
+    <string name="car_stage_glow_on">有灯光</string>
     <string name="car_spin_help">不触碰时，会在主屏幕上缓慢旋转。如果车辆对屏幕内存来说太大，就会保持静止。</string>
     <string name="car_update">更新 · %1$s</string>
     <string name="car_update_notice">你的 %1$s 有新的 3D 模型</string>

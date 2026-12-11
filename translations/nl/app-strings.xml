@@ -378,6 +378,16 @@
     <string name="car_spin">Vanzelf draaien</string>
     <string name="car_stage">Presentatieplateau</string>
     <string name="car_stage_help">Zet de auto op een rond plateau, zoals bij een dealer.</string>
+    <string name="car_stage_color">Kleur van plateau</string>
+    <string name="car_stage_theme">Volgens thema</string>
+    <string name="car_stage_graphite">Grafiet</string>
+    <string name="car_stage_silver">Zilver</string>
+    <string name="car_stage_white">Wit</string>
+    <string name="car_stage_black">Glanzend zwart</string>
+    <string name="car_stage_thickness">Dikte van plateau</string>
+    <string name="car_stage_glow">Randlicht</string>
+    <string name="car_stage_glow_off">Zonder licht</string>
+    <string name="car_stage_glow_on">Met licht</string>
     <string name="car_spin_help">Draait langzaam op het startscherm zolang je hem niet aanraakt. Is de auto te groot voor het geheugen van het scherm, dan blijft hij stilstaan.</string>
     <string name="car_update">Bijwerken · %1$s</string>
     <string name="car_update_notice">Er is een nieuw 3D-model van je %1$s</string>

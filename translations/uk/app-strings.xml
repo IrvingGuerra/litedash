@@ -384,6 +384,16 @@
     <string name="car_spin">Обертати автоматично</string>
     <string name="car_stage">Виставковий подіум</string>
     <string name="car_stage_help">Ставить авто на круглу підставку, як в автосалоні.</string>
+    <string name="car_stage_color">Колір підставки</string>
+    <string name="car_stage_theme">Як у темі</string>
+    <string name="car_stage_graphite">Графітова</string>
+    <string name="car_stage_silver">Срібляста</string>
+    <string name="car_stage_white">Біла</string>
+    <string name="car_stage_black">Чорна глянцева</string>
+    <string name="car_stage_thickness">Товщина підставки</string>
+    <string name="car_stage_glow">Підсвітка краю</string>
+    <string name="car_stage_glow_off">Без підсвітки</string>
+    <string name="car_stage_glow_on">З підсвіткою</string>
     <string name="car_spin_help">Повільно обертається на головному екрані, поки ви не торкаєтеся його. Якщо модель завелика для пам’яті екрана, вона залишається нерухомою.</string>
     <string name="car_update">Оновити · %1$s</string>
     <string name="car_update_notice">Доступна нова 3D-модель: %1$s</string>

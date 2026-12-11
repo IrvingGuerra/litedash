@@ -378,6 +378,16 @@
     <string name="car_spin">Gira da solo</string>
     <string name="car_stage">Pedana espositiva</string>
     <string name="car_stage_help">Mette l\'auto su una base rotonda, come in concessionaria.</string>
+    <string name="car_stage_color">Colore della base</string>
+    <string name="car_stage_theme">Come il tema</string>
+    <string name="car_stage_graphite">Grafite</string>
+    <string name="car_stage_silver">Argento</string>
+    <string name="car_stage_white">Bianca</string>
+    <string name="car_stage_black">Nera lucida</string>
+    <string name="car_stage_thickness">Spessore della base</string>
+    <string name="car_stage_glow">Luce sul bordo</string>
+    <string name="car_stage_glow_off">Senza luce</string>
+    <string name="car_stage_glow_on">Con luce</string>
     <string name="car_spin_help">Gira lentamente nella schermata iniziale finché non lo tocchi. Se l\'auto è troppo grande per la memoria dello schermo, resta ferma.</string>
     <string name="car_update">Aggiorna · %1$s</string>
     <string name="car_update_notice">C\'è un nuovo modello 3D della tua %1$s</string>

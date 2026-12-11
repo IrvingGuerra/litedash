@@ -372,6 +372,16 @@
     <string name="car_spin">หมุนเอง</string>
     <string name="car_stage">แท่นจัดแสดง</string>
     <string name="car_stage_help">วางรถบนแท่นทรงกลม เหมือนในโชว์รูมรถยนต์</string>
+    <string name="car_stage_color">สีของแท่น</string>
+    <string name="car_stage_theme">ตามธีม</string>
+    <string name="car_stage_graphite">กราไฟต์</string>
+    <string name="car_stage_silver">สีเงิน</string>
+    <string name="car_stage_white">สีขาว</string>
+    <string name="car_stage_black">สีดำเงา</string>
+    <string name="car_stage_thickness">ความหนาของแท่น</string>
+    <string name="car_stage_glow">ไฟขอบ</string>
+    <string name="car_stage_glow_off">ไม่มีไฟ</string>
+    <string name="car_stage_glow_on">มีไฟ</string>
     <string name="car_spin_help">หมุนช้า ๆ บนหน้าหลักขณะที่คุณไม่ได้แตะ ถ้ารถใหญ่เกินไปสำหรับหน่วยความจำของหน้าจอ รถจะอยู่นิ่ง</string>
     <string name="car_update">อัปเดต · %1$s</string>
     <string name="car_update_notice">มีโมเดล 3D ใหม่ของ %1$s ของคุณ</string>

@@ -375,6 +375,16 @@
     <string name="car_spin">Tự xoay</string>
     <string name="car_stage">Bục trưng bày</string>
     <string name="car_stage_help">Đặt xe lên một bệ tròn, như ở đại lý xe.</string>
+    <string name="car_stage_color">Màu bệ</string>
+    <string name="car_stage_theme">Theo giao diện</string>
+    <string name="car_stage_graphite">Xám than chì</string>
+    <string name="car_stage_silver">Bạc</string>
+    <string name="car_stage_white">Trắng</string>
+    <string name="car_stage_black">Đen bóng</string>
+    <string name="car_stage_thickness">Độ dày bệ</string>
+    <string name="car_stage_glow">Đèn viền</string>
+    <string name="car_stage_glow_off">Không đèn</string>
+    <string name="car_stage_glow_on">Có đèn</string>
     <string name="car_spin_help">Xoay chậm trên màn hình chính khi bạn không chạm vào. Nếu xe quá lớn so với bộ nhớ của màn hình, xe sẽ đứng yên.</string>
     <string name="car_update">Cập nhật · %1$s</string>
     <string name="car_update_notice">Có mô hình 3D mới cho %1$s của bạn</string>

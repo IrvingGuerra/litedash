@@ -384,6 +384,16 @@
     <string name="car_spin">Obracaj się samo</string>
     <string name="car_stage">Podest wystawowy</string>
     <string name="car_stage_help">Stawia auto na okrągłej podstawie, jak w salonie samochodowym.</string>
+    <string name="car_stage_color">Kolor podstawy</string>
+    <string name="car_stage_theme">Jak motyw</string>
+    <string name="car_stage_graphite">Grafitowa</string>
+    <string name="car_stage_silver">Srebrna</string>
+    <string name="car_stage_white">Biała</string>
+    <string name="car_stage_black">Czarna z połyskiem</string>
+    <string name="car_stage_thickness">Grubość podstawy</string>
+    <string name="car_stage_glow">Światło krawędzi</string>
+    <string name="car_stage_glow_off">Bez światła</string>
+    <string name="car_stage_glow_on">Ze światłem</string>
     <string name="car_spin_help">Powoli obraca się na ekranie głównym, dopóki go nie dotykasz. Jeśli auto jest za duże dla pamięci ekranu, stoi w miejscu.</string>
     <string name="car_update">Aktualizuj · %1$s</string>
     <string name="car_update_notice">Jest nowy model 3D: %1$s</string>

@@ -1,6 +1,13 @@
 // Ajustes → Tu auto: el auto elegido, sus modelos descargados y el catálogo.
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.core.ui.Segmented
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.SolidColor
+import com.irvingguerra.litedash.feature.car.StageThickness
+import com.irvingguerra.litedash.feature.car.StageColor
 import com.irvingguerra.litedash.core.ui.Radius
 import android.content.Intent
 import android.text.format.Formatter
@@ -108,7 +115,7 @@ internal fun CarSettings(d: Dependencies) {
         Box(Modifier.widthIn(max = most).fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO).align(Alignment.CenterHorizontally)) {
             if (pkg != null) {
                 // Arriba el auto; abajo queda lugar para su sombra y su reflejo en el piso.
-                CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStage)
+                CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStageLook)
             } else {
                 CarDrawing(prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
             }
@@ -121,6 +128,7 @@ internal fun CarSettings(d: Dependencies) {
         if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
         if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
         if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
+        if (pkg != null && prefs.carStage) StageOptions(prefs)
         // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
         CarExtras.module?.Settings(pkg)
     }
@@ -406,3 +414,42 @@ private fun CarPreview(e: CatalogEntry, cars: CarRepository, progress: Float?, f
 private const val CAR_PREVIEW_RATIO = 1.8f
 private val CAR_PREVIEW_WIDTH = 520.dp
 private const val CAR_PREVIEW_HEIGHT = 0.5f
+
+/** Cómo se ve la plataforma: color de la base, grosor y la luz de la orilla (la de la interfaz o una propia). */
+@Composable
+private fun StageOptions(prefs: Preferences) {
+    val c = LocalColors.current
+    Label(stringResource(R.string.car_stage_color), Typography.label, c.textMuted)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for ((v, label) in listOf(
+            StageColor.THEME to R.string.car_stage_theme,
+            StageColor.GRAPHITE to R.string.car_stage_graphite,
+            StageColor.SILVER to R.string.car_stage_silver,
+            StageColor.WHITE to R.string.car_stage_white,
+            StageColor.BLACK to R.string.car_stage_black,
+        )) Button(stringResource(label), { prefs.carStageColor = v }, primary = prefs.carStageColor == v)
+    }
+    Label(stringResource(R.string.car_stage_thickness), Typography.label, c.textMuted)
+    Segmented(
+        listOf(
+            StageThickness.THIN to stringResource(R.string.glass_depth_thin),
+            StageThickness.MEDIUM to stringResource(R.string.glass_depth_medium),
+            StageThickness.THICK to stringResource(R.string.glass_depth_thick),
+        ),
+        prefs.carStageThickness,
+        { prefs.carStageThickness = it },
+    )
+    Label(stringResource(R.string.car_stage_glow), Typography.label, c.textMuted)
+    Segmented(
+        listOf(false to stringResource(R.string.car_stage_glow_off), true to stringResource(R.string.car_stage_glow_on)),
+        prefs.carStageGlow,
+        { prefs.carStageGlow = it },
+    )
+    if (prefs.carStageGlow) {
+        val interfaceLabel = stringResource(R.string.cards_border_interface)
+        val leading = @Composable {
+            Swatch(prefs.carStageGlowColor == null, SolidColor(c.accent), Modifier.semantics { contentDescription = interfaceLabel }) { prefs.carStageGlowColor = null }
+        }
+        ColorPicker(prefs.carStageGlowColor ?: Color.Unspecified, prefs::previewCarStageGlowColor, CARD_COLORS, leading) { prefs.carStageGlowColor = it }
+    }
+}

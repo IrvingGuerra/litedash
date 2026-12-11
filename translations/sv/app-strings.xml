@@ -378,6 +378,16 @@
     <string name="car_spin">Snurra av sig själv</string>
     <string name="car_stage">Utställningsplattform</string>
     <string name="car_stage_help">Ställer bilen på en rund sockel, som hos en bilhandlare.</string>
+    <string name="car_stage_color">Sockelns färg</string>
+    <string name="car_stage_theme">Följ temat</string>
+    <string name="car_stage_graphite">Grafit</string>
+    <string name="car_stage_silver">Silver</string>
+    <string name="car_stage_white">Vit</string>
+    <string name="car_stage_black">Blanksvart</string>
+    <string name="car_stage_thickness">Sockelns tjocklek</string>
+    <string name="car_stage_glow">Kantljus</string>
+    <string name="car_stage_glow_off">Utan ljus</string>
+    <string name="car_stage_glow_on">Med ljus</string>
     <string name="car_spin_help">Snurrar långsamt på startskärmen så länge du inte rör den. Om bilen är för stor för skärmens minne står den still.</string>
     <string name="car_update">Uppdatera · %1$s</string>
     <string name="car_update_notice">Det finns en ny 3D-modell av din %1$s</string>

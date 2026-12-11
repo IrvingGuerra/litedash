@@ -381,6 +381,16 @@
     <string name="car_spin">Se rotește singură</string>
     <string name="car_stage">Platformă de expunere</string>
     <string name="car_stage_help">Așază mașina pe o bază rotundă, ca la o reprezentanță auto.</string>
+    <string name="car_stage_color">Culoarea bazei</string>
+    <string name="car_stage_theme">După temă</string>
+    <string name="car_stage_graphite">Grafit</string>
+    <string name="car_stage_silver">Argintie</string>
+    <string name="car_stage_white">Albă</string>
+    <string name="car_stage_black">Neagră lucioasă</string>
+    <string name="car_stage_thickness">Grosimea bazei</string>
+    <string name="car_stage_glow">Lumină pe margine</string>
+    <string name="car_stage_glow_off">Fără lumină</string>
+    <string name="car_stage_glow_on">Cu lumină</string>
     <string name="car_spin_help">Se rotește încet pe ecranul de pornire cât timp nu o atingi. Dacă mașina e prea mare pentru memoria ecranului, rămâne nemișcată.</string>
     <string name="car_update">Actualizează · %1$s</string>
     <string name="car_update_notice">Există un model 3D nou pentru %1$s</string>

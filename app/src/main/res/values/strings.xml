@@ -392,6 +392,16 @@
     <string name="car_spin">Girar solo</string>
     <string name="car_stage">Plataforma de exhibición</string>
     <string name="car_stage_help">Pone el auto sobre una base redonda, como en una agencia.</string>
+    <string name="car_stage_color">Color de la base</string>
+    <string name="car_stage_theme">Del tema</string>
+    <string name="car_stage_graphite">Grafito</string>
+    <string name="car_stage_silver">Plata</string>
+    <string name="car_stage_white">Blanco</string>
+    <string name="car_stage_black">Negro brillante</string>
+    <string name="car_stage_thickness">Grosor de la base</string>
+    <string name="car_stage_glow">Luz de la orilla</string>
+    <string name="car_stage_glow_off">Sin luz</string>
+    <string name="car_stage_glow_on">Con luz</string>
     <string name="car_spin_help">Da vueltas despacio en el inicio mientras no lo tocas. Si el auto es muy grande para la memoria de la pantalla, se queda quieto.</string>
     <string name="car_update">Actualizar · %1$s</string>
     <string name="car_update_notice">Hay un modelo 3D nuevo de tu %1$s</string>

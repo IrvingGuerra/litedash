@@ -378,6 +378,16 @@
     <string name="car_spin">Von selbst drehen</string>
     <string name="car_stage">Ausstellungsplattform</string>
     <string name="car_stage_help">Stellt das Auto auf einen runden Sockel wie im Autohaus.</string>
+    <string name="car_stage_color">Sockelfarbe</string>
+    <string name="car_stage_theme">Wie das Design</string>
+    <string name="car_stage_graphite">Graphit</string>
+    <string name="car_stage_silver">Silber</string>
+    <string name="car_stage_white">Weiß</string>
+    <string name="car_stage_black">Glanzschwarz</string>
+    <string name="car_stage_thickness">Sockelhöhe</string>
+    <string name="car_stage_glow">Randlicht</string>
+    <string name="car_stage_glow_off">Ohne Licht</string>
+    <string name="car_stage_glow_on">Mit Licht</string>
     <string name="car_spin_help">Dreht sich langsam auf dem Startbildschirm, solange du es nicht berührst. Ist das Auto zu groß für den Speicher des Bildschirms, bleibt es stehen.</string>
     <string name="car_update">Aktualisieren · %1$s</string>
     <string name="car_update_notice">Es gibt ein neues 3D-Modell deines %1$s</string>

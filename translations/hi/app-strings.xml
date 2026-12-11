@@ -375,6 +375,16 @@
     <string name="car_spin">अपने-आप घूमे</string>
     <string name="car_stage">प्रदर्शन प्लेटफ़ॉर्म</string>
     <string name="car_stage_help">कार को गोल आधार पर रखता है, जैसे किसी कार शोरूम में।</string>
+    <string name="car_stage_color">आधार का रंग</string>
+    <string name="car_stage_theme">थीम के अनुसार</string>
+    <string name="car_stage_graphite">ग्रेफ़ाइट</string>
+    <string name="car_stage_silver">सिल्वर</string>
+    <string name="car_stage_white">सफ़ेद</string>
+    <string name="car_stage_black">चमकदार काला</string>
+    <string name="car_stage_thickness">आधार की मोटाई</string>
+    <string name="car_stage_glow">किनारे की रोशनी</string>
+    <string name="car_stage_glow_off">बिना रोशनी</string>
+    <string name="car_stage_glow_on">रोशनी के साथ</string>
     <string name="car_spin_help">जब तक आप इसे नहीं छूते, होम स्क्रीन पर यह धीरे-धीरे घूमती है। अगर गाड़ी स्क्रीन की मेमोरी के लिए बहुत बड़ी है, तो वह रुकी रहती है।</string>
     <string name="car_update">अपडेट · %1$s</string>
     <string name="car_update_notice">आपकी %1$s का नया 3D मॉडल आया है</string>

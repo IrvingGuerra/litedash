@@ -384,6 +384,16 @@
     <string name="car_spin">Otáčet se samo</string>
     <string name="car_stage">Výstavní plošina</string>
     <string name="car_stage_help">Postaví auto na kulatý podstavec jako v autosalonu.</string>
+    <string name="car_stage_color">Barva podstavce</string>
+    <string name="car_stage_theme">Podle motivu</string>
+    <string name="car_stage_graphite">Grafitový</string>
+    <string name="car_stage_silver">Stříbrný</string>
+    <string name="car_stage_white">Bílý</string>
+    <string name="car_stage_black">Lesklý černý</string>
+    <string name="car_stage_thickness">Tloušťka podstavce</string>
+    <string name="car_stage_glow">Světlo na okraji</string>
+    <string name="car_stage_glow_off">Bez světla</string>
+    <string name="car_stage_glow_on">Se světlem</string>
     <string name="car_spin_help">Na domovské obrazovce se pomalu otáčí, dokud se ho nedotkneš. Pokud je auto pro paměť obrazovky moc velké, zůstane stát.</string>
     <string name="car_update">Aktualizovat · %1$s</string>
     <string name="car_update_notice">Je tu nový 3D model tvého %1$s</string>

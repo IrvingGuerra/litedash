@@ -380,6 +380,16 @@
     <string name="car_spin">Tourner tout seul</string>
     <string name="car_stage">Plateau d\'exposition</string>
     <string name="car_stage_help">Place la voiture sur un socle rond, comme chez un concessionnaire.</string>
+    <string name="car_stage_color">Couleur du socle</string>
+    <string name="car_stage_theme">Selon le thème</string>
+    <string name="car_stage_graphite">Graphite</string>
+    <string name="car_stage_silver">Argent</string>
+    <string name="car_stage_white">Blanc</string>
+    <string name="car_stage_black">Noir brillant</string>
+    <string name="car_stage_thickness">Épaisseur du socle</string>
+    <string name="car_stage_glow">Lumière du bord</string>
+    <string name="car_stage_glow_off">Sans lumière</string>
+    <string name="car_stage_glow_on">Avec lumière</string>
     <string name="car_spin_help">Tourne lentement sur l\'écran d\'accueil tant que vous n\'y touchez pas. Si la voiture est trop grande pour la mémoire de l\'écran, elle ne bouge pas.</string>
     <string name="car_update">Mettre à jour · %1$s</string>
     <string name="car_update_notice">Nouveau modèle 3D disponible pour votre %1$s</string>

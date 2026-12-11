@@ -378,6 +378,16 @@
     <string name="car_spin">Kendi kendine dön</string>
     <string name="car_stage">Sergi platformu</string>
     <string name="car_stage_help">Aracı bir bayideki gibi yuvarlak bir kaidenin üzerine koyar.</string>
+    <string name="car_stage_color">Kaide rengi</string>
+    <string name="car_stage_theme">Temaya uygun</string>
+    <string name="car_stage_graphite">Grafit</string>
+    <string name="car_stage_silver">Gümüş</string>
+    <string name="car_stage_white">Beyaz</string>
+    <string name="car_stage_black">Parlak siyah</string>
+    <string name="car_stage_thickness">Kaide kalınlığı</string>
+    <string name="car_stage_glow">Kenar ışığı</string>
+    <string name="car_stage_glow_off">Işıksız</string>
+    <string name="car_stage_glow_on">Işıklı</string>
     <string name="car_spin_help">Siz dokunmadığınız sürece ana ekranda yavaşça döner. Araç ekranın belleği için çok büyükse yerinde durur.</string>
     <string name="car_update">Güncelle · %1$s</string>
     <string name="car_update_notice">%1$s için yeni bir 3D model var</string>
