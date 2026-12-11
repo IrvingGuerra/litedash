@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.irvingguerra.litedash.core.ui.LocalColors
 
@@ -49,13 +50,17 @@ class CarStage(
         // Las líneas (luz y filo) van con el tamaño del disco, no con su grosor.
         val line = top.height / 2 * LINE
         val bottom = top.translate(0f, t)
-        // La luz de abajo, de ancha y tenue a delgada: solo asoma por delante (el disco tapa la de atrás).
-        if (glow != null) for ((width, alpha) in GLOW) drawOval(glow.copy(alpha = alpha), bottom.topLeft, bottom.size, style = Stroke(line * width))
+        // La luz de abajo, de ancha y tenue a delgada. Solo la mitad de enfrente de la orilla de abajo: la de atrás
+        // asomaba por el canto en los lados y la base parecía dos círculos encimados. El recorte lleva sus límites
+        // propios: la base se sale por abajo del lienzo del auto.
+        if (glow != null) clipRect(cx - rx * 2, cy + t, cx + rx * 2, cy + t + top.height) {
+            for ((width, alpha) in GLOW) drawOval(glow.copy(alpha = alpha), bottom.topLeft, bottom.size, style = Stroke(line * width))
+        }
         // El canto como un cilindro: más claro al frente, oscuro hacia los lados.
         val wall = Brush.horizontalGradient(listOf(side, sideLight, side), cx - rx, cx + rx)
         drawRect(wall, Offset(cx - rx, cy), Size(rx * 2, t))
         drawOval(wall, bottom.topLeft, bottom.size)
-        if (glow != null) drawOval(glow, bottom.topLeft, bottom.size, style = Stroke(line * 0.15f))
+        if (glow != null) clipRect(cx - rx * 2, cy + t, cx + rx * 2, cy + t + top.height) { drawOval(glow, bottom.topLeft, bottom.size, style = Stroke(line * 0.15f)) }
         drawOval(Brush.radialGradient(listOf(topCenter, topEdge), top.center, rx), top.topLeft, top.size)
         // Un filo claro en la orilla de arriba, como el canto pulido de las de agencia.
         drawOval(rim, top.topLeft, top.size, style = Stroke(line * 0.12f))
