@@ -72,6 +72,12 @@ fun pressureDrop(recent: List<TireSample>, kpa: Float, tempC: Float?): Float? {
 }
 
 const val LOST_AFTER_MS = 10 * 60_000L
+/**
+ * Callada este tiempo mientras las demás sí se oyen: ahí sí se avisa que el sensor no responde. Antes (de
+ * [LOST_AFTER_MS] a esto) solo la pieza dice «sin señal»: muchos sensores se duermen con el auto parado en el
+ * tráfico y avisar a los 10 min era una falsa alarma (#124).
+ */
+const val SILENT_ALERT_MS = 30 * 60_000L
 const val FAST_LEAK_KPA = 14f
 const val FAST_LEAK_WINDOW_MS = 5 * 60_000L
 const val SLOW_LEAK_KPA = 20f
@@ -92,7 +98,8 @@ fun TireReading.stale(now: Long) = now - atMillis >= LOST_AFTER_MS
 /**
  * Las alertas de cada llanta con lo que se sabe ahora, de la más grave a la menos.
  * [readings] = lo último de cada llanta asignada; [trends] = lo que dice su historial. Una
- * llanta perdida solo da LOST (sus valores ya son viejos). Si todas son viejas, solo LOW y
+ * llanta perdida solo da LOST (sus valores ya son viejos); una que lleva poco callada (menos de
+ * [SILENT_ALERT_MS]) no da nada. Si todas son viejas, solo LOW y
  * SLOW_LEAK: la fuga rápida, el calor y la pila son de un momento que ya pasó.
  */
 fun tireAlerts(
@@ -105,10 +112,12 @@ fun tireAlerts(
     // Todas viejas (auto apagado, OBD que ya no contesta): lo último sabido solo da baja y fuga lenta.
     val old = readings.values.none { !it.stale(now) }
     for ((w, r) in readings) {
-        if (r.lost || (!old && r.stale(now))) {
+        if (r.lost || (!old && now - r.atMillis >= SILENT_ALERT_MS)) {
             out += TireAlert(w, TireAlertKind.LOST, TireSeverity.WARNING)
             continue
         }
+        // Callada un rato (sensor dormido con el auto parado): sin aviso, y sus valores viejos tampoco avisan.
+        if (!old && r.stale(now)) continue
         val p = r.pressureKpa
         val rec = limits.recommended(w)
         val trend = trends[w]

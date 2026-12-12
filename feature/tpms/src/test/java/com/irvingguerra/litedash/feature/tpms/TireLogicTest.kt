@@ -110,7 +110,7 @@ class TireLogicTest {
                 Wheel.FRONT_LEFT to reading("a", 230f, tempC = 80f),
                 Wheel.FRONT_RIGHT to reading("b", 230f, lowBattery = true),
                 Wheel.REAR_LEFT to reading("c", 230f, pct = 8),
-                Wheel.REAR_RIGHT to reading("d", 100f, at = now - 11 * 60_000L),
+                Wheel.REAR_RIGHT to reading("d", 100f, at = now - 31 * 60_000L),
                 Wheel.SPARE to reading("e", 230f, lost = true),
             ),
             emptyMap(), TireLimits(), now,
@@ -121,6 +121,16 @@ class TireLogicTest {
         // Perdida: solo LOST (su presión vieja no da "baja").
         assertEquals(listOf(TireAlertKind.LOST to TireSeverity.WARNING), kinds(a, Wheel.REAR_RIGHT))
         assertEquals(listOf(TireAlertKind.LOST to TireSeverity.WARNING), kinds(a, Wheel.SPARE))
+    }
+
+    @Test
+    fun calladaUnRatoNoAvisa() {
+        // #124: parado en el tráfico, un sensor se duerme 15 min mientras los otros siguen: sin aviso ni «baja» vieja.
+        val r = Wheel.ROAD.associateWith { reading(it.key, 230f) } + (Wheel.REAR_LEFT to reading("rl", 100f, at = now - 15 * 60_000L))
+        assertTrue(tireAlerts(r, emptyMap(), TireLimits(), now).isEmpty())
+        // A la media hora callada ya sí: el sensor no responde.
+        val lost = r + (Wheel.REAR_LEFT to reading("rl", 100f, at = now - 30 * 60_000L))
+        assertEquals(listOf(TireAlertKind.LOST to TireSeverity.WARNING), kinds(tireAlerts(lost, emptyMap(), TireLimits(), now), Wheel.REAR_LEFT))
     }
 
     @Test
