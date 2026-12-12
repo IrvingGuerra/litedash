@@ -49,6 +49,12 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
     private val markCount: Int
     private val oMarks: Int
 
+    /** Los perfiles de los tramos (LDM1: glorieta, túnel, puente…): cuántos y dónde; 0 en un LDM0 o si no caben. */
+    private val profileCount: Int
+    private val oEdgeProfile: Int
+    private val oProfiles: Int
+    private val profileWide: Boolean
+
     init {
         val ldm1 = buf.get(3) == '1'.code.toByte()
         val n = if (ldm1) buf.getInt(68) else 0
@@ -56,6 +62,24 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
         val fits = n > 0 && o > 0 && o.toLong() + MARK.toLong() * n <= buf.capacity()
         markCount = if (fits) n else 0
         oMarks = if (fits) o else 0
+        val pc = if (ldm1) buf.getInt(64) else 0
+        val oe = if (ldm1) buf.getInt(72) else 0
+        val op = if (ldm1) buf.getInt(76) else 0
+        val wide = ldm1 && buf.get(84).toInt() == 4
+        val pFits = pc > 0 && oe >= 128 && op >= 128 &&
+            oe.toLong() + (if (wide) 4L else 2L) * edgeCount <= buf.capacity() && op.toLong() + PROFILE.toLong() * pc <= buf.capacity()
+        profileCount = if (pFits) pc else 0
+        oEdgeProfile = if (pFits) oe else 0
+        oProfiles = if (pFits) op else 0
+        profileWide = wide
+    }
+
+    /** ¿El tramo [e] es parte de una glorieta (`junction=roundabout` de OSM)? Siempre false en un mapa LDM0. */
+    fun roundabout(e: Int): Boolean {
+        if (profileCount == 0 || e < 0 || e >= edgeCount) return false
+        val p = if (profileWide) buf.getInt(oEdgeProfile + 4 * e) else buf.getShort(oEdgeProfile + 2 * e).toInt() and 0xFFFF
+        if (p <= 0 || p >= profileCount) return false
+        return buf.get(oProfiles + PROFILE * p).toInt() and P_ROUNDABOUT != 0
     }
 
     /** ¿Trae marcas del camino? */
@@ -407,6 +431,9 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
         private const val EDGE = 14
         private const val TURN = 13
         private const val MARK = 12
+        /** Un renglón de perfil (banderas, capa, carriles… y cinco textos) y su bandera de glorieta. */
+        private const val PROFILE = 28
+        private const val P_ROUNDABOUT = 1
         private const val CELL = 0.01
         internal const val M_PER_DEG = 111_195.0
         private const val SNAP_MAX_M = 2_000.0

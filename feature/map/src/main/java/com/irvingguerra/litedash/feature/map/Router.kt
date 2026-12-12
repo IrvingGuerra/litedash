@@ -553,8 +553,19 @@ class Router internal constructor(
     private fun maneuvers(points: IntArray, segs: List<Seg>, atM: DoubleArray): List<Maneuver> {
         val out = ArrayList<Maneuver>()
         out += Maneuver(ManeuverType.DEPART, 0f, graph.name(segs[0].edge), 0, 0.0)
-        for (k in 1 until segs.size) {
+        var k = 0
+        while (++k < segs.size) {
             val s = segs[k]
+            // Una glorieta: una sola indicación al entrar («toma la salida N») y nada dentro ni al salir (#125).
+            if (graph.roundabout(s.edge)) {
+                if (graph.roundabout(segs[k - 1].edge)) continue
+                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) } ?: continue
+                val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
+                val turn = turnBetween(points, s.start, segs[exitK].start)
+                out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
+                k = exitK
+                continue
+            }
             val j = s.start
             val before = graph.name(segs[k - 1].edge)
             val name = graph.name(s.edge)
@@ -579,6 +590,26 @@ class Router internal constructor(
         val last = points.size / 2 - 1
         out += Maneuver(ManeuverType.ARRIVE, 0f, "", last, atM[last])
         return out
+    }
+
+    /** ¿En el cruce [v] de una glorieta se puede salir de ella (alguna calle que no es la glorieta deja salir)? */
+    private fun exitsAt(v: Int): Boolean {
+        if (v < 0) return false
+        return (graph.firstHalf(v) until graph.firstHalf(v + 1)).any { graph.canLeave(it) && !graph.roundabout(graph.halfEdge(it)) }
+    }
+
+    /** Cuánto se gira de entrar en el punto [inAt] a salir en el [outAt] (grados, + a la derecha), a unos 15 m de cada uno. */
+    private fun turnBetween(points: IntArray, inAt: Int, outAt: Int): Float {
+        val n = points.size / 2
+        var a = inAt - 1
+        while (a > 0 && flatMeters(points, a, inAt) < TURN_LOOK_M) a--
+        var b = outAt + 1
+        while (b < n - 1 && flatMeters(points, outAt, b) < TURN_LOOK_M) b++
+        if (a < 0 || b >= n) return 0f
+        var d = bearing(points, outAt, b) - bearing(points, a, inAt)
+        while (d > 180) d -= 360
+        while (d < -180) d += 360
+        return d.toFloat()
     }
 
     /** Cuánto se da vuelta en el punto [j] (grados, + a la derecha): rumbo de unos 15 m antes contra unos 15 m después. */

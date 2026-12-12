@@ -83,12 +83,14 @@ import com.irvingguerra.litedash.feature.tpms.BleProblem
 import com.irvingguerra.litedash.feature.tpms.PressureUnit
 import com.irvingguerra.litedash.feature.tpms.TireAlert
 import com.irvingguerra.litedash.feature.tpms.TireAlertKind
+import com.irvingguerra.litedash.feature.tpms.TireReading
 import com.irvingguerra.litedash.feature.tpms.TireSample
 import com.irvingguerra.litedash.feature.tpms.TireSeverity
 import com.irvingguerra.litedash.feature.tpms.TireSignals
 import com.irvingguerra.litedash.feature.tpms.TpmsRepository
 import com.irvingguerra.litedash.feature.tpms.TpmsSource
 import com.irvingguerra.litedash.feature.tpms.TpmsStatus
+import com.irvingguerra.litedash.feature.tpms.stale
 import com.irvingguerra.litedash.feature.tpms.Wheel
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -123,8 +125,16 @@ internal fun TpmsRepository.statusOf(w: Wheel): TireStatus {
         r == null && w in assignment -> TireStatus(TireState.LOST, null)
         r == null -> TireStatus(TireState.NO_SENSOR, null)
         r.lost -> TireStatus(TireState.LOST, TireSeverity.WARNING)
+        // Callada un rato mientras otras se oyen (#124): «sin señal» en la pieza, sin aviso.
+        silent(r) -> TireStatus(TireState.LOST, null)
         else -> TireStatus(TireState.GOOD, null)
     }
+}
+
+/** ¿[r] lleva callada un rato mientras alguna otra llanta sí se oye? (Si todas callan, el auto está apagado.) */
+private fun TpmsRepository.silent(r: TireReading): Boolean {
+    val now = System.currentTimeMillis()
+    return r.stale(now) && Wheel.entries.any { w -> wheelReading(w)?.let { !it.stale(now) } == true }
 }
 
 internal fun TireState.word() = when (this) {
