@@ -169,10 +169,10 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     var precise by mutableStateOf(granted(Manifest.permission.ACCESS_FINE_LOCATION))
         private set
 
-    private var users = 0
+    private val users = GpsUsers()
 
     /** ¿Alguien escucha el GPS ahora (un widget, el mapa, la guía)? Lo pregunta «Apagar pantalla» para no soltarlo. */
-    internal val inUse get() = users > 0
+    internal val inUse get() = users.count > 0
     private var listening = false
     /** Los proveedores que sí quedaron escuchando y la última falla al registrarlos (para el reporte). */
     private var registered = emptyList<String>()
@@ -218,10 +218,12 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
      * hayan pedido antes sin permiso (el que lo pidió primero no lo deja apagado para siempre).
      */
     fun acquire() {
-        users++
+        // Volvió antes del retiro: el GPS nunca se apagó, nada que olvidar ni que registrar.
+        val kept = users.acquire()
+        if (kept) main.removeCallbacks(stopLater)
         // Tras un buen rato sin escuchar (estacionado, en otra app) el último rumbo ya no es de ahora: no se sigue
         // mostrando. Un cambio de pantalla (soltar y volver a pedir enseguida) lo conserva.
-        if (users == 1 && releasedAt != 0L && SystemClock.elapsedRealtime() - releasedAt > BEARING_STALE_MS) bearing = null
+        if (!kept && users.count == 1 && releasedAt != 0L && SystemClock.elapsedRealtime() - releasedAt > BEARING_STALE_MS) bearing = null
         refreshPermission()
         if (!listening && permitted) listen()
     }
@@ -253,9 +255,19 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         }
     }
 
-    fun release() {
-        users = (users - 1).coerceAtLeast(0)
-        if (users > 0) return
+    /**
+     * Alguien deja el GPS. Si ya nadie lo usa se apaga [GPS_GRACE_MS] después, no enseguida: abrir el cajón o una app
+     * y volver lo quitaba y ponía cada vez (en Android 14 hacerlo seguido puede trabar la ubicación del sistema) y al
+     * volver se perdía la posición. [now] = apagarlo ya (p. ej. 10 min quieto con la pantalla apagada).
+     */
+    fun release(now: Boolean = false) {
+        if (!users.release()) return
+        main.removeCallbacks(stopLater)
+        if (now) stopLater.run() else main.postDelayed(stopLater, GPS_GRACE_MS)
+    }
+
+    /** Apaga el GPS de verdad y olvida la velocidad y el punto del rumbo. */
+    private fun stop() {
         if (listening) {
             manager.removeUpdates(listener)
             listening = false
@@ -282,6 +294,9 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /** Reloj de arranque del último punto del GPS: mientras llega, la red (menos precisa) no lo pisa. */
     private var lastGpsAt = 0L
     private val main = Handler(Looper.getMainLooper())
+
+    // El repositorio vive lo que la app (un solo objeto): el retiro pendiente no retiene nada que deba morir antes.
+    private val stopLater = Runnable { if (users.due()) stop() }
 
     /** Donde se midió el último rumbo calculado con el avance (para cuando el GPS no da uno confiable). */
     private var courseFrom: Location? = null
@@ -569,6 +584,36 @@ private fun TripStat(name: String, value: String) {
         Label(name, Typography.small, LocalColors.current.textMuted, maxLines = 1)
         Label(value, Typography.subtitle, maxLines = 1)
     }
+}
+
+/** Tras soltar el último el GPS, esto sigue prendido por si vuelve (cambio de pantalla, cajón de apps). */
+private const val GPS_GRACE_MS = 4_000L
+
+/**
+ * Quién usa el GPS, sin Android: [count] usuarios y si el retiro está pendiente (nadie lo usa, pero sigue prendido
+ * hasta que se cumpla [GPS_GRACE_MS]).
+ */
+internal class GpsUsers {
+    var count = 0
+        private set
+    private var stopPending = false
+
+    /** Alguien lo pide; true = había un retiro pendiente y se cancela (sigue prendido). */
+    fun acquire(): Boolean {
+        count++
+        return stopPending.also { stopPending = false }
+    }
+
+    /** Alguien lo suelta; true = ya nadie lo usa y hay que programar el retiro. */
+    fun release(): Boolean {
+        count = (count - 1).coerceAtLeast(0)
+        if (count > 0) return false
+        stopPending = true
+        return true
+    }
+
+    /** Llegó la hora del retiro: true = nadie volvió y se apaga. */
+    fun due(): Boolean = (stopPending && count == 0).also { stopPending = false }
 }
 
 /** Sin escuchar más que esto, el último rumbo se olvida. */

@@ -54,7 +54,7 @@ class ScreenOffActivity : Activity() {
                 movedAt = now
             }
             // Guiando no se suelta: la guía avanza y habla con la pantalla apagada.
-            if (Driving.session == null && now - movedAt >= STILL_MS) return releaseGps()
+            if (Driving.session == null && now - movedAt >= STILL_MS) return releaseGps(now = true)
             ticks.postDelayed(this, CHECK_MS)
         }
     }
@@ -104,9 +104,10 @@ class ScreenOffActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun releaseGps() {
+    /** [now] = apagarlo ya, sin el rato de gracia (lleva [STILL_MS] quieto). */
+    private fun releaseGps(now: Boolean = false) {
         ticks.removeCallbacks(checkStill)
-        heldTrip?.release()
+        heldTrip?.release(now)
         heldTrip = null
         holdingGps = false
     }
