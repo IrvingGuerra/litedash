@@ -96,6 +96,8 @@
     <string name="gauge_customize">게이지 맞춤 설정</string>
     <string name="road_customize">도로 맞춤 설정</string>
     <string name="car_customize">차 맞춤 설정</string>
+    <string name="car_card">카드 배경</string>
+    <string name="car_card_help">다른 위젯과 같은 카드, 선택한 모양으로 표시됩니다. 배경 지도에서 차가 내 위치와 헷갈리지 않습니다.</string>
     <string name="clock_show_weather">날씨 표시</string>
     <string name="clock_weather_in_widget">홈에 날씨 위젯이 있어서 시계에는 반복하지 않아요.</string>
     <string name="widget_customize">옵션 · %1$s</string>

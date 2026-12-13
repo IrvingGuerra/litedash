@@ -96,6 +96,8 @@
     <string name="gauge_customize">Műszer testreszabása</string>
     <string name="road_customize">Út testreszabása</string>
     <string name="car_customize">Autó testreszabása</string>
+    <string name="car_card">Kártya háttér</string>
+    <string name="car_card_help">Ugyanaz a kártya, mint a többi widgetnél, a választott megjelenéssel. A háttértérképen az autó nem keveredik össze a helyzeteddel.</string>
     <string name="clock_show_weather">Időjárás mutatása</string>
     <string name="clock_weather_in_widget">Az Időjárás widget a kezdőképernyődön van: az óra nem ismétli meg.</string>
     <string name="widget_customize">Beállítások · %1$s</string>

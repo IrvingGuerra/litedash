@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.irvingguerra.litedash.core.ui.Button
+import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.CardLook
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.Icons
@@ -93,6 +94,7 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LiteDashTheme
 import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.ui.rememberHolidaySeason
@@ -323,21 +325,28 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                     onTires = onTires,
                 )
             }
-            // Las llantas junto a cada rueda en la carretera y en el auto 3D (si ya se sabe dónde pisan
-            // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
-            // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
-            // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
-            if (d.hasTpmsSource && showsTires(d, p)) BoxWithConstraints(hero) {
-                val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
-                // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
-                if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
-                val pills = maxWidth >= PILLS_MIN_WIDTH && maxHeight >= PILLS_MIN_HEIGHT && !actions.editing()
-                val onWheels = p.type == TileTypes.ROAD || p.type == TileTypes.CAR && wheels && car?.wheels != null
-                if (onWheels) content(actions.onTires.takeIf { pills }) else {
-                    content(null)
-                    if (pills) TirePills(d, actions.onTires)
-                }
-            } else Box(hero) { content(null) }
+            val piece = @Composable {
+                // Las llantas junto a cada rueda en la carretera y en el auto 3D (si ya se sabe dónde pisan
+                // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
+                // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
+                // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
+                if (d.hasTpmsSource && showsTires(d, p)) BoxWithConstraints(hero) {
+                    val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
+                    // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
+                    if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
+                    val pills = maxWidth >= PILLS_MIN_WIDTH && maxHeight >= PILLS_MIN_HEIGHT && !actions.editing()
+                    val onWheels = p.type == TileTypes.ROAD || p.type == TileTypes.CAR && wheels && car?.wheels != null
+                    if (onWheels) content(actions.onTires.takeIf { pills }) else {
+                        content(null)
+                        if (pills) TirePills(d, actions.onTires)
+                    }
+                } else Box(hero) { content(null) }
+            }
+            // El auto 3D con la tarjeta de los demás widgets detrás, si así se eligió (sobre el mapa de fondo no se
+            // confunde con tu posición, D#119). La tarjeta se queda en su lugar mientras el auto crece.
+            if (p.type == TileTypes.CAR && WidgetFlags.carCard(p.data)) {
+                CompositionLocalProvider(LocalPlainCard provides false) { Card(Modifier.fillMaxSize()) { piece() } }
+            } else piece()
         }
         // Aunque sean grandes, sin biblioteca ni estaciones: eso vive en la pantalla Música (un toque la abre).
         TileTypes.MUSIC -> MusicTile(
@@ -934,8 +943,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                             .graphicsLayer { translationX = pageShift.value },
                                         swipe = rememberPageSwipe(d.dashboard, pageShift, board?.width ?: 0f),
                                         onSettings = { optionsPanelOf(it.type, it.id)?.let { p -> panel = p } },
-                                        // Los que tienen opciones; el auto 3D, solo con Llantas prendido (las de las llantas).
-                                        hasSettings = { optionsPanelOf(it.type, it.id) != null && (it.type != TileTypes.CAR || d.hasTpmsSource) },
+                                        // Los que tienen opciones (el auto 3D siempre: su tarjeta de fondo).
+                                        hasSettings = { optionsPanelOf(it.type, it.id) != null },
                                         onTapEmpty = { if (!barShown) barPeek++ },
                                     ) { p -> TileContent(d, p, loaded, car, revision, actions) }
                                 }

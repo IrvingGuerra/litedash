@@ -258,11 +258,15 @@ private val DEFAULT_TRIP = setOf(RoadTrip.DISTANCE)
  * [com.irvingguerra.litedash.feature.dashboard.Tile.data]. Sin guardar (null), lo de Ajustes → Llantas.
  */
 object TileTires {
-    private const val KEY = "tires="
+    /** El nombre de la opción en [WidgetFlags] ("tires=on" / "tires=off"). */
+    const val NAME = "tires"
+    private const val KEY = "$NAME="
 
     fun parse(data: String): Boolean? = data.split(';').firstOrNull { it.startsWith(KEY) }?.let { it == "${KEY}on" }
 
-    fun encode(on: Boolean) = KEY + if (on) "on" else "off"
+    fun value(on: Boolean) = if (on) "on" else "off"
+
+    fun encode(on: Boolean) = KEY + value(on)
 }
 
 /**

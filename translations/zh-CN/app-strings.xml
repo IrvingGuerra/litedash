@@ -96,6 +96,8 @@
     <string name="gauge_customize">自定义仪表</string>
     <string name="road_customize">自定义道路</string>
     <string name="car_customize">自定义车辆</string>
+    <string name="car_card">卡片背景</string>
+    <string name="car_card_help">与其他小组件相同的卡片，采用你选择的外观。在地图背景上，车辆不会与你的位置混淆。</string>
     <string name="clock_show_weather">显示天气</string>
     <string name="clock_weather_in_widget">主屏幕上已有天气小组件：时钟不会重复显示。</string>
     <string name="widget_customize">选项 · %1$s</string>

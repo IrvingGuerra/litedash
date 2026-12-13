@@ -560,7 +560,7 @@ private fun HomeTiresCard(d: Dependencies) {
                     // Aquí se decide para todos: la carretera y el auto 3D dejan su propio ajuste.
                     d.dashboard.changeDataEverywhere {
                         if ((it.type == TileTypes.ROAD || it.type == TileTypes.CAR) && TileTires.parse(it.data) != null) {
-                            if (it.type == TileTypes.ROAD) RoadLook.parse(it.data).copy(tires = null).encode() else ""
+                            if (it.type == TileTypes.ROAD) RoadLook.parse(it.data).copy(tires = null).encode() else WidgetFlags.put(it.data, TileTires.NAME, null)
                         } else null
                     }
                 },

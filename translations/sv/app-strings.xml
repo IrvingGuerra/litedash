@@ -96,6 +96,8 @@
     <string name="gauge_customize">Anpassa mätare</string>
     <string name="road_customize">Anpassa väg</string>
     <string name="car_customize">Anpassa bil</string>
+    <string name="car_card">Kortbakgrund</string>
+    <string name="car_card_help">Samma kort som dina andra widgetar, med det utseende du valt. På kartan i bakgrunden förväxlas bilen inte med din position.</string>
     <string name="clock_show_weather">Visa vädret</string>
     <string name="clock_weather_in_widget">Du har Väder-widgeten på startskärmen: klockan upprepar det inte.</string>
     <string name="widget_customize">Alternativ · %1$s</string>

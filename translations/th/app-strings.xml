@@ -96,6 +96,8 @@
     <string name="gauge_customize">ปรับแต่งมาตรวัด</string>
     <string name="road_customize">ปรับแต่งถนน</string>
     <string name="car_customize">ปรับแต่งรถ</string>
+    <string name="car_card">พื้นหลังการ์ด</string>
+    <string name="car_card_help">การ์ดแบบเดียวกับวิดเจ็ตอื่น ตามรูปลักษณ์ที่คุณเลือก บนแผนที่พื้นหลัง รถจะไม่ปนกับตำแหน่งของคุณ</string>
     <string name="clock_show_weather">แสดงสภาพอากาศ</string>
     <string name="clock_weather_in_widget">คุณมีวิดเจ็ตสภาพอากาศบนหน้าหลักแล้ว นาฬิกาจะไม่แสดงซ้ำ</string>
     <string name="widget_customize">ตัวเลือก · %1$s</string>

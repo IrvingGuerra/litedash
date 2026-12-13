@@ -98,6 +98,8 @@
     <string name="gauge_customize">Personalizar medidor</string>
     <string name="road_customize">Personalizar estrada</string>
     <string name="car_customize">Personalizar carro</string>
+    <string name="car_card">Fundo de cartão</string>
+    <string name="car_card_help">O mesmo cartão dos outros widgets, com a aparência que você escolheu. No mapa de fundo, o carro não se confunde com a sua posição.</string>
     <string name="clock_show_weather">Mostrar o clima</string>
     <string name="clock_weather_in_widget">Você tem o widget Clima na tela inicial: o relógio não o repete.</string>
     <string name="widget_customize">Opções · %1$s</string>

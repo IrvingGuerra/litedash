@@ -96,6 +96,8 @@
     <string name="gauge_customize">गेज बदलें</string>
     <string name="road_customize">सड़क बदलें</string>
     <string name="car_customize">कार बदलें</string>
+    <string name="car_card">कार्ड बैकग्राउंड</string>
+    <string name="car_card_help">बाकी विजेट जैसा ही कार्ड, आपके चुने हुए लुक के साथ। बैकग्राउंड मैप पर कार आपकी लोकेशन से नहीं मिलती।</string>
     <string name="clock_show_weather">मौसम दिखाएँ</string>
     <string name="clock_weather_in_widget">आपके होम पर मौसम विजेट है: घड़ी इसे दोहराएगी नहीं।</string>
     <string name="widget_customize">विकल्प · %1$s</string>

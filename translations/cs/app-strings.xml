@@ -96,6 +96,8 @@
     <string name="gauge_customize">Upravit budík</string>
     <string name="road_customize">Upravit silnici</string>
     <string name="car_customize">Upravit auto</string>
+    <string name="car_card">Pozadí karty</string>
+    <string name="car_card_help">Stejná karta jako u ostatních widgetů, se vzhledem, který jste zvolili. Na mapě v pozadí si auto nespletete se svou polohou.</string>
     <string name="clock_show_weather">Zobrazit počasí</string>
     <string name="clock_weather_in_widget">Na ploše máš widget Počasí: hodiny ho nebudou opakovat.</string>
     <string name="widget_customize">Možnosti · %1$s</string>

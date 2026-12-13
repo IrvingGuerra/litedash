@@ -96,6 +96,8 @@
     <string name="gauge_customize">Meter aanpassen</string>
     <string name="road_customize">Weg aanpassen</string>
     <string name="car_customize">Auto aanpassen</string>
+    <string name="car_card">Kaartachtergrond</string>
+    <string name="car_card_help">Dezelfde kaart als je andere widgets, met het uiterlijk dat je koos. Op de kaart als achtergrond valt de auto niet samen met je positie.</string>
     <string name="clock_show_weather">Weer tonen</string>
     <string name="clock_weather_in_widget">Je hebt de Weer-widget op je startscherm: de klok herhaalt het niet.</string>
     <string name="widget_customize">Opties · %1$s</string>

@@ -96,6 +96,8 @@
     <string name="gauge_customize">Προσαρμογή οργάνου</string>
     <string name="road_customize">Προσαρμογή δρόμου</string>
     <string name="car_customize">Προσαρμογή αυτοκινήτου</string>
+    <string name="car_card">Φόντο κάρτας</string>
+    <string name="car_card_help">Η ίδια κάρτα με τα άλλα widget, με την εμφάνιση που επέλεξες. Στον χάρτη φόντου, το αυτοκίνητο δεν μπερδεύεται με τη θέση σου.</string>
     <string name="clock_show_weather">Εμφάνιση καιρού</string>
     <string name="clock_weather_in_widget">Έχετε το widget Καιρός στην αρχική: το ρολόι δεν θα τον επαναλάβει.</string>
     <string name="widget_customize">Επιλογές · %1$s</string>

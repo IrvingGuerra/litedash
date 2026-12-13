@@ -96,6 +96,8 @@
     <string name="gauge_customize">Personalizza indicatore</string>
     <string name="road_customize">Personalizza strada</string>
     <string name="car_customize">Personalizza auto</string>
+    <string name="car_card">Sfondo a scheda</string>
+    <string name="car_card_help">La stessa scheda degli altri widget, con l\'aspetto che hai scelto. Sulla mappa di sfondo l\'auto non si confonde con la tua posizione.</string>
     <string name="clock_show_weather">Mostra il meteo</string>
     <string name="clock_weather_in_widget">Hai il widget Meteo nella Home: l\'orologio non lo ripete.</string>
     <string name="widget_customize">Opzioni · %1$s</string>

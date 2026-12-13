@@ -46,4 +46,19 @@ class WidgetFlagsTest {
         // Las opciones se siguen leyendo con la app al principio.
         assertFalse(WidgetFlags.on("com.app;name=off", WidgetFlags.NAME))
     }
+
+    /** D#119: el auto 3D sin tarjeta de fábrica; prenderla no pisa la presión de las llantas de la pieza. */
+    @Test
+    fun d119_carCardIsOffByDefaultAndKeepsTires() {
+        assertFalse(WidgetFlags.carCard(""))
+        assertFalse(WidgetFlags.carCard("tires=on"))
+        val on = WidgetFlags.put("tires=on", WidgetFlags.CARD, WidgetFlags.CARD_ON)
+        assertTrue(WidgetFlags.carCard(on))
+        assertEquals(true, TileTires.parse(on))
+        // Cambiar las llantas conserva la tarjeta, y apagarla no deja nada escrito.
+        val tires = WidgetFlags.put(on, TileTires.NAME, TileTires.value(false))
+        assertTrue(WidgetFlags.carCard(tires))
+        assertEquals(false, TileTires.parse(tires))
+        assertEquals("", WidgetFlags.put("card=on", WidgetFlags.CARD, null))
+    }
 }

@@ -96,6 +96,8 @@
     <string name="gauge_customize">Sesuaikan gauge</string>
     <string name="road_customize">Sesuaikan jalan</string>
     <string name="car_customize">Sesuaikan mobil</string>
+    <string name="car_card">Latar kartu</string>
+    <string name="car_card_help">Kartu yang sama seperti widget lain, dengan tampilan pilihanmu. Di peta latar, mobil tidak tertukar dengan posisimu.</string>
     <string name="clock_show_weather">Tampilkan cuaca</string>
     <string name="clock_weather_in_widget">Widget Cuaca sudah ada di beranda Anda: jam tidak akan mengulanginya.</string>
     <string name="widget_customize">Opsi · %1$s</string>

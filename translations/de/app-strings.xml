@@ -96,6 +96,8 @@
     <string name="gauge_customize">Anzeige anpassen</string>
     <string name="road_customize">Straße anpassen</string>
     <string name="car_customize">Auto anpassen</string>
+    <string name="car_card">Kartenhintergrund</string>
+    <string name="car_card_help">Dieselbe Karte wie bei deinen anderen Widgets, im gewählten Aussehen. Auf der Karte im Hintergrund wird das Auto nicht mit deiner Position verwechselt.</string>
     <string name="clock_show_weather">Wetter anzeigen</string>
     <string name="clock_weather_in_widget">Das Wetter-Widget ist auf deinem Start: die Uhr wiederholt es nicht.</string>
     <string name="widget_customize">Optionen · %1$s</string>

@@ -96,6 +96,8 @@
     <string name="gauge_customize">Göstergeyi özelleştir</string>
     <string name="road_customize">Yolu özelleştir</string>
     <string name="car_customize">Arabayı özelleştir</string>
+    <string name="car_card">Kart arka planı</string>
+    <string name="car_card_help">Diğer widget\'larla aynı kart, seçtiğin görünümle. Arka plandaki haritada araç konumunla karışmaz.</string>
     <string name="clock_show_weather">Hava durumunu göster</string>
     <string name="clock_weather_in_widget">Ana ekranınızda Hava durumu widget’ı var: saat onu tekrarlamaz.</string>
     <string name="widget_customize">%1$s seçenekleri</string>

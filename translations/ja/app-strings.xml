@@ -96,6 +96,8 @@
     <string name="gauge_customize">メーターをカスタマイズ</string>
     <string name="road_customize">道路をカスタマイズ</string>
     <string name="car_customize">車をカスタマイズ</string>
+    <string name="car_card">カードの背景</string>
+    <string name="car_card_help">ほかのウィジェットと同じカード。選んだ見た目で表示されます。背景の地図上で、車が現在地と紛らわしくなりません。</string>
     <string name="clock_show_weather">天気を表示</string>
     <string name="clock_weather_in_widget">ホームに天気ウィジェットがあるため、時計には表示しません。</string>
     <string name="widget_customize">オプション · %1$s</string>

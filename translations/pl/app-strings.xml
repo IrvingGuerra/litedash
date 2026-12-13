@@ -96,6 +96,8 @@
     <string name="gauge_customize">Dostosuj wskaźnik</string>
     <string name="road_customize">Dostosuj drogę</string>
     <string name="car_customize">Dostosuj auto</string>
+    <string name="car_card">Tło karty</string>
+    <string name="car_card_help">Ta sama karta co przy innych widżetach, w wybranym wyglądzie. Na mapie w tle auto nie myli się z Twoją pozycją.</string>
     <string name="clock_show_weather">Pokaż pogodę</string>
     <string name="clock_weather_in_widget">Masz widżet Pogoda na ekranie głównym: zegar jej nie powtórzy.</string>
     <string name="widget_customize">Opcje · %1$s</string>

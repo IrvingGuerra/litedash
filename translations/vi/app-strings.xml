@@ -96,6 +96,8 @@
     <string name="gauge_customize">Tùy chỉnh đồng hồ</string>
     <string name="road_customize">Tùy chỉnh đường</string>
     <string name="car_customize">Tùy chỉnh xe</string>
+    <string name="car_card">Nền thẻ</string>
+    <string name="car_card_help">Cùng loại thẻ như các widget khác, theo giao diện bạn đã chọn. Trên bản đồ nền, xe không bị lẫn với vị trí của bạn.</string>
     <string name="clock_show_weather">Hiện thời tiết</string>
     <string name="clock_weather_in_widget">Màn hình chính đã có tiện ích Thời tiết: đồng hồ sẽ không lặp lại.</string>
     <string name="widget_customize">Tùy chọn · %1$s</string>

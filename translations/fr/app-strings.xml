@@ -98,6 +98,8 @@
     <string name="gauge_customize">Personnaliser la jauge</string>
     <string name="road_customize">Personnaliser la route</string>
     <string name="car_customize">Personnaliser la voiture</string>
+    <string name="car_card">Fond de carte</string>
+    <string name="car_card_help">La même carte que vos autres widgets, avec l\'apparence choisie. Sur la carte en fond, la voiture ne se confond pas avec votre position.</string>
     <string name="clock_show_weather">Afficher la météo</string>
     <string name="clock_weather_in_widget">Le widget Météo est sur votre accueil : l\'horloge ne la répète pas.</string>
     <string name="widget_customize">Options · %1$s</string>

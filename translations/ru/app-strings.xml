@@ -96,6 +96,8 @@
     <string name="gauge_customize">Настроить прибор</string>
     <string name="road_customize">Настроить дорогу</string>
     <string name="car_customize">Настроить машину</string>
+    <string name="car_card">Фон карточки</string>
+    <string name="car_card_help">Такая же карточка, как у других виджетов, в выбранном вами стиле. На карте в фоне машина не сливается с вашим местоположением.</string>
     <string name="clock_show_weather">Показывать погоду</string>
     <string name="clock_weather_in_widget">На главном экране есть виджет «Погода»: часы не будут её дублировать.</string>
     <string name="widget_customize">Настройки · %1$s</string>

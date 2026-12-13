@@ -166,7 +166,7 @@ private fun Thumbnail(grid: Grid, tiles: List<Tile>, k: DesignColors, photo: Ima
         val gap = size.width * 0.006f
         for (t in tiles) {
             val r = Rect(t.col * cw + gap, t.row * ch + gap, (t.col + t.width) * cw - gap, (t.row + t.height) * ch - gap)
-            val card = !t.plain && !t.cardless
+            val card = !t.plain && (!t.cardless || t.type == TileTypes.CAR && WidgetFlags.carCard(t.data))
             if (card) drawCard(r, k, onMap)
             drawWidget(t, r, k, text)
         }

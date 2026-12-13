@@ -98,6 +98,8 @@
     <string name="gauge_customize">Customize gauge</string>
     <string name="road_customize">Customize road</string>
     <string name="car_customize">Customize car</string>
+    <string name="car_card">Card background</string>
+    <string name="car_card_help">The same card as your other widgets, with the look you chose. On the map background, the car won\'t blend in with your position.</string>
     <string name="clock_show_weather">Show the weather</string>
     <string name="clock_weather_in_widget">You have the Weather widget on your home: the clock won\'t repeat it.</string>
     <string name="widget_customize">Options · %1$s</string>

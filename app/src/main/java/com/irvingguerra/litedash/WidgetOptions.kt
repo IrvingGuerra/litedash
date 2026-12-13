@@ -72,6 +72,16 @@ object WidgetFlags {
     const val PICTURE_FIT = "fit"
     const val PICTURE_FILL = "fill"
 
+    /**
+     * El auto 3D con la tarjeta de los demás widgets detrás ("card=on", con la piel elegida): sobre el mapa de fondo
+     * no se confunde con tu posición (D#119). De fábrica sin tarjeta: no se escribe.
+     */
+    const val CARD = "card"
+    const val CARD_ON = "on"
+
+    /** Si el auto 3D [data] lleva tarjeta de fondo ([CARD]). */
+    fun carCard(data: String) = value(data, CARD) == CARD_ON
+
     fun on(data: String, key: String) = data.split(';').none { it == "$key=off" }
 
     fun set(data: String, key: String, on: Boolean): String =

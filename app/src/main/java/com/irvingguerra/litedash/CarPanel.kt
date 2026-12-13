@@ -18,8 +18,8 @@ import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 
 /**
- * Personalizar el auto 3D ([tileId]): si lleva la presión de las llantas (se guarda en la pieza,
- * [TileTires]) y dónde van (en las ruedas o en las esquinas, como en Ajustes → Llantas). Sin vista
+ * Personalizar el auto 3D ([tileId]): si lleva la tarjeta de fondo de los demás widgets ([WidgetFlags.CARD]) y, con
+ * el módulo Llantas, si lleva la presión de las llantas (se guarda en la pieza, [TileTires]) y dónde van (en las ruedas o en las esquinas, como en Ajustes → Llantas). Sin vista
  * previa: un segundo auto 3D pesaría de más en las pantallas sencillas, y el de atrás ya se ve.
  */
 @Composable
@@ -37,9 +37,18 @@ fun CustomizeCarPanel(d: Dependencies, tileId: String, close: () -> Unit) {
             Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Label(stringResource(R.string.tile_tires), Typography.label, c.textMuted)
-            SwitchRow(stringResource(R.string.tires_show_pressure), shown, { d.dashboard.setData(tileId, TileTires.encode(it)) })
-            if (shown) {
+            SwitchRow(
+                stringResource(R.string.car_card),
+                WidgetFlags.carCard(tile.data),
+                { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.CARD, if (it) WidgetFlags.CARD_ON else null)) },
+            )
+            Label(stringResource(R.string.car_card_help), Typography.small, c.textMuted)
+            // Las llantas, solo con el módulo Llantas prendido.
+            if (d.hasTpmsSource) {
+                Label(stringResource(R.string.tile_tires), Typography.label, c.textMuted)
+                SwitchRow(stringResource(R.string.tires_show_pressure), shown, { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, TileTires.NAME, TileTires.value(it))) })
+            }
+            if (d.hasTpmsSource && shown) {
                 Label(stringResource(R.string.tires_on_car), Typography.label, c.textMuted)
                 Segmented(
                     listOf(

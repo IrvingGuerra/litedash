@@ -96,6 +96,8 @@
     <string name="gauge_customize">Personalizează indicatorul</string>
     <string name="road_customize">Personalizează drumul</string>
     <string name="car_customize">Personalizează mașina</string>
+    <string name="car_card">Fundal de card</string>
+    <string name="car_card_help">Același card ca la celelalte widgeturi, cu aspectul ales. Pe harta de fundal, mașina nu se confundă cu poziția ta.</string>
     <string name="clock_show_weather">Arată vremea</string>
     <string name="clock_weather_in_widget">Ai widgetul Vremea pe ecranul principal: ceasul nu o va repeta.</string>
     <string name="widget_customize">Opțiuni · %1$s</string>

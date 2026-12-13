@@ -96,6 +96,8 @@
     <string name="gauge_customize">Налаштувати прилад</string>
     <string name="road_customize">Налаштувати дорогу</string>
     <string name="car_customize">Налаштувати авто</string>
+    <string name="car_card">Фон картки</string>
+    <string name="car_card_help">Така сама картка, як в інших віджетів, у вибраному вами вигляді. На мапі у фоні авто не зливається з вашим місцем.</string>
     <string name="clock_show_weather">Показувати погоду</string>
     <string name="clock_weather_in_widget">На головному екрані вже є віджет «Погода», тож годинник її не дублюватиме.</string>
     <string name="widget_customize">Параметри · %1$s</string>
