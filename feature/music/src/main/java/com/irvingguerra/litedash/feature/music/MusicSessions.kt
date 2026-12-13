@@ -74,6 +74,9 @@ internal fun MusicRepository.start() {
     // un título falso; solo se muestra (sin sesión de por medio) y la sesión real siempre manda.
     val filter = IntentFilter().apply { BroadcastMeta.ACTIONS.forEach(::addAction) }
     ContextCompat.registerReceiver(context, broadcasts, filter, ContextCompat.RECEIVER_EXPORTED)
+    // FYT: la música del celular por el módulo Bluetooth de com.syu.ms y lo que sus apps le avisan al launcher.
+    fytBluetooth?.open()
+    FytLauncherService.sink = ::hear
     NotificationService.media = notifications
     loadSourceNotes()
     listen()
@@ -103,6 +106,8 @@ internal fun MusicRepository.stop() {
     avrcpController?.unregisterCallback(avrcpWatch)
     avrcpController = null
     runCatching { context.unregisterReceiver(broadcasts) }
+    fytBluetooth?.close()
+    FytLauncherService.sink = null
     if (NotificationService.media === notifications) NotificationService.media = null
     if (listening) runCatching { sessionManager.removeOnActiveSessionsChangedListener(onSessionsChanged) }
     listening = false

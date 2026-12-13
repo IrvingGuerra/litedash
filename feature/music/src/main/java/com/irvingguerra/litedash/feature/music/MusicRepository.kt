@@ -284,6 +284,9 @@ class MusicRepository(internal val context: Context) {
     /** QF: órdenes a su app de Bluetooth por aviso ([QfBluetoothLink]); null en otras familias. */
     internal val qfBluetooth: QfBluetoothLink? by lazy { QfBluetoothLink.of(context, headUnit, ::trace) }
 
+    /** FYT: el módulo Bluetooth de `com.syu.ms` para leer y mandar la música del celular ([FytBluetoothLink]); null en otras familias. */
+    internal val fytBluetooth: FytBluetoothLink? by lazy { FytBluetoothLink.of(context, headUnit, ::hear, ::trace) }
+
     internal val topWayKeys by lazy { TopWayBluetoothKeys(store, factoryThread, ::trace) }
 
     /**
@@ -510,19 +513,26 @@ class MusicRepository(internal val context: Context) {
             val line = "aviso ${i.action} [${extras.keys.joinToString()}]"
             if (line != lastBroadcastLine) trace(line)
             lastBroadcastLine = line
-            val meta = BroadcastMeta.parse(i.action ?: return, extras) ?: return
-            val fm = meta.pkg != null && meta.pkg == sourceApps[SourceKind.RADIO]
-            // La FM avisando mientras la pieza Radio está en internet: no es lo que se escogió.
-            if (fm && radioInternet) return
-            // A la música, solo lo del método escogido: con Archivos no se cuela el Bluetooth de la pantalla.
-            if (!fm && !musicHears(meta)) return
-            val lens = if (fm) radio else music
-            val was = lens.heardPlaying
-            lens.heard(meta)
-            if (!fm && meta.bluetooth) phoneStarted(was, meta.playing)
-            // NWD: suena el celular y no se sabe qué: se le pide la canción a su servicio (contesta con su aviso).
-            if (!fm && meta.bluetooth && meta.playing == true && !lens.heardTitle) askNwdSong()
+            hear(BroadcastMeta.parse(i.action ?: return, extras) ?: return)
         }
+    }
+
+    /**
+     * Lo que suena según un aviso ([meta]): de los avisos de otras apps o de las pantallas FYT ([fytBluetooth] y
+     * [FytLauncherService]). La radio enlazada va a su pieza; lo demás, a Música. En el hilo principal.
+     */
+    internal fun hear(meta: BroadcastMeta) {
+        val fm = meta.pkg != null && meta.pkg == sourceApps[SourceKind.RADIO]
+        // La FM avisando mientras la pieza Radio está en internet: no es lo que se escogió.
+        if (fm && radioInternet) return
+        // A la música, solo lo del método escogido: con Archivos no se cuela el Bluetooth de la pantalla.
+        if (!fm && !musicHears(meta)) return
+        val lens = if (fm) radio else music
+        val was = lens.heardPlaying
+        lens.heard(meta)
+        if (!fm && meta.bluetooth) phoneStarted(was, meta.playing)
+        // NWD: suena el celular y no se sabe qué: se le pide la canción a su servicio (contesta con su aviso).
+        if (!fm && meta.bluetooth && meta.playing == true && !lens.heardTitle) askNwdSong()
     }
 
     /** Cuándo se pidió la canción al servicio de Bluetooth NWD; su aviso de play se repite mientras suena. */

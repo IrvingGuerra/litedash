@@ -7,6 +7,20 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application>
+        <!--
+            Pantallas FYT: su música USB (com.syu.music) y su app de Bluetooth (com.syu.bt) avisan
+            qué suena al launcher arrancando este servicio; solo lee esos datos y se cierra.
+            Con LiteDash detrás Android 8+ obliga a ponerlo en primer plano un momento.
+        -->
+        <service
+            android:name="com.irvingguerra.litedash.feature.music.FytLauncherService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="com.fyt.launcher.music" />
+                <action android:name="com.syu.widget.BtavService" />
+            </intent-filter>
+        </service>
         <receiver
             android:name="com.irvingguerra.litedash.feature.updater.InstallReceiver"
             android:exported="false" />
