@@ -223,7 +223,7 @@
     <string name="road_alert_stop">Stopborden</string>
     <string name="road_alert_bump">Verkeersdrempels</string>
     <string name="road_alert_camera">Flitspalen</string>
-    <string name="road_alert_camera_help">In sommige landen zijn flitspaalwaarschuwingen niet toegestaan: controleer dit voordat je het aanzet.</string>
+    <string name="road_alert_camera_help">Flitspalen staan ook op de kaart, zelfs zonder route. In sommige landen zijn flitspaalwaarschuwingen niet toegestaan: controleer dit voordat je het aanzet.</string>
     <string name="road_alert_toll">Tolpoorten</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">TOL</string>

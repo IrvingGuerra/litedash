@@ -225,7 +225,7 @@
     <string name="road_alert_stop">Značky STOP</string>
     <string name="road_alert_bump">Zpomalovací prahy</string>
     <string name="road_alert_camera">Rychlostní radary</string>
-    <string name="road_alert_camera_help">V některých zemích nejsou upozornění na radary povolena: před zapnutím si to ověřte.</string>
+    <string name="road_alert_camera_help">Radary se ukážou i na mapě, i bez trasy. V některých zemích nejsou upozornění na radary povolena: před zapnutím si to ověřte.</string>
     <string name="road_alert_toll">Mýtné brány</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">MÝTO</string>

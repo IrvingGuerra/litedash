@@ -87,6 +87,17 @@ internal class MapFrame : ScreenPoint {
     /** Las teselas que hay que pedir (cambia solo cuando cambian): el mapa las pasa al almacén fuera del dibujo. */
     var wanted by mutableStateOf<Set<Long>>(emptySet())
         private set
+
+    /** La caja que se ve (cambia solo cuando cambian las teselas de su zoom): con ella se piden las marcas del camino. */
+    var view by mutableStateOf<ViewBox?>(null)
+        private set
+
+    /** Las marcas del camino (radares) en el mundo (zoom 0: x, y) y dónde van en la pantalla las que se ven. */
+    private var marksSource: List<RoadMark> = emptyList()
+    private var marksWorld = DoubleArray(0)
+    private var marksAt = FloatArray(0)
+    private var marksShown = 0
+    private val markAt = FloatArray(3)
     private var sorted = LongArray(0)
     private var requested = LongArray(0)
     private var requestedCount = -1
@@ -323,6 +334,7 @@ internal class MapFrame : ScreenPoint {
         routeDone: Float = 0f,
         routePlaneWidth: Float = 0f,
         routeArrows: Boolean = false,
+        marks: List<RoadMark> = emptyList(),
     ) {
         if (density != arrowFor) {
             arrowFor = density
@@ -345,13 +357,17 @@ internal class MapFrame : ScreenPoint {
             this.fx = fx; this.fy = fy; this.zoom = zoom; this.ts = ts
             this.atX = atX; this.atY = atY; this.width = width; this.height = height
             plan.fill(projection, fx, fy, zoom, atX, atY, ts)
-            if (keysChanged()) wanted = plan.orderedKeys()
+            if (keysChanged()) {
+                wanted = plan.orderedKeys()
+                view = viewBox()
+            }
         }
         val n = (1 shl zoom).toDouble()
         worldPx = ts * n
         youShown = projection.toScreen(atX - (panX * n * ts).toFloat(), atY - (panY * n * ts).toFloat(), you)
         arrowDegrees = arrowBearing
         pinShown = !pinX.isNaN() && toScreen(pinX, pinY, pinAt)
+        placeMarks(marks, n)
         routeWide = routePlaneWidth
         river = if (names != null && zoom >= names.maxZoom) (ts / labelTs).coerceIn(1f, 2f) else 1f
         traceRoute(routeWorld, n, routeDone)
@@ -456,8 +472,55 @@ internal class MapFrame : ScreenPoint {
         // De fondo del inicio, los nombres solo en el hueco libre: bajo las tarjetas de vidrio se veían cruzándolas.
         val within = focus?.let { Rect(it.left * size.width, it.top * size.height, it.right * size.width, it.bottom * size.height) }
         labelPaint?.let { paint -> drawIntoCanvas { drawLabels(it.nativeCanvas, layout.placed, paint, within) } }
+        drawMarks(within)
         if (pinShown) drawPin(accent)
         if (youShown) drawArrow(marker, focus)
+    }
+
+    /** La caja de las teselas del zoom del mapa (lo lejano de la vista inclinada, de menos zoom, no cuenta). */
+    private fun viewBox(): ViewBox? {
+        var x0 = Int.MAX_VALUE; var x1 = Int.MIN_VALUE; var y0 = Int.MAX_VALUE; var y1 = Int.MIN_VALUE
+        for (i in 0 until plan.count) {
+            if (plan.z[i] != zoom) continue
+            x0 = minOf(x0, plan.x[i]); x1 = maxOf(x1, plan.x[i]); y0 = minOf(y0, plan.y[i]); y1 = maxOf(y1, plan.y[i])
+        }
+        if (x0 > x1) return null
+        return ViewBox(tileLat(y1 + 1.0, zoom), tileLat(y0.toDouble(), zoom), tileLon(x0.toDouble(), zoom), tileLon(x1 + 1.0, zoom))
+    }
+
+    /** Dónde van en la pantalla las marcas (sus coordenadas del mundo se sacan una vez por lista). */
+    private fun placeMarks(marks: List<RoadMark>, n: Double) {
+        if (marks !== marksSource) {
+            marksSource = marks
+            marksWorld = DoubleArray(marks.size * 2) { i -> marks[i / 2].let { if (i % 2 == 0) tileX(it.lon, 0) else tileY(it.lat, 0) } }
+            marksAt = FloatArray(marks.size * 2)
+        }
+        marksShown = 0
+        for (i in marks.indices) {
+            if (!toScreen(marksWorld[2 * i] * n, marksWorld[2 * i + 1] * n, markAt)) continue
+            // Arriba de la orilla del mapa inclinado (el cielo) no va.
+            if (markAt[1] < projection.edge) continue
+            marksAt[2 * marksShown] = markAt[0]
+            marksAt[2 * marksShown + 1] = markAt[1]
+            marksShown++
+        }
+    }
+
+    /** Los radares: el mismo letrero de la guía, chico; de fondo del inicio, solo en el hueco libre ([within]). */
+    private fun DrawScope.drawMarks(within: Rect?) {
+        if (marksShown == 0) return
+        val w = MARK_SIGN_DP * unit
+        val half = w / 2
+        for (i in 0 until marksShown) {
+            val x = marksAt[2 * i]
+            val y = marksAt[2 * i + 1]
+            if (x < -half || y < -half || x > size.width + half || y > size.height + half) continue
+            if (within != null && !within.contains(Offset(x, y))) continue
+            translate(x - half, y - half) {
+                drawRoundRect(Color.White, Offset(-unit, -unit), Size(w + 2 * unit, w + 2 * unit), androidx.compose.ui.geometry.CornerRadius(w * 0.2f))
+                cameraSign(w)
+            }
+        }
     }
 
     /** Los tramos de [segments] de [width] px, con las puntas redondas (así se unen sin huecos en las vueltas). */
@@ -548,6 +611,9 @@ private class Segments {
 
 /** Cuántos puntos de lo recorrido se revisan hacia atrás (lo demás ya no se ve). */
 private const val ROUTE_BACK_POINTS = 400
+
+/** Lo que mide de lado un radar en el mapa (dp). */
+private const val MARK_SIGN_DP = 22f
 
 /** El pin con la punta en (0, 0): círculo de 12 dp arriba y punta abajo; [u] = 1 dp. */
 private fun pinPath(u: Float) = Path().apply {

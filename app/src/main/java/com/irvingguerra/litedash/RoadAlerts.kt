@@ -9,17 +9,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +34,11 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.map.AlertKind
+import com.irvingguerra.litedash.feature.map.MapPacks
+import com.irvingguerra.litedash.feature.map.ROAD_SIGN_BLUE
 import com.irvingguerra.litedash.feature.map.RoadAlert
+import com.irvingguerra.litedash.feature.map.RoadMarkSource
+import com.irvingguerra.litedash.feature.map.cameraSign
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -117,12 +122,9 @@ internal fun RoadAlertSign(d: Dependencies, size: Dp, modifier: Modifier = Modif
                     if (americas) warningDiamond(w) else warningTriangle(w)
                     bump(w)
                 }
-                AlertKind.CAMERA -> {
-                    drawRoundRect(SIGN_BLUE, cornerRadius = CornerRadius(w * 0.16f))
-                    camera(w)
-                }
+                AlertKind.CAMERA -> cameraSign(w)
                 AlertKind.TOLL -> {
-                    drawRoundRect(SIGN_BLUE, cornerRadius = CornerRadius(w * 0.16f))
+                    drawRoundRect(ROAD_SIGN_BLUE, cornerRadius = CornerRadius(w * 0.16f))
                     val t = measurer.measure(word, TextStyle(color = Color.White, fontSize = (w * if (word.length > 5) 0.17f else 0.21f).toSp(), fontWeight = FontWeight.Bold))
                     drawText(t, topLeft = Offset((w - t.size.width) / 2f, w * 0.62f - t.size.height / 2f))
                     tollBarrier(w)
@@ -158,7 +160,6 @@ private val AMERICAS = setOf(
     "DO", "PR", "CU", "AU",
 )
 
-private val SIGN_BLUE = Color(0xFF1F5FAD)
 private val SIGN_YELLOW = Color(0xFFF7C600)
 
 private fun octagon(w: Float, inset: Float = 0f): Path = Path().apply {
@@ -193,14 +194,6 @@ private fun DrawScope.bump(w: Float) {
     drawPath(p, Color.Black)
 }
 
-/** La cámara del radar: cuerpo, lente y visera. */
-private fun DrawScope.camera(w: Float) {
-    drawRoundRect(Color.White, Offset(w * 0.2f, w * 0.34f), Size(w * 0.6f, w * 0.38f), CornerRadius(w * 0.06f))
-    drawRect(Color.White, Offset(w * 0.38f, w * 0.26f), Size(w * 0.24f, w * 0.1f))
-    drawCircle(SIGN_BLUE, w * 0.12f, Offset(w * 0.5f, w * 0.53f))
-    drawCircle(Color.White, w * 0.06f, Offset(w * 0.5f, w * 0.53f))
-}
-
 /** La pluma de la caseta, arriba de la palabra. */
 private fun DrawScope.tollBarrier(w: Float) {
     drawLine(Color.White, Offset(w * 0.24f, w * 0.18f), Offset(w * 0.24f, w * 0.46f), w * 0.06f, StrokeCap.Round)
@@ -208,6 +201,22 @@ private fun DrawScope.tollBarrier(w: Float) {
     for (i in 0 until 3) {
         val x = w * (0.38f + 0.14f * i)
         drawLine(SIGN_RED, Offset(x, w * 0.26f), Offset(x + w * 0.06f, w * 0.26f), w * 0.07f)
+    }
+}
+
+/** Los radares de tus mapas bajados que van en el mapa (también sin ruta, D#92). */
+private val MAP_CAMERAS = setOf(AlertKind.CAMERA)
+
+/**
+ * De dónde salen los radares que se dibujan en el mapa (widget, en grande, de fondo y la guía), aunque no haya ruta
+ * (D#92): solo con el aviso de radares prendido en Ajustes → Apps → Navegación → Guía (apagado de fábrica); si no, null.
+ */
+@Composable
+internal fun rememberMapCameras(d: Dependencies): RoadMarkSource? {
+    val context = LocalContext.current
+    val on = d.prefs.alertCameras
+    return remember(context, on) {
+        if (!on) null else MapPacks.get(context).let { packs -> RoadMarkSource { s, n, w, e, max -> packs.marksIn(s, n, w, e, MAP_CAMERAS, max) } }
     }
 }
 

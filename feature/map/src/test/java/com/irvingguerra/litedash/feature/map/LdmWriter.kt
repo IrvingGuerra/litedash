@@ -20,6 +20,13 @@ internal object LdmWriter {
     /** Vuelta en el vértice original [via]: [kind] 0 = prohibida, 1 = obligatoria. */
     data class Turn(val via: Int, val inEdge: Int, val outEdge: Int, val kind: Int)
 
+    /**
+     * Marca del camino (como `marks` de armar_mapa.py, struct «<IHBBI»): en el tramo [target] (índice en la lista) a [pos]
+     * (0–65535 desde su vértice [Edge.a]) o, con [edge] = false, en el vértice original [target]; [type] (5 = radar),
+     * [sense] (0 cualquiera, 1 ida, 2 vuelta) y [value] (km/h de un radar).
+     */
+    data class Mark(val target: Int, val edge: Boolean, val pos: Int, val type: Int, val sense: Int = 0, val value: Int = 0)
+
     fun cellOf(lat: Int, lon: Int): Int =
         ((lat / 1e6 + 90) / 0.01).toInt() * 65536 + ((lon / 1e6 + 180) / 0.01).toInt()
 
@@ -40,10 +47,14 @@ internal object LdmWriter {
 
     /**
      * Escribe el archivo; regresa el número nuevo de cada vértice original (ya ordenados por celda). Con [roundabouts]
-     * (índices de tramos) sale un LDM1 sin dibujo ni marcas, con perfiles: esos tramos llevan la bandera de glorieta.
+     * (índices de tramos) o [marks] sale un LDM1 sin dibujo, con perfiles (esos tramos llevan la bandera de glorieta) y
+     * sus marcas.
      */
-    fun write(file: File, vertices: List<IntArray>, edges: List<Edge>, turns: List<Turn>, roundabouts: Set<Int> = emptySet()): IntArray {
-        val ldm1 = roundabouts.isNotEmpty()
+    fun write(
+        file: File, vertices: List<IntArray>, edges: List<Edge>, turns: List<Turn>, roundabouts: Set<Int> = emptySet(),
+        marks: List<Mark> = emptyList(),
+    ): IntArray {
+        val ldm1 = roundabouts.isNotEmpty() || marks.isNotEmpty()
         val base = if (ldm1) 128 else 64
         val order = vertices.indices.sortedWith(
             compareBy<Int>({ cellOf(vertices[it][0], vertices[it][1]) }, { vertices[it][0] }, { vertices[it][1] }),
@@ -143,6 +154,13 @@ internal object LdmWriter {
             }
         }
 
+        // marcas (LDM1): ordenadas por destino (el tramo con el bit 31, sin signo), sin texto
+        val oMarks = base + body.size()
+        val rows = marks.map { m -> (if (m.edge) (m.target.toLong() or 0x80000000L) else index[m.target].toLong()) to m }.sortedBy { it.first }
+        for ((dest, m) in rows) {
+            body.u32(dest.toInt()); body.u16(m.pos); body.u8(m.type or (m.sense shl 6)); body.u8(m.value); body.u32(-1)
+        }
+
         val head = Le()
         head.bytes((if (ldm1) "LDM1" else "LDM0").toByteArray(Charsets.US_ASCII))
         head.u16(if (ldm1) 1 else 0); head.u16(0)
@@ -151,8 +169,8 @@ internal object LdmWriter {
         if (ldm1) {
             head.u32(0) // fecha de OSM
             head.u32(2) // perfiles
-            head.u32(0) // marcas
-            head.u32(oEdgeProfile); head.u32(oProfiles); head.u32(base + body.size())
+            head.u32(marks.size) // marcas
+            head.u32(oEdgeProfile); head.u32(oProfiles); head.u32(oMarks)
             head.u8(2); head.u8(0) // ancho del índice de perfil; 0 = se maneja por la derecha
         }
         while (head.size() < base) head.u8(0)

@@ -223,7 +223,7 @@
     <string name="road_alert_stop">Dur levhaları</string>
     <string name="road_alert_bump">Hız kesiciler</string>
     <string name="road_alert_camera">Hız kameraları</string>
-    <string name="road_alert_camera_help">Bazı ülkelerde hız kamerası uyarıları yasaktır: açmadan önce kontrol edin.</string>
+    <string name="road_alert_camera_help">Hız kameraları rota olmadan da haritada görünür. Bazı ülkelerde hız kamerası uyarıları yasaktır: açmadan önce kontrol edin.</string>
     <string name="road_alert_toll">Gişeler</string>
     <string name="road_alert_stop_word">DUR</string>
     <string name="road_alert_toll_word">GİŞE</string>

@@ -68,6 +68,7 @@ import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -76,6 +77,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val TILE = 256
 
@@ -117,6 +119,12 @@ private const val ARROW_REACH_DP = 20f
 
 /** Plano (widget, fondo, en grande), el zoom automático va tantos niveles más lejos que lo más cerca de la fuente. */
 private const val FLAT_ZOOM_DROP = 2
+
+/** Lo que se espera a que la vista se quede quieta antes de pedir sus marcas del camino (ms). */
+private const val MARKS_SETTLE_MS = 400L
+
+/** Lo que se agranda la vista por cada orilla al pedir sus marcas (fracción de su lado): moverse poco no vuelve a pedir. */
+private const val MARKS_GROW = 0.5
 
 /**
  * Navegando, detenido o despacio, más cerca que lo más cerca de la fuente (como Waze): las teselas del último nivel se
@@ -576,6 +584,8 @@ fun MapCanvas(
     routeWidth: Dp? = null,
     /** Lo que va debajo de tu flecha (p. ej. la calle de viaje); si abajo no cabe, va arriba. null = nada. */
     underArrow: (@Composable () -> Unit)? = null,
+    /** De dónde salen las marcas del camino que se dibujan (los radares); null = ninguna. */
+    roadMarks: RoadMarkSource? = null,
 ) {
     // La ruta en coordenadas del mundo (zoom 0), una vez: cada cuadro solo la multiplica por su zoom.
     val routeWorld = remember(route) {
@@ -698,6 +708,23 @@ fun MapCanvas(
             snapshotFlow { frame.wanted }.collect { store.request(frame, it) }
         } finally {
             store.forget(frame)
+        }
+    }
+    // Las marcas del camino (radares): se piden para la vista agrandada y solo otra vez cuando la vista se sale de lo pedido
+    // (no en cada cuadro), un momento después de que se queda quieta y fuera del hilo principal.
+    var marks by remember { mutableStateOf<List<RoadMark>>(emptyList()) }
+    LaunchedEffect(roadMarks, active) {
+        if (roadMarks == null) marks = emptyList()
+        if (roadMarks == null || !active) return@LaunchedEffect
+        var asked: ViewBox? = null
+        snapshotFlow { frame.view }.collectLatest { v ->
+            if (v == null || asked?.let { v.inside(it) } == true) return@collectLatest
+            delay(MARKS_SETTLE_MS)
+            val box = v.grown(MARKS_GROW)
+            marks = withContext(Dispatchers.IO) {
+                runCatching { roadMarks.marksIn(box.south, box.north, box.west, box.east, MAX_MAP_MARKS) }.getOrDefault(emptyList())
+            }
+            asked = box
         }
     }
     val onPan by rememberUpdatedState { at: Offset, delta: Offset ->
@@ -831,6 +858,7 @@ fun MapCanvas(
                         routeWorld, routeDone,
                         routeWidth?.let { it.toPx() * ts * n.toFloat() / (tilePx(density) * 2f.pow(driveZoom)) } ?: 0f,
                         routeArrows = canFlow,
+                        marks = marks,
                     )
                 }
                 // Leer el avance aquí solo vuelve a pintar (no rehace el cuadro).

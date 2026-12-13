@@ -225,7 +225,7 @@
     <string name="road_alert_stop">Panneaux stop</string>
     <string name="road_alert_bump">Dos-d\'âne</string>
     <string name="road_alert_camera">Radars</string>
-    <string name="road_alert_camera_help">Les alertes radar sont interdites dans certains pays : vérifiez avant de les activer.</string>
+    <string name="road_alert_camera_help">Les radars s\'affichent aussi sur la carte, même sans itinéraire. Les alertes radar sont interdites dans certains pays : vérifiez avant de les activer.</string>
     <string name="road_alert_toll">Péages</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">PÉAGE</string>

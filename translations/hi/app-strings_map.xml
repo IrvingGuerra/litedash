@@ -223,7 +223,7 @@
     <string name="road_alert_stop">स्टॉप संकेत</string>
     <string name="road_alert_bump">स्पीड ब्रेकर</string>
     <string name="road_alert_camera">स्पीड कैमरे</string>
-    <string name="road_alert_camera_help">कुछ देशों में स्पीड कैमरा की चेतावनी की अनुमति नहीं है: चालू करने से पहले जाँच लें।</string>
+    <string name="road_alert_camera_help">ये कैमरे बिना रूट के भी नक्शे पर दिखते हैं। कुछ देशों में स्पीड कैमरा की चेतावनी की अनुमति नहीं है: चालू करने से पहले जाँच लें।</string>
     <string name="road_alert_toll">टोल प्लाज़ा</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">टोल</string>

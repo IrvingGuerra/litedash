@@ -223,7 +223,7 @@
     <string name="road_alert_stop">Stop signs</string>
     <string name="road_alert_bump">Speed bumps</string>
     <string name="road_alert_camera">Speed cameras</string>
-    <string name="road_alert_camera_help">Speed camera alerts are not allowed in some countries: check before turning this on.</string>
+    <string name="road_alert_camera_help">They also show on the map, even without a route. Speed camera alerts are not allowed in some countries: check before turning this on.</string>
     <string name="road_alert_toll">Toll booths</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">TOLL</string>

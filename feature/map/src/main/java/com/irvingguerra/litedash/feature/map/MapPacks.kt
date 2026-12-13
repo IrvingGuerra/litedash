@@ -1212,6 +1212,49 @@ class MapPacks private constructor(private val app: Context) {
         }
     }
 
+    /**
+     * Las marcas del camino de los tipos [kinds] (p. ej. radares) de tus mapas bajados en la caja dada, las más cercanas a
+     * su centro primero y a lo más [max] ([RoadMarks]). Fuera del hilo principal. Solo abre el archivo de ruta de los
+     * estados que tocan la caja y traen marcas (se ve en su cabecera, una vez por archivo).
+     */
+    fun marksIn(south: Double, north: Double, west: Double, east: Double, kinds: Set<AlertKind>, max: Int): List<RoadMark> {
+        val all = ArrayList<RoadMark>()
+        for (pack in installed) {
+            val b = pack.bbox
+            if (pack.routesSha.isEmpty() || b.size < 4 || b[0] > east || b[2] < west || b[1] > north || b[3] < south) continue
+            val file = File(dir, "${pack.id}.ldm")
+            if (!hasMarks(pack, file)) continue
+            val graph = synchronized(openLock) { graphOf(pack.id, retry = false) } ?: continue
+            try {
+                RoadMarks.inArea(graph, south, north, west, east, kinds, all)
+            } catch (_: Exception) {
+                // Un archivo que se soltó o está mal: sin sus marcas (las teselas ya se encargan de avisar o volver a bajarlo).
+            }
+        }
+        return RoadMarks.nearest(all, (south + north) / 2, (west + east) / 2, max)
+    }
+
+    /** ¿El archivo de ruta de [pack] trae marcas? Por su cabecera (LDM1 y su cuenta de marcas), guardado por su huella. */
+    private fun hasMarks(pack: InstalledPack, file: File): Boolean {
+        val key = "${pack.id}/${pack.routesSha}"
+        synchronized(markHeaders) { markHeaders[key]?.let { return it } }
+        val yes = try {
+            java.io.RandomAccessFile(file, "r").use { f ->
+                val head = ByteArray(72)
+                f.readFully(head)
+                val b = java.nio.ByteBuffer.wrap(head).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                b.get(3) == '1'.code.toByte() && b.getInt(68) > 0
+            }
+        } catch (_: IOException) {
+            return false
+        }
+        synchronized(markHeaders) { markHeaders[key] = yes }
+        return yes
+    }
+
+    /** Lo que dice la cabecera de cada archivo de ruta sobre sus marcas («id/huella» → trae). */
+    private val markHeaders = HashMap<String, Boolean>()
+
     /** Suelta el ruteador (memoria) al cerrar el mapa en grande; fuera del hilo principal (puede estar calculando). */
     fun releaseRouter() {
         scope.launch { synchronized(routeLock) { releaseRouterNow() } }

@@ -222,7 +222,7 @@
     <string name="road_alert_stop">停车标志</string>
     <string name="road_alert_bump">减速带</string>
     <string name="road_alert_camera">测速摄像头</string>
-    <string name="road_alert_camera_help">部分国家不允许测速提醒：开启前请先确认。</string>
+    <string name="road_alert_camera_help">即使没有路线，测速摄像头也会显示在地图上。部分国家不允许测速提醒：开启前请先确认。</string>
     <string name="road_alert_toll">收费站</string>
     <string name="road_alert_stop_word">停</string>
     <string name="road_alert_toll_word">收费</string>

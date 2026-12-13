@@ -502,7 +502,7 @@ private fun LiveMap(
         MapCanvas(
             store, position.latitude, position.longitude, d.trip.bearing, kmh, look, Modifier.fillMaxSize(), camera, navigating,
             active = active, onTap = onTap, pin = pin, onLongPress = onLongPress, route = route, fixedZoom = fixedZoom, focus = focus,
-            marker = marker,
+            marker = marker, roadMarks = rememberMapCameras(d),
             underArrow = if (streetUnder) camera.street?.let { { StreetPill(it) } } else null,
         )
         // Con la tarjeta de un lugar abajo a la izquierda, lo de aquí estorba (al cerrarla vuelve a ti).
@@ -593,6 +593,7 @@ internal fun MapBackdrop(d: Dependencies, focus: Rect?, covered: Boolean, guide:
             active = !LocalHomeCovered.current && !covered, focus = view, interactive = false,
             navigation = guiding, turnAhead = onRoute && turnAhead(session.route, s),
             route = session?.route?.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, marker = marker,
+            roadMarks = rememberMapCameras(d),
             // De viaje y sin guía, la calle donde vas bajo tu flecha (guiando, la guía ya dice la calle).
             underArrow = if (session == null && camera.driving) camera.street?.let { { StreetPill(it) } } else null,
         )
