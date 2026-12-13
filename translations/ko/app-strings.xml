@@ -715,6 +715,8 @@
     <string name="radio_mode_help">하나를 고르세요: 라디오 위젯에서 재생돼요. 바꾸면 다른 하나는 정지돼요.</string>
     <string name="radio_fm_app">화면의 라디오</string>
     <string name="radio_fm_app_help">화면에 기본 탑재된 FM 라디오 앱: LiteDash가 라디오 위젯에서 제어해요(재생, 다음, 이전, 열기).</string>
+    <string name="radio_return">연 후 LiteDash로 돌아가기</string>
+    <string name="radio_return_help">라디오가 열어야만 재생되면 LiteDash가 열고 홈 화면으로 돌아옵니다. 앱에서 방송국을 골라야 한다면 끄세요.</string>
     <string name="radio_internet_help">GPS로 찾은 주변 방송국과 전 세계 방송국, 즐겨찾기 포함. 인터넷이 필요하며, 없으면 화면의 라디오를 쓰세요.</string>
     <string name="tab_health">상태</string>
     <string name="health_title">차량 상태</string>

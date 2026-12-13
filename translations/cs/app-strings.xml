@@ -730,6 +730,8 @@
     <string name="radio_mode_help">Vyber jedno: to hraje ve widgetu Rádio. Přepnutí zastaví to druhé.</string>
     <string name="radio_fm_app">Rádio tvého displeje</string>
     <string name="radio_fm_app_help">Aplikace FM rádia, kterou tvůj displej má: LiteDash ji ovládá z widgetu Rádio (přehrát, další, předchozí a otevřít).</string>
+    <string name="radio_return">Po otevření se vrátit do LiteDash</string>
+    <string name="radio_return_help">Pokud rádio hraje až po otevření, LiteDash ho otevře a vrátí se na úvodní obrazovku. Vypni, pokud v aplikaci musíš vybrat stanici.</string>
     <string name="radio_internet_help">Stanice ve tvém okolí podle GPS i z celého světa, s oblíbenými. Potřebuje internet; bez něj použij rádio displeje.</string>
     <string name="tab_health">Stav</string>
     <string name="health_title">Stav auta</string>

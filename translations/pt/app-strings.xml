@@ -722,6 +722,8 @@
     <string name="radio_mode_help">Escolha um: é o que toca no widget Rádio. Ao trocar, o outro para.</string>
     <string name="radio_fm_app">Rádio da sua tela</string>
     <string name="radio_fm_app_help">O app de rádio FM que vem na sua tela: o LiteDash o controla pelo widget Rádio (play, próxima, anterior e abrir).</string>
+    <string name="radio_return">Voltar ao LiteDash depois de abrir</string>
+    <string name="radio_return_help">Se o seu rádio só toca ao ser aberto, o LiteDash abre-o e volta ao ecrã inicial. Desligue se a sua app pede para escolher uma estação.</string>
     <string name="radio_internet_help">Estações da sua região pelo GPS e do mundo todo, com favoritas. Precisa de internet; sem ela, use o rádio da sua tela.</string>
     <string name="tab_health">Saúde</string>
     <string name="health_title">Saúde do carro</string>

@@ -715,6 +715,8 @@
     <string name="radio_mode_help">选一种：收音机小组件播放的就是它。切换会停止另一种。</string>
     <string name="radio_fm_app">屏幕自带收音机</string>
     <string name="radio_fm_app_help">屏幕自带的 FM 收音机应用：LiteDash 通过收音机小组件控制它（播放、下一台、上一台和打开）。</string>
+    <string name="radio_return">打开后返回 LiteDash</string>
+    <string name="radio_return_help">如果你的收音机只有打开后才会播放，LiteDash 会打开它并返回主屏幕。如果应用需要你选择电台，请关闭此项。</string>
     <string name="radio_internet_help">通过 GPS 获取附近和全球的电台，可收藏。需要网络；没有网络时请用屏幕自带收音机。</string>
     <string name="tab_health">车况</string>
     <string name="health_title">车辆健康</string>

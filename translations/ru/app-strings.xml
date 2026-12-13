@@ -730,6 +730,8 @@
     <string name="radio_mode_help">Выбери одно: оно и играет в виджете «Радио». При переключении другое останавливается.</string>
     <string name="radio_fm_app">Радио экрана</string>
     <string name="radio_fm_app_help">FM-радио, встроенное в экран: LiteDash управляет им из виджета «Радио» (воспроизведение, следующая, предыдущая и открытие).</string>
+    <string name="radio_return">Возвращаться в LiteDash после открытия</string>
+    <string name="radio_return_help">Если радио играет только после открытия, LiteDash открывает его и возвращается на главный экран. Выключите, если в приложении нужно выбрать станцию.</string>
     <string name="radio_internet_help">Станции рядом по GPS и со всего мира, с избранным. Нужен интернет; без него используй радио экрана.</string>
     <string name="tab_health">Состояние</string>
     <string name="health_title">Состояние машины</string>

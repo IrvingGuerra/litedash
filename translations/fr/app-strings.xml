@@ -718,6 +718,8 @@
     <string name="radio_mode_help">Choisissez-en une : c\'est elle qui joue dans le widget Radio. En changer arrête l\'autre.</string>
     <string name="radio_fm_app">Radio de votre écran</string>
     <string name="radio_fm_app_help">L\'appli radio FM fournie avec votre écran : LiteDash la contrôle depuis le widget Radio (lecture, suivante, précédente et ouverture).</string>
+    <string name="radio_return">Revenir à LiteDash après l\'ouverture</string>
+    <string name="radio_return_help">Si ta radio ne joue qu\'une fois ouverte, LiteDash l\'ouvre puis revient à l\'accueil. Désactive-le si ton app te demande de choisir une station.</string>
     <string name="radio_internet_help">Stations près de vous par GPS et du monde entier, avec favoris. Nécessite internet ; sans internet, utilisez la radio de votre écran.</string>
     <string name="tab_health">Santé</string>
     <string name="health_title">Santé de la voiture</string>

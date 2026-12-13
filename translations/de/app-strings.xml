@@ -720,6 +720,8 @@
     <string name="radio_mode_help">Wähle eins: das spielt im Radio-Widget. Beim Wechsel stoppt das andere.</string>
     <string name="radio_fm_app">Radio deines Displays</string>
     <string name="radio_fm_app_help">Die FM-Radio-App deines Displays: LiteDash steuert sie im Radio-Widget (Play, Weiter, Zurück und Öffnen).</string>
+    <string name="radio_return">Nach dem Öffnen zu LiteDash zurück</string>
+    <string name="radio_return_help">Wenn dein Radio erst beim Öffnen spielt, öffnet LiteDash es und kehrt zum Startbildschirm zurück. Schalte das aus, wenn du in der App einen Sender wählen musst.</string>
     <string name="radio_internet_help">Sender in deiner Nähe per GPS und weltweit, mit Favoriten. Braucht Internet; ohne nutze das Radio deines Displays.</string>
     <string name="tab_health">Zustand</string>
     <string name="health_title">Fahrzeugzustand</string>

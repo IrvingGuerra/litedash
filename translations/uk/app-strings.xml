@@ -730,6 +730,8 @@
     <string name="radio_mode_help">Виберіть один варіант: він відтворюватиметься у віджеті «Радіо». При перемиканні інший варіант зупиняється.</string>
     <string name="radio_fm_app">Радіо магнітоли</string>
     <string name="radio_fm_app_help">Вбудований застосунок FM-радіо: LiteDash керує ним із віджета «Радіо» (відтворення, наступна, попередня станція та відкриття).</string>
+    <string name="radio_return">Повертатися в LiteDash після відкриття</string>
+    <string name="radio_return_help">Якщо радіо грає лише після відкриття, LiteDash відкриває його й повертається на головний екран. Вимкніть, якщо в застосунку треба вибрати станцію.</string>
     <string name="radio_internet_help">Станції поруч за GPS та з усього світу зі списком обраних. Потрібен інтернет; без нього скористайтеся радіо магнітоли.</string>
     <string name="tab_health">Стан</string>
     <string name="health_title">Стан авто</string>

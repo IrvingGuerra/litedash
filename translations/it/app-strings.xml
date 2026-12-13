@@ -720,6 +720,8 @@
     <string name="radio_mode_help">Scegline una: è quella che suona nel widget Radio. Cambiando, l\'altra si ferma.</string>
     <string name="radio_fm_app">La radio del tuo schermo</string>
     <string name="radio_fm_app_help">L\'app radio FM che arriva con il tuo schermo: LiteDash la controlla dal widget Radio (play, successiva, precedente e aprirla).</string>
+    <string name="radio_return">Torna a LiteDash dopo averla aperta</string>
+    <string name="radio_return_help">Se la tua radio suona solo quando è aperta, LiteDash la apre e torna alla schermata iniziale. Disattivalo se l\'app ti chiede di scegliere una stazione.</string>
     <string name="radio_internet_help">Stazioni vicino a te via GPS e da tutto il mondo, con preferite. Serve internet; senza, usa la radio del tuo schermo.</string>
     <string name="tab_health">Salute</string>
     <string name="health_title">Salute dell\'auto</string>

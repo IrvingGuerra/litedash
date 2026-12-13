@@ -720,6 +720,8 @@
     <string name="radio_mode_help">Válassz egyet: ez szól a Rádió widgeten. Váltáskor a másik leáll.</string>
     <string name="radio_fm_app">A kijelző rádiója</string>
     <string name="radio_fm_app_help">A kijelzővel érkező FM rádió alkalmazás: a LiteDash a Rádió widgetről vezérli (lejátszás, következő, előző és megnyitás).</string>
+    <string name="radio_return">Megnyitás után vissza a LiteDashbe</string>
+    <string name="radio_return_help">Ha a rádió csak megnyitáskor szól, a LiteDash megnyitja és visszatér a kezdőképernyőre. Kapcsold ki, ha az alkalmazásban állomást kell választanod.</string>
     <string name="radio_internet_help">Adók a közeledben GPS alapján és a világ minden tájáról, kedvencekkel. Internet kell hozzá; nélküle használd a kijelző rádióját.</string>
     <string name="tab_health">Állapot</string>
     <string name="health_title">Az autó állapota</string>

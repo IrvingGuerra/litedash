@@ -30,6 +30,7 @@ import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Segmented
+import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.apps.App
@@ -210,6 +211,10 @@ fun RadioSettings(d: Dependencies) {
     if (!internet) {
         SettingsCard(stringResource(R.string.radio_fm_app), stringResource(R.string.radio_fm_app_help)) {
             RadioAppPicker(d, apps)
+            // Las que solo suenan al abrirlas se abren y se regresa; quien tiene una que pide elegir estación lo apaga (4B96C1).
+            if (d.music.sourceApps[SourceKind.RADIO] != null) {
+                SwitchRow(stringResource(R.string.radio_return), d.music.radioReturn, { d.music.radioReturn = it }, stringResource(R.string.radio_return_help))
+            }
         }
         SoundCalibrationCard(d, SoundPiece.RADIO)
     }

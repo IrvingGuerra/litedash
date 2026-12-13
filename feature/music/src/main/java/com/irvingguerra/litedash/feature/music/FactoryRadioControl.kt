@@ -175,14 +175,19 @@ internal fun MusicRepository.radioSettled(heard: Boolean) {
 
 /**
  * Radios de fábrica que no dejan nada por fuera: solo suenan al abrirlas. Se abre la radio y, si quedó encima de
- * LiteDash, se regresa al inicio en [FACTORY_RETURN_MS] (Android deja a la app volver al frente unos segundos después
+ * LiteDash (y [MusicRepository.radioReturn] está prendido), se regresa al inicio en [FACTORY_RETURN_MS] (Android deja a la app volver al frente unos segundos después
  * de abrir otra). Después se anota si hay audio ([radioCheck]) y, con [verify], se lo dice a la calibración.
  */
 internal fun MusicRepository.openAndReturn(verify: Boolean) {
     val play = fmPlay ?: return
     radio.starting = null
-    val over = openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() }
-    trace("radio sin control: se abre ${play.pkg}${if (over) " y se regresa" else ""}")
+    // Sin regreso (lo apagó la persona): se abre y se queda ahí; un regreso pendiente de antes tampoco la saca.
+    val over = if (radioReturn) openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } else {
+        mainHandler.removeCallbacks(pendingReturn)
+        open(play.pkg, radio = true)
+        false
+    }
+    trace("radio sin control: se abre ${play.pkg}${if (over) " y se regresa" else if (!radioReturn) " y se queda" else ""}")
     play.verifyOpen = verify
     mainHandler.removeCallbacks(radioCheck)
     mainHandler.postDelayed(radioCheck, RADIO_VERIFY_MS)

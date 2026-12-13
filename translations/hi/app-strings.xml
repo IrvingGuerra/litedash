@@ -717,6 +717,8 @@
     <string name="radio_mode_help">एक चुनें: यही रेडियो विजेट में बजता है। बदलने पर दूसरा रुक जाता है।</string>
     <string name="radio_fm_app">आपकी स्क्रीन का रेडियो</string>
     <string name="radio_fm_app_help">आपकी स्क्रीन के साथ आया FM रेडियो ऐप: LiteDash इसे रेडियो विजेट से कंट्रोल करता है (प्ले, अगला, पिछला और खोलना)।</string>
+    <string name="radio_return">खोलने के बाद LiteDash पर लौटें</string>
+    <string name="radio_return_help">अगर आपका रेडियो खोलने पर ही बजता है, तो LiteDash उसे खोलकर होम स्क्रीन पर लौट आता है। अगर ऐप में स्टेशन चुनना पड़ता है तो इसे बंद करें।</string>
     <string name="radio_internet_help">GPS से आपके पास के और दुनिया भर के स्टेशन, पसंदीदा के साथ। इंटरनेट चाहिए; न हो तो स्क्रीन का रेडियो इस्तेमाल करें।</string>
     <string name="tab_health">सेहत</string>
     <string name="health_title">कार की सेहत</string>

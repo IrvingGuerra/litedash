@@ -720,6 +720,8 @@
     <string name="radio_mode_help">Kies er een: dat speelt in de Radio-widget. Wisselen stopt de andere.</string>
     <string name="radio_fm_app">Radio van je scherm</string>
     <string name="radio_fm_app_help">De FM-radio-app die bij je scherm hoort: LiteDash bedient hem vanuit de Radio-widget (afspelen, volgende, vorige en openen).</string>
+    <string name="radio_return">Na openen terug naar LiteDash</string>
+    <string name="radio_return_help">Als je radio pas speelt wanneer hij open is, opent LiteDash hem en keert terug naar het beginscherm. Zet dit uit als je in de app een zender moet kiezen.</string>
     <string name="radio_internet_help">Zenders bij jou in de buurt via GPS en wereldwijd, met favorieten. Vereist internet; zonder gebruik je de radio van je scherm.</string>
     <string name="tab_health">Gezondheid</string>
     <string name="health_title">Gezondheid van de auto</string>

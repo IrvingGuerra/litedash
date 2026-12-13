@@ -38,6 +38,7 @@ internal const val KEY_SOURCES_GUESSED = "sources_guessed"
 internal const val KEY_RADIO_SCREEN_GUESSED = "radio_screen_guessed"
 /** La pieza Radio prefiere la de internet (true) o la FM de la pantalla. */
 private const val KEY_RADIO_INTERNET = "radio_internet"
+private const val KEY_RADIO_RETURN = "radio_return"
 /** Tu app de música (método App). */
 private const val KEY_PREFERRED = "preferred_app"
 /** El método de música elegido ([MusicMode]). */
@@ -385,6 +386,18 @@ class MusicRepository(internal val context: Context) {
     /** Detiene el reproductor propio (lo pone el app). */
     var ownStop: (() -> Unit)? = null
     private var radioInternetState by mutableStateOf(store.getBoolean(KEY_RADIO_INTERNET, false))
+
+    /**
+     * ¿Al abrir la radio de la pantalla para que suene (las que no dejan darle play por fuera), regresar solo al inicio?
+     * Sí de fábrica: la FM empieza a sonar al abrirla. Apagado, se queda en la app (las que piden elegir estación, 4B96C1).
+     */
+    var radioReturn: Boolean
+        get() = radioReturnState
+        set(v) {
+            radioReturnState = v
+            store.edit().putBoolean(KEY_RADIO_RETURN, v).apply()
+        }
+    private var radioReturnState by mutableStateOf(store.getBoolean(KEY_RADIO_RETURN, true))
 
     /** Lo pone el app: ¿ese paquete es una app de proyección (Android Auto / CarPlay en la pantalla)? */
     var isProjection: ((String) -> Boolean)? = null

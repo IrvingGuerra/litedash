@@ -730,6 +730,8 @@
     <string name="radio_mode_help">Wybierz jedno: to gra w widżecie Radio. Przełączenie zatrzymuje drugie.</string>
     <string name="radio_fm_app">Radio ekranu</string>
     <string name="radio_fm_app_help">Aplikacja radia FM dołączona do ekranu: LiteDash steruje nią z widżetu Radio (odtwarzanie, następna, poprzednia i otwieranie).</string>
+    <string name="radio_return">Wróć do LiteDash po otwarciu</string>
+    <string name="radio_return_help">Jeśli radio gra dopiero po otwarciu, LiteDash je otwiera i wraca na ekran główny. Wyłącz, jeśli w aplikacji musisz wybrać stację.</string>
     <string name="radio_internet_help">Stacje w pobliżu (wg GPS) i z całego świata, z ulubionymi. Wymaga internetu; bez niego użyj radia ekranu.</string>
     <string name="tab_health">Stan</string>
     <string name="health_title">Stan auta</string>
