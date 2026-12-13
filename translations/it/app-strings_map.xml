@@ -217,6 +217,7 @@
     <string name="speed_alert_at">Al limite</string>
     <string name="speed_beep">Bip al superamento</string>
     <string name="speed_beep_help">Un bip quando il cartello diventa rosso e un altro ogni 5 secondi se vai ancora %1$s più veloce.</string>
+    <string name="speed_beep_test">Prova il bip</string>
     <string name="speed_limit_sign">Limite di velocità: %1$s</string>
     <string name="road_alerts_title">Avvisi lungo la strada</string>
     <string name="road_alerts_help">Durante la navigazione, avvisa di ciò che c\'è più avanti sul percorso, dalle mappe scaricate.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Parla durante la guida</string>
     <string name="voice_guide_no_engine">Sul tuo schermo non è installato alcun motore di sintesi vocale, quindi la guida non può parlare. Installane uno (ad esempio Speech Services by Google) e sceglilo in Android.</string>
     <string name="voice_guide_engine_settings">Impostazioni vocali di Android</string>
+    <string name="voice_guide_test">Prova la voce</string>
     <string name="voice_in_m">Tra %1$d metri</string>
     <string name="voice_in_km">Tra %1$s chilometri</string>
     <string name="voice_in_ft">Tra %1$d piedi</string>

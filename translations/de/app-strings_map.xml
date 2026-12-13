@@ -217,6 +217,7 @@
     <string name="speed_alert_at">Ab dem Limit</string>
     <string name="speed_beep">Piepen beim Überschreiten</string>
     <string name="speed_beep_help">Ein Piepton, wenn das Schild rot wird, und alle 5 Sekunden ein weiterer, wenn du noch %1$s schneller fährst.</string>
+    <string name="speed_beep_test">Piepton testen</string>
     <string name="speed_limit_sign">Tempolimit: %1$s</string>
     <string name="road_alerts_title">Hinweise unterwegs</string>
     <string name="road_alerts_help">Warnt beim Navigieren vor dem, was auf deiner Route kommt, laut deinen heruntergeladenen Karten.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Beim Navigieren sprechen</string>
     <string name="voice_guide_no_engine">Auf deinem Bildschirm ist keine Sprachausgabe installiert, daher kann die Navigation nicht sprechen. Installiere eine (zum Beispiel Speech Services by Google) und wähle sie in Android aus.</string>
     <string name="voice_guide_engine_settings">Android-Spracheinstellungen</string>
+    <string name="voice_guide_test">Stimme testen</string>
     <string name="voice_in_m">In %1$d Metern</string>
     <string name="voice_in_km">In %1$s Kilometern</string>
     <string name="voice_in_ft">In %1$d Fuß</string>

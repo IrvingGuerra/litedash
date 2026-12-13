@@ -219,6 +219,7 @@
     <string name="speed_alert_at">Przy limicie</string>
     <string name="speed_beep">Sygnał po przekroczeniu</string>
     <string name="speed_beep_help">Jeden sygnał, gdy znak zmieni kolor na czerwony, i kolejny co 5 sekund, jeśli jedziesz jeszcze o %1$s szybciej.</string>
+    <string name="speed_beep_test">Sprawdź sygnał</string>
     <string name="speed_limit_sign">Ograniczenie prędkości: %1$s</string>
     <string name="road_alerts_title">Ostrzeżenia na trasie</string>
     <string name="road_alerts_help">Podczas nawigacji ostrzega o tym, co czeka na trasie, na podstawie pobranych map.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Mów podczas nawigacji</string>
     <string name="voice_guide_no_engine">Na twoim ekranie nie ma zainstalowanego mechanizmu zamiany tekstu na mowę, więc nawigacja nie może mówić. Zainstaluj go (na przykład Speech Services by Google) i wybierz w Androidzie.</string>
     <string name="voice_guide_engine_settings">Ustawienia głosu Androida</string>
+    <string name="voice_guide_test">Sprawdź głos</string>
     <string name="voice_in_m">Za %1$d metrów</string>
     <string name="voice_in_km">Za %1$s kilometra</string>
     <string name="voice_in_ft">Za %1$d stóp</string>

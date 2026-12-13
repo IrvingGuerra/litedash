@@ -216,6 +216,7 @@
     <string name="speed_alert_at">제한 속도에서</string>
     <string name="speed_beep">초과 시 경고음</string>
     <string name="speed_beep_help">표지판이 빨간색이 되면 한 번, 거기서 %1$s 더 빠르게 달리면 5초마다 다시 울립니다.</string>
+    <string name="speed_beep_test">경고음 테스트</string>
     <string name="speed_limit_sign">제한 속도: %1$s</string>
     <string name="road_alerts_title">도로 알림</string>
     <string name="road_alerts_help">길 안내 중 내려받은 지도를 바탕으로 경로 앞에 있는 것을 알려 줍니다.</string>
@@ -231,6 +232,7 @@
     <string name="voice_guide_on">안내 중 음성 사용</string>
     <string name="voice_guide_no_engine">화면에 텍스트 음성 변환 엔진이 설치되어 있지 않아 안내 음성을 낼 수 없습니다. 엔진(예: Speech Services by Google)을 설치하고 Android에서 선택하세요.</string>
     <string name="voice_guide_engine_settings">Android 음성 설정</string>
+    <string name="voice_guide_test">음성 테스트</string>
     <string name="voice_in_m">%1$d미터 앞</string>
     <string name="voice_in_km">%1$s킬로미터 앞</string>
     <string name="voice_in_ft">%1$d피트 앞</string>

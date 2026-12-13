@@ -217,6 +217,7 @@
     <string name="speed_alert_at">Sınırda</string>
     <string name="speed_beep">Aşınca bip sesi</string>
     <string name="speed_beep_help">Tabela kırmızıya dönünce bir bip, %1$s daha da hızlı gidersen her 5 saniyede bir daha.</string>
+    <string name="speed_beep_test">Bip sesini dene</string>
     <string name="speed_limit_sign">Hız sınırı: %1$s</string>
     <string name="road_alerts_title">Yol uyarıları</string>
     <string name="road_alerts_help">Yol tarifi sırasında, indirdiğiniz haritalara göre rotanızda ileride olanları bildirir.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Yönlendirirken konuş</string>
     <string name="voice_guide_no_engine">Ekranında yüklü bir metin okuma motoru yok, bu yüzden yönlendirme konuşamıyor. Bir tane yükle (örneğin Speech Services by Google) ve Android\'de seç.</string>
     <string name="voice_guide_engine_settings">Android ses ayarları</string>
+    <string name="voice_guide_test">Sesi dene</string>
     <string name="voice_in_m">%1$d metre sonra</string>
     <string name="voice_in_km">%1$s kilometre sonra</string>
     <string name="voice_in_ft">%1$d fit sonra</string>

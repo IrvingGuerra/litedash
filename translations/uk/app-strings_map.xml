@@ -219,6 +219,7 @@
     <string name="speed_alert_at">На межі</string>
     <string name="speed_beep">Сигнал при перевищенні</string>
     <string name="speed_beep_help">Один сигнал, коли знак стане червоним, і ще кожні 5 секунд, якщо їдете ще на %1$s швидше.</string>
+    <string name="speed_beep_test">Перевірити сигнал</string>
     <string name="speed_limit_sign">Обмеження швидкості: %1$s</string>
     <string name="road_alerts_title">Попередження на дорозі</string>
     <string name="road_alerts_help">Під час ведення попереджає про об’єкти попереду на маршруті за завантаженими картами.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Говорити під час ведення</string>
     <string name="voice_guide_no_engine">На вашому пристрої не встановлено синтезатор мовлення, тому навігація не може озвучувати підказки. Установіть його (наприклад, Speech Services by Google) і виберіть у налаштуваннях Android.</string>
     <string name="voice_guide_engine_settings">Налаштування синтезу мовлення Android</string>
+    <string name="voice_guide_test">Перевірити голос</string>
     <string name="voice_in_m">Через %1$d метрів</string>
     <string name="voice_in_km">Через %1$s кілометра</string>
     <string name="voice_in_ft">Через %1$d футів</string>

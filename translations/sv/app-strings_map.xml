@@ -217,6 +217,7 @@
     <string name="speed_alert_at">Vid gränsen</string>
     <string name="speed_beep">Pip vid överskridande</string>
     <string name="speed_beep_help">Ett pip när skylten blir röd och ett till var 5:e sekund om du kör ytterligare %1$s fortare.</string>
+    <string name="speed_beep_test">Testa pipet</string>
     <string name="speed_limit_sign">Hastighetsgräns: %1$s</string>
     <string name="road_alerts_title">Varningar på vägen</string>
     <string name="road_alerts_help">Varnar under navigering för det som väntar på rutten, utifrån dina nedladdade kartor.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Prata under vägledning</string>
     <string name="voice_guide_no_engine">Din skärm har ingen text-till-tal-motor installerad, så vägledningen kan inte prata. Installera en (till exempel Speech Services by Google) och välj den i Android.</string>
     <string name="voice_guide_engine_settings">Androids röstinställningar</string>
+    <string name="voice_guide_test">Testa rösten</string>
     <string name="voice_in_m">Om %1$d meter</string>
     <string name="voice_in_km">Om %1$s kilometer</string>
     <string name="voice_in_ft">Om %1$d fot</string>

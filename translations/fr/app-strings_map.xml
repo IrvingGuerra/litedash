@@ -219,6 +219,7 @@
     <string name="speed_alert_at">À la limite</string>
     <string name="speed_beep">Bip en cas de dépassement</string>
     <string name="speed_beep_help">Un bip quand le panneau devient rouge, puis un autre toutes les 5 secondes si vous roulez encore %1$s plus vite.</string>
+    <string name="speed_beep_test">Tester le bip</string>
     <string name="speed_limit_sign">Limitation de vitesse : %1$s</string>
     <string name="road_alerts_title">Alertes sur la route</string>
     <string name="road_alerts_help">Pendant le guidage, prévient de ce qui arrive sur votre itinéraire d\'après vos cartes téléchargées.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Parler pendant le guidage</string>
     <string name="voice_guide_no_engine">Ton écran n\'a aucun moteur de synthèse vocale installé, donc le guidage ne peut pas parler. Installes-en un (par exemple Speech Services by Google) et choisis-le dans Android.</string>
     <string name="voice_guide_engine_settings">Réglages vocaux d\'Android</string>
+    <string name="voice_guide_test">Tester la voix</string>
     <string name="voice_in_m">Dans %1$d mètres</string>
     <string name="voice_in_km">Dans %1$s kilomètres</string>
     <string name="voice_in_ft">Dans %1$d pieds</string>

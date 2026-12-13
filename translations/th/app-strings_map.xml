@@ -216,6 +216,7 @@
     <string name="speed_alert_at">ที่ขีดจำกัด</string>
     <string name="speed_beep">ส่งเสียงเมื่อเกินกำหนด</string>
     <string name="speed_beep_help">ส่งเสียงหนึ่งครั้งเมื่อป้ายเป็นสีแดง และทุก 5 วินาทีหากคุณขับเร็วขึ้นอีก %1$s</string>
+    <string name="speed_beep_test">ทดสอบเสียงบี๊บ</string>
     <string name="speed_limit_sign">จำกัดความเร็ว: %1$s</string>
     <string name="road_alerts_title">การแจ้งเตือนบนถนน</string>
     <string name="road_alerts_help">ระหว่างนำทาง จะเตือนสิ่งที่อยู่ข้างหน้าบนเส้นทางจากแผนที่ที่ดาวน์โหลดไว้</string>
@@ -231,6 +232,7 @@
     <string name="voice_guide_on">พูดระหว่างนำทาง</string>
     <string name="voice_guide_no_engine">หน้าจอของคุณยังไม่ได้ติดตั้งเครื่องมือแปลงข้อความเป็นเสียง การนำทางจึงพูดไม่ได้ ติดตั้งสักตัว (เช่น Speech Services by Google) แล้วเลือกใน Android</string>
     <string name="voice_guide_engine_settings">การตั้งค่าเสียงของ Android</string>
+    <string name="voice_guide_test">ทดสอบเสียงพูด</string>
     <string name="voice_in_m">อีก %1$d เมตร</string>
     <string name="voice_in_km">อีก %1$s กิโลเมตร</string>
     <string name="voice_in_ft">อีก %1$d ฟุต</string>

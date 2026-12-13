@@ -72,4 +72,22 @@ class VoiceGuideTest {
         assertFalse(voiceRetryDue(failed = true, lastTryAt = 1_000, now = 1_000 + VOICE_RETRY_MS - 1))
         assertTrue(voiceRetryDue(failed = true, lastTryAt = 1_000, now = 1_000 + VOICE_RETRY_MS))
     }
+
+    @Test
+    fun lastLineIgnoresTheSilenceBeforeIt() {
+        LastLine.state = LastLine.Never
+        assertEquals("nunca", LastLine.state.label)
+        // El silencio no cuenta ni suelta la música.
+        assertFalse(LastLine.heard(VOICE_SILENCE, done = false))
+        assertFalse(LastLine.heard(VOICE_SILENCE, done = true))
+        assertFalse(LastLine.heard(VOICE_SILENCE, done = true, code = -1))
+        assertEquals(LastLine.Never, LastLine.state)
+        assertTrue(LastLine.heard(VOICE_UTTERANCE, done = false))
+        assertEquals("empezó", LastLine.state.label)
+        assertTrue(LastLine.heard(VOICE_UTTERANCE, done = true))
+        assertEquals("terminó", LastLine.state.label)
+        assertTrue(LastLine.heard(VOICE_UTTERANCE, done = true, code = -4))
+        assertEquals("error (-4)", LastLine.state.label)
+        LastLine.state = LastLine.Never
+    }
 }

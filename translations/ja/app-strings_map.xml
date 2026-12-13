@@ -216,6 +216,7 @@
     <string name="speed_alert_at">制限速度で</string>
     <string name="speed_beep">超えたらビープ音</string>
     <string name="speed_beep_help">標識が赤くなったときに1回、そこからさらに%1$s速く走ると5秒ごとに鳴ります。</string>
+    <string name="speed_beep_test">ビープ音を試す</string>
     <string name="speed_limit_sign">制限速度: %1$s</string>
     <string name="road_alerts_title">道路の注意</string>
     <string name="road_alerts_help">案内中、ダウンロードした地図をもとにルートの先にあるものを知らせます。</string>
@@ -231,6 +232,7 @@
     <string name="voice_guide_on">案内中に読み上げる</string>
     <string name="voice_guide_no_engine">画面に音声読み上げエンジンが入っていないため、案内を読み上げられません。エンジン（例：Speech Services by Google）をインストールし、Android で選択してください。</string>
     <string name="voice_guide_engine_settings">Android の音声設定</string>
+    <string name="voice_guide_test">音声を試す</string>
     <string name="voice_in_m">%1$dメートル先</string>
     <string name="voice_in_km">%1$sキロ先</string>
     <string name="voice_in_ft">%1$dフィート先</string>

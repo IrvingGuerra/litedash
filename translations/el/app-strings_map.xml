@@ -217,6 +217,7 @@
     <string name="speed_alert_at">Στο όριο</string>
     <string name="speed_beep">Ήχος όταν ξεπερνάς το όριο</string>
     <string name="speed_beep_help">Ένας ήχος όταν η πινακίδα γίνει κόκκινη και άλλος κάθε 5 δευτερόλεπτα αν πας ακόμη %1$s πιο γρήγορα.</string>
+    <string name="speed_beep_test">Δοκιμή ήχου</string>
     <string name="speed_limit_sign">Όριο ταχύτητας: %1$s</string>
     <string name="road_alerts_title">Ειδοποιήσεις στον δρόμο</string>
     <string name="road_alerts_help">Κατά την πλοήγηση, προειδοποιεί για ό,τι έρχεται στη διαδρομή σου από τους χάρτες που κατέβασες.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Ομιλία κατά την πλοήγηση</string>
     <string name="voice_guide_no_engine">Η οθόνη σου δεν έχει εγκατεστημένη μηχανή μετατροπής κειμένου σε ομιλία, οπότε η πλοήγηση δεν μπορεί να μιλήσει. Εγκατάστησε μία (για παράδειγμα, Speech Services by Google) και επίλεξέ την στο Android.</string>
     <string name="voice_guide_engine_settings">Ρυθμίσεις φωνής του Android</string>
+    <string name="voice_guide_test">Δοκιμή φωνής</string>
     <string name="voice_in_m">Σε %1$d μέτρα</string>
     <string name="voice_in_km">Σε %1$s χιλιόμετρα</string>
     <string name="voice_in_ft">Σε %1$d πόδια</string>

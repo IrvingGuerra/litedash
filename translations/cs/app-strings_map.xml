@@ -219,6 +219,7 @@
     <string name="speed_alert_at">Na limitu</string>
     <string name="speed_beep">Pípnout při překročení</string>
     <string name="speed_beep_help">Jedno pípnutí, když značka zčervená, a další každých 5 sekund, pokud jedete ještě o %1$s rychleji.</string>
+    <string name="speed_beep_test">Vyzkoušet pípnutí</string>
     <string name="speed_limit_sign">Rychlostní limit: %1$s</string>
     <string name="road_alerts_title">Upozornění na trase</string>
     <string name="road_alerts_help">Při navigaci upozorní na to, co vás čeká na trase, podle stažených map.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Mluvit při navigaci</string>
     <string name="voice_guide_no_engine">Tvá obrazovka nemá nainstalovaný převod textu na řeč, takže navigace nemůže mluvit. Nainstaluj si ho (například Speech Services by Google) a vyber ho v Androidu.</string>
     <string name="voice_guide_engine_settings">Nastavení hlasu v Androidu</string>
+    <string name="voice_guide_test">Vyzkoušet hlas</string>
     <string name="voice_in_m">Za %1$d metrů</string>
     <string name="voice_in_km">Za %1$s kilometru</string>
     <string name="voice_in_ft">Za %1$d stop</string>

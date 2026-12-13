@@ -217,6 +217,7 @@
     <string name="speed_alert_at">सीमा पर</string>
     <string name="speed_beep">सीमा पार करने पर बीप</string>
     <string name="speed_beep_help">साइन लाल होने पर एक बीप, और अगर आप उससे भी %1$s ज़्यादा तेज़ चलें तो हर 5 सेकंड में एक और।</string>
+    <string name="speed_beep_test">बीप जाँचें</string>
     <string name="speed_limit_sign">गति सीमा: %1$s</string>
     <string name="road_alerts_title">रास्ते की चेतावनियाँ</string>
     <string name="road_alerts_help">नेविगेशन के दौरान, डाउनलोड किए गए मैप से आपके रास्ते में आगे आने वाली चीज़ों की चेतावनी देता है।</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">नेविगेशन के दौरान बोलें</string>
     <string name="voice_guide_no_engine">तुम्हारी स्क्रीन पर कोई टेक्स्ट-टू-स्पीच इंजन इंस्टॉल नहीं है, इसलिए नेविगेशन बोल नहीं सकता। कोई एक इंस्टॉल करो (जैसे Speech Services by Google) और उसे Android में चुनो।</string>
     <string name="voice_guide_engine_settings">Android की आवाज़ सेटिंग्स</string>
+    <string name="voice_guide_test">आवाज़ जाँचें</string>
     <string name="voice_in_m">%1$d मीटर बाद</string>
     <string name="voice_in_km">%1$s किलोमीटर बाद</string>
     <string name="voice_in_ft">%1$d फ़ुट बाद</string>

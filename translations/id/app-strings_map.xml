@@ -216,6 +216,7 @@
     <string name="speed_alert_at">Di batas</string>
     <string name="speed_beep">Bunyi saat melebihi batas</string>
     <string name="speed_beep_help">Satu bunyi saat rambu menjadi merah, dan lagi setiap 5 detik jika kamu melaju %1$s lebih cepat lagi.</string>
+    <string name="speed_beep_test">Coba bunyi bip</string>
     <string name="speed_limit_sign">Batas kecepatan: %1$s</string>
     <string name="road_alerts_title">Peringatan di jalan</string>
     <string name="road_alerts_help">Saat navigasi, memberi tahu apa yang ada di depan rute Anda dari peta yang Anda unduh.</string>
@@ -231,6 +232,7 @@
     <string name="voice_guide_on">Bicara saat memandu</string>
     <string name="voice_guide_no_engine">Layarmu belum memiliki mesin teks-ke-ucapan, jadi panduan tidak bisa bersuara. Pasang satu (misalnya Speech Services by Google) lalu pilih di Android.</string>
     <string name="voice_guide_engine_settings">Pengaturan suara Android</string>
+    <string name="voice_guide_test">Coba suara</string>
     <string name="voice_in_m">Dalam %1$d meter</string>
     <string name="voice_in_km">Dalam %1$s kilometer</string>
     <string name="voice_in_ft">Dalam %1$d kaki</string>

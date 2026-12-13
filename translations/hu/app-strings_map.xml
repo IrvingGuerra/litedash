@@ -217,6 +217,7 @@
     <string name="speed_alert_at">A korlátnál</string>
     <string name="speed_beep">Sípolás túllépéskor</string>
     <string name="speed_beep_help">Egy sípszó, amikor a tábla pirosra vált, és 5 másodpercenként újabb, ha még %1$s-val gyorsabban mész.</string>
+    <string name="speed_beep_test">Hangjelzés kipróbálása</string>
     <string name="speed_limit_sign">Sebességkorlát: %1$s</string>
     <string name="road_alerts_title">Útközbeni figyelmeztetések</string>
     <string name="road_alerts_help">Navigáció közben figyelmeztet arra, ami az útvonaladon következik, a letöltött térképeid alapján.</string>
@@ -232,6 +233,7 @@
     <string name="voice_guide_on">Beszéd navigálás közben</string>
     <string name="voice_guide_no_engine">A kijelződön nincs telepítve szövegfelolvasó motor, ezért a navigáció nem tud beszélni. Telepíts egyet (például a Speech Services by Google-t), és válaszd ki az Androidban.</string>
     <string name="voice_guide_engine_settings">Android hangbeállítások</string>
+    <string name="voice_guide_test">Hang kipróbálása</string>
     <string name="voice_in_m">%1$d méter múlva</string>
     <string name="voice_in_km">%1$s kilométer múlva</string>
     <string name="voice_in_ft">%1$d láb múlva</string>

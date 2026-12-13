@@ -219,6 +219,7 @@
     <string name="speed_alert_at">No limite</string>
     <string name="speed_beep">Apitar ao ultrapassar</string>
     <string name="speed_beep_help">Um apito quando a placa fica vermelha e outro a cada 5 segundos se você for ainda %1$s mais rápido.</string>
+    <string name="speed_beep_test">Testar o bipe</string>
     <string name="speed_limit_sign">Limite de velocidade: %1$s</string>
     <string name="road_alerts_title">Avisos na estrada</string>
     <string name="road_alerts_help">Durante a navegação, avisa o que vem pela frente na sua rota, a partir dos mapas baixados.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Falar durante a navegação</string>
     <string name="voice_guide_no_engine">Sua tela não tem um mecanismo de conversão de texto em voz instalado, então a navegação não consegue falar. Instale um (por exemplo, Speech Services by Google) e escolha-o no Android.</string>
     <string name="voice_guide_engine_settings">Configurações de voz do Android</string>
+    <string name="voice_guide_test">Testar a voz</string>
     <string name="voice_in_m">Em %1$d metros</string>
     <string name="voice_in_km">Em %1$s quilômetros</string>
     <string name="voice_in_ft">Em %1$d pés</string>

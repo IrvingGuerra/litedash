@@ -212,7 +212,7 @@ private fun SpeedBeep(d: Dependencies) {
             if (!known) return@collectLatest
             // La velocidad (y el tono) solo con letrero: al irse se sueltan, como antes.
             d.bus.want(Signal.SPEED)
-            val tone = lazy { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, BEEP_VOLUME) }.getOrNull() }
+            val tone = lazy { beepTone() }
             try {
                 snapshotFlow {
                     val limit = RoadLimit.kmh ?: 0
@@ -224,7 +224,7 @@ private fun SpeedBeep(d: Dependencies) {
                     while (true) {
                         // Con otra app encima el letrero ya no se pone al día: no se pita con una lectura vieja.
                         val awake = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || ScreenOffActivity.holdingGps
-                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime())) tone.value?.startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS)
+                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime())) tone.value?.beep()
                         if (!over) break
                         delay(1_000)
                     }
@@ -239,6 +239,22 @@ private fun SpeedBeep(d: Dependencies) {
 
 private const val BEEP_VOLUME = 80
 private const val BEEP_MS = 250
+
+/** El tono del pitido: por la salida de la música y sin pedir el foco (así se oye hoy en todas las pantallas). */
+private fun beepTone(): ToneGenerator? = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, BEEP_VOLUME) }.getOrNull()
+
+private fun ToneGenerator.beep() = startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS)
+
+/** «Probar el pitido» de Ajustes: un pitido igual al de verdad; el tono se suelta al terminar. */
+private suspend fun testBeep() {
+    val tone = beepTone() ?: return
+    try {
+        tone.beep()
+        delay(BEEP_MS + 150L)
+    } finally {
+        tone.release()
+    }
+}
 
 /** Medio km/h (o mph) de gracia: el velocímetro redondea y «50» no debe salir rojo en un límite de 50. */
 private const val OVER_MARGIN = 0.5f
@@ -296,6 +312,9 @@ private const val US_SIGN_ASPECT = 1.2f
 internal val LIMIT_SIGN = 60.dp
 internal val LIMIT_SIGN_SMALL = 46.dp
 
+/** La distancia de la frase de «Probar la voz». */
+private const val VOICE_TEST_M = 200.0
+
 /** Ajustes → Apps → Navegación → Guía: el letrero del límite, cuándo se pone rojo, la voz y los avisos del camino. */
 @Composable
 internal fun GuideSettings(d: Dependencies) {
@@ -319,6 +338,10 @@ internal fun GuideSettings(d: Dependencies) {
                     stringResource(R.string.speed_beep), d.prefs.speedBeep, { d.prefs.speedBeep = it },
                     help = stringResource(R.string.speed_beep_help, way),
                 )
+                if (d.prefs.speedBeep) {
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    com.irvingguerra.litedash.core.ui.Button(stringResource(R.string.speed_beep_test), { scope.launch { testBeep() } })
+                }
             }
         }
     }
@@ -334,6 +357,13 @@ internal fun GuideSettings(d: Dependencies) {
         androidx.lifecycle.compose.LifecycleResumeEffect(on) {
             val asking = if (on) scope.launch { engines.value = withContext(Dispatchers.IO) { voiceEngines(context) }.isNotEmpty() } else null
             onPauseOrDispose { asking?.cancel() }
+        }
+        if (on && engines.value) {
+            // Una vuelta de verdad, como la dice la guía.
+            val say = rememberVoiceTest()
+            val locale = currentLocale()
+            val line = "${spokenDistance(context, VOICE_TEST_M, d.prefs.units.miles, locale)}, ${guideResources().getString(R.string.guide_right)}"
+            com.irvingguerra.litedash.core.ui.Button(stringResource(R.string.voice_guide_test), { say(line) })
         }
         if (on && !engines.value) {
             com.irvingguerra.litedash.core.ui.Label(stringResource(R.string.voice_guide_no_engine), com.irvingguerra.litedash.core.ui.Typography.small, com.irvingguerra.litedash.core.ui.LocalColors.current.danger)

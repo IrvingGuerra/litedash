@@ -153,6 +153,21 @@ internal fun VoiceGuide(d: Dependencies, session: DriveSession) {
     }
 }
 
+/**
+ * «Probar la voz» de Ajustes: dice [line] por el mismo camino que la guía (foco, audio de navegación, silencio antes). La
+ * voz se prende al primer toque y se apaga al salir de la pantalla.
+ */
+@Composable
+internal fun rememberVoiceTest(): (String) -> Unit {
+    val context = LocalContext.current
+    val locale = currentLocale()
+    val holder = remember(context, locale) { arrayOfNulls<Voice>(1) }
+    DisposableEffect(holder) { onDispose { holder[0]?.close() } }
+    return remember(holder) {
+        { line -> (holder[0] ?: Voice(context.applicationContext, locale).also { holder[0] = it }).say(line) }
+    }
+}
+
 /** ¿LiteDash comparte la pantalla con otra app (pantalla dividida)? */
 private fun inSplitScreen(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
@@ -179,9 +194,43 @@ internal fun voiceEngines(context: Context): List<String> = runCatching {
     context.packageManager.queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0).map { it.serviceInfo.packageName }
 }.getOrDefault(emptyList())
 
-/** Para el reporte técnico: si la guía por voz está prendida y con qué motores cuenta. */
+/** Para el reporte técnico: si la guía por voz está prendida, con qué motores cuenta y qué pasó con la última frase. */
 internal fun voiceInfo(context: Context, on: Boolean): String =
-    "Voz: guía=${if (on) "sí" else "no"}, motores=${voiceEngines(context).ifEmpty { listOf("ninguno") }.joinToString()}"
+    "Voz: guía=${if (on) "sí" else "no"}, motores=${voiceEngines(context).ifEmpty { listOf("ninguno") }.joinToString()}, " +
+        "última frase=${LastLine.state.label}"
+
+/** Qué pasó con la última frase dicha (guía o «Probar la voz»), para el reporte: solo en memoria. */
+internal sealed class LastLine(val label: String) {
+    data object Never : LastLine("nunca")
+    data object Started : LastLine("empezó")
+    data object Done : LastLine("terminó")
+    data class Failed(val code: Int) : LastLine("error ($code)")
+
+    companion object {
+        @Volatile var state: LastLine = Never
+
+        /**
+         * Lo que avisa el motor de [utteranceId] ([code] solo en un error; null = arrancó o terminó según [done]). El
+         * silencio de antes de la frase no cuenta: devuelve si era la frase.
+         */
+        fun heard(utteranceId: String?, done: Boolean, code: Int? = null): Boolean {
+            if (utteranceId != VOICE_UTTERANCE) return false
+            state = when {
+                code != null -> Failed(code)
+                done -> Done
+                else -> Started
+            }
+            return true
+        }
+    }
+}
+
+/** El id de la frase de la guía; el silencio de antes lleva [VOICE_SILENCE]. */
+internal const val VOICE_UTTERANCE = "guide"
+internal const val VOICE_SILENCE = "guide-silence"
+
+/** Código propio para el reporte cuando `speak` ni siquiera aceptó la frase (los del motor son negativos desde −1). */
+internal const val SPEAK_REJECTED = -100
 
 /** Cada cuánto, a lo más, se vuelve a prender la voz que no arrancó (#88); solo cuando hay algo que decir. */
 internal const val VOICE_RETRY_MS = 30_000L
@@ -236,11 +285,21 @@ private class Voice(private val appContext: Context, private val locale: Locale)
         // Sin la voz de ese idioma, la del idioma sin región (es-MX → es); si tampoco hay, la de fábrica del motor.
         if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale(locale.language))
         tts.setAudioAttributes(attributes)
+        // Solo la frase suelta la música; el silencio de antes no.
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = Unit
-            override fun onDone(utteranceId: String?) = release()
+            override fun onStart(utteranceId: String?) {
+                LastLine.heard(utteranceId, done = false)
+            }
+            override fun onDone(utteranceId: String?) {
+                if (LastLine.heard(utteranceId, done = true)) release()
+            }
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                if (LastLine.heard(utteranceId, done = true, code = errorCode)) release()
+            }
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = release()
+            override fun onError(utteranceId: String?) {
+                if (LastLine.heard(utteranceId, done = true, code = TextToSpeech.ERROR)) release()
+            }
         })
         ready = true
         pending?.let { pending = null; say(it) }
@@ -263,8 +322,15 @@ private class Voice(private val appContext: Context, private val locale: Locale)
         grab()
         // Si la voz se cae a media frase no avisa que terminó: la música regresa sola de todos modos.
         main.removeCallbacks(giveBack)
-        main.postDelayed(giveBack, (GIVE_BACK_MIN_MS + text.length * GIVE_BACK_PER_CHAR_MS).coerceAtMost(GIVE_BACK_MAX_MS))
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE) != TextToSpeech.SUCCESS) release()
+        main.postDelayed(giveBack, SILENCE_MS + (GIVE_BACK_MIN_MS + text.length * GIVE_BACK_PER_CHAR_MS).coerceAtMost(GIVE_BACK_MAX_MS))
+        // Primero un silencio: hay pantallas que cambian de canal al dar el foco y se comían el principio de la frase.
+        // Si el motor no acepta el silencio, la frase va sola como antes.
+        val silent = tts.playSilentUtterance(SILENCE_MS, TextToSpeech.QUEUE_FLUSH, VOICE_SILENCE) == TextToSpeech.SUCCESS
+        val queue = if (silent) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
+        if (tts.speak(text, queue, null, VOICE_UTTERANCE) != TextToSpeech.SUCCESS) {
+            LastLine.state = LastLine.Failed(SPEAK_REJECTED)
+            release()
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -289,9 +355,10 @@ private class Voice(private val appContext: Context, private val locale: Locale)
     }
 
     private companion object {
-        const val UTTERANCE = "guide"
+        /** El silencio antes de cada frase. */
+        const val SILENCE_MS = 300L
 
-        /** Lo más que se espera a que la voz diga que terminó: 2 s más ~150 ms por letra, a lo más 12 s. */
+        /** Lo más que se espera a que la voz diga que terminó: 2 s más ~150 ms por letra, a lo más 12 s (más el silencio). */
         const val GIVE_BACK_MIN_MS = 2_000L
         const val GIVE_BACK_PER_CHAR_MS = 150L
         const val GIVE_BACK_MAX_MS = 12_000L

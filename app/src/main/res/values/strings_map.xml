@@ -218,6 +218,7 @@
     <string name="speed_alert_at">Al límite</string>
     <string name="speed_beep">Pitar al pasarte</string>
     <string name="speed_beep_help">Un pitido cuando el letrero se pone rojo y otro cada 5 segundos si vas todavía %1$s más rápido.</string>
+    <string name="speed_beep_test">Probar el pitido</string>
     <string name="speed_limit_sign">Límite de velocidad: %1$s</string>
     <string name="road_alerts_title">Avisos en el camino</string>
     <string name="road_alerts_help">Guiando, avisa lo que viene en tu ruta según tus mapas bajados.</string>
@@ -233,6 +234,7 @@
     <string name="voice_guide_on">Hablar al guiar</string>
     <string name="voice_guide_no_engine">Tu pantalla no tiene un motor de voz instalado, así que la guía no puede hablar. Instala uno (por ejemplo, Servicios de voz de Google) y elígelo en Android.</string>
     <string name="voice_guide_engine_settings">Voz de Android</string>
+    <string name="voice_guide_test">Probar la voz</string>
     <string name="voice_in_m" tools:ignore="PluralsCandidate">En %1$d metros</string>
     <string name="voice_in_km" tools:ignore="PluralsCandidate">En %1$s kilómetros</string>
     <string name="voice_in_ft" tools:ignore="PluralsCandidate">En %1$d pies</string>

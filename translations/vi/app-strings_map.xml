@@ -216,6 +216,7 @@
     <string name="speed_alert_at">Ngay giới hạn</string>
     <string name="speed_beep">Kêu bíp khi vượt</string>
     <string name="speed_beep_help">Một tiếng bíp khi biển báo chuyển đỏ, và thêm mỗi 5 giây nếu bạn chạy nhanh thêm %1$s nữa.</string>
+    <string name="speed_beep_test">Thử tiếng bíp</string>
     <string name="speed_limit_sign">Giới hạn tốc độ: %1$s</string>
     <string name="road_alerts_title">Cảnh báo trên đường</string>
     <string name="road_alerts_help">Khi dẫn đường, cảnh báo những gì phía trước trên lộ trình của bạn từ bản đồ đã tải.</string>
@@ -231,6 +232,7 @@
     <string name="voice_guide_on">Nói khi dẫn đường</string>
     <string name="voice_guide_no_engine">Màn hình của bạn chưa cài công cụ chuyển văn bản thành giọng nói nên dẫn đường không thể nói. Hãy cài một công cụ (ví dụ Speech Services by Google) và chọn nó trong Android.</string>
     <string name="voice_guide_engine_settings">Cài đặt giọng nói Android</string>
+    <string name="voice_guide_test">Thử giọng nói</string>
     <string name="voice_in_m">Sau %1$d mét nữa</string>
     <string name="voice_in_km">Sau %1$s ki-lô-mét nữa</string>
     <string name="voice_in_ft">Sau %1$d feet nữa</string>
