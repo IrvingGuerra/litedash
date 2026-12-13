@@ -4,6 +4,24 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.11.5] - 2026-12-12
+
+### Agregado
+- **Radares en el mapa sin ruta:** con «Radares» prendido (Ajustes → Apps → Navegación → Guía) se ven en el mapa
+  aunque no vayas guiando, en el widget, el mapa en grande y el mapa de fondo. Viene apagado.
+- **Gasolina en litros:** en Ajustes → Taller → Adaptador y viajes eliges ver la gasolina en porcentaje o, con el
+  tamaño de tu tanque, en litros (galones con unidades de EE. UU.).
+- **Fondo de tarjeta para el auto:** en las opciones del widget del auto puedes ponerle la misma tarjeta de vidrio que
+  los demás widgets, para que no se confunda con el mapa de fondo. Viene apagado.
+- **Dacia en el catálogo:** los Sandero, Duster, Logan, Jogger, Spring y Bigster salen también bajo Dacia.
+- **Radio: regresar a LiteDash o quedarte en ella:** nuevo interruptor en Ajustes → Apps → Radio para que al abrir la radio
+  de fábrica no regrese solo a LiteDash.
+
+### Arreglado
+- **Glorietas:** la guía ahora dice «En la glorieta, toma la 2.ª salida» en lugar de una vuelta por cada tramo.
+- **Llantas:** ya no avisa «sin señal» cuando un sensor se duerme un rato con el auto parado en el tráfico; solo tras
+  30 minutos sin datos.
+
 ## [1.11.4] - 2026-12-11
 
 ### Agregado

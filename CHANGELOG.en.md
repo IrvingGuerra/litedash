@@ -3,6 +3,24 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.11.5] - 2026-12-12
+
+### Added
+- **Speed cameras on the map without a route:** with "Speed cameras" on (Settings → Apps → Navigation → Guidance) they
+  show on the map even when you aren't navigating: in the widget, the big map and the map background. Off by default.
+- **Fuel in liters:** in Settings → Workshop → Adapter and trips choose percent or, with your tank size, liters
+  (gallons with US units).
+- **Card background for the car:** in the car widget's options you can give it the same glass card as your other
+  widgets, so it doesn't blend into the map background. Off by default.
+- **Dacia in the catalog:** the Sandero, Duster, Logan, Jogger, Spring and Bigster also show under Dacia.
+- **Radio: return to LiteDash or stay:** a new switch in Settings → Apps → Radio so opening the factory radio doesn't bounce
+  you back to LiteDash.
+
+### Fixed
+- **Roundabouts:** guidance now says "At the roundabout, take the 2nd exit" instead of one turn per segment.
+- **Tires:** no more "no signal" when a sensor dozes off while you're stopped in traffic; only after 30 minutes with
+  no data.
+
 ## [1.11.4] - 2026-12-11
 
 ### Added
