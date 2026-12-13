@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Ροή καυσίμου</string>
     <string name="engine_alerts">Ειδοποιήσεις κινητήρα</string>
     <string name="engine_alerts_help">Σας ειδοποιεί στην αρχική αν ο κινητήρας υπερθερμανθεί ή η μπαταρία δεν φορτίζει. Όσο είναι ενεργό, ο αντάπτορας ελέγχει θερμοκρασία, τάση και στροφές.</string>
+    <string name="fuel_percent">Ποσοστό</string>
+    <string name="fuel_liters">Λίτρα</string>
+    <string name="fuel_gallons">Γαλόνια</string>
+    <string name="fuel_tank">Χωρητικότητα ρεζερβουάρ</string>
+    <string name="fuel_tank_hint">Χωρητικότητα</string>
+    <string name="fuel_volume_help">Εκτίμηση από το ποσοστό που δίνει το αυτοκίνητο και τη χωρητικότητα του ρεζερβουάρ. Χωρίς χωρητικότητα, μένει σε ποσοστό.</string>
     <string name="alert_hot">Υπερθέρμανση κινητήρα (%1$s). Σταματήστε με ασφάλεια και σβήστε τον.</string>
     <string name="alert_not_charging">Η μπαταρία δεν φορτίζει (%1$s με τον κινητήρα αναμμένο). Ελέγξτε τον εναλλάκτη ή τον ιμάντα.</string>
     <string name="alert_overcharging">Πολύ υψηλή τάση (%1$s). Ελέγξτε τον εναλλάκτη: μπορεί να βλάψει την μπαταρία.</string>

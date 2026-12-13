@@ -614,6 +614,12 @@
     <string name="sensor_fuel_rate">Debit de combustibil</string>
     <string name="engine_alerts">Alerte motor</string>
     <string name="engine_alerts_help">Te avertizează pe ecranul principal dacă motorul se supraîncălzește sau bateria nu se încarcă. Cât e activ, adaptorul verifică temperatura, tensiunea și turația.</string>
+    <string name="fuel_percent">Procent</string>
+    <string name="fuel_liters">Litri</string>
+    <string name="fuel_gallons">Galoane</string>
+    <string name="fuel_tank">Capacitatea rezervorului</string>
+    <string name="fuel_tank_hint">Capacitate</string>
+    <string name="fuel_volume_help">O estimare din procentul dat de mașină și capacitatea rezervorului. Fără capacitate, rămâne în procente.</string>
     <string name="alert_hot">Motorul se supraîncălzește (%1$s). Oprește în siguranță și oprește motorul.</string>
     <string name="alert_not_charging">Bateria nu se încarcă (%1$s cu motorul pornit). Verifică alternatorul sau cureaua.</string>
     <string name="alert_overcharging">Tensiune prea mare (%1$s). Verifică alternatorul: poate strica bateria.</string>

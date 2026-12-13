@@ -604,6 +604,12 @@
     <string name="sensor_fuel_rate">燃料消費率</string>
     <string name="engine_alerts">エンジン警告</string>
     <string name="engine_alerts_help">エンジンのオーバーヒートやバッテリーの充電不良をホーム画面で警告します。オンの間、アダプタが温度、電圧、回転数を監視します。</string>
+    <string name="fuel_percent">パーセント</string>
+    <string name="fuel_liters">リットル</string>
+    <string name="fuel_gallons">ガロン</string>
+    <string name="fuel_tank">タンク容量</string>
+    <string name="fuel_tank_hint">容量</string>
+    <string name="fuel_volume_help">車が示すパーセントとタンク容量から計算した目安です。容量が未入力ならパーセントのままです。</string>
     <string name="alert_hot">エンジンがオーバーヒートしています（%1$s）。安全な場所に停車し、エンジンを切ってください。</string>
     <string name="alert_not_charging">バッテリーが充電されていません（エンジン作動中に %1$s）。オルタネーターかベルトを点検してください。</string>
     <string name="alert_overcharging">電圧が高すぎます（%1$s）。バッテリーを傷める恐れがあるため、オルタネーターを点検してください。</string>

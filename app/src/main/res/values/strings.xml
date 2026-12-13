@@ -607,6 +607,8 @@
     <string name="unit_kpa" translatable="false">kPa</string>
     <string name="unit_gs" translatable="false">g/s</string>
     <string name="unit_galh" translatable="false">gal/h</string>
+    <string name="unit_l" translatable="false">L</string>
+    <string name="unit_gal" translatable="false">gal</string>
     <string name="tile_gauge">Medidor</string>
     <string name="tile_gauge_help">Un dato del auto por OBD: revoluciones, temperatura, gasolina, batería, consumo, turbo, acelerador, aceite o gasto de gasolina</string>
     <string name="gauge_pick">Toca para elegir qué mostrar</string>
@@ -646,6 +648,12 @@
     <string name="sensor_fuel_rate">Gasto de gasolina</string>
     <string name="engine_alerts">Alertas del motor</string>
     <string name="engine_alerts_help">Avisa en el inicio si el motor se calienta de más o la batería no carga. Mientras esté activo, el adaptador revisa temperatura, voltaje y revoluciones.</string>
+    <string name="fuel_percent">Porcentaje</string>
+    <string name="fuel_liters">Litros</string>
+    <string name="fuel_gallons">Galones</string>
+    <string name="fuel_tank">Tamaño del tanque</string>
+    <string name="fuel_tank_hint">Capacidad</string>
+    <string name="fuel_volume_help">Un estimado con el porcentaje que da tu auto y el tamaño del tanque. Sin tamaño, sigue en porcentaje.</string>
     <string name="alert_hot">Motor muy caliente (%1$s). Oríllate con cuidado y apágalo.</string>
     <string name="alert_not_charging">La batería no está cargando (%1$s con el motor encendido). Revisa el alternador o la banda.</string>
     <string name="alert_overcharging">Voltaje muy alto (%1$s). Revisa el alternador: puede dañar la batería.</string>

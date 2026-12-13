@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Kraftstoffdurchsatz</string>
     <string name="engine_alerts">Motorwarnungen</string>
     <string name="engine_alerts_help">Warnt auf dem Startbildschirm, wenn der Motor überhitzt oder die Batterie nicht lädt. Solange an, prüft der Adapter Temperatur, Spannung und Drehzahl.</string>
+    <string name="fuel_percent">Prozent</string>
+    <string name="fuel_liters">Liter</string>
+    <string name="fuel_gallons">Gallonen</string>
+    <string name="fuel_tank">Tankgröße</string>
+    <string name="fuel_tank_hint">Fassungsvermögen</string>
+    <string name="fuel_volume_help">Ein Schätzwert aus dem Prozentwert deines Autos und der Tankgröße. Ohne Größe bleibt es in Prozent.</string>
     <string name="alert_hot">Motor überhitzt (%1$s). Halte sicher an und stell ihn ab.</string>
     <string name="alert_not_charging">Die Batterie lädt nicht (%1$s bei laufendem Motor). Prüfe Lichtmaschine oder Riemen.</string>
     <string name="alert_overcharging">Spannung zu hoch (%1$s). Prüfe die Lichtmaschine: das kann die Batterie schädigen.</string>

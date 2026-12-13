@@ -604,6 +604,12 @@
     <string name="sensor_fuel_rate">Lưu lượng nhiên liệu</string>
     <string name="engine_alerts">Cảnh báo động cơ</string>
     <string name="engine_alerts_help">Cảnh báo trên màn hình chính nếu động cơ quá nóng hoặc ắc quy không sạc. Khi bật, bộ chuyển kiểm tra nhiệt độ, điện áp và vòng tua.</string>
+    <string name="fuel_percent">Phần trăm</string>
+    <string name="fuel_liters">Lít</string>
+    <string name="fuel_gallons">Gallon</string>
+    <string name="fuel_tank">Dung tích bình xăng</string>
+    <string name="fuel_tank_hint">Dung tích</string>
+    <string name="fuel_volume_help">Ước tính từ phần trăm xe báo và dung tích bình. Nếu chưa nhập dung tích, vẫn hiển thị phần trăm.</string>
     <string name="alert_hot">Động cơ quá nóng (%1$s). Hãy tấp vào nơi an toàn và tắt máy.</string>
     <string name="alert_not_charging">Ắc quy không sạc (%1$s khi máy đang chạy). Kiểm tra máy phát hoặc dây curoa.</string>
     <string name="alert_overcharging">Điện áp quá cao (%1$s). Kiểm tra máy phát: có thể làm hỏng ắc quy.</string>

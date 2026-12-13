@@ -619,6 +619,12 @@
     <string name="sensor_fuel_rate">Zużycie paliwa</string>
     <string name="engine_alerts">Alerty silnika</string>
     <string name="engine_alerts_help">Ostrzega na ekranie głównym, gdy silnik się przegrzewa lub akumulator się nie ładuje. Gdy włączone, adapter sprawdza temperaturę, napięcie i obroty.</string>
+    <string name="fuel_percent">Procent</string>
+    <string name="fuel_liters">Litry</string>
+    <string name="fuel_gallons">Galony</string>
+    <string name="fuel_tank">Pojemność zbiornika</string>
+    <string name="fuel_tank_hint">Pojemność</string>
+    <string name="fuel_volume_help">Szacunek na podstawie procentu podawanego przez auto i pojemności zbiornika. Bez pojemności zostaje w procentach.</string>
     <string name="alert_hot">Silnik się przegrzewa (%1$s). Zatrzymaj się bezpiecznie i wyłącz go.</string>
     <string name="alert_not_charging">Akumulator się nie ładuje (%1$s przy pracującym silniku). Sprawdź alternator lub pasek.</string>
     <string name="alert_overcharging">Za wysokie napięcie (%1$s). Sprawdź alternator: może uszkodzić akumulator.</string>

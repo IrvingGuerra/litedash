@@ -604,6 +604,12 @@
     <string name="sensor_fuel_rate">燃油流量</string>
     <string name="engine_alerts">发动机警报</string>
     <string name="engine_alerts_help">发动机过热或电瓶不充电时在主屏幕提醒。开启期间，适配器会检查温度、电压和转速。</string>
+    <string name="fuel_percent">百分比</string>
+    <string name="fuel_liters">升</string>
+    <string name="fuel_gallons">加仑</string>
+    <string name="fuel_tank">油箱容量</string>
+    <string name="fuel_tank_hint">容量</string>
+    <string name="fuel_volume_help">根据车辆报告的百分比和油箱容量估算。未填写容量时仍显示百分比。</string>
     <string name="alert_hot">发动机过热（%1$s）。请安全靠边停车并熄火。</string>
     <string name="alert_not_charging">电瓶未充电（发动机运转时 %1$s）。请检查发电机或皮带。</string>
     <string name="alert_overcharging">电压过高（%1$s）。请检查发电机：可能损坏电瓶。</string>

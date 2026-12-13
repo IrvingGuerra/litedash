@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Portata carburante</string>
     <string name="engine_alerts">Avvisi motore</string>
     <string name="engine_alerts_help">Avvisa nella Home se il motore si surriscalda o la batteria non si carica. Quando è attivo, l\'adattatore controlla temperatura, tensione e giri.</string>
+    <string name="fuel_percent">Percentuale</string>
+    <string name="fuel_liters">Litri</string>
+    <string name="fuel_gallons">Galloni</string>
+    <string name="fuel_tank">Capacità del serbatoio</string>
+    <string name="fuel_tank_hint">Capacità</string>
+    <string name="fuel_volume_help">Una stima dalla percentuale che dà la tua auto e dalla capacità del serbatoio. Senza capacità, resta in percentuale.</string>
     <string name="alert_hot">Motore surriscaldato (%1$s). Accosta in sicurezza e spegnilo.</string>
     <string name="alert_not_charging">La batteria non si carica (%1$s a motore acceso). Controlla l\'alternatore o la cinghia.</string>
     <string name="alert_overcharging">Tensione troppo alta (%1$s). Controlla l\'alternatore: può danneggiare la batteria.</string>

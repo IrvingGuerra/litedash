@@ -611,6 +611,12 @@
     <string name="sensor_fuel_rate">Gasto de combustível</string>
     <string name="engine_alerts">Alertas do motor</string>
     <string name="engine_alerts_help">Avisa na tela inicial se o motor esquentar demais ou se a bateria não carregar. Enquanto estiver ativo, o adaptador verifica temperatura, tensão e rotação.</string>
+    <string name="fuel_percent">Porcentagem</string>
+    <string name="fuel_liters">Litros</string>
+    <string name="fuel_gallons">Galões</string>
+    <string name="fuel_tank">Tamanho do tanque</string>
+    <string name="fuel_tank_hint">Capacidade</string>
+    <string name="fuel_volume_help">Uma estimativa a partir da porcentagem que o carro informa e do tamanho do tanque. Sem tamanho, continua em porcentagem.</string>
     <string name="alert_hot">Motor muito quente (%1$s). Encoste com cuidado e desligue-o.</string>
     <string name="alert_not_charging">A bateria não está carregando (%1$s com o motor ligado). Verifique o alternador ou a correia.</string>
     <string name="alert_overcharging">Tensão muito alta (%1$s). Verifique o alternador: pode danificar a bateria.</string>

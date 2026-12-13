@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Yakıt debisi</string>
     <string name="engine_alerts">Motor uyarıları</string>
     <string name="engine_alerts_help">Motor aşırı ısınırsa veya akü şarj olmuyorsa ana ekranınızda uyarır. Açıkken adaptör sıcaklık, voltaj ve devri kontrol eder.</string>
+    <string name="fuel_percent">Yüzde</string>
+    <string name="fuel_liters">Litre</string>
+    <string name="fuel_gallons">Galon</string>
+    <string name="fuel_tank">Depo hacmi</string>
+    <string name="fuel_tank_hint">Hacim</string>
+    <string name="fuel_volume_help">Aracın bildirdiği yüzde ve depo hacminden bir tahmin. Hacim girilmezse yüzde olarak kalır.</string>
     <string name="alert_hot">Motor aşırı ısınıyor (%1$s). Güvenle kenara çekin ve motoru kapatın.</string>
     <string name="alert_not_charging">Akü şarj olmuyor (motor çalışırken %1$s). Alternatörü veya kayışı kontrol edin.</string>
     <string name="alert_overcharging">Voltaj çok yüksek (%1$s). Alternatörü kontrol edin: aküye zarar verebilir.</string>

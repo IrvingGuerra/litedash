@@ -601,6 +601,12 @@
     <string name="sensor_fuel_rate">อัตราใช้น้ำมัน</string>
     <string name="engine_alerts">การแจ้งเตือนเครื่องยนต์</string>
     <string name="engine_alerts_help">เตือนบนหน้าหลักถ้าเครื่องร้อนจัดหรือแบตเตอรี่ไม่ชาร์จ ขณะเปิดอยู่ อะแดปเตอร์จะตรวจอุณหภูมิ แรงดันไฟ และรอบ</string>
+    <string name="fuel_percent">เปอร์เซ็นต์</string>
+    <string name="fuel_liters">ลิตร</string>
+    <string name="fuel_gallons">แกลลอน</string>
+    <string name="fuel_tank">ขนาดถังน้ำมัน</string>
+    <string name="fuel_tank_hint">ความจุ</string>
+    <string name="fuel_volume_help">ค่าประมาณจากเปอร์เซ็นต์ที่รถแจ้งและขนาดถัง หากไม่ระบุขนาด จะแสดงเป็นเปอร์เซ็นต์ต่อไป</string>
     <string name="alert_hot">เครื่องยนต์ร้อนจัด (%1$s) จอดข้างทางอย่างปลอดภัยแล้วดับเครื่อง</string>
     <string name="alert_not_charging">แบตเตอรี่ไม่ชาร์จ (%1$s ขณะเครื่องติด) ตรวจไดชาร์จหรือสายพาน</string>
     <string name="alert_overcharging">แรงดันไฟสูงเกินไป (%1$s) ตรวจไดชาร์จ: อาจทำให้แบตเตอรี่เสียหาย</string>

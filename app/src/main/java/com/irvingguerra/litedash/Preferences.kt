@@ -110,6 +110,8 @@ internal object PrefKeys {
     const val BRIGHTNESS_ALL_APPS = "brightness_all_apps"
     const val BRIGHTNESS_ORIGINAL = "brightness_original"
     const val ENGINE_ALERTS = "engine_alerts"
+    const val FUEL_SHOW = "fuel_show"
+    const val FUEL_TANK_L = "fuel_tank_l"
     const val BAR_POSITION = "bar_position"
     const val BAR_SIZE = "bar_size"
     const val BAR_VOLUME = "bar_volume"
@@ -854,9 +856,15 @@ class Preferences(context: Context) {
     /** Temperatura: automático (según idioma y región), °C o °F. */
     var tempUnits by mapped(PrefKeys.TEMP_UNITS, TempUnits::fromStored) { it.stored }
 
-    /** Las unidades que se ven ahora (estado de Compose: cambia al elegir otras o cambiar el idioma). */
+    /** La gasolina en % (de fábrica) o en volumen con [fuelTankL] (Taller → Adaptador y viajes). */
+    var fuelShow by mapped(PrefKeys.FUEL_SHOW, FuelShow::fromStored) { it.stored }
+
+    /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
+    var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /** Las unidades que se ven ahora (estado de Compose: cambia al elegir otras, cambiar el idioma o el tanque). */
     val units: UnitChoice
-        get() = resolveUnits(speedUnits, tempUnits, imperialUnits(language))
+        get() = resolveUnits(speedUnits, tempUnits, imperialUnits(language)).copy(fuelTankL = fuelTankFor(fuelShow, fuelTankL))
 
     /** Con el OBD conectado: avisar de motor caliente o batería que no carga. */
     var engineAlerts by bool(PrefKeys.ENGINE_ALERTS, true)

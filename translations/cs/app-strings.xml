@@ -619,6 +619,12 @@
     <string name="sensor_fuel_rate">Průtok paliva</string>
     <string name="engine_alerts">Upozornění motoru</string>
     <string name="engine_alerts_help">Upozorní na ploše, když se motor přehřívá nebo se baterie nenabíjí. Když je zapnuto, adaptér hlídá teplotu, napětí a otáčky.</string>
+    <string name="fuel_percent">Procenta</string>
+    <string name="fuel_liters">Litry</string>
+    <string name="fuel_gallons">Galony</string>
+    <string name="fuel_tank">Objem nádrže</string>
+    <string name="fuel_tank_hint">Objem</string>
+    <string name="fuel_volume_help">Odhad podle procent, která hlásí auto, a objemu nádrže. Bez objemu zůstává v procentech.</string>
     <string name="alert_hot">Motor se přehřívá (%1$s). Bezpečně zastav a vypni ho.</string>
     <string name="alert_not_charging">Baterie se nenabíjí (%1$s při běžícím motoru). Zkontroluj alternátor nebo řemen.</string>
     <string name="alert_overcharging">Příliš vysoké napětí (%1$s). Zkontroluj alternátor: může poškodit baterii.</string>

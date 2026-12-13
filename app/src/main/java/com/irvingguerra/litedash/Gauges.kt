@@ -137,9 +137,8 @@ class GaugeSpec(
 /** El rango en millas de un medidor: hasta [max] (unidad del bus) en [ticks] marcas. */
 class ImperialScale(val max: Float, val ticks: Int)
 
-// km/l → millas por galón y litros → galones (EE. UU.).
+// km/l → millas por galón.
 private const val MPG_PER_KML = 2.352f
-private const val GAL_PER_L = 0.2642f
 
 val GaugeSpecs = listOf(
     GaugeSpec(
@@ -154,7 +153,8 @@ val GaugeSpecs = listOf(
     ),
     GaugeSpec(
         Signal.FUEL, R.string.gauge_fuel, R.string.gauge_fuel_tag, Icons.fuel, ticks = 4,
-        shown = { v, _ -> v }, unit = { R.string.unit_percent }, decimals = 0,
+        // En % o, con el tamaño del tanque, un estimado en litros o galones (D#120); el arco sigue en %.
+        shown = ::fuelShown, unit = { if (it.fuelTankL <= 0f) R.string.unit_percent else if (it.miles) R.string.unit_gal else R.string.unit_l }, decimals = 0,
         min = 0f, max = 100f, warning = { it <= 12f },
     ),
     GaugeSpec(

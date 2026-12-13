@@ -606,6 +606,12 @@
     <string name="sensor_fuel_rate">फ़्यूल खपत</string>
     <string name="engine_alerts">इंजन अलर्ट</string>
     <string name="engine_alerts_help">इंजन ज़्यादा गरम हो या बैटरी चार्ज न हो रही हो तो होम स्क्रीन पर चेतावनी देता है। चालू होने पर अडैप्टर तापमान, वोल्टेज और rpm जाँचता है।</string>
+    <string name="fuel_percent">प्रतिशत</string>
+    <string name="fuel_liters">लीटर</string>
+    <string name="fuel_gallons">गैलन</string>
+    <string name="fuel_tank">टैंक का आकार</string>
+    <string name="fuel_tank_hint">क्षमता</string>
+    <string name="fuel_volume_help">आपकी कार के बताए प्रतिशत और टैंक के आकार से एक अनुमान। आकार के बिना यह प्रतिशत में ही रहता है।</string>
     <string name="alert_hot">इंजन ज़्यादा गरम (%1$s)। सुरक्षित जगह रुकें और बंद करें।</string>
     <string name="alert_not_charging">बैटरी चार्ज नहीं हो रही (इंजन चलते हुए %1$s)। अल्टरनेटर या बेल्ट देखें।</string>
     <string name="alert_overcharging">वोल्टेज बहुत ज़्यादा (%1$s)। अल्टरनेटर देखें: बैटरी खराब हो सकती है।</string>

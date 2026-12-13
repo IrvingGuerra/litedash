@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -437,6 +438,8 @@ fun TextInput(
     icon: Boolean = false,
     compact: Boolean = false,
     onDone: (() -> Unit)? = null,
+    /** Teclado con números (y punto) en vez de letras. */
+    number: Boolean = false,
 ) {
     val c = LocalColors.current
     val shape = if (compact) CircleShape else RoundedCornerShape(Radius.card)
@@ -458,7 +461,7 @@ fun TextInput(
                 textStyle = Typography.body.copy(color = c.text),
                 singleLine = true,
                 cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Decimal else KeyboardType.Unspecified, imeAction = ImeAction.Done),
                 keyboardActions = onDone?.let { done -> KeyboardActions(onDone = { done() }) } ?: KeyboardActions.Default,
             )
         }

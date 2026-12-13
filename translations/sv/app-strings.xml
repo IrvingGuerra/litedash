@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Bränsleflöde</string>
     <string name="engine_alerts">Motorvarningar</string>
     <string name="engine_alerts_help">Varnar på startskärmen om motorn överhettas eller batteriet inte laddas. Medan det är på kontrollerar adaptern temperatur, spänning och varvtal.</string>
+    <string name="fuel_percent">Procent</string>
+    <string name="fuel_liters">Liter</string>
+    <string name="fuel_gallons">Gallon</string>
+    <string name="fuel_tank">Tankens storlek</string>
+    <string name="fuel_tank_hint">Volym</string>
+    <string name="fuel_volume_help">En uppskattning utifrån procenten bilen anger och tankens storlek. Utan storlek visas procent.</string>
     <string name="alert_hot">Motorn överhettas (%1$s). Stanna på ett säkert ställe och stäng av den.</string>
     <string name="alert_not_charging">Batteriet laddas inte (%1$s med motorn igång). Kontrollera generatorn eller remmen.</string>
     <string name="alert_overcharging">För hög spänning (%1$s). Kontrollera generatorn: den kan skada batteriet.</string>

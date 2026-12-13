@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Brandstofverbruik</string>
     <string name="engine_alerts">Motorwaarschuwingen</string>
     <string name="engine_alerts_help">Waarschuwt op je startscherm als de motor oververhit raakt of de accu niet laadt. Zolang het aan staat, controleert de adapter temperatuur, spanning en toerental.</string>
+    <string name="fuel_percent">Percentage</string>
+    <string name="fuel_liters">Liter</string>
+    <string name="fuel_gallons">Gallon</string>
+    <string name="fuel_tank">Tankinhoud</string>
+    <string name="fuel_tank_hint">Inhoud</string>
+    <string name="fuel_volume_help">Een schatting op basis van het percentage dat je auto geeft en de tankinhoud. Zonder inhoud blijft het in procenten.</string>
     <string name="alert_hot">Motor oververhit (%1$s). Stop op een veilige plek en zet hem uit.</string>
     <string name="alert_not_charging">De accu laadt niet (%1$s met draaiende motor). Controleer de dynamo of de riem.</string>
     <string name="alert_overcharging">Spanning te hoog (%1$s). Controleer de dynamo: het kan de accu beschadigen.</string>

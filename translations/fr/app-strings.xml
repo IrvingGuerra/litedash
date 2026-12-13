@@ -607,6 +607,12 @@
     <string name="sensor_fuel_rate">Débit de carburant</string>
     <string name="engine_alerts">Alertes moteur</string>
     <string name="engine_alerts_help">Vous avertit sur l\'accueil si le moteur surchauffe ou si la batterie ne charge pas. Activé, l\'adaptateur surveille la température, la tension et le régime.</string>
+    <string name="fuel_percent">Pourcentage</string>
+    <string name="fuel_liters">Litres</string>
+    <string name="fuel_gallons">Gallons</string>
+    <string name="fuel_tank">Taille du réservoir</string>
+    <string name="fuel_tank_hint">Capacité</string>
+    <string name="fuel_volume_help">Une estimation à partir du pourcentage donné par ta voiture et de la taille du réservoir. Sans taille, ça reste en pourcentage.</string>
     <string name="alert_hot">Moteur en surchauffe (%1$s). Garez-vous en sécurité et coupez-le.</string>
     <string name="alert_not_charging">La batterie ne charge pas (%1$s moteur en marche). Vérifiez l\'alternateur ou la courroie.</string>
     <string name="alert_overcharging">Tension trop élevée (%1$s). Vérifiez l\'alternateur : la batterie peut être endommagée.</string>

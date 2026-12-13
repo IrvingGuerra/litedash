@@ -609,6 +609,12 @@
     <string name="sensor_fuel_rate">Üzemanyag-áram</string>
     <string name="engine_alerts">Motorriasztások</string>
     <string name="engine_alerts_help">Figyelmeztet a kezdőképernyőn, ha a motor túlmelegszik, vagy az akkumulátor nem töltődik. Bekapcsolva az adapter figyeli a hőmérsékletet, a feszültséget és a fordulatszámot.</string>
+    <string name="fuel_percent">Százalék</string>
+    <string name="fuel_liters">Liter</string>
+    <string name="fuel_gallons">Gallon</string>
+    <string name="fuel_tank">Tank mérete</string>
+    <string name="fuel_tank_hint">Űrtartalom</string>
+    <string name="fuel_volume_help">Becslés az autó által jelzett százalékból és a tank méretéből. Méret nélkül százalékban marad.</string>
     <string name="alert_hot">A motor túlmelegszik (%1$s). Állj meg biztonságosan, és állítsd le.</string>
     <string name="alert_not_charging">Az akkumulátor nem töltődik (%1$s járó motorral). Ellenőrizd a generátort vagy a szíjat.</string>
     <string name="alert_overcharging">Túl magas feszültség (%1$s). Ellenőrizd a generátort: károsíthatja az akkumulátort.</string>

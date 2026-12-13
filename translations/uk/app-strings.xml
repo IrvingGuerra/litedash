@@ -619,6 +619,12 @@
     <string name="sensor_fuel_rate">Витрата пального за годину</string>
     <string name="engine_alerts">Попередження двигуна</string>
     <string name="engine_alerts_help">Попереджає на головному екрані, якщо двигун перегрівається або акумулятор не заряджається. Коли ввімкнено, адаптер контролює температуру, напругу та оберти.</string>
+    <string name="fuel_percent">Відсотки</string>
+    <string name="fuel_liters">Літри</string>
+    <string name="fuel_gallons">Галони</string>
+    <string name="fuel_tank">Об\'єм бака</string>
+    <string name="fuel_tank_hint">Об\'єм</string>
+    <string name="fuel_volume_help">Оцінка за відсотком, який повідомляє авто, та об\'ємом бака. Без об\'єму залишається у відсотках.</string>
     <string name="alert_hot">Двигун перегрівається (%1$s). Безпечно зупиніться та заглушіть його.</string>
     <string name="alert_not_charging">Акумулятор не заряджається (%1$s при працюючому двигуні). Перевірте генератор або ремінь.</string>
     <string name="alert_overcharging">Надто висока напруга (%1$s). Перевірте генератор: це може пошкодити акумулятор.</string>
