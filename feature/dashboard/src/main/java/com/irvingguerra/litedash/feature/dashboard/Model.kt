@@ -221,6 +221,8 @@ object TileTypes {
     /** Presión de las cuatro llantas (módulo de llantas). */
     const val TIRES = "tires"
     const val APP = "app"
+    /** Un widget de Android de otra app; [Tile.data] = `w=<número de Android>;p=<proveedor>` (HostWidgets). */
+    const val HOST_WIDGET = "hostWidget"
 }
 
 /** Sin fondo de tarjeta siempre: el auto, la carretera y la imagen flotan sobre el inicio. */

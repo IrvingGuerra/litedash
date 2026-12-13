@@ -264,12 +264,12 @@ class DashboardState(private val store: DashboardStore) {
      * Agrega una pieza del [size] pedido en el primer hueco; si no cabe, prueba
      * con su tamaño mínimo. Devuelve false si ya no hay lugar.
      */
-    fun add(type: String, size: Pair<Int, Int>, limits: SizeLimits, data: String = ""): Boolean {
+    fun add(type: String, size: Pair<Int, Int>, limits: SizeLimits, data: String = "", plain: Boolean = false): Boolean {
         val c = grid ?: return false
         for ((width, height) in listOf(size, limits.minWidth to limits.minHeight)) {
             val spot = shown.freeSpot(width, height, c) ?: continue
             val id = "$type-${System.currentTimeMillis().toString(36)}"
-            changeShown(shown + Tile(id, type, spot.first, spot.second, width, height, data))
+            changeShown(shown + Tile(id, type, spot.first, spot.second, width, height, data, plain))
             return true
         }
         return false

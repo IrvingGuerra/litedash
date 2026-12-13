@@ -1,0 +1,445 @@
+package com.irvingguerra.litedash
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.ActivityOptions
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.Drawable
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.util.SizeF
+import android.view.Gravity
+import android.view.View
+import android.widget.TextView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
+import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import kotlin.math.ceil
+
+/**
+ * Los widgets de Android de otras apps en el inicio (docs internos: PLAN_1.12). Un solo anfitrión para todo el proceso
+ * (puede haber dos ventanas de LiteDash), perezoso: no existe hasta que hay un widget puesto o se abre la lista.
+ * Cada widget guarda en su `data` el número que le dio Android (`w=`) y su proveedor (`p=`).
+ */
+object HostWidgets {
+    /** El número de nuestro anfitrión ante Android: no cambia nunca (los widgets puestos cuelgan de él). */
+    private const val HOST_ID = 0x11D
+    /** El código con el que regresa la pantalla de configuración de un widget (a [MainActivity.onActivityResult]). */
+    const val REQUEST_CONFIGURE = 0x11D1
+    private const val PREFS = "host_widgets"
+    private const val KEY_READY = "ready"
+    private const val KEY_PENDING_ID = "pending_id"
+    private const val KEY_PENDING_PROVIDER = "pending_provider"
+    private const val KEY_PENDING_TILE = "pending_tile"
+    private const val KEY_PENDING_CELL_W = "pending_cell_w"
+    private const val KEY_PENDING_CELL_H = "pending_cell_h"
+    private const val TAG = "HostWidgets"
+
+    /** Celda de un launcher normal en dp (para `targetCellWidth/Height`, que vienen en esas celdas). */
+    private const val LAUNCHER_CELL_DP = 74
+    private const val LAUNCHER_CELL_GAP_DP = 30
+    /** El aire que deja cada widget del inicio por lado (Dashboard GAP). */
+    private const val GAP_DP = 6
+    const val MIN_CELLS = 2
+
+    // Solo el contexto de la app (vive lo mismo que el proceso), nunca una actividad.
+    @SuppressLint("StaticFieldLeak")
+    private lateinit var app: Context
+    private var host: Host? = null
+    private val views = HashMap<Int, HostWidgetView>()
+    private var visible = false
+    private var listening = false
+    /** El tema con el que se crearon las vistas: al cambiar, se vuelven a crear. */
+    private var viewsDark: Boolean? = null
+
+    /** Sube cuando las vistas guardadas ya no sirven (tema, letra, una app que cambió): los widgets se vuelven a colgar. */
+    val version = mutableIntStateOf(0)
+    /** Un aviso para la lista de widgets (texto de R.string), o null. */
+    var notice by mutableStateOf<Int?>(null)
+    /** Sube cada vez que se pone un widget: la lista se cierra. */
+    var placed by mutableIntStateOf(0)
+        private set
+    /** El permiso que hay que pedir con el diálogo de Android (lo lanza Home y regresa a [bound]). */
+    var bindRequest by mutableStateOf<Intent?>(null)
+
+    fun init(context: Context) {
+        app = context.applicationContext
+    }
+
+    private val manager: AppWidgetManager? by lazy { runCatching { AppWidgetManager.getInstance(app) }.getOrNull() }
+
+    /** Si esta pantalla puede alojar widgets: el servicio de Android y su diálogo de permiso. */
+    val available: Boolean by lazy {
+        val pm = app.packageManager
+        pm.hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS) && manager != null &&
+            Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).resolveActivity(pm) != null
+    }
+
+    private fun prefs() = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun host(): Host {
+        host?.let { return it }
+        val h = Host(app)
+        // Datos limpios («Borrar datos» o reinstalar): Android aún guarda los números de antes; se sueltan todos una vez.
+        if (!prefs().getBoolean(KEY_READY, false)) {
+            runCatching { h.deleteHost() }
+            prefs().edit { putBoolean(KEY_READY, true) }
+        }
+        host = h
+        return h
+    }
+
+    // ---- Lo guardado en cada widget ----
+
+    fun idOf(data: String): Int? = field(data, "w")?.toIntOrNull()
+    fun providerOf(data: String): ComponentName? = field(data, "p")?.let(ComponentName::unflattenFromString)
+    fun dataOf(id: Int, provider: ComponentName) = "w=$id;p=${provider.flattenToShortString()}"
+    private fun field(data: String, key: String) =
+        data.split(';').firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
+
+    // ---- Vistas ----
+
+    /**
+     * La vista del widget [id], creada una vez y guardada (cambiar de página o abrir un panel no la recrea). [dark] es
+     * el tema de LiteDash: los recursos «-night» del widget lo siguen si Android lo deja.
+     */
+    fun view(id: Int, dark: Boolean): HostWidgetView? {
+        if (viewsDark != dark) dropViews()
+        viewsDark = dark
+        views[id]?.let { return it }
+        val info = manager?.getAppWidgetInfo(id) ?: return null
+        val view = try {
+            host().createView(widgetContext(dark), id, info) as? HostWidgetView
+        } catch (e: Exception) {
+            Log.w(TAG, "createView $id", e)
+            null
+        } ?: return null
+        views[id] = view
+        sync()
+        return view
+    }
+
+    private fun widgetContext(dark: Boolean): Context {
+        val config = Configuration(app.resources.configuration)
+        config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
+        return app.createConfigurationContext(config)
+    }
+
+    private fun dropViews() {
+        if (views.isEmpty()) return
+        views.clear()
+        version.intValue++
+    }
+
+    /** Cambió algo que los widgets dibujan (densidad, letra, idioma del sistema, tema): se vuelven a crear. */
+    fun configurationChanged() {
+        if (host != null) dropViews()
+    }
+
+    // ---- Escuchar ----
+
+    /** Alguna ventana de LiteDash a la vista ([visible]) o ya ninguna. */
+    fun visibility(visible: Boolean) {
+        this.visible = visible
+        sync()
+    }
+
+    /**
+     * Android 8+ guarda lo que cambió mientras no se escucha y lo manda al volver: basta escuchar a la vista. En 6–7 no
+     * guarda nada (las listas se quedarían viejas): ahí se escucha desde el primer widget hasta que muere el proceso.
+     */
+    private fun sync() {
+        val h = host ?: return
+        val want = views.isNotEmpty() && (visible || Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
+        if (want == listening) return
+        listening = want
+        try {
+            if (want) h.startListening() else h.stopListening()
+        } catch (e: Exception) {
+            Log.w(TAG, "listening=$want", e)
+        }
+    }
+
+    // ---- La lista ----
+
+    class Choice(val info: AppWidgetProviderInfo, val label: String, val cells: Pair<Int, Int>)
+    class AppChoices(val pkg: String, val name: String, val icon: Bitmap?, val widgets: List<Choice>)
+
+    /** Los widgets de las apps instaladas, por app (en otro hilo: lee etiquetas e íconos). */
+    fun choices(cell: DpSize): List<AppChoices> {
+        val m = manager ?: return emptyList()
+        val pm = app.packageManager
+        val providers = runCatching { m.installedProviders }.getOrDefault(emptyList())
+            .filter { it.provider.packageName != app.packageName }
+            .filter { it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
+            .filter { Build.VERSION.SDK_INT < Build.VERSION_CODES.P || it.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER == 0 }
+        return providers.groupBy { it.provider.packageName }.map { (pkg, infos) ->
+            val ai = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
+            AppChoices(
+                pkg,
+                ai?.let { pm.getApplicationLabel(it).toString() } ?: pkg,
+                ai?.let { runCatching { iconBitmap(pm.getApplicationIcon(it)) }.getOrNull() },
+                infos.map { Choice(it, it.loadLabel(pm), cellsOf(it, cell)) }.sortedBy { it.label.lowercase() },
+            )
+        }.sortedBy { it.name.lowercase() }
+    }
+
+    private fun iconBitmap(d: Drawable): Bitmap {
+        val size = (40 * app.resources.displayMetrics.density).toInt()
+        val b = createBitmap(size, size)
+        d.setBounds(0, 0, size, size)
+        d.draw(Canvas(b))
+        return b
+    }
+
+    /** Cuántas de nuestras celdas pide el widget: lo que ocupa en un launcher normal, en dp, entre nuestra celda. */
+    fun cellsOf(info: AppWidgetProviderInfo, cell: DpSize): Pair<Int, Int> {
+        val density = app.resources.displayMetrics.density
+        var w = info.minWidth / density
+        var h = info.minHeight / density
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val tw = info.targetCellWidth * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
+            val th = info.targetCellHeight * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
+            if (info.targetCellWidth > 0 && tw >= w) w = tw.toFloat()
+            if (info.targetCellHeight > 0 && th >= h) h = th.toFloat()
+        }
+        fun cells(dp: Float, cellDp: Float) = ceil((dp + 2 * GAP_DP) / cellDp).toInt().coerceAtLeast(MIN_CELLS)
+        return cells(w, cell.width.value) to cells(h, cell.height.value)
+    }
+
+    // ---- Poner uno: permiso → configuración → al inicio ----
+
+    private class Pending(val id: Int, val provider: ComponentName, val tileId: String?, val cell: DpSize)
+
+    private fun readPending(): Pending? {
+        val p = prefs()
+        val id = p.getInt(KEY_PENDING_ID, -1).takeIf { it >= 0 } ?: return null
+        val provider = p.getString(KEY_PENDING_PROVIDER, null)?.let(ComponentName::unflattenFromString) ?: return null
+        val cell = DpSize(p.getFloat(KEY_PENDING_CELL_W, 48f).dp, p.getFloat(KEY_PENDING_CELL_H, 48f).dp)
+        return Pending(id, provider, p.getString(KEY_PENDING_TILE, null), cell)
+    }
+
+    // commit: si Android cierra LiteDash mientras el usuario está en el permiso o en la configuración, al volver se sabe.
+    private fun savePending(p: Pending?) = prefs().edit(commit = true) {
+        if (p == null) {
+            remove(KEY_PENDING_ID); remove(KEY_PENDING_PROVIDER); remove(KEY_PENDING_TILE)
+        } else {
+            putInt(KEY_PENDING_ID, p.id)
+            putString(KEY_PENDING_PROVIDER, p.provider.flattenToShortString())
+            if (p.tileId != null) putString(KEY_PENDING_TILE, p.tileId) else remove(KEY_PENDING_TILE)
+            putFloat(KEY_PENDING_CELL_W, p.cell.width.value)
+            putFloat(KEY_PENDING_CELL_H, p.cell.height.value)
+        }
+    }
+
+    /** Elegido [provider] en la lista (para un widget nuevo o para cambiar el de [tileId]). */
+    fun start(activity: Activity, d: Dependencies, provider: ComponentName, tileId: String?, cell: DpSize) {
+        notice = null
+        val m = manager ?: return fail(R.string.host_widget_failed)
+        val id = try { host().allocateAppWidgetId() } catch (e: Exception) { Log.w(TAG, "allocate", e); return fail(R.string.host_widget_failed) }
+        savePending(Pending(id, provider, tileId, cell))
+        val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, null) } catch (e: Exception) { Log.w(TAG, "bind", e); false }
+        if (allowed) configure(activity, d) else bindRequest = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
+    }
+
+    /** Regresó el diálogo de permiso de Android. */
+    fun bound(activity: Activity, d: Dependencies, ok: Boolean) {
+        val p = readPending() ?: return
+        // Algunas pantallas dicen que sí sin enlazarlo: se revisa.
+        if (ok && manager?.getAppWidgetInfo(p.id) != null) configure(activity, d) else abandon(p, R.string.host_widget_denied)
+    }
+
+    private fun configure(activity: Activity, d: Dependencies) {
+        val p = readPending() ?: return
+        val info = manager?.getAppWidgetInfo(p.id) ?: return abandon(p, R.string.host_widget_failed)
+        if (info.configure == null || optionalSetup(info)) return place(d, p)
+        try {
+            host().startAppWidgetConfigureActivityForResult(activity, p.id, 0, REQUEST_CONFIGURE, launchOptions())
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "configure", e); abandon(p, R.string.host_widget_failed)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "configure", e); abandon(p, R.string.host_widget_failed)
+        }
+    }
+
+    /** Regresó la pantalla de configuración del widget (a [MainActivity.onActivityResult]). */
+    fun configured(d: Dependencies, ok: Boolean) {
+        val p = readPending() ?: return
+        val info = manager?.getAppWidgetInfo(p.id)
+        if (info != null && (ok || optionalSetup(info))) place(d, p) else abandon(p, null)
+    }
+
+    private fun optionalSetup(info: AppWidgetProviderInfo) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0 &&
+        info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+
+    /** Android 14+ no deja que el widget abra su pantalla desde nuestra ventana sin decirlo. */
+    fun launchOptions(): Bundle? = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE).toBundle()
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> allowedOptions()
+        else -> null
+    }
+
+    @Suppress("DEPRECATION")
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun allowedOptions() = ActivityOptions.makeBasic()
+        .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()
+
+    private fun place(d: Dependencies, p: Pending) {
+        savePending(null)
+        val data = dataOf(p.id, p.provider)
+        val old = p.tileId?.let(d.dashboard::tile)
+        if (old != null) {
+            d.dashboard.setData(old.id, data)
+            idOf(old.data)?.let(::release)
+        } else {
+            val info = manager?.getAppWidgetInfo(p.id)
+            val size = info?.let { cellsOf(it, p.cell) } ?: (4 to 2)
+            if (!d.dashboard.add(TileTypes.HOST_WIDGET, size, limitsOf(TileTypes.HOST_WIDGET), data, plain = true)) {
+                release(p.id)
+                notice = R.string.no_room
+                return
+            }
+        }
+        placed++
+    }
+
+    private fun abandon(p: Pending, message: Int?) {
+        savePending(null)
+        release(p.id)
+        notice = message
+    }
+
+    private fun fail(message: Int) {
+        notice = message
+    }
+
+    /** Suelta el número [id] ante Android (ya nadie lo usa). */
+    fun release(id: Int) {
+        views.remove(id)
+        runCatching { host().deleteAppWidgetId(id) }
+        sync()
+    }
+
+    /** El nombre del widget [id] y de su app, para el reporte y los avisos. */
+    fun label(id: Int): String? = manager?.getAppWidgetInfo(id)?.loadLabel(app.packageManager)
+
+    private class Host(context: Context) : AppWidgetHost(context, HOST_ID) {
+        override fun onCreateView(context: Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo?): AppWidgetHostView =
+            HostWidgetView(context)
+
+        // Una app se instaló, se actualizó o se quitó: las vistas se vuelven a crear con lo nuevo.
+        override fun onProvidersChanged() {
+            Handler(Looper.getMainLooper()).post { dropViews() }
+        }
+    }
+}
+
+/**
+ * La vista de un widget de otra app: sin el relleno de Android (LiteDash ya deja aire), avisa su tamaño al quedarse
+ * quieto y, si el widget truena al medirse o dibujarse, enseña un aviso en vez de tumbar el inicio.
+ */
+class HostWidgetView(context: Context) : AppWidgetHostView(context) {
+    private var broken = false
+    private var reported = 0L
+    private val handler = Handler(Looper.getMainLooper())
+    private val report = Runnable { reportSize() }
+
+    override fun setAppWidget(appWidgetId: Int, info: AppWidgetProviderInfo?) {
+        super.setAppWidget(appWidgetId, info)
+        setPadding(0, 0, 0, 0)
+    }
+
+    override fun getErrorView(): View = TextView(context).apply {
+        text = context.getString(R.string.host_widget_error)
+        gravity = Gravity.CENTER
+        setTextColor(Color.GRAY)
+    }
+
+    private fun broke(e: Throwable) {
+        Log.w("HostWidgets", "widget $appWidgetId", e)
+        if (broken) return
+        broken = true
+        post {
+            removeAllViews()
+            addView(errorView)
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        try {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        } catch (e: RuntimeException) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+            broke(e)
+        }
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        try {
+            super.onLayout(changed, left, top, right, bottom)
+        } catch (e: RuntimeException) {
+            broke(e)
+        }
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        try {
+            super.dispatchDraw(canvas)
+        } catch (e: RuntimeException) {
+            broke(e)
+        }
+    }
+
+    // Mientras se cambia de tamaño llegan muchos: se avisa uno cuando para.
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        handler.removeCallbacks(report)
+        handler.postDelayed(report, SIZE_QUIET_MS)
+    }
+
+    private fun reportSize() {
+        if (width == 0 || height == 0) return
+        val key = width.toLong() shl 32 or height.toLong()
+        if (key == reported) return
+        reported = key
+        val density = resources.displayMetrics.density
+        val w = width / density
+        val h = height / density
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) updateAppWidgetSize(Bundle(), listOf(SizeF(w, h)))
+            else @Suppress("DEPRECATION") updateAppWidgetSize(null, w.toInt(), h.toInt(), w.toInt(), h.toInt())
+        } catch (e: Exception) {
+            Log.w("HostWidgets", "size $appWidgetId", e)
+        }
+    }
+
+    private companion object {
+        const val SIZE_QUIET_MS = 400L
+    }
+}

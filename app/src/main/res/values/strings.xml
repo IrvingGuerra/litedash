@@ -989,4 +989,12 @@
     <string name="holiday_lights_widgets">En los widgets</string>
     <string name="design_christmas">Navidad</string>
     <string name="design_christmas_tagline">Bosque nevado, de noche y de día.</string>
+    <string name="tile_host_widget">Widget de otra app</string>
+    <string name="tile_host_widget_help">Los widgets de tus apps de Android, aquí en el inicio</string>
+    <string name="pick_widget">Widgets de tus apps</string>
+    <string name="host_widget_denied">Sin tu permiso LiteDash no puede mostrar widgets de otras apps</string>
+    <string name="host_widget_failed">No se pudo poner ese widget</string>
+    <string name="host_widget_error">No se pudo mostrar este widget</string>
+    <string name="host_widget_gone">Este widget ya no está</string>
+    <string name="host_widget_none">Ninguna de tus apps tiene widgets</string>
 </resources>

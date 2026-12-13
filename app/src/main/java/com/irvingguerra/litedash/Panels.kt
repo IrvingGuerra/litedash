@@ -295,7 +295,7 @@ private enum class AddGroup(val title: Int, val types: List<String>) {
     MEDIA(R.string.add_group_media, listOf(TileTypes.MUSIC, TileTypes.RADIO, TileTypes.VOLUME)),
     ROAD(R.string.add_group_nav, listOf(TileTypes.MAP, TileTypes.PROJECTION, TileTypes.PHONE_SCREEN, TileTypes.PHONE)),
     INFO(R.string.add_group_info, listOf(TileTypes.CLOCK, TileTypes.WEATHER)),
-    APPS(R.string.add_group_apps, listOf(TileTypes.APP)),
+    APPS(R.string.add_group_apps, listOf(TileTypes.APP, TileTypes.HOST_WIDGET)),
 }
 
 /**
@@ -305,12 +305,13 @@ private enum class AddGroup(val title: Int, val types: List<String>) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPickGauge: () -> Unit, onTiresSettings: () -> Unit) {
+fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPickGauge: () -> Unit, onPickWidget: () -> Unit, onTiresSettings: () -> Unit) {
     val c = LocalColors.current
     var noRoom by remember { mutableStateOf(false) }
     fun add(type: String) {
         when (type) {
             TileTypes.APP -> onPickApp()
+            TileTypes.HOST_WIDGET -> onPickWidget()
             TileTypes.GAUGE -> onPickGauge()
             TileTypes.TIRES -> {
                 var picking = false
@@ -384,6 +385,7 @@ internal fun iconOf(type: String) = when (type) {
     TileTypes.PROJECTION -> Icons.phoneCar
     TileTypes.PHONE_SCREEN -> Icons.mobile
     TileTypes.TIRES -> Icons.tire
+    TileTypes.HOST_WIDGET -> Icons.dashboard
     else -> Icons.apps
 }
 

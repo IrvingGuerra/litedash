@@ -124,11 +124,22 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         if (visibleWindows++ == 0) (application as LiteDashApp).phoneIfCreated()?.visible(true)
+        HostWidgets.visibility(true)
     }
 
     override fun onStop() {
         super.onStop()
         if (--visibleWindows == 0) (application as LiteDashApp).phoneIfCreated()?.visible(false)
+        HostWidgets.visibility(visibleWindows > 0)
+    }
+
+    // La pantalla de configuración de un widget de otra app regresa aquí (Android la abre con startIntentSenderForResult,
+    // que no pasa por los lanzadores de Compose). Si Android cerró LiteDash mientras tanto, lo pendiente está guardado.
+    @Deprecated("Solo para la configuración de los widgets de otras apps")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == HostWidgets.REQUEST_CONFIGURE) HostWidgets.configured(dependencies, resultCode == RESULT_OK)
+        else super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onResume() {

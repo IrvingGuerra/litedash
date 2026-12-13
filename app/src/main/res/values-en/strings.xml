@@ -959,4 +959,12 @@
     <string name="holiday_lights_widgets">On the widgets</string>
     <string name="design_christmas">Christmas</string>
     <string name="design_christmas_tagline">Snowy forest, night and day.</string>
+    <string name="tile_host_widget">Widget from another app</string>
+    <string name="tile_host_widget_help">Your Android apps\' widgets, right on your home screen</string>
+    <string name="pick_widget">Your apps\' widgets</string>
+    <string name="host_widget_denied">Without your permission LiteDash can\'t show other apps\' widgets</string>
+    <string name="host_widget_failed">That widget couldn\'t be added</string>
+    <string name="host_widget_error">This widget couldn\'t be shown</string>
+    <string name="host_widget_gone">This widget is gone</string>
+    <string name="host_widget_none">None of your apps has widgets</string>
 </resources>
