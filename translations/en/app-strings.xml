@@ -99,6 +99,8 @@
     <string name="gauge_customize">Customize gauge</string>
     <string name="road_customize">Customize road</string>
     <string name="car_customize">Customize car</string>
+    <string name="car_card">Card background</string>
+    <string name="car_card_help">The same card as your other widgets, with the look you chose. On the map background, the car won\'t blend in with your position.</string>
     <string name="clock_show_weather">Show the weather</string>
     <string name="clock_weather_in_widget">You have the Weather widget on your home: the clock won\'t repeat it.</string>
     <string name="widget_customize">Options · %1$s</string>
@@ -623,6 +625,12 @@
     <string name="sensor_fuel_rate">Fuel rate</string>
     <string name="engine_alerts">Engine alerts</string>
     <string name="engine_alerts_help">Warns on your home screen if the engine overheats or the battery isn\'t charging. While on, the adapter checks temperature, voltage and rpm.</string>
+    <string name="fuel_percent">Percentage</string>
+    <string name="fuel_liters">Liters</string>
+    <string name="fuel_gallons">Gallons</string>
+    <string name="fuel_tank">Tank size</string>
+    <string name="fuel_tank_hint">Capacity</string>
+    <string name="fuel_volume_help">An estimate from the percentage your car reports and the tank size. Without a size, it stays in percent.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>
     <string name="alert_not_charging">The battery isn\'t charging (%1$s with the engine running). Check the alternator or belt.</string>
     <string name="alert_overcharging">Voltage too high (%1$s). Check the alternator: it can damage the battery.</string>
