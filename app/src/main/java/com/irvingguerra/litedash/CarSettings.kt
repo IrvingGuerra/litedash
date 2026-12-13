@@ -332,8 +332,10 @@ private fun DownloadedModels(prefs: Preferences, cars: CarRepository, catalog: L
  * Los descargados también salen: tocarlos los elige; los demás abren su vista previa.
  */
 @Composable
-private fun CatalogSearch(prefs: Preferences, cars: CarRepository, list: List<CatalogEntry>) {
+private fun CatalogSearch(prefs: Preferences, cars: CarRepository, catalog: List<CatalogEntry>) {
     val c = LocalColors.current
+    // Los modelos que también se venden con otra marca salen bajo las dos (D#122: Dacia).
+    val list = remember(catalog) { withMakeAliases(catalog) }
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var make by remember { mutableStateOf<String?>(null) }
@@ -380,6 +382,26 @@ private fun CatalogSearch(prefs: Preferences, cars: CarRepository, list: List<Ca
         }
     }
 }
+
+/**
+ * Modelos que en otros países se venden con otra marca: marca del catálogo → (otra marca → modelos). Un modelo del
+ * catálogo cuyo nombre empiece con uno de la lista sale también bajo la otra marca (D#122: en Europa varios Renault
+ * son Dacia). Para otro caso basta con agregar aquí la marca y sus modelos.
+ */
+internal val MAKE_ALIASES: Map<String, Map<String, List<String>>> = mapOf(
+    "Renault" to mapOf("Dacia" to listOf("Sandero", "Duster", "Logan", "Stepway", "Jogger", "Spring", "Bigster")),
+)
+
+/**
+ * [list] más una copia de cada modelo con otra marca según [aliases] (mismo id: elegirlo desde cualquiera de las dos
+ * marcas es el mismo auto y la misma descarga). El original no cambia.
+ */
+internal fun withMakeAliases(list: List<CatalogEntry>, aliases: Map<String, Map<String, List<String>>> = MAKE_ALIASES): List<CatalogEntry> =
+    list + list.flatMap { e ->
+        aliases[e.make].orEmpty().mapNotNull { (alias, models) ->
+            e.copy(make = alias).takeIf { models.any { m -> e.name.startsWith(m, ignoreCase = true) } }
+        }
+    }
 
 /**
  * ¿Sale [this] en el catálogo con la marca [make] (null = todas) y la búsqueda [query] (ya con [normalize])? Cada
