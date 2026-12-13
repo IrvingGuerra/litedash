@@ -42,6 +42,7 @@ import kotlin.math.ceil
  * (puede haber dos ventanas de LiteDash), perezoso: no existe hasta que hay un widget puesto o se abre la lista.
  * Cada widget guarda en su `data` el número que le dio Android (`w=`) y su proveedor (`p=`).
  */
+@SuppressLint("StaticFieldLeak")
 object HostWidgets {
     /** El número de nuestro anfitrión ante Android: no cambia nunca (los widgets puestos cuelgan de él). */
     private const val HOST_ID = 0x11D
@@ -64,7 +65,6 @@ object HostWidgets {
     const val MIN_CELLS = 2
 
     // Solo el contexto de la app (vive lo mismo que el proceso), nunca una actividad.
-    @SuppressLint("StaticFieldLeak")
     private lateinit var app: Context
     private var host: Host? = null
     private val views = HashMap<Int, HostWidgetView>()
