@@ -30,7 +30,8 @@ parser.add_argument("port", nargs="?", type=int, default=35000, help="puerto (35
 parser.add_argument("--caliente", action="store_true", help="motor a 112 °C")
 parser.add_argument("--sin-carga", action="store_true", help="alternador sin cargar (12.2 V)")
 parser.add_argument("--sin-tpms", action="store_true", help="sin presión de llantas de fábrica")
-parser.add_argument("--jeep", choices=["wrangler", "gc"], help="un Jeep (VIN 1C4…) con su módulo de llantas 740 en vez del Lancer")
+parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
+                    help="un Jeep (VIN 1C4…) con su módulo de llantas (740; el Renegade en la red B, 18DAC7F1) en vez del Lancer")
 parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8" y el largo (ignora ATH0)')
 parser.add_argument("--drop-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas sin ">"')
 parser.add_argument("--late-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas con el ">" 3.5 s tarde')
@@ -46,6 +47,8 @@ NO_DATA = {int(p, 16) for p in ARGS.no_data.split(",") if p.strip()}
 LATE_PROMPT_S = 3.5
 # A qué módulo se le habla (ATSH); "7DF" = el motor.
 header = "7DF"
+# El protocolo elegido (ATSP): "0"/"6" = el motor; "B" = la red de carrocería del Renegade (ahí el motor no contesta).
+proto = "0"
 
 
 def multi(data):
@@ -94,10 +97,20 @@ def jeep(request, psi, temp, wrangler):
     return answer
 
 
-if ARGS.jeep:
+def renegade(request, kpa, temp):
+    """Renegade, RFHUB por la red B: 62 40Bx, kPa×10 (2 bytes), 00 00, °C+60… (captura real de un Renegade 2016)."""
+    def answer():
+        return "62" + request[2:] + "%04X0000%02X0183DC0200" % (round(kpa * 10), temp + 60)
+    return answer
+
+
+if ARGS.jeep == "renegade":
+    MODULES = {("DAC7F1", "2240B%d" % (i + 1)): renegade("2240B%d" % (i + 1), k, t)
+               for i, (k, t) in enumerate([(230.6, -2), (230.6, -3), (208.6, -5), (225.1, -6)])}
+elif ARGS.jeep:
     W = ARGS.jeep == "wrangler"
     MODULES = {("740", "22A0F%d" % (i + 1)): jeep("22A0F%d" % (i + 1), p, t, W) for i, (p, t) in enumerate([(36, 20), (35, 21), (33, 19), (34, 22)])}
-VIN = ("1C4HJXDG5JW000123" if ARGS.jeep == "wrangler" else "1C4RJFBG0LC000123") if ARGS.jeep else "JA32W8FV0AU000123"
+VIN = {"wrangler": "1C4HJXDG5JW000123", "gc": "1C4RJFBG0LC000123", "renegade": "1C4BU0000GP000123"}.get(ARGS.jeep, "JA32W8FV0AU000123")
 
 # PIDs del modo 01 que "tiene" este auto.
 PIDS = {0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x21, 0x2F, 0x33, 0x42, 0x46, 0x5C, 0x5E}
@@ -157,13 +170,19 @@ def live(pid):
 
 
 def reply(cmd):
-    global mil, header
+    global mil, header, proto
     cmd = cmd.replace(" ", "").upper()
     if cmd.startswith("ATSH"):
         header = cmd[4:]
         return "OK"
+    if cmd.startswith("ATSP"):
+        proto = cmd[4:].lstrip("A") or "0"
+        return "OK"
     if cmd == "ATDPN":
-        return "A6"
+        return "AB" if proto == "B" else "A6"
+    # Por la red B solo contesta el RFHUB; un 29 bits fuera de ella, nadie.
+    if not cmd.startswith("AT") and (proto == "B") != (ARGS.jeep == "renegade" and header == "DAC7F1"):
+        return "NO DATA"
     if header != "7DF" and not cmd.startswith("AT"):
         answer = tpms(header, cmd)
         if answer is None:

@@ -39,7 +39,7 @@ class FactoryTiresTest {
 
     @Test fun vin_primero() = assertEquals("Mitsubishi", ordered("JA32W8FV0AU000123").first().id)
 
-    @Test fun sin_vin_el_orden_de_siempre() = assertEquals(TireProfiles, ordered(null))
+    @Test fun sin_vin_el_orden_de_siempre() = assertEquals(TireProfiles.filterNot { it.otherBus }, ordered(null))
 
     @Test fun nissan_las_dos() {
         // 62 0E 26 8C → 140/4 = 35 psi; 62 02 01 80 → 128/4 = 32 psi.
@@ -95,4 +95,35 @@ class FactoryTiresTest {
     }
 
     @Test fun jeep_primero_con_su_vin() = assertEquals("Jeep", ordered("1C4HJXDG5JW000123").first().id)
+
+    @Test fun renegade_2016_contra_el_tablero() {
+        // Captura real (vLinker, ATSPB/ATCP18, RFHUB 18DAC7F1): tablero 2.3/2.3/2.1/2.3 bar con −1 °C afuera.
+        val raw = listOf(
+            "2240B1" to listOf("00B", "0:6240B1090200", "1:003A0183DC0200"),
+            "2240B2" to listOf("00B", "0:6240B2090200", "1:00390183DC0200"),
+            "2240B3" to listOf("00B", "0:6240B3082600", "1:00370183DC2600"),
+            "2240B4" to listOf("00B", "0:6240B408CB00", "1:00360182DCCB00"),
+        )
+        val v = profile("Jeep Renegade").decode(raw.map { (r, l) -> parseModuleReply(r, l)!! })
+        assertEquals(listOf(230.6f, 230.6f, 208.6f, 225.1f), v.kpa.map { Math.round(it!! * 10) / 10f })
+        assertEquals(listOf(-2f, -3f, -5f, -6f), v.tempC)
+    }
+
+    @Test fun renegade_rechazo_del_modulo_no_cuenta() = assertNull(parseModuleReply("2240B1", listOf("7F2231")))
+
+    @Test fun renegade_solo_con_su_vin() {
+        assertEquals(false, ordered(null).any { it.id == "Jeep Renegade" })
+        assertEquals(false, ordered("1C4HJXDG5JW000123").any { it.id == "Jeep Renegade" })
+        assertEquals(false, ordered("JA32W8FV0AU000123").any { it.id == "Jeep Renegade" })
+        assertEquals(true, ordered("1C4BU0000GP000123").take(2).any { it.id == "Jeep Renegade" })
+        assertEquals(true, ordered("ZACCJABT0GP000123").first().id == "Jeep Renegade")
+    }
+
+    @Test fun renegade_regresa_al_protocolo_del_motor() {
+        val r = profile("Jeep Renegade")
+        assertEquals(listOf("ATSP6", "ATCP18") + RESTORE_ENGINE, restoreFor(r, "A6"))
+        assertEquals(listOf("ATSP8", "ATCP18") + RESTORE_ENGINE, restoreFor(r, "8"))
+        assertEquals("ATSP0", restoreFor(r, null).first())
+        assertEquals(RESTORE_ENGINE, restoreFor(profile("Jeep"), "A6"))
+    }
 }

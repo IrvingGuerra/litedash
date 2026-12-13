@@ -106,6 +106,10 @@ private val OBD_NAMES = Regex("obd|elm|vlink|vgate|icar|obdlink|konnwei|v-link",
  */
 private class TireSession(val elm: Elm327) {
     @Volatile var can: Boolean? = null
+    /** Lo que dijo "ATDPN" (el protocolo del motor), para regresar a él tras una receta de otra red. */
+    @Volatile var dpn: String? = null
+    /** El VIN de esta conexión, en cuanto se sabe. */
+    @Volatile var vin: String? = null
     @Volatile var candidate: TireProfile? = null
     @Volatile var searches = 0
     @Volatile var lastSearch = 0L
@@ -684,16 +688,17 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     suspend fun factoryTires(): FactoryTires {
         if (state == ObdState.CONNECTING) return FactoryTires.Waiting
         val s = tires?.takeIf { state == ObdState.ON } ?: return FactoryTires.NotConnected
-        val can = s.can ?: (withElm("ATDPN", s.elm) { it.command("ATDPN").firstOrNull()?.removePrefix("A") in CAN_11_BIT } ?: return FactoryTires.NotConnected)
+        val can = s.can ?: (withElm("ATDPN", s.elm) { it.command("ATDPN").firstOrNull().also { d -> s.dpn = d }?.removePrefix("A") in CAN_11_BIT } ?: return FactoryTires.NotConnected)
             .also { s.can = it }
         if (!can) return FactoryTires.Unsupported
-        val known = s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile }
+        // La receta guardada solo si se puede en este auto (las de otra red, con su VIN; sin VIN aún, a la búsqueda).
+        val known = (s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile })?.takeIf { it.allowedFor(s.vin ?: lastReport?.vin) }
         if (known != null) readTires(s, known)?.let { return keep(s, known, it) }
         val now = SystemClock.elapsedRealtime()
         tireSearchGate(s.searches, now - s.lastSearch)?.let { return it }
         s.searches++
         s.lastSearch = now
-        val vin = lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } }
+        val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it }
         for (p in ordered(vin)) {
             if (tires !== s) return FactoryTires.NotConnected
             if (p === known) continue
@@ -723,7 +728,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      * encendido regresan 0 o FF).
      */
     private suspend fun readTires(s: TireSession, p: TireProfile): FactoryTires.Values? {
-        val replies = withElm(p.id, s.elm) { it.module(p.setup, p.requests, RESTORE_ENGINE) } ?: return null
+        val replies = withElm(p.id, s.elm) { it.module(p.setup, p.requests, restoreFor(p, s.dpn)) } ?: return null
         if (replies.size < p.requests.size || replies.any { it == null }) return null
         return p.decode(replies.filterNotNull()).copy(profile = p.id)
     }

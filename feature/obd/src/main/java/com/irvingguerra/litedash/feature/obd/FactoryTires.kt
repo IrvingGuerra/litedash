@@ -5,7 +5,7 @@ import com.irvingguerra.litedash.core.vehicle.KPA_PER_PSI
 /*
  * Las recetas de esta tabla son derivadas de OBDb (https://github.com/OBDb), CC BY-SA 4.0,
  * adaptadas (compatible en un solo sentido con la GPL-3.0 de LiteDash). Solo las confirmadas con
- * capturas reales y en CAN de 11 bits; la investigación completa está en lo interno
+ * capturas reales; el motor en CAN de 11 bits (el Renegade lee su módulo en otra red y regresa). La investigación completa está en lo interno
  * (docs/tpms/OBD_TPMS.md).
  */
 
@@ -23,9 +23,28 @@ internal class TireProfile(
     val setup: List<String>,
     /** Las peticiones al módulo ("2123"); todas deben contestar que sí para que la receta sea de este auto. */
     val requests: List<String>,
+    /**
+     * El módulo vive en otra red del auto ([setup] cambia el protocolo del adaptador): solo se prueba si el VIN es de
+     * [vinPrefixes] (nunca a ciegas en otro auto) y al terminar el adaptador regresa al protocolo del motor.
+     */
+    val otherBus: Boolean = false,
     /** De las respuestas (en el orden de [requests]) a las presiones y temperaturas. */
     val decode: (List<IntArray>) -> FactoryTires.Values,
 )
+
+/** ¿Se puede probar esta receta en el auto de este [vin]? Las de otra red solo con su VIN. */
+internal fun TireProfile.allowedFor(vin: String?): Boolean =
+    !otherBus || (vin != null && vinPrefixes.any { vin.startsWith(it) })
+
+/**
+ * Lo que deja el adaptador como estaba tras una receta: si cambió de red, primero el protocolo del motor ([engineDpn] =
+ * lo que dijo "ATDPN", p. ej. "A6"; fijo, sin volver a buscar) y luego [RESTORE_ENGINE].
+ */
+internal fun restoreFor(p: TireProfile, engineDpn: String?): List<String> {
+    if (!p.otherBus) return RESTORE_ENGINE
+    val proto = engineDpn?.removePrefix("A")?.takeIf { it.length == 1 } ?: "0"
+    return listOf("ATSP$proto", "ATCP18") + RESTORE_ENGINE
+}
 
 /** Lo que dan las recetas: sin receta (el repositorio le pone la que contestó). */
 private fun tireValues(kpa: List<Float?>, tempC: List<Float?> = emptyList()) = FactoryTires.Values(kpa, tempC, "")
@@ -79,6 +98,15 @@ private fun jeep(r: List<IntArray>): FactoryTires.Values {
     return if (wrangler) tireValues(r.map { psiByte(it, 1, 4f) }, r.map { tempByte(it, 2, 50) })
     else tireValues(r.map { d -> byteOf(d, 0)?.let { (it * 0.398f * KPA_PER_PSI).orNullIfOdd() } }, r.map { tempByte(it, 1, 50) })
 }
+
+/**
+ * Renegade (y Compass hecho en Melfi): el RFHUB en la red de carrocería (CAN-B, 29 bits). Por llanta: los dos primeros
+ * bytes = kPa × 10 y el quinto = °C + 60 (comprobado contra el tablero: 2.3/2.3/2.1/2.3 bar a −1 °C afuera).
+ */
+private fun renegade(r: List<IntArray>) = tireValues(
+    r.map { d -> word(d, 0)?.let { (it / 10f).orNullIfOdd() } },
+    r.map { d -> byteOf(d, 4)?.let { (it - 60).toFloat() }?.takeIf { it in -40f..130f } },
+)
 
 /** Temperaturas creíbles en el byte de Wrangler/Gladiator: −10 a 130 °C (con −50). */
 private val JEEP_TEMP_BYTES = 40..180
@@ -135,11 +163,19 @@ internal val TireProfiles: List<TireProfile> = listOf(
         listOf("221022"),
     ) { r -> tireValues(listOf(3, 2, 0, 1).map { psiByte(r[0], it, 5f) }) },
     // Jeep con el módulo de llantas en 740 (Wrangler JL 2018+, Gladiator, Grand Cherokee ≈2016–2021); Ram y Dodge
-    // comparten el prefijo del VIN. Patriot y Renegade no lo contestan (capturas de OBDb): para ellos no hay receta.
+    // comparten el prefijo del VIN. Patriot y Renegade no lo contestan (capturas de OBDb); el Renegade va aparte.
     TireProfile(
         "Jeep", listOf("1C4", "1C6", "1J4", "1J8", "3C4", "3C6"), moduleSetup("740", "4C0"),
         listOf("22A0F1", "22A0F2", "22A0F4", "22A0F3"),
     ) { r -> jeep(r) },
+    // Jeep Renegade (1C4BU en América, ZAC en Europa): RFHUB en CAN-B de 29 bits, que solo alcanzan los adaptadores
+    // que cambian de red (vLinker MC, OBDLink MX…). Un ELM327 común no contesta y la receta se descarta sola.
+    TireProfile(
+        "Jeep Renegade", listOf("1C4BU", "ZAC"),
+        listOf("ATSPB", "ATCP18", "ATSHDAC7F1", "ATCRA18DAF1C7"),
+        listOf("2240B1", "2240B2", "2240B3", "2240B4"),
+        otherBus = true,
+    ) { r -> renegade(r) },
 )
 
 /**
@@ -159,7 +195,8 @@ internal fun tireSearchFailed(searches: Int): FactoryTires =
 
 /** [TireProfiles] con primero las que corresponden al VIN (si se sabe). */
 internal fun ordered(vin: String?): List<TireProfile> {
-    if (vin.isNullOrEmpty()) return TireProfiles
-    val (mine, rest) = TireProfiles.partition { p -> p.vinPrefixes.any { vin.startsWith(it) } }
+    val allowed = TireProfiles.filter { it.allowedFor(vin) }
+    if (vin.isNullOrEmpty()) return allowed
+    val (mine, rest) = allowed.partition { p -> p.vinPrefixes.any { vin.startsWith(it) } }
     return mine + rest
 }
