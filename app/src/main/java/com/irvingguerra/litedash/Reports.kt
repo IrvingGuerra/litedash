@@ -347,7 +347,8 @@ private const val TAG = "Reports"
 private suspend fun reportInfo(context: Context, d: Dependencies): String {
     val layout = d.dashboard.describe()
     // El escáner solo si ya existe (abrir el Taller lo crea); si no, no se conecta nada por el reporte.
-    val obdInfo = (d.obdIfCreated()?.describe() ?: "OBD: sin abrir en esta sesión") + "\n" + reportExtras(d)
+    val obdLine = d.obdIfCreated()?.describe() ?: "OBD: sin abrir en esta sesión"
+    val extras = reportExtras(d)
     val pro = d.pro.isPro
     val lights = d.prefs.lightsKey?.let { "$it (prendidas = ${d.prefs.lightsOnValue})" }
     val theme = d.prefs.theme
@@ -362,6 +363,8 @@ private suspend fun reportInfo(context: Context, d: Dependencies): String {
         // avisos que llegan ahí; si cambia justo mientras se lee, el reporte va sin esa parte.
         val musicInfo = runCatching { musicInfoLater() }.getOrElse { "Música: no se pudo leer (${it.javaClass.simpleName})" }
         val silent = runCatching { music.silentSources() }.getOrDefault(emptyList())
+        // Los mapas revisan su caché en disco: aquí, en IO (lo demás de sus listas son valores ya armados).
+        val obdInfo = obdLine + "\n" + extras(MapPacks.describe())
         systemInfo(context, pro, layout, lightsReport(context, lights, theme, night), musicInfo + "\n" + obdInfo + "\n" + voiceInfo(context, voice) + "\n" + runCatching { widgetsLater() }.getOrElse { "Widgets de otras apps: no se pudo leer (${it.javaClass.simpleName})" }, silent)
     }
 }
@@ -399,11 +402,14 @@ private const val PHONE_REPORT_GAP_MS = 10_000L
  * enlace), el GPS (qué
  * proveedores escucha y su última falla), el clima guardado (de cuándo y por qué falló), las llantas (solo si su módulo
  * ya corre: el reporte no prende nada), Android Auto / CarPlay, las últimas teclas del volante, los autos instalados y
- * el último fallo al abrir una app (si hubo). Se arma en el hilo principal (todo es memoria).
+ * el último fallo al abrir una app (si hubo). Se lee en el hilo principal (todo es memoria); la línea de los mapas, que
+ * revisa su caché en disco, la pone quien llama desde IO.
  */
-private fun reportExtras(d: Dependencies): String = listOfNotNull(
-    d.phoneIfCreated()?.describe() ?: "Celular: sin vincular", projectionInfo(d), d.trip.describe(), MapPacks.describe(), d.weather.describe(), d.tpmsIfCreated()?.describe(), d.wheel.describe(), d.cars.describe(), d.updates?.describe(), d.apps.describeOpenFailure(),
-).joinToString("\n")
+private fun reportExtras(d: Dependencies): (maps: String) -> String {
+    val before = listOf(d.phoneIfCreated()?.describe() ?: "Celular: sin vincular", projectionInfo(d), d.trip.describe())
+    val after = listOfNotNull(d.weather.describe(), d.tpmsIfCreated()?.describe(), d.wheel.describe(), d.cars.describe(), d.updates?.describe(), d.apps.describeOpenFailure())
+    return { maps -> (before + maps + after).joinToString("\n") }
+}
 
 /** Android Auto / CarPlay: la elegida en Ajustes → Apps (o automática) y la que se abre ahora (de la lista ya cargada). */
 private fun projectionInfo(d: Dependencies): String {

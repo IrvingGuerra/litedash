@@ -1,17 +1,15 @@
 package com.irvingguerra.litedash
 
-import com.irvingguerra.litedash.core.ui.LocalColors
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,12 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
@@ -39,7 +39,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * El ecualizador del amplificador de las pantallas NWD ([NwdEqualizer]): ajuste de fábrica, graves, medios, agudos,
- * loudness, balance y fader, con + y − (sin arrastrar: en el auto falla). Solo si la pantalla lo tiene y contesta.
+ * loudness, balance y fader, y las 10 bandas si las tiene, con + y − (sin arrastrar: en el auto falla). Solo si la
+ * pantalla lo tiene y contesta.
  */
 @Composable
 internal fun EqualizerCard(d: Dependencies) {
@@ -111,9 +112,10 @@ private fun EqBands(bands: List<Int>, onChange: (Int, Int) -> Unit) {
             bands.forEachIndexed { band, value ->
                 val hz = NwdEqualizer.BAND_HZ[band]
                 val name = if (hz >= 1_000) "${hz / 1_000}k" else hz.toString()
+                val spoken = if (hz >= 1_000) "${hz / 1_000} kHz" else "$hz Hz"
                 val shown = value - NwdEqualizer.BAND_CENTER
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(Icons.plus, { onChange(band, value + 1) }, size = button, label = "$name Hz +")
+                    IconButton(Icons.plus, { onChange(band, value + 1) }, size = button, label = "$spoken +")
                     // De arriba (lo más alto) a abajo: lleno del centro al valor, el centro siempre se ve.
                     for (step in NwdEqualizer.BAND_RANGE.reversed()) {
                         val lit = step == NwdEqualizer.BAND_CENTER || step in minOf(value, NwdEqualizer.BAND_CENTER)..maxOf(value, NwdEqualizer.BAND_CENTER)
@@ -123,7 +125,7 @@ private fun EqBands(bands: List<Int>, onChange: (Int, Int) -> Unit) {
                         )
                     }
                     Label(if (shown > 0) "+$shown" else shown.toString(), Typography.small.copy(textAlign = TextAlign.Center), maxLines = 1)
-                    IconButton(Icons.minus, { onChange(band, value - 1) }, size = button, label = "$name Hz −")
+                    IconButton(Icons.minus, { onChange(band, value - 1) }, size = button, label = "$spoken −")
                     Label(name, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = 1)
                 }
             }
