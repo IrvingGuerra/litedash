@@ -36,16 +36,6 @@ class PackageExpectationsTest {
     }
 
     @Test
-    fun clearForgetsEverything() {
-        val e = PackageExpectations()
-        e.expect("w1", PhoneLink.KIND_WALL, 300)
-        e.expect("a", "finish", 5)
-        e.clear()
-        assertNull(e.of("w1", PhoneLink.KIND_WALL))
-        assertNull(e.of("a", "finish"))
-    }
-
-    @Test
     fun forgettingTheFirstWallpaperKeepsTheSecond() {
         // La foto w1 terminó (o se rechazó) en el hilo principal cuando el enlace ya esperaba w2: olvidar w1 no toca w2.
         val e = PackageExpectations()

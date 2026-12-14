@@ -128,8 +128,6 @@ internal class PackageExpectations {
         if (byKind[kind]?.id == id) byKind.remove(kind)
     }
 
-    @Synchronized fun clear() = byKind.clear()
-
     /** Lo esperado si [id] es el que se espera de [kind]; null = no se pidió. */
     @Synchronized fun of(id: String, kind: String): Expected? = byKind[kind]?.takeIf { it.id == id }
 }

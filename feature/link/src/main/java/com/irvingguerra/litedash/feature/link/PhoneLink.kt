@@ -163,7 +163,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     var onSetCar: ((CarEdit) -> Unit)? = null
 
     /**
-     * Llegó completo el paquete [kind] (`car` o `finish`) de [id] que mandó el celular (§5f), en un archivo temporal
+     * Llegó completo el paquete [kind] (`car`, `finish` o `wall`) de [id] que mandó el celular (§5f), en un archivo temporal
      * que se queda quien lo recibe (lo instala o lo borra); sin archivo = llegó mal y ya se tiró. En el hilo principal.
      */
     var onPackage: ((id: String, kind: String, file: File?) -> Unit)? = null
@@ -206,14 +206,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
 
     /**
      * La pantalla le pidió al celular el paquete [kind] de [id], de [bytes] (`need`, §5f). Con [id] null deja de esperar
-     * el de [kind] (sin [kind]: ninguno).
+     * el de [kind].
      */
-    fun expectPackage(id: String?, kind: String = "", bytes: Long = 0) {
-        when {
-            id != null -> expected.expect(id, kind, bytes)
-            kind.isEmpty() -> expected.clear()
-            else -> expected.forget(kind)
-        }
+    fun expectPackage(id: String?, kind: String, bytes: Long = 0) {
+        if (id != null) expected.expect(id, kind, bytes) else expected.forget(kind)
     }
 
     /**

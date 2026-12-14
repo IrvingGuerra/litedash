@@ -221,6 +221,8 @@ class PhoneMirror(private val link: PhoneLink, private val surface: Surface, wid
             current.queueInputBuffer(index, 0, data.size, pts, flags)
             true
         } catch (e: Exception) {
+            // Se detuvo mientras entraba el cuadro: stop() ya lo soltó, no es un problema.
+            if (!running) return false
             // Decodificador roto (se liberó o truena): uno nuevo con la siguiente config.
             report("al meter un cuadro: ${e.javaClass.simpleName}")
             release()
