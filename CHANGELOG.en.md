@@ -3,6 +3,24 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.12.2] - 2026-12-14
+
+### Improved
+- **Go back to home when the screen isn't touched:** the time only counts while LiteDash is showing, and it doesn't go
+  back while a confirmation question is open.
+- **Fuel tank:** the tank size accepts a comma or a point and is shown the way your language writes it.
+- **Music on FYT head units:** title and artist arrive together and the play button changes as you tap it.
+
+### Fixed
+- **Widgets from other apps:** a widget that showed as "no longer here" when the head unit turned on comes back by itself
+  in a few seconds, and the others no longer flicker when another app is installed or updated.
+- **Speed cameras on the map:** they show up or go away when you download or delete a map, without restarting.
+- **Speed limit beep as navigation:** it no longer gets cut halfway.
+- **Radio with "Return to LiteDash when opening it" off:** the widget now shows it as playing.
+- **Factory tire pressure:** on cars that don't report it, it no longer flips between "Searching" and "not available".
+- **Fuel gauge:** the marks were wrong with tanks of 1000 liters or more.
+- **Settings → Your car:** it follows "Interface size".
+
 ## [1.12.1] - 2026-12-14
 
 ### Added

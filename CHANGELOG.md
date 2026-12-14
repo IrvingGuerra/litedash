@@ -4,6 +4,24 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.12.2] - 2026-12-14
+
+### Mejorado
+- **Volver al inicio si no tocas la pantalla:** el tiempo solo cuenta mientras LiteDash está a la vista, y no regresa si
+  hay una pregunta de confirmación abierta.
+- **Tanque de gasolina:** el tamaño del tanque acepta coma o punto y se muestra como se escribe en tu idioma.
+- **Música en pantallas FYT:** el título y el artista llegan juntos y el botón de reproducir cambia al tocarlo.
+
+### Arreglado
+- **Widgets de otras apps:** un widget que salía como «ya no está» al encender la pantalla vuelve solo en unos segundos,
+  y los demás ya no parpadean cuando se instala o actualiza otra app.
+- **Radares en el mapa:** aparecen o se quitan al bajar o borrar un mapa, sin reiniciar.
+- **Pitido del límite como navegación:** ya no se corta a medias.
+- **Radio con «Regresar a LiteDash al abrirla» apagado:** el widget ya la muestra como sonando.
+- **Llantas de fábrica:** en autos sin lectura ya no alterna entre «Buscando» y «no la da».
+- **Medidor de gasolina:** las marcas salían mal con tanques de 1000 litros o más.
+- **Ajustes → Tu auto:** respeta el «Tamaño de la interfaz».
+
 ## [1.12.1] - 2026-12-14
 
 ### Agregado
