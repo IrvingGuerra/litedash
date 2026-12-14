@@ -389,6 +389,32 @@ object HostWidgets {
         version.intValue++
     }
 
+    /**
+     * Cambió la lista de widgets de Android ([Host.onProvidersChanged]): llega por CUALQUIER app con widgets, así que no
+     * se rehace todo (parpadearía). Solo las vistas cuyo widget ya no da su información o es de otro proveedor (se lee
+     * en otro hilo); la app de un widget puesto ya la rehace el receptor de paquetes. Los que faltaban lo reintentan.
+     */
+    private fun providersChanged() {
+        retryMissing()
+        scheduleSweep()
+        if (views.isEmpty()) return
+        val shown = HashMap(views)
+        sweeper.execute {
+            val changed = shown.filter { (id, view) ->
+                runCatching { manager?.getAppWidgetInfo(id)?.provider }.getOrNull() != view.appWidgetInfo?.provider
+            }
+            if (changed.isNotEmpty()) main.post {
+                // Solo si sigue siendo la misma vista (mientras tanto otra cosa pudo rehacerla).
+                val gone = changed.filter { (id, view) -> views[id] === view }.keys
+                if (gone.isNotEmpty()) {
+                    views.keys -= gone
+                    version.intValue++
+                    sync()
+                }
+            }
+        }
+    }
+
     /** Cambió algo que los widgets dibujan (densidad, letra, idioma del sistema, tema): se vuelven a crear. */
     fun configurationChanged() {
         if (host != null) dropViews()
@@ -737,12 +763,9 @@ object HostWidgets {
         override fun onCreateView(context: Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo?): AppWidgetHostView =
             HostWidgetView(context)
 
-        // Una app se instaló, se actualizó o se quitó: las vistas se vuelven a crear con lo nuevo.
+        // Una app con widgets se instaló, se actualizó o se quitó (cualquiera: Android avisa a todos los anfitriones).
         override fun onProvidersChanged() {
-            Handler(Looper.getMainLooper()).post {
-                dropViews()
-                scheduleSweep()
-            }
+            Handler(Looper.getMainLooper()).post { providersChanged() }
         }
     }
 }
