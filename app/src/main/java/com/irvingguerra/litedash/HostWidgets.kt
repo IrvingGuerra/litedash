@@ -611,8 +611,11 @@ object HostWidgets {
         }
     }
 
-    /** Elegido [provider] en la lista (para un widget nuevo o para cambiar el de [tileId]). */
-    fun start(activity: Activity, d: Dependencies, provider: ComponentName, tileId: String?, cell: DpSize) {
+    /**
+     * Elegido [provider] en la lista (para un widget nuevo o para cambiar el de [tileId]). [cells]: las que ya calculó la
+     * lista (así no se vuelve a leer la de proveedores de Android en el hilo principal).
+     */
+    fun start(activity: Activity, d: Dependencies, provider: ComponentName, tileId: String?, cell: DpSize, cells: HostWidgetCells? = null) {
         notice = null
         lastTry = provider to tileId
         val m = manager ?: return fail(R.string.host_widget_failed)
@@ -627,7 +630,7 @@ object HostWidgets {
         }
         if (over) return fail(R.string.host_widget_max)
         // El tamaño que tendrá: el de la pieza que llena, o el que pide el widget.
-        val size = tile?.let { it.width to it.height } ?: run {
+        val size = tile?.let { it.width to it.height } ?: cells?.let { it.width to it.height } ?: run {
             val info = runCatching { m.installedProviders.firstOrNull { it.provider == provider } }.getOrNull()
             val cells = info?.let { cellsOf(it, cell, d.dashboard.grid) } ?: return fail(R.string.host_widget_failed)
             cells.width to cells.height
@@ -758,9 +761,14 @@ object HostWidgets {
     /** Suelta el número [id] ante Android (ya nadie lo usa). */
     private fun release(id: Int) {
         views.remove(id)
-        synchronized(lock) {
-            runCatching { host().deleteAppWidgetId(id) }
-            saveOwned(owned() - id)
+        missing -= id
+        val h = host()
+        // En el hilo del barrido: si está corriendo, el hilo principal no se queda esperando el candado.
+        sweeper.execute {
+            synchronized(lock) {
+                runCatching { h.deleteAppWidgetId(id) }
+                saveOwned(owned() - id)
+            }
         }
         sync()
     }

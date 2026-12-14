@@ -198,7 +198,7 @@ fun PickWidgetPanel(d: Dependencies, tileId: String?, cell: DpSize, close: () ->
     LaunchedEffect(HostWidgets.placed) { if (HostWidgets.placed != placedAtStart) close() }
     LaunchedEffect(Unit) { HostWidgets.notice = null }
     fun pick(w: HostWidgets.Choice) {
-        context.findActivity()?.let { HostWidgets.start(it, d, w.info.provider, tileId, cell) }
+        context.findActivity()?.let { HostWidgets.start(it, d, w.info.provider, tileId, cell, w.cells) }
     }
     PanelScaffold(stringResource(R.string.pick_widget), close, header = { PanelSearch(query) { query = it } }) {
         HostWidgets.notice?.let { notice ->
