@@ -877,12 +877,13 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         ThemedDesignWallpaper(wallpaper)
         // Las luces navideñas (solo en su temporada, prendidas y en algún lugar): un solo turno para todas sus series.
         // Solo corre mientras alguna se dibuja: el inicio a la vista y, arriba o en los widgets, sin acomodar ni nada
-        // en grande encima; en la barra, con ella visible (asomada, la serie se ve quieta).
+        // en grande encima; en la barra, con ella visible y sin acomodar (la barra editable no las dibuja; asomada, la
+        // serie se ve quieta).
         val lightsHome = d.prefs.holidayLightsTop || d.prefs.holidayLightsWidgets
         val twinkle = if (d.prefs.holidayLights && rememberHolidaySeason() && (lightsHome || d.prefs.holidayLightsBar)) {
             rememberTwinkle(
                 panel == null && !homeCovered &&
-                    (lightsHome && !editing && !expandedCovers || d.prefs.holidayLightsBar && (editing || !d.prefs.barHidden)),
+                    (lightsHome && !editing && !expandedCovers || d.prefs.holidayLightsBar && !editing && !d.prefs.barHidden),
             )
         } else null
         if (panel == null) CompositionLocalProvider(LocalHomeCovered provides homeCovered, LocalCardLook provides homeLook) {
