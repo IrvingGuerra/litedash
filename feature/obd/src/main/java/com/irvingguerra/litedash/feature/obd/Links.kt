@@ -7,12 +7,17 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.Inet4Address
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
@@ -132,19 +137,71 @@ class BluetoothLink(
 }
 
 /** ELM327 por Wi-Fi (suelen ser 192.168.0.10:35000); también el simulador de pruebas. [close] corta el intento. */
-class WifiLink(private val host: String, private val port: Int) : ElmLink {
+class WifiLink(private val context: Context, private val host: String, private val port: Int) : ElmLink {
     private val socket = Socket()
     override val input: InputStream get() = socket.getInputStream()
     override val output: OutputStream get() = socket.getOutputStream()
 
+    /** Para el reporte: si el socket se amarró al Wi‑Fi del adaptador porque no era la red por defecto. */
+    var via: String? = null
+        private set
+
+    /** Le dice a Android que seguimos usando ese Wi‑Fi aunque no tenga internet; se suelta en [close]. */
+    @Volatile
+    private var keep: ConnectivityManager.NetworkCallback? = null
+
     override fun open() {
         try {
+            // Lo nuevo nunca rompe el camino de siempre: si algo truena aquí, se conecta como antes.
+            runCatching { bindToAdapterWifi() }
             socket.connect(InetSocketAddress(host, port), ObdTiming.WIFI_CONNECT_MS)
             socket.tcpNoDelay = true
         } catch (x: Exception) {
-            closeQuietly(socket)
+            runCatching { close() }
             if (x is SecurityException) throw ObdException(ObdError.UNKNOWN, detailOf(x), x)
             throw ObdException(ObdError.ADAPTER_UNREACHABLE, detailOf(x), x)
+        }
+    }
+
+    /**
+     * En pantallas con datos móviles, el Wi‑Fi del adaptador (sin internet) no es la red por defecto y el socket
+     * saldría por la SIM sin llegar nunca a [host]. Solo si la red por defecto es de datos móviles, se amarra el
+     * socket al Wi‑Fi del adaptador y se pide a Android que no lo suelte mientras dure la conexión. Con el Wi‑Fi de
+     * por defecto (el caso de siempre) o una VPN, no se toca nada.
+     */
+    private fun bindToAdapterWifi() {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return
+        val active = manager.activeNetwork ?: return
+        val activeCaps = manager.getNetworkCapabilities(active) ?: return
+        if (!activeCaps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return
+        val network = adapterNetwork(manager) ?: return
+        if (network == active) return
+        runCatching { network.bindSocket(socket) }.onFailure { return }
+        via = "amarrado al wifi"
+        // Android 6.0 trataba este permiso como WRITE_SETTINGS: si no lo deja, el socket amarrado basta.
+        runCatching {
+            val callback = object : ConnectivityManager.NetworkCallback() {}
+            val request = NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+            manager.requestNetwork(request, callback)
+            keep = callback
+        }
+    }
+
+    /** El Wi‑Fi (no VPN) donde vive [host]: misma /24 que una de nuestras direcciones en él. */
+    private fun adapterNetwork(manager: ConnectivityManager): Network? {
+        val prefix = host.substringBeforeLast('.')
+        @Suppress("DEPRECATION") // una foto de las redes basta
+        val all = runCatching { manager.allNetworks.toList() }.getOrNull().orEmpty()
+        return all.firstOrNull { network ->
+            val caps = runCatching { manager.getNetworkCapabilities(network) }.getOrNull() ?: return@firstOrNull false
+            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                return@firstOrNull false
+            }
+            val props = runCatching { manager.getLinkProperties(network) }.getOrNull() ?: return@firstOrNull false
+            props.linkAddresses.any { (it.address as? Inet4Address)?.hostAddress?.substringBeforeLast('.') == prefix }
         }
     }
 
@@ -158,7 +215,13 @@ class WifiLink(private val host: String, private val port: Int) : ElmLink {
         }
     }
 
-    override fun close() = socket.close()
+    override fun close() {
+        val callback = synchronized(this) { keep.also { keep = null } }
+        if (callback != null) {
+            runCatching { context.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
+        }
+        socket.close()
+    }
 }
 
 /**

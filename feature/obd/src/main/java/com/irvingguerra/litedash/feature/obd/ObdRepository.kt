@@ -443,7 +443,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                     carSilent = false
                     state = ObdState.ON
                     connectedOnAttempt = retries + 1
-                    note("conectó ${t.key} en el intento $connectedOnAttempt" + ((l as? BluetoothLink)?.used?.let { " socket=$it" } ?: ""))
+                    note("conectó ${t.key} en el intento $connectedOnAttempt" + ((l as? BluetoothLink)?.used?.let { " socket=$it" } ?: "") + ((l as? WifiLink)?.via?.let { " ($it)" } ?: ""))
                     retries = 0
                     if (t is ObdTarget.Usb) watchUsbDetach(t)
                 }
@@ -897,7 +897,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     @SuppressLint("MissingPermission") // device() revisa BLUETOOTH_CONNECT
     private suspend fun openAndInit(t: ObdTarget): Triple<ElmLink, Elm327, String> {
         val l = when (t) {
-            is ObdTarget.Wifi -> WifiLink(t.host, t.port)
+            is ObdTarget.Wifi -> WifiLink(context, t.host, t.port)
             is ObdTarget.Bluetooth -> BluetoothLink(context, device(t.address), rememberedSocket(t))
             is ObdTarget.Ble -> {
                 delay(ObdTiming.BLE_SETTLE_MS)
