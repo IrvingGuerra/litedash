@@ -37,9 +37,9 @@ class FactoryTiresTest {
         assertEquals(244.75f, v.kpa[0]!!, 0.01f)
     }
 
-    @Test fun vin_primero() = assertEquals("Mitsubishi", ordered("JA32W8FV0AU000123").first().id)
+    @Test fun vin_primero() = assertEquals("Mitsubishi", ordered("JA32W8FV0AU000123", bodyNetwork = true).first().id)
 
-    @Test fun sin_vin_el_orden_de_siempre() = assertEquals(TireProfiles.filterNot { it.otherBus }, ordered(null))
+    @Test fun sin_vin_el_orden_de_siempre() = assertEquals(TireProfiles.filterNot { it.otherBus }, ordered(null, bodyNetwork = true))
 
     @Test fun nissan_las_dos() {
         // 62 0E 26 8C → 140/4 = 35 psi; 62 02 01 80 → 128/4 = 32 psi.
@@ -94,7 +94,7 @@ class FactoryTiresTest {
         }
     }
 
-    @Test fun jeep_primero_con_su_vin() = assertEquals("Jeep", ordered("1C4HJXDG5JW000123").first().id)
+    @Test fun jeep_primero_con_su_vin() = assertEquals("Jeep", ordered("1C4HJXDG5JW000123", bodyNetwork = true).first().id)
 
     @Test fun renegade_2016_contra_el_tablero() {
         // Captura real (vLinker, ATSPB/ATCP18, RFHUB 18DAC7F1): tablero 2.3/2.3/2.1/2.3 bar con −1 °C afuera.
@@ -109,14 +109,24 @@ class FactoryTiresTest {
         assertEquals(listOf(-2f, -3f, -5f, -6f), v.tempC)
     }
 
+    // D#93: con un ELM327 común la receta de la red de carrocería preguntaría por la red del motor: sin el interruptor
+    // nunca se prueba, ni con el VIN del Renegade.
+    @Test fun d93_renegade_solo_con_el_interruptor() {
+        assertEquals(false, ordered("1C4BU0000GP000123", bodyNetwork = false).any { it.otherBus })
+        assertEquals(false, ordered("ZACCJABT0GP000123", bodyNetwork = false).any { it.otherBus })
+        assertEquals(true, bodyNetworkCar("1C4BU0000GP000123"))
+        assertEquals(false, bodyNetworkCar("1C4HJXDG5JW000123"))
+        assertEquals(false, bodyNetworkCar(null))
+    }
+
     @Test fun renegade_rechazo_del_modulo_no_cuenta() = assertNull(parseModuleReply("2240B1", listOf("7F2231")))
 
     @Test fun renegade_solo_con_su_vin() {
-        assertEquals(false, ordered(null).any { it.id == "Jeep Renegade" })
-        assertEquals(false, ordered("1C4HJXDG5JW000123").any { it.id == "Jeep Renegade" })
-        assertEquals(false, ordered("JA32W8FV0AU000123").any { it.id == "Jeep Renegade" })
-        assertEquals(true, ordered("1C4BU0000GP000123").take(2).any { it.id == "Jeep Renegade" })
-        assertEquals(true, ordered("ZACCJABT0GP000123").first().id == "Jeep Renegade")
+        assertEquals(false, ordered(null, bodyNetwork = true).any { it.id == "Jeep Renegade" })
+        assertEquals(false, ordered("1C4HJXDG5JW000123", bodyNetwork = true).any { it.id == "Jeep Renegade" })
+        assertEquals(false, ordered("JA32W8FV0AU000123", bodyNetwork = true).any { it.id == "Jeep Renegade" })
+        assertEquals(true, ordered("1C4BU0000GP000123", bodyNetwork = true).take(2).any { it.id == "Jeep Renegade" })
+        assertEquals(true, ordered("ZACCJABT0GP000123", bodyNetwork = true).first().id == "Jeep Renegade")
     }
 
     @Test fun renegade_regresa_al_protocolo_del_motor() {

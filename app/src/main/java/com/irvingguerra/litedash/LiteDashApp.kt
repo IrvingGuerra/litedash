@@ -123,7 +123,7 @@ class LiteDashApp : Application() {
             },
             tpmsSaved = { TpmsRepository.hasSavedSource(this) },
             phoneLazy = phoneLazy,
-        )
+        ).also(HostWidgets::attach)
     }
     val dependencies: Dependencies by dependenciesLazy
 
@@ -132,6 +132,7 @@ class LiteDashApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        HostWidgets.init(this)
         // Los autos instalados se leen en otro hilo mientras Android arma la pantalla.
         CarRepository.prefetch(this)
         // Los avisos llegan aquí solo si el usuario dio acceso a notificaciones (el mismo de la música).
@@ -190,6 +191,7 @@ class LiteDashApp : Application() {
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        HostWidgets.configurationChanged()
         localized?.let {
             // Otro idioma en el sistema con «Como el sistema»: se vuelve a decidir (inglés, español o un paquete bajado).
             if (it.language.isEmpty() && it.system != primaryLocale(newConfig)) localized = null else syncTranslated(it.resources, newConfig)

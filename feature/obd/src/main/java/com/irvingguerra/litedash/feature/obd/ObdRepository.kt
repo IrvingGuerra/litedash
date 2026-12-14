@@ -679,6 +679,20 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     private var tireProfile = prefs.getString(KEY_TIRE_PROFILE, null)
 
     /**
+     * D#93: la persona dice que su adaptador llega a la red de carrocería (vLinker MC, OBDLink MX…). Apagado, las recetas de
+     * otra red no se prueban nunca. Cambiarlo vuelve a buscar en esta conexión.
+     */
+    var bodyNetwork by mutableStateOf(prefs.getBoolean(KEY_BODY_NETWORK, false))
+        private set
+
+    fun useBodyNetwork(on: Boolean) {
+        if (on == bodyNetwork) return
+        bodyNetwork = on
+        prefs.edit().putBoolean(KEY_BODY_NETWORK, on).apply()
+        tires?.let { it.searches = 0; it.candidate = null }
+    }
+
+    /**
      * La presión de fábrica ([FactoryTires]): la receta de esta conexión o la guardada; si no, se
      * prueban todas (las de la marca del VIN primero), cada petición con el candado por separado para
      * no detener los medidores. Si ninguna contesta (el módulo de llantas puede tardar en despertar tras
@@ -692,14 +706,14 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             .also { s.can = it }
         if (!can) return FactoryTires.Unsupported
         // La receta guardada solo si se puede en este auto (las de otra red, con su VIN; sin VIN aún, a la búsqueda).
-        val known = (s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile })?.takeIf { it.allowedFor(s.vin ?: lastReport?.vin) }
+        val known = (s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile })?.takeIf { it.allowedFor(s.vin ?: lastReport?.vin, bodyNetwork) }
         if (known != null) readTires(s, known)?.let { return keep(s, known, it) }
         val now = SystemClock.elapsedRealtime()
         tireSearchGate(s.searches, now - s.lastSearch)?.let { return it }
         s.searches++
         s.lastSearch = now
         val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it }
-        for (p in ordered(vin)) {
+        for (p in ordered(vin, bodyNetwork)) {
             if (tires !== s) return FactoryTires.NotConnected
             if (p === known) continue
             val found = readTires(s, p) ?: continue
@@ -728,7 +742,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      * encendido regresan 0 o FF).
      */
     private suspend fun readTires(s: TireSession, p: TireProfile): FactoryTires.Values? {
-        val replies = withElm(p.id, s.elm) { it.module(p.setup, p.requests, restoreFor(p, s.dpn)) } ?: return null
+        val replies = withElm(p.id, s.elm) { it.module(p.setup, p.requests, restoreFor(p, s.dpn), strict = p.otherBus) } ?: return null
         if (replies.size < p.requests.size || replies.any { it == null }) return null
         return p.decode(replies.filterNotNull()).copy(profile = p.id)
     }
@@ -989,6 +1003,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         /** Voltaje del módulo de control (el de la batería con el motor andando). */
         private const val VOLTAGE_PID = 0x42
         private const val KEY_TIRE_PROFILE = "tire_profile"
+        private const val KEY_BODY_NETWORK = "body_network"
         private const val MAX_EVENTS = 12
         /** Una presión de llanta creíble (kPa): con eso se guarda la receta. */
         private val CREDIBLE_KPA = 100f..450f

@@ -110,7 +110,7 @@ fun clockWeather(d: Dependencies, data: String): WeatherRepository? =
 /** Los tipos que se personalizan aquí (los demás tienen su propio panel: medidores, mapa, imagen, auto). */
 val WIDGET_OPTIONS = setOf(
     TileTypes.CLOCK, TileTypes.WEATHER, TileTypes.TRIP, TileTypes.TIRES, TileTypes.WORKSHOP, TileTypes.MUSIC,
-    TileTypes.RADIO, TileTypes.VOLUME, TileTypes.APP, TileTypes.PHONE, TileTypes.PHONE_SCREEN,
+    TileTypes.RADIO, TileTypes.VOLUME, TileTypes.APP, TileTypes.PHONE, TileTypes.PHONE_SCREEN, TileTypes.HOST_WIDGET,
 )
 
 /**
@@ -126,6 +126,7 @@ fun CustomizeWidgetPanel(
     cell: DpSize,
     close: () -> Unit,
     onPickApp: () -> Unit,
+    onPickWidget: () -> Unit,
     preview: @Composable (Tile) -> Unit,
 ) {
     val tile = d.dashboard.tile(tileId)
@@ -138,7 +139,7 @@ fun CustomizeWidgetPanel(
     PanelScaffold(stringResource(R.string.widget_customize, stringResource(TileSpecs.first { it.type == tile.type }.name)), close) {
         WidgetPanelLayout(
             preview = { m -> WidgetPreview(tile, cell, m) { preview(tile) } },
-            options = { m -> Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) { WidgetOptionRows(d, tile, apps, onPickApp) } },
+            options = { m -> Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) { WidgetOptionRows(d, tile, apps, onPickApp, onPickWidget) } },
         )
     }
 }
@@ -175,7 +176,7 @@ internal fun WidgetPreview(tile: Tile, cell: DpSize, modifier: Modifier, content
         ) {
             // Sin semántica: con TalkBack sus botones (play, abrir app) tampoco se pueden activar.
             Box(Modifier.clearAndSetSemantics {}) {
-                CompositionLocalProvider(LocalPlainCard provides tile.plain) { content() }
+                CompositionLocalProvider(LocalPlainCard provides tile.plain, LocalHostWidgetPreview provides true) { content() }
             }
             // Encima: se traga los toques (la vista previa no abre ni reproduce nada).
             Box(
@@ -198,7 +199,7 @@ private fun FlagRow(d: Dependencies, tile: Tile, key: String, title: Int) {
 
 /** Las opciones de cada tipo de widget. */
 @Composable
-private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPickApp: () -> Unit) {
+private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPickApp: () -> Unit, onPickWidget: () -> Unit) {
     val c = LocalColors.current
     when (tile.type) {
         TileTypes.CLOCK -> {
@@ -263,6 +264,7 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
                 { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.PICTURE, it)) },
             )
         }
+        TileTypes.HOST_WIDGET -> HostWidgetOptions(tile, onPickWidget)
         TileTypes.APP -> {
             FlagRow(d, tile, WidgetFlags.NAME, R.string.option_app_name)
             Button(stringResource(R.string.option_change_app), onPickApp)

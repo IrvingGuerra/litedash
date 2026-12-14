@@ -90,7 +90,9 @@ internal fun saveMyDesign(d: Dependencies, context: Context, scope: CoroutineSco
         withContext(NonCancellable) {
             val image = keepDesignImage(context, id, page.image) ?: return@withContext
             val wallpaper = if (image) designWallpaperOf(context, page.image) else null
-            prefs.myDesigns = MyDesign.encode(prefs.mine + MyDesign(id, name, look, page.copy(page = 0, image = null), image, wallpaper))
+            // Los widgets de otras apps se guardan sin su número (es de esta pantalla y se puede soltar): como lugares pendientes.
+            val saved = page.copy(page = 0, image = null, layout = HostWidgets.forDesign(page.layout))
+            prefs.myDesigns = MyDesign.encode(prefs.mine + MyDesign(id, name, look, saved, image, wallpaper))
             prefs.design = id
         }
     }
@@ -105,7 +107,7 @@ internal fun applyMyDesign(d: Dependencies, context: Context, scope: CoroutineSc
     val before = d.dashboard.snapshot() ?: return
     val now = prefs.look
     prefs.put(mine.over(now, ownCar = !prefs.carModel.isNullOrEmpty()))
-    d.dashboard.place(mine.page)
+    d.dashboard.place(mine.page.copy(layout = HostWidgets.fromDesign(d, mine.page.layout, before.page)))
     val applied = d.dashboard.snapshot()?.layout ?: return
     prefs.designUndo = DesignUndo(prefs.design, now, before, applied, pending = prefs.designWallpaper).encode()
     prefs.design = mine.id

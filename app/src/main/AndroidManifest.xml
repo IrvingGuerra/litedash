@@ -4,6 +4,13 @@
 
     <!-- Apps a la vista sin el permiso restringido QUERY_ALL_PACKAGES (el cajón declara las suyas). -->
     <queries>
+        <!-- Widgets de otras apps: sus proveedores (también de apps sin ícono) y el diálogo de permiso de Android. -->
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_BIND" />
+        </intent>
         <!-- Botón de voz: el asistente que tenga la pantalla. -->
         <intent>
             <action android:name="android.intent.action.VOICE_COMMAND" />

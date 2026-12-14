@@ -356,12 +356,13 @@ private suspend fun reportInfo(context: Context, d: Dependencies): String {
     val musicInfoLater = d.music.describeLater()
     val music = d.music
     val voice = d.prefs.voiceGuide
+    val widgetsLater = HostWidgets.describeLater(d)
     return withContext(Dispatchers.IO) {
         // La música pregunta al PackageManager y a las sesiones: fuera del hilo principal. Su estado lo tocan los
         // avisos que llegan ahí; si cambia justo mientras se lee, el reporte va sin esa parte.
         val musicInfo = runCatching { musicInfoLater() }.getOrElse { "Música: no se pudo leer (${it.javaClass.simpleName})" }
         val silent = runCatching { music.silentSources() }.getOrDefault(emptyList())
-        systemInfo(context, pro, layout, lightsReport(context, lights, theme, night), musicInfo + "\n" + obdInfo + "\n" + voiceInfo(context, voice), silent)
+        systemInfo(context, pro, layout, lightsReport(context, lights, theme, night), musicInfo + "\n" + obdInfo + "\n" + voiceInfo(context, voice) + "\n" + runCatching { widgetsLater() }.getOrElse { "Widgets de otras apps: no se pudo leer (${it.javaClass.simpleName})" }, silent)
     }
 }
 

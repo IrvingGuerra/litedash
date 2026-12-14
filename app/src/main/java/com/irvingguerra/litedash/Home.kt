@@ -3,6 +3,8 @@ package com.irvingguerra.litedash
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -161,6 +163,8 @@ sealed interface Panel {
     data object BarSettings : Panel
     /** Elegir app para una pieza existente ([tileId]) o para una nueva (null); al elegir, regresa a [back]. */
     data class PickApp(val tileId: String?, val back: Panel? = null) : Panel
+    /** Elegir un widget de otra app para una pieza existente ([tileId]) o para una nueva (null). */
+    data class PickWidget(val tileId: String?) : Panel
     /** Ajustes abiertos en el Taller (pieza de acceso directo). */
     data object Workshop : Panel
     /** Ajustes abiertos en Apps (para enlazar la radio desde la radio en grande, o bajar tu estado desde la ruta). */
@@ -410,6 +414,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                 tint = LocalColors.current.good,
             )
         }
+        TileTypes.HOST_WIDGET -> HostWidgetTile(d, p, onPick = { actions.onPanel(Panel.PickWidget(p.id)) })
         TileTypes.APP -> {
             // Cargando la lista (#84): la app guardada en su lugar y abre directo; «Elegir app» solo ya cargada.
             val app = appKeyOf(p.data)?.let { if (loaded == null) appOfKey(it) else d.apps.find(apps, it) }
@@ -449,6 +454,7 @@ fun showsTires(d: Dependencies, p: Tile): Boolean =
  */
 fun offered(d: Dependencies, type: String) = when {
     type == TileTypes.MAP && d.dashboard.background == PageBackground.MAP -> false
+    type == TileTypes.HOST_WIDGET -> HostWidgets.available
     else -> type == TileTypes.TIRES || moduleOff(d, type) == null
 }
 
@@ -620,6 +626,22 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // Un Diseño recién aplicado (también desde «Diseños» al acomodar): se sale de acomodar, así al cerrar el panel sale
     // su aviso con «Deshacer» (acomodando no hay avisos).
     LaunchedEffect(DesignNotice.shown) { if (DesignNotice.active) editing = false }
+    // El permiso de Android para poner un widget de otra app: aquí (siempre presente), no en la lista, que se cierra.
+    val hostContext = LocalContext.current
+    val bindWidget = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        hostContext.findActivity()?.let { HostWidgets.bound(it, d, r.resultCode == android.app.Activity.RESULT_OK) }
+    }
+    // Solo la ventana al frente (puede haber dos): la de atrás lo abriría en su tarea y el usuario volvería a ella.
+    LaunchedEffect(HostWidgets.bindRequest, inFront) {
+        if (!inFront) return@LaunchedEffect
+        val request = HostWidgets.bindRequest ?: return@LaunchedEffect
+        HostWidgets.bindRequest = null
+        try {
+            bindWidget.launch(request)
+        } catch (e: android.content.ActivityNotFoundException) {
+            hostContext.findActivity()?.let { HostWidgets.bound(it, d, false) }
+        }
+    }
     // A dónde lleva «atrás» (y cerrar) desde [p]: elegir la app o el dato, a quien lo pidió; lo demás, al inicio.
     fun backOf(p: Panel?): Panel? = when (p) {
         is Panel.PickApp -> p.back
@@ -926,6 +948,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 val grid = remember(gridWidth, gridHeight) { Grid.forSize(gridWidth.value, gridHeight.value) }
                                 // Carga el acomodo de esta cuadrícula antes de dibujar (solo hace algo si cambió).
                                 if (inFront || d.dashboard.grid == null) d.dashboard.use(grid)
+                                // Un widget de otra app que se terminó de configurar con LiteDash cerrada se pone ya.
+                                LaunchedEffect(Unit) { HostWidgets.gridReady(d) }
                                 val cellNow = DpSize(maxWidth / grid.columns, maxHeight / grid.rows)
                                 SideEffect { cell = cellNow }
                                 // Con algo en grande encima (la música o el mapa) el tablero tampoco se dibuja.
@@ -1097,10 +1121,12 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         d,
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(null) },
+                        onPickWidget = { panel = Panel.PickWidget(null) },
                         onPickGauge = { panel = Panel.PickGauge(null) },
                         onTiresSettings = { panel = Panel.TiresSettings },
                     )
                     is Panel.PickApp -> PickAppPanel(d, apps, p.tileId, close = { panel = backOf(p) })
+                    is Panel.PickWidget -> PickWidgetPanel(d, p.tileId, cell, close = { panel = null })
                     is Panel.PickGauge -> PickGaugePanel(d, p.tileId, close = { panel = backOf(p) })
                     // Las vistas previas llevan la piel de la página ([homeLook]): sobre el mapa de fondo no es la del
                     // lienzo del panel, y el widget se veía distinto ahí que al volver al inicio (#32).
@@ -1115,6 +1141,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         d, p.tileId, apps, cell,
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(p.tileId, back = p) },
+                        onPickWidget = { panel = Panel.PickWidget(p.tileId) },
                         preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook) { TileContent(d, t, loaded, car, revision, actions) } },
                     )
                 }

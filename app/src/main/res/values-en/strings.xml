@@ -631,6 +631,8 @@
     <string name="fuel_gallons">Gallons</string>
     <string name="fuel_tank">Tank size</string>
     <string name="fuel_tank_hint">Capacity</string>
+    <string name="obd_body_network">My adapter reaches the body network</string>
+    <string name="obd_body_network_help">To read your car\'s factory tire sensors. Only with adapters that switch networks, like vLinker MC or OBDLink MX: a regular ELM327 can\'t.</string>
     <string name="fuel_volume_help">An estimate from the percentage your car reports and the tank size. Without a size, it stays in percent.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>
     <string name="alert_not_charging">The battery isn\'t charging (%1$s with the engine running). Check the alternator or belt.</string>
@@ -959,4 +961,18 @@
     <string name="holiday_lights_widgets">On the widgets</string>
     <string name="design_christmas">Christmas</string>
     <string name="design_christmas_tagline">Snowy forest, night and day.</string>
+    <string name="tile_host_widget">Widget from another app</string>
+    <string name="tile_host_widget_help">Your Android apps\' widgets, right on your home screen</string>
+    <string name="pick_widget">Your apps\' widgets</string>
+    <string name="host_widget_denied">Without your permission LiteDash can\'t show other apps\' widgets</string>
+    <string name="host_widget_failed">That widget couldn\'t be added</string>
+    <string name="host_widget_error">This widget couldn\'t be shown</string>
+    <string name="host_widget_gone">This widget is gone</string>
+    <string name="host_widget_none">None of your apps has widgets</string>
+    <string name="host_widget_place">Tap to add the %1$s widget</string>
+    <string name="host_widget_missing">This widget\'s app isn\'t installed</string>
+    <string name="host_widget_max">You already have 6 widgets from other apps: remove one to add another</string>
+    <string name="host_widget_no_match">No widgets match your search</string>
+    <string name="host_widget_settings">Widget settings</string>
+    <string name="host_widget_change">Change widget</string>
 </resources>

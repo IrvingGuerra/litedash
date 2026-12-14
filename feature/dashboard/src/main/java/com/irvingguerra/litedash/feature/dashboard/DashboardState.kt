@@ -52,6 +52,12 @@ class DashboardState(private val store: DashboardStore) {
      */
     var hidden: (String) -> Boolean = { false }
 
+    /**
+     * Avisa cada vez que cambian los acomodos guardados (lo pone la app): con eso se sueltan los números de los widgets
+     * de otras apps que ya nadie usa.
+     */
+    var onLayoutsChanged: () -> Unit = {}
+
     /** El tamaño mínimo de cada tipo (lo pone la app): para llevar un acomodo a otra cuadrícula. */
     var limits: (String) -> SizeLimits = { SizeLimits(1, 1) }
 
@@ -136,6 +142,7 @@ class DashboardState(private val store: DashboardStore) {
         pageTiles.clear()
         page = if (page >= p) page - 1 else page
         tiles = grid?.let { load(it, page) }.orEmpty()
+        onLayoutsChanged()
     }
 
     fun setBackground(p: Int, b: PageBackground) {
@@ -153,8 +160,52 @@ class DashboardState(private val store: DashboardStore) {
         savedLayoutFor(c, store.grids(p), { store.read(it, p) }, { store.savedAt(it, p) })?.fittedTo(c)
             // Sin acomodo guardado, la plantilla que se le puso; si no, una página nueva empieza vacía y solo la primera
             // trae la recomendada.
-            ?: store.template(p)?.let { fromTemplate(c, it) }
-            ?: if (p == 0) suggested(c) else emptyList()
+            ?: (store.template(p)?.let { fromTemplate(c, it) } ?: if (p == 0) suggested(c) else emptyList()).withHostWidgetsOf(p, c)
+
+    /**
+     * Una cuadrícula sin acomodo (otra escala u orientación) se arma de la plantilla, que nunca trae widgets de otras
+     * apps: los de esta página en su acomodo más nuevo se agregan donde quepan (de su tamaño o del mínimo). El que no
+     * cabe queda fuera solo aquí: su número lo sigue usando la otra cuadrícula.
+     */
+    private fun List<Tile>.withHostWidgetsOf(p: Int, c: Grid): List<Tile> {
+        val from = store.grids(p).filter { it != c }.maxByOrNull { store.savedAt(it, p) } ?: return this
+        val hosts = store.read(from, p).orEmpty().filter { it.type == TileTypes.HOST_WIDGET }
+        if (hosts.isEmpty()) return this
+        val min = limits(TileTypes.HOST_WIDGET)
+        var out = this
+        for (h in hosts) {
+            val scaled = h.scaledTo(from, c)
+            val shownNow = out.filterNot { hidden(it.type) }
+            for ((w, ht) in listOf(scaled.width to scaled.height, min.minWidth to min.minHeight)) {
+                val spot = shownNow.freeSpot(w, ht, c) ?: continue
+                out = out + h.copy(col = spot.first, row = spot.second, width = w, height = ht)
+                break
+            }
+        }
+        return out
+    }
+
+    /**
+     * Los números de widgets de otras apps en uso en lo guardado (sin la página [exceptPage], si se da), más los de
+     * [extra] (como el de «Deshacer»).
+     */
+    fun hostWidgetIdsInUse(extra: List<String> = emptyList(), exceptPage: Int? = null): Set<Int> = store.hostWidgetIdsInUse(extra, exceptPage)
+
+    /** ¿Hay widgets de otras apps guardados en alguna página? */
+    fun hasHostWidgets(): Boolean = store.hasHostWidgets()
+
+    /**
+     * Corrige los widgets de otras apps guardados ([hostWidgetFixes]; con [fromBackup] todos pasan a pendientes) y vuelve
+     * a leer lo que se ve. true si algo cambió.
+     */
+    fun fixHostWidgets(owned: Set<Int>?, fromBackup: Boolean = false): Boolean {
+        val changed = if (fromBackup) store.hostWidgetsToPending() else store.fixHostWidgets(owned)
+        if (changed) {
+            pageTiles.clear()
+            tiles = grid?.let { load(it, page) }.orEmpty()
+        }
+        return changed
+    }
 
     /** [adaptTo] con las que se ven primero: las de un módulo apagado no le quitan lugar a ninguna. */
     private fun List<Tile>.fittedTo(c: Grid): List<Tile> {
@@ -168,8 +219,15 @@ class DashboardState(private val store: DashboardStore) {
             if (pageCount > 1) " · páginas: $pageCount (en la ${page + 1}; fondos ${backgrounds.joinToString("/") { it.stored }})" else ""
 
     fun change(newTiles: List<Tile>) {
+        val before = tiles
         tiles = newTiles
-        grid?.let { store.save(it, newTiles, page) }
+        val c = grid ?: return
+        store.save(c, newTiles, page)
+        if (before.none { it.type == TileTypes.HOST_WIDGET }) return
+        val changes = hostChanges(before, newTiles)
+        if (changes.isEmpty) return
+        store.syncHostWidgets(page, c, changes)
+        onLayoutsChanged()
     }
 
     /** Cambia las que se ven ([shown]); las escondidas se quedan si nada quedó encima de ellas. */
@@ -236,6 +294,7 @@ class DashboardState(private val store: DashboardStore) {
         pageTiles.remove(s.page)
         val c = grid
         if (s.page == page && c != null) tiles = if (c == s.grid) restored else load(c, page)
+        onLayoutsChanged()
     }
 
     /**
@@ -264,12 +323,12 @@ class DashboardState(private val store: DashboardStore) {
      * Agrega una pieza del [size] pedido en el primer hueco; si no cabe, prueba
      * con su tamaño mínimo. Devuelve false si ya no hay lugar.
      */
-    fun add(type: String, size: Pair<Int, Int>, limits: SizeLimits, data: String = ""): Boolean {
+    fun add(type: String, size: Pair<Int, Int>, limits: SizeLimits, data: String = "", plain: Boolean = false): Boolean {
         val c = grid ?: return false
         for ((width, height) in listOf(size, limits.minWidth to limits.minHeight)) {
             val spot = shown.freeSpot(width, height, c) ?: continue
             val id = "$type-${System.currentTimeMillis().toString(36)}"
-            changeShown(shown + Tile(id, type, spot.first, spot.second, width, height, data))
+            changeShown(shown + Tile(id, type, spot.first, spot.second, width, height, data, plain))
             return true
         }
         return false

@@ -187,7 +187,7 @@ class ObdPolicyTest {
         val link = Scripted { cmd -> if (cmd.startsWith("AT")) "OK\r>" else "NO DATA\r>" }
         val elm = Elm327(link)
         // Lo mismo que ObdRepository.readTires: una receta vale si su módulo contestó a todas sus peticiones.
-        fun searchFindsNothing(vin: String): Boolean = ordered(vin).none { p ->
+        fun searchFindsNothing(vin: String): Boolean = ordered(vin, bodyNetwork = false).none { p ->
             val replies = elm.module(p.setup, p.requests, RESTORE_ENGINE)
             assertEquals(p.id, RESTORE_ENGINE, link.sent.takeLast(RESTORE_ENGINE.size))
             replies.size >= p.requests.size && replies.all { it != null }
