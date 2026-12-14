@@ -40,6 +40,7 @@ import com.irvingguerra.litedash.feature.map.RoadHere
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -301,8 +302,8 @@ private class NavigationBeep(context: Context) : BeepSound {
     private val focus = NavigationFocus(context, AudioAttributes.CONTENT_TYPE_SONIFICATION)
     private var track: AudioTrack? = null
 
-    override suspend fun beep() {
-        val t = withContext(Dispatchers.Default) { track ?: navigationTrack(focus.attributes)?.also { track = it } } ?: return
+    override suspend fun beep() = wholeBeep {
+        val t = withContext(Dispatchers.Default) { track ?: navigationTrack(focus.attributes)?.also { track = it } } ?: return@wholeBeep
         focus.grab()
         try {
             delay(CHANNEL_SWITCH_MS)
@@ -352,11 +353,24 @@ private fun navigationTrack(attributes: AudioAttributes): AudioTrack? = runCatch
         .setBufferSizeInBytes(n * 2)
         .setTransferMode(AudioTrack.MODE_STATIC)
         .build()
-    if (track.write(pcm, 0, n) != n || track.state != AudioTrack.STATE_INITIALIZED) {
+    // Si write truena, la pista ya creada se suelta igual (auditoría 1.12.1, 07-A2).
+    val ok = try {
+        track.write(pcm, 0, n) == n && track.state == AudioTrack.STATE_INITIALIZED
+    } catch (e: Exception) {
+        false
+    }
+    if (!ok) {
         track.release()
         null
     } else track
 }.getOrNull()
+
+/**
+ * Un pitido empezado termina aunque llegue otra lectura: `collectLatest` cancela el bloque al cambiar el par, y como
+ * navegación el pitido tarda ~0.6 s (foco + espera + tono); cortado, el foco se pedía sin sonar nada y [OverBeep] ya lo
+ * había contado (auditoría 1.12.1, 07-A1). `collectLatest` espera a que termine antes de seguir: no se enciman.
+ */
+internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCancellable) { block() }
 
 /** «Probar el pitido» de Ajustes: un pitido igual al de verdad, por el camino elegido; se suelta al terminar. */
 private suspend fun testBeep(context: Context, path: BeepPath) {

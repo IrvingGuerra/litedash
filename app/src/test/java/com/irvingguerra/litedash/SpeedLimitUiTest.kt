@@ -5,6 +5,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /** El letrero del límite: que no brinque ([LimitFilter]) y cuándo se pone rojo ([overLimit]). */
 class SpeedLimitUiTest {
@@ -169,5 +175,33 @@ class SpeedLimitUiTest {
         assertEquals(BeepPath.NAVIGATION, BeepPath.of("NAVIGATION"))
         assertEquals(BeepQuiet.NEVER, BeepQuiet.of(null))
         assertEquals(BeepQuiet.S60, BeepQuiet.of("S60"))
+    }
+
+    /** Auditoría 1.12.1, 07-A1: otra lectura no corta un pitido empezado, y el siguiente espera a que termine. */
+    @Test
+    fun aStartedBeepFinishesAndBeepsNeverOverlap() = runBlocking {
+        val readings = MutableStateFlow(0)
+        var playing = 0
+        var overlapped = false
+        val finished = mutableListOf<Int>()
+        val job = launch {
+            readings.collectLatest { reading ->
+                wholeBeep {
+                    if (++playing > 1) overlapped = true
+                    delay(150)
+                    playing--
+                    finished += reading
+                }
+            }
+        }
+        delay(50)
+        readings.value = 1 // llega otra lectura a media pitada
+        delay(50)
+        readings.value = 2
+        // La última lectura siempre suena; la primera, empezada, ya no se corta.
+        withTimeout(2_000) { while (2 !in finished) delay(10) }
+        job.cancel()
+        assertEquals(0, finished.first())
+        assertFalse(overlapped)
     }
 }
