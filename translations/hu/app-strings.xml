@@ -313,6 +313,7 @@
     <string name="parked_no_image">Válassz képet a galériából; addig az óra látszik.</string>
     <string name="home_after_idle">Vissza a kezdőképernyőre, ha nem érinted a képernyőt</string>
     <string name="home_after_idle_never">Soha</string>
+    <string name="home_after_idle_help">Bezárja az alkalmazásfiókot vagy a Beállításokat, és visszatér a kezdőképernyőre.</string>
     <string name="reminder_service">Szerviz</string>
     <string name="reminder_verification">Környezetvédelmi vizsga</string>
     <string name="reminder_tax">Forgalmi engedély</string>

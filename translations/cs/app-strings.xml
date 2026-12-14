@@ -315,6 +315,7 @@
     <string name="parked_no_image">Vyber obrázek z galerie; do té doby se zobrazují hodiny.</string>
     <string name="home_after_idle">Vrátit se na plochu, když se obrazovky nedotýkáš</string>
     <string name="home_after_idle_never">Nikdy</string>
+    <string name="home_after_idle_help">Zavře šuplík aplikací nebo Nastavení a vrátí se na plochu.</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Emise (STK)</string>
     <string name="reminder_tax">Registrace</string>

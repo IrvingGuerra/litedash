@@ -313,6 +313,7 @@
     <string name="parked_no_image">Scegli un\'immagine dalla galleria; fino ad allora si vede l\'orologio.</string>
     <string name="home_after_idle">Torna alla home se non tocchi lo schermo</string>
     <string name="home_after_idle_never">Mai</string>
+    <string name="home_after_idle_help">Chiude il cassetto delle app o le Impostazioni e torna alla home.</string>
     <string name="reminder_service">Tagliando</string>
     <string name="reminder_verification">Revisione</string>
     <string name="reminder_tax">Bollo</string>

@@ -313,6 +313,7 @@
     <string name="parked_no_image">Galerinizden bir görsel seçin; o zamana kadar saat görünür.</string>
     <string name="home_after_idle">Ekrana dokunulmazsa ana ekrana dön</string>
     <string name="home_after_idle_never">Asla</string>
+    <string name="home_after_idle_help">Uygulama çekmecesini veya Ayarlar\'ı kapatır ve ana ekrana döner.</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Emisyon kontrolü</string>
     <string name="reminder_tax">Tescil</string>

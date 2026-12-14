@@ -312,6 +312,7 @@
     <string name="parked_no_image">Chọn ảnh từ thư viện; trước đó, đồng hồ sẽ hiện.</string>
     <string name="home_after_idle">Về màn hình chính khi không chạm vào màn hình</string>
     <string name="home_after_idle_never">Không bao giờ</string>
+    <string name="home_after_idle_help">Đóng ngăn ứng dụng hoặc Cài đặt và quay về màn hình chính.</string>
     <string name="reminder_service">Bảo dưỡng</string>
     <string name="reminder_verification">Kiểm định khí thải</string>
     <string name="reminder_tax">Đăng ký xe</string>

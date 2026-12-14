@@ -312,6 +312,7 @@
     <string name="parked_no_image">从图库选一张图片；在此之前显示时钟。</string>
     <string name="home_after_idle">不触碰屏幕时返回主屏幕</string>
     <string name="home_after_idle_never">从不</string>
+    <string name="home_after_idle_help">关闭应用抽屉或设置并返回主屏幕。</string>
     <string name="reminder_service">保养</string>
     <string name="reminder_verification">尾气检测</string>
     <string name="reminder_tax">年检/车船税</string>

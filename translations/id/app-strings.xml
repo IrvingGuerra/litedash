@@ -312,6 +312,7 @@
     <string name="parked_no_image">Pilih gambar dari galeri Anda; sampai saat itu, jam yang tampil.</string>
     <string name="home_after_idle">Kembali ke beranda jika layar tidak disentuh</string>
     <string name="home_after_idle_never">Tidak pernah</string>
+    <string name="home_after_idle_help">Menutup laci aplikasi atau Setelan dan kembali ke beranda.</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Uji emisi</string>
     <string name="reminder_tax">Pajak kendaraan</string>

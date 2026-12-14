@@ -309,6 +309,7 @@
     <string name="parked_no_image">เลือกรูปจากแกลเลอรี ระหว่างนี้จะแสดงนาฬิกา</string>
     <string name="home_after_idle">กลับหน้าหลักเมื่อไม่ได้แตะหน้าจอ</string>
     <string name="home_after_idle_never">ไม่ต้อง</string>
+    <string name="home_after_idle_help">ปิดลิ้นชักแอปหรือการตั้งค่า แล้วกลับหน้าหลัก</string>
     <string name="reminder_service">เข้าศูนย์บริการ</string>
     <string name="reminder_verification">ตรวจไอเสีย</string>
     <string name="reminder_tax">ภาษีรถ</string>

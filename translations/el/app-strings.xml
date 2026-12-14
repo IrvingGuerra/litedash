@@ -313,6 +313,7 @@
     <string name="parked_no_image">Επιλέξτε μια εικόνα από τη συλλογή σας· μέχρι τότε φαίνεται το ρολόι.</string>
     <string name="home_after_idle">Επιστροφή στην αρχική όταν δεν αγγίζετε την οθόνη</string>
     <string name="home_after_idle_never">Ποτέ</string>
+    <string name="home_after_idle_help">Κλείνει το συρτάρι εφαρμογών ή τις Ρυθμίσεις και επιστρέφει στην αρχική.</string>
     <string name="reminder_service">Σέρβις</string>
     <string name="reminder_verification">Έλεγχος καυσαερίων</string>
     <string name="reminder_tax">Τέλη κυκλοφορίας</string>

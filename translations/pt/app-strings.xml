@@ -315,6 +315,7 @@
     <string name="parked_no_image">Escolha uma imagem da sua galeria; enquanto não houver, aparece o relógio.</string>
     <string name="home_after_idle">Voltar ao início se a tela não for tocada</string>
     <string name="home_after_idle_never">Nunca</string>
+    <string name="home_after_idle_help">Fecha a gaveta de apps ou as Configurações e volta ao início.</string>
     <string name="reminder_service">Revisão</string>
     <string name="reminder_verification">Inspeção</string>
     <string name="reminder_tax">Licenciamento</string>

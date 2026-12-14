@@ -315,6 +315,7 @@
     <string name="parked_no_image">Виберіть зображення з галереї; поки його не обрано, показується годинник.</string>
     <string name="home_after_idle">Повертатися на головний екран, якщо не торкатися екрана</string>
     <string name="home_after_idle_never">Ніколи</string>
+    <string name="home_after_idle_help">Закриває список застосунків або Налаштування і повертає на головний екран.</string>
     <string name="reminder_service">ТО</string>
     <string name="reminder_verification">Перевірка викидів</string>
     <string name="reminder_tax">Реєстрація</string>

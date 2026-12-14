@@ -319,6 +319,7 @@
     <string name="parked_no_image">Pick an image from your gallery; until then, the clock shows.</string>
     <string name="home_after_idle">Go back to home when the screen isn\'t touched</string>
     <string name="home_after_idle_never">Never</string>
+    <string name="home_after_idle_help">Closes the app drawer or Settings and goes back to home.</string>
     <string name="reminder_service">Service</string>
     <string name="reminder_verification">Emissions check</string>
     <string name="reminder_tax">Registration</string>

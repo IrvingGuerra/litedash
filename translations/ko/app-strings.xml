@@ -312,6 +312,7 @@
     <string name="parked_no_image">갤러리에서 이미지를 고르세요. 그전까지는 시계가 표시돼요.</string>
     <string name="home_after_idle">화면을 만지지 않으면 홈으로 돌아가기</string>
     <string name="home_after_idle_never">안 함</string>
+    <string name="home_after_idle_help">앱 서랍이나 설정을 닫고 홈으로 돌아갑니다.</string>
     <string name="reminder_service">정기 점검</string>
     <string name="reminder_verification">배출가스 검사</string>
     <string name="reminder_tax">자동차 등록</string>

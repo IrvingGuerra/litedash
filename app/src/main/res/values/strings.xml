@@ -324,6 +324,7 @@
     <string name="parked_no_image">Elige una imagen de tu galería; mientras no haya, se ve el reloj.</string>
     <string name="home_after_idle">Volver al inicio si no tocas la pantalla</string>
     <string name="home_after_idle_never">Nunca</string>
+    <string name="home_after_idle_help">Cierra el cajón de apps o Ajustes y regresa al inicio.</string>
     <string name="reminder_service">Servicio</string>
     <string name="reminder_verification">Verificación</string>
     <string name="reminder_tax">Tenencia o refrendo</string>

@@ -313,6 +313,7 @@
     <string name="parked_no_image">Välj en bild från galleriet; tills dess visas klockan.</string>
     <string name="home_after_idle">Gå tillbaka till hemskärmen när skärmen inte rörs</string>
     <string name="home_after_idle_never">Aldrig</string>
+    <string name="home_after_idle_help">Stänger applådan eller Inställningar och går tillbaka till hemskärmen.</string>
     <string name="reminder_service">Service</string>
     <string name="reminder_verification">Avgaskontroll</string>
     <string name="reminder_tax">Fordonsskatt</string>

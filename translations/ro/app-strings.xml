@@ -314,6 +314,7 @@
     <string name="parked_no_image">Alege o imagine din galerie; până atunci se arată ceasul.</string>
     <string name="home_after_idle">Revino la ecranul principal dacă nu atingi ecranul</string>
     <string name="home_after_idle_never">Niciodată</string>
+    <string name="home_after_idle_help">Închide sertarul de aplicații sau Setările și revine la ecranul principal.</string>
     <string name="reminder_service">Revizie</string>
     <string name="reminder_verification">Verificare emisii</string>
     <string name="reminder_tax">Înmatriculare</string>

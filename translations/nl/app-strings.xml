@@ -313,6 +313,7 @@
     <string name="parked_no_image">Kies een afbeelding uit je galerij; tot die tijd staat de klok er.</string>
     <string name="home_after_idle">Terug naar het startscherm als je het scherm niet aanraakt</string>
     <string name="home_after_idle_never">Nooit</string>
+    <string name="home_after_idle_help">Sluit de app-lade of Instellingen en gaat terug naar het startscherm.</string>
     <string name="reminder_service">Onderhoud</string>
     <string name="reminder_verification">Emissietest</string>
     <string name="reminder_tax">Registratie</string>

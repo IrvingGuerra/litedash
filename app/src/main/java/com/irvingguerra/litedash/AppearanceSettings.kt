@@ -276,7 +276,8 @@ private fun ThemeBrightnessSettings(prefs: Preferences, revision: Int) {
             { prefs.theme = it },
         )
     }
-    SettingsCard(stringResource(R.string.brightness), stringResource(R.string.brightness_help)) {
+    // La ayuda habla de «Día y noche»: con «El del sistema» el selector ya dice qué es.
+    SettingsCard(stringResource(R.string.brightness), stringResource(R.string.brightness_help).takeIf { prefs.brightnessBySun }) {
         BrightnessSettings(prefs, revision)
     }
     // Sin título: el interruptor ya dice qué es.
@@ -376,7 +377,7 @@ private fun HomeSettings(d: Dependencies, revision: Int, onEdit: () -> Unit, onT
         DriverNameField(prefs)
     }
     SettingsCard { ParkedSettings(prefs) }
-    SettingsCard(stringResource(R.string.home_after_idle)) {
+    SettingsCard(stringResource(R.string.home_after_idle), stringResource(R.string.home_after_idle_help)) {
         Segmented(
             HOME_AFTER_IDLE_MINUTES.map { m -> m to if (m == 0) stringResource(R.string.home_after_idle_never) else stringResource(R.string.route_minutes, m) },
             prefs.homeAfterIdle,

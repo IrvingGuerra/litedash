@@ -312,6 +312,7 @@
     <string name="parked_no_image">ギャラリーから画像を選んでください。選ぶまでは時計を表示します。</string>
     <string name="home_after_idle">画面に触れないときはホームに戻る</string>
     <string name="home_after_idle_never">しない</string>
+    <string name="home_after_idle_help">アプリ一覧や設定を閉じてホームに戻ります。</string>
     <string name="reminder_service">点検・整備</string>
     <string name="reminder_verification">排ガス検査</string>
     <string name="reminder_tax">登録・税</string>

@@ -315,6 +315,7 @@
     <string name="parked_no_image">Choisissez une image dans votre galerie ; en attendant, l\'horloge s\'affiche.</string>
     <string name="home_after_idle">Revenir à l\'accueil si l\'écran n\'est pas touché</string>
     <string name="home_after_idle_never">Jamais</string>
+    <string name="home_after_idle_help">Ferme le tiroir d\'applis ou les Paramètres et revient à l\'accueil.</string>
     <string name="reminder_service">Entretien</string>
     <string name="reminder_verification">Contrôle antipollution</string>
     <string name="reminder_tax">Immatriculation</string>

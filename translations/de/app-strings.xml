@@ -313,6 +313,7 @@
     <string name="parked_no_image">Wähle ein Bild aus deiner Galerie; bis dahin erscheint die Uhr.</string>
     <string name="home_after_idle">Zurück zum Startbildschirm, wenn du den Bildschirm nicht berührst</string>
     <string name="home_after_idle_never">Nie</string>
+    <string name="home_after_idle_help">Schließt die App-Übersicht oder die Einstellungen und kehrt zum Startbildschirm zurück.</string>
     <string name="reminder_service">Wartung</string>
     <string name="reminder_verification">HU/AU</string>
     <string name="reminder_tax">Kfz-Steuer</string>

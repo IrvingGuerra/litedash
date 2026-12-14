@@ -310,6 +310,7 @@
     <string name="parked_no_image">गैलरी से इमेज चुनें; तब तक घड़ी दिखेगी।</string>
     <string name="home_after_idle">स्क्रीन न छूने पर होम पर लौटें</string>
     <string name="home_after_idle_never">कभी नहीं</string>
+    <string name="home_after_idle_help">ऐप ड्रॉअर या सेटिंग्स बंद करके होम पर लौटता है।</string>
     <string name="reminder_service">सर्विस</string>
     <string name="reminder_verification">प्रदूषण जाँच (PUC)</string>
     <string name="reminder_tax">रजिस्ट्रेशन</string>

@@ -315,6 +315,7 @@
     <string name="parked_no_image">Выбери изображение из галереи; пока его нет, показываются часы.</string>
     <string name="home_after_idle">Возвращаться на главный экран, если не трогать экран</string>
     <string name="home_after_idle_never">Никогда</string>
+    <string name="home_after_idle_help">Закрывает список приложений или Настройки и возвращает на главный экран.</string>
     <string name="reminder_service">ТО</string>
     <string name="reminder_verification">Проверка выбросов</string>
     <string name="reminder_tax">Регистрация</string>
