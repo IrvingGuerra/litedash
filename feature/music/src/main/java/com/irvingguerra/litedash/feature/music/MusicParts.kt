@@ -206,62 +206,62 @@ internal fun MediaTile(
         // Con piel de vidrio y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
         val bleed = song?.takeIf { artwork && it.artwork != null && LocalCardLook.current.style.see && !LocalPlainCard.current }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
-        BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
-            val tall = maxHeight > 150.dp
-            // La etiqueta solo si deja lugar al título, el subtítulo y la barra.
-            val labeled: @Composable () -> Unit = {
-                val shown = label != null && (tall || maxHeight >= LABEL_MIN)
-                if (shown) Label(label.uppercase(), Typography.label, LocalColors.current.textMuted, 1, Modifier.padding(bottom = 2.dp))
-                // Si no cupo, la app va en la línea de abajo ([SongDetail]): siempre se sabe qué suena.
-                CompositionLocalProvider(LocalHiddenLabel provides label.takeIf { !shown }) { text(tall) }
-            }
-            if (tall && maxWidth < maxHeight * 1.5f) {
-                // Una columna del tablero: carátula arriba, el resto abajo y centrado.
-                return@BoxWithConstraints Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    // La carátula toma lo que sobra arriba; si es una rendija (se veía cortada) o no se quiere, el título
-                    // y los botones van al centro de la columna.
-                    if (artwork) BoxWithConstraints(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                        if (maxHeight >= ARTWORK_MIN) Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
-                    }
-                    Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 14.dp)) { labeled() }
-                    controls(Modifier.padding(top = 8.dp), !skip)
+            if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
+            BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
+                val tall = maxHeight > 150.dp
+                // La etiqueta solo si deja lugar al título, el subtítulo y la barra.
+                val labeled: @Composable () -> Unit = {
+                    val shown = label != null && (tall || maxHeight >= LABEL_MIN)
+                    if (shown) Label(label.uppercase(), Typography.label, LocalColors.current.textMuted, 1, Modifier.padding(bottom = 2.dp))
+                    // Si no cupo, la app va en la línea de abajo ([SongDetail]): siempre se sabe qué suena.
+                    CompositionLocalProvider(LocalHiddenLabel provides label.takeIf { !shown }) { text(tall) }
                 }
-            }
-            // Mediana y angosta: en fila el título no se leería; carátula chica junto al título y los botones abajo.
-            // Carátula chica junto al título y los botones abajo, al centro ([top] = lo que los separa).
-            val stacked: @Composable (Dp) -> Unit = { top ->
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) { labeled() }
-                    }
-                    controls(Modifier.align(Alignment.CenterHorizontally).padding(top = top), !skip)
-                }
-            }
-            if (artwork && !tall && maxHeight >= STACKED_MIN_HEIGHT && maxWidth < STACKED_MAX_WIDTH) return@BoxWithConstraints stacked(8.dp)
-            // Angosta (la fila de abajo en 7"): solo play/pausa, para que el título se lea.
-            val compact = !skip || !tall && maxWidth < 400.dp
-            // Carátula cuadrada con esquinas, dentro de la tarjeta: se achica a lo que deje libre el título (y los
-            // botones, si van al lado) en vez de desaparecer; solo se quita si quedaría más chica que el mínimo.
-            val text = if (tall) TALL_TEXT_MIN else if (compact) 170.dp else 230.dp
-            val art = minOf(maxHeight, 240.dp, maxWidth - text)
-            val withArtwork = artwork && art >= if (tall) ARTWORK_MIN else ARTWORK_ROW_MIN
-            // Alta pero sin ancho para la carátula a un lado: una chica junto al título y los botones abajo, al centro.
-            if (artwork && tall && !withArtwork && maxHeight >= STACKED_TALL_MIN) return@BoxWithConstraints stacked(10.dp)
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon)
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
-                    labeled()
-                    if (tall) {
-                        Spacer(Modifier.height(12.dp))
-                        // Sin carátula al lado, los botones al centro del widget (con ella, bajo el título).
-                        controls(if (withArtwork) Modifier else Modifier.align(Alignment.CenterHorizontally), !skip)
+                if (tall && maxWidth < maxHeight * 1.5f) {
+                    // Una columna del tablero: carátula arriba, el resto abajo y centrado.
+                    return@BoxWithConstraints Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        // La carátula toma lo que sobra arriba; si es una rendija (se veía cortada) o no se quiere, el título
+                        // y los botones van al centro de la columna.
+                        if (artwork) BoxWithConstraints(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                            if (maxHeight >= ARTWORK_MIN) Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
+                        }
+                        Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 14.dp)) { labeled() }
+                        controls(Modifier.padding(top = 8.dp), !skip)
                     }
                 }
-                if (!tall) controls(Modifier, compact)
+                // Mediana y angosta (en fila el título no se leería): carátula chica junto al título y los botones abajo,
+                // al centro ([top] = lo que los separa).
+                val stacked: @Composable (Dp) -> Unit = { top ->
+                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon)
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) { labeled() }
+                        }
+                        controls(Modifier.align(Alignment.CenterHorizontally).padding(top = top), !skip)
+                    }
+                }
+                if (artwork && !tall && maxHeight >= STACKED_MIN_HEIGHT && maxWidth < STACKED_MAX_WIDTH) return@BoxWithConstraints stacked(8.dp)
+                // Angosta (la fila de abajo en 7"): solo play/pausa, para que el título se lea.
+                val compact = !skip || !tall && maxWidth < 400.dp
+                // Carátula cuadrada con esquinas, dentro de la tarjeta: se achica a lo que deje libre el título (y los
+                // botones, si van al lado) en vez de desaparecer; solo se quita si quedaría más chica que el mínimo.
+                val text = if (tall) TALL_TEXT_MIN else if (compact) 170.dp else 230.dp
+                val art = minOf(maxHeight, 240.dp, maxWidth - text)
+                val withArtwork = artwork && art >= if (tall) ARTWORK_MIN else ARTWORK_ROW_MIN
+                // Alta pero sin ancho para la carátula a un lado: una chica junto al título y los botones abajo, al centro.
+                if (artwork && tall && !withArtwork && maxHeight >= STACKED_TALL_MIN) return@BoxWithConstraints stacked(10.dp)
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
+                        labeled()
+                        if (tall) {
+                            Spacer(Modifier.height(12.dp))
+                            // Sin carátula al lado, los botones al centro del widget (con ella, bajo el título).
+                            controls(if (withArtwork) Modifier else Modifier.align(Alignment.CenterHorizontally), !skip)
+                        }
+                    }
+                    if (!tall) controls(Modifier, compact)
+                }
             }
-        }
         }
     }
 }
