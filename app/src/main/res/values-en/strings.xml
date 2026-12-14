@@ -967,4 +967,7 @@
     <string name="host_widget_error">This widget couldn\'t be shown</string>
     <string name="host_widget_gone">This widget is gone</string>
     <string name="host_widget_none">None of your apps has widgets</string>
+    <string name="host_widget_place">Tap to add the %1$s widget</string>
+    <string name="host_widget_missing">This widget\'s app isn\'t installed</string>
+    <string name="host_widget_max">You already have 6 widgets from other apps: remove one to add another</string>
 </resources>

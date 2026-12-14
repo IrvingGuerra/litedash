@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,12 +48,13 @@ import kotlinx.coroutines.withContext
  * propio y se descuelga al salir (otra composición, como la vista previa de Opciones, la toma después).
  */
 @Composable
-fun HostWidgetTile(p: Tile) {
+fun HostWidgetTile(d: Dependencies, p: Tile) {
     val id = HostWidgets.idOf(p.data)
+    if (id == null) return PendingHostWidget(d, p)
     val dark = LocalColors.current.dark
     val version = HostWidgets.version.intValue
     Card(Modifier.fillMaxSize()) {
-        val view = remember(id, dark, version) { id?.let { HostWidgets.view(it, dark) } }
+        val view = remember(id, dark, version) { HostWidgets.view(id, dark) }
         if (view == null) {
             Column(Modifier.fillMaxSize().padding(12.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                 Icon(Icons.apps, LocalColors.current.textMuted, 32.dp)
@@ -70,6 +72,34 @@ fun HostWidgetTile(p: Tile) {
             onRelease = { frame -> frame.removeAllViews() },
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+/**
+ * Un lugar pendiente (de un Diseño tuyo o de un respaldo de otra pantalla): el ícono de su app y «Toca para poner…»; el
+ * toque pide el permiso y la configuración como un widget nuevo, en este mismo lugar. Si su app no está, lo dice.
+ */
+@Composable
+private fun PendingHostWidget(d: Dependencies, p: Tile) {
+    val context = LocalContext.current
+    val c = LocalColors.current
+    val provider = HostWidgets.providerOf(p.data)
+    val app by produceState<HostWidgets.ProviderApp?>(null, provider) { value = withContext(Dispatchers.IO) { provider?.let(HostWidgets::appOf) } }
+    val shown = app
+    val installed = shown?.installed == true
+    Card(Modifier.fillMaxSize(), onClick = if (installed && provider != null) {
+        { context.findActivity()?.let { HostWidgets.start(it, d, provider, p.id, DpSize(48.dp, 48.dp)) } }
+    } else null) {
+        Column(Modifier.fillMaxSize().padding(12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+            shown?.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(36.dp)) } ?: Icon(Icons.apps, c.textMuted, 32.dp)
+            val text = when {
+                shown == null -> null
+                installed -> stringResource(R.string.host_widget_place, shown.name)
+                else -> stringResource(R.string.host_widget_missing)
+            }
+            text?.let { Label(it, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = 3) }
+            HostWidgets.notice?.takeIf { installed }?.let { Label(stringResource(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
+        }
     }
 }
 

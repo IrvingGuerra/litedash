@@ -119,12 +119,51 @@ class DashboardStore(context: Context) {
         edit.putInt(PAGES, count - 1).apply()
     }
 
+    /** Los números de widgets de otras apps en uso ([hostWidgetIdsInUse]), con los de [extra]. */
+    fun hostWidgetIdsInUse(extra: List<String> = emptyList(), exceptPage: Int? = null): Set<Int> = hostWidgetIdsInUse(prefs.all, extra, exceptPage)
+
+    /** ¿Hay algún widget de otra app (con número o pendiente) en algún acomodo? */
+    fun hasHostWidgets(): Boolean = prefs.all.any { (key, value) ->
+        pageOfKey(key) != null && value is String && value.contains("\t${TileTypes.HOST_WIDGET}\t")
+    }
+
+    /** Aplica [hostWidgetFixes]; true si algo cambió. No mueve la hora de guardado. */
+    fun fixHostWidgets(owned: Set<Int>?): Boolean = write(hostWidgetFixes(prefs.all, owned))
+
+    /** Todos los widgets de otras apps con número pasan a lugar pendiente (llegaron de un respaldo); true si algo cambió. */
+    fun hostWidgetsToPending(): Boolean = write(hostWidgetFixes(prefs.all, owned = emptySet()))
+
+    /**
+     * Tras quitar, cambiar o poner widgets de otras apps en la cuadrícula [except] de [page] ([changes]), lo mismo en
+     * las demás cuadrículas de esa página.
+     */
+    internal fun syncHostWidgets(page: Int, except: Grid, changes: HostChanges) {
+        val prefix = layoutPrefix(page)
+        val changes = prefs.all.mapNotNull { (key, value) ->
+            if (!key.startsWith(prefix) || key == layoutKey(page, except) || value !is String) return@mapNotNull null
+            // La página 0 no debe confundirse con otra: sus llaves son "fine_layout_<cuadrícula>".
+            if (parseGrid(key.removePrefix(prefix)) == null) return@mapNotNull null
+            syncedHostWidgets(value, changes)?.let { key to it }
+        }.toMap()
+        write(changes)
+    }
+
+    private fun write(changes: Map<String, String>): Boolean {
+        if (changes.isEmpty()) return false
+        val edit = prefs.edit()
+        for ((key, text) in changes) edit.putString(key, text)
+        edit.apply()
+        return true
+    }
+
     /** La pieza grande de las plantillas (tipo y datos): el auto 3D si nunca se eligió otra. */
     fun hero(): Pair<String, String> =
         (prefs.getString(HERO_TYPE, null) ?: TileTypes.CAR) to (prefs.getString(HERO_DATA, null) ?: "")
 
     /** Elige la pieza grande de las plantillas; sus datos quedan vacíos (los de fábrica). */
     fun saveHero(type: String) {
+        // Un widget de otra app nunca es la pieza grande: su número no se puede repetir en otras cuadrículas.
+        if (type == TileTypes.HOST_WIDGET) return
         prefs.edit().putString(HERO_TYPE, type).putString(HERO_DATA, "").apply()
     }
 }
@@ -258,7 +297,7 @@ private const val PREFS_FILE = "dashboard"
 private const val BARE_CLOCK_VOLUME = "bare_clock_volume"
 /** Los widgets que hasta la 1.10.2 no dibujaban tarjeta. */
 /** Los acomodos en la cuadrícula fina (de 48 dp); los de 96 dp siguen con [OLD_LAYOUT_PREFIX]. */
-private const val LAYOUT_KEY_PREFIX = "fine_layout_"
+internal const val LAYOUT_KEY_PREFIX = "fine_layout_"
 /** Hora en que se guardó cada acomodo (no empieza con el prefijo de ellos para no confundirse). */
 private const val SAVED_AT_PREFIX = "fine_saved_at_"
 private const val OLD_LAYOUT_PREFIX = "layout_"
@@ -270,7 +309,7 @@ private const val HERO_TYPE = "hero_type"
 private const val HERO_DATA = "hero_data"
 private const val PAGES = "pages"
 /** Las páginas de después de la primera: no empiezan con [LAYOUT_KEY_PREFIX] (no se confunden con la primera). */
-private const val PAGE_LAYOUT_PREFIX = "page_layout_"
+internal const val PAGE_LAYOUT_PREFIX = "page_layout_"
 private const val PAGE_SAVED_AT_PREFIX = "page_saved_at_"
 private const val BACKGROUND_PREFIX = "page_background_"
 /** La plantilla puesta en cada página ([Template.name]). */

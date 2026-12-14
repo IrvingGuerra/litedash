@@ -123,7 +123,7 @@ class LiteDashApp : Application() {
             },
             tpmsSaved = { TpmsRepository.hasSavedSource(this) },
             phoneLazy = phoneLazy,
-        )
+        ).also(HostWidgets::attach)
     }
     val dependencies: Dependencies by dependenciesLazy
 

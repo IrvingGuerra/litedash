@@ -414,7 +414,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                 tint = LocalColors.current.good,
             )
         }
-        TileTypes.HOST_WIDGET -> HostWidgetTile(p)
+        TileTypes.HOST_WIDGET -> HostWidgetTile(d, p)
         TileTypes.APP -> {
             // Cargando la lista (#84): la app guardada en su lugar y abre directo; «Elegir app» solo ya cargada.
             val app = appKeyOf(p.data)?.let { if (loaded == null) appOfKey(it) else d.apps.find(apps, it) }

@@ -34,7 +34,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
+import com.irvingguerra.litedash.feature.dashboard.HostWidgetData
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.dashboard.mapHostWidgets
+import java.util.concurrent.Executors
 import kotlin.math.ceil
 
 /**
@@ -55,6 +58,8 @@ object HostWidgets {
     private const val KEY_PENDING_TILE = "pending_tile"
     private const val KEY_PENDING_CELL_W = "pending_cell_w"
     private const val KEY_PENDING_CELL_H = "pending_cell_h"
+    /** Los números que nos dio Android y no hemos soltado (Android 6–7 no sabe decirlos; en 8+ se juntan con los suyos). */
+    private const val KEY_OWNED = "owned"
     private const val TAG = "HostWidgets"
 
     /** Celda de un launcher normal en dp (para `targetCellWidth/Height`, que vienen en esas celdas). */
@@ -63,9 +68,18 @@ object HostWidgets {
     /** El aire que deja cada widget del inicio por lado (Dashboard GAP). */
     private const val GAP_DP = 6
     const val MIN_CELLS = 2
+    /** Cuántos widgets de otras apps caben en el inicio (memoria de las pantallas chicas, LD_A6). */
+    const val MAX = 6
+    /** Cuánto se espera tras un cambio del acomodo para soltar los números que ya nadie usa. */
+    private const val SWEEP_DELAY_MS = 1500L
 
     // Solo el contexto de la app (vive lo mismo que el proceso), nunca una actividad.
     private lateinit var app: Context
+    private var deps: Dependencies? = null
+    private val main = Handler(Looper.getMainLooper())
+    private val sweeper = Executors.newSingleThreadExecutor()
+    /** Para pedir y soltar números: el barrido corre en otro hilo. */
+    private val lock = Any()
     private var host: Host? = null
     private val views = HashMap<Int, HostWidgetView>()
     private var visible = false
@@ -85,6 +99,13 @@ object HostWidgets {
 
     fun init(context: Context) {
         app = context.applicationContext
+    }
+
+    /** Ya está el inicio: se revisan los números al rato y cada vez que cambie un acomodo. */
+    fun attach(d: Dependencies) {
+        deps = d
+        d.dashboard.onLayoutsChanged = ::scheduleSweep
+        main.postDelayed(sweepRun, SWEEP_DELAY_MS * 3)
     }
 
     private val manager: AppWidgetManager? by lazy { runCatching { AppWidgetManager.getInstance(app) }.getOrNull() }
@@ -112,11 +133,81 @@ object HostWidgets {
 
     // ---- Lo guardado en cada widget ----
 
-    fun idOf(data: String): Int? = field(data, "w")?.toIntOrNull()
-    fun providerOf(data: String): ComponentName? = field(data, "p")?.let(ComponentName::unflattenFromString)
-    fun dataOf(id: Int, provider: ComponentName) = "w=$id;p=${provider.flattenToShortString()}"
-    private fun field(data: String, key: String) =
-        data.split(';').firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
+    fun idOf(data: String): Int? = HostWidgetData.id(data)
+    fun providerOf(data: String): ComponentName? = HostWidgetData.provider(data)?.let(ComponentName::unflattenFromString)
+    fun dataOf(id: Int, provider: ComponentName) = HostWidgetData.of(id, provider.flattenToShortString())
+
+    // ---- Quién usa cada número ----
+
+    private fun owned(): Set<Int> = prefs().getStringSet(KEY_OWNED, null).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
+
+    // commit: un número pedido que no quedara anotado se soltaría en el siguiente barrido (en Android 6–7, nunca).
+    private fun saveOwned(ids: Set<Int>) = prefs().edit(commit = true) { putStringSet(KEY_OWNED, ids.map(Int::toString).toSet()) }
+
+    private val sweepRun = Runnable { sweep() }
+
+    private fun scheduleSweep() {
+        main.removeCallbacks(sweepRun)
+        main.postDelayed(sweepRun, SWEEP_DELAY_MS)
+    }
+
+    /**
+     * Suelta ante Android los números que ya nadie usa (ningún acomodo, el «Deshacer» vigente ni lo que está a medio
+     * poner) y pasa a pendiente lo que tenga un número que no es nuestro (PLAN_1.12 §4.2). Con datos recién restaurados
+     * de un respaldo (sin [KEY_READY]) los números no valen aquí: todos pasan a pendientes. Desde el hilo principal; lo de
+     * Android, en otro hilo.
+     */
+    private fun sweep() {
+        val d = deps ?: return
+        if (!prefs().getBoolean(KEY_READY, false)) {
+            if (!d.dashboard.hasHostWidgets()) return
+            d.dashboard.fixHostWidgets(owned = null, fromBackup = true)
+            host()
+            return
+        }
+        if (!available) return
+        val h = host()
+        val used = d.dashboard.hostWidgetIdsInUse(listOfNotNull(designUndo(d)?.page?.layout)) + listOfNotNull(readPending()?.id)
+        // Antes de esta lista (W0) los números no se anotaban: la primera vez se adoptan los que están en uso (en Android
+        // 6–7 no hay otra forma de saber que son nuestros y pasarían a pendientes).
+        if (!prefs().contains(KEY_OWNED)) synchronized(lock) { saveOwned(used) }
+        val known = owned()
+        sweeper.execute {
+            val freed = synchronized(lock) {
+                val now = owned()
+                val android = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { h.appWidgetIds.toSet() }.getOrNull().orEmpty() else emptySet()
+                // Solo lo que ya era nuestro cuando se vio quién usa qué, o lo que Android tiene y nunca anotamos: un
+                // número pedido mientras tanto no se toca.
+                val free = ((known intersect now) + (android - now)) - used
+                for (id in free) runCatching { h.deleteAppWidgetId(id) }.onFailure { Log.w(TAG, "delete $id", it) }
+                saveOwned(now + android - free)
+                free
+            }
+            main.post {
+                for (id in freed) views.remove(id)
+                sync()
+                d.dashboard.fixHostWidgets(owned())
+            }
+        }
+    }
+
+    /** [layout] para guardarse en un Diseño tuyo: sus widgets de otras apps como pendientes con su número de pista. */
+    fun forDesign(layout: String): String = mapHostWidgets(layout, HostWidgetData::forDesign)
+
+    /**
+     * [layout] de un Diseño tuyo para ponerse en la página [page]: cada widget de otra app recupera su número si sigue
+     * siendo nuestro, del mismo widget y nadie más lo usa (lo de [page] se va a cambiar: no cuenta); si no, pendiente.
+     */
+    fun fromDesign(d: Dependencies, layout: String, page: Int): String {
+        if (!prefs().getBoolean(KEY_READY, false)) return mapHostWidgets(layout) { HostWidgetData.fromDesign(it, null) }
+        val ours = owned()
+        val used = d.dashboard.hostWidgetIdsInUse(exceptPage = page).toMutableSet()
+        return mapHostWidgets(layout) { data ->
+            val hint = HostWidgetData.hint(data)?.takeIf { it in ours && it !in used }
+            val same = hint != null && manager?.getAppWidgetInfo(hint)?.provider?.flattenToShortString() == HostWidgetData.provider(data)
+            HostWidgetData.fromDesign(data, hint?.takeIf { same && used.add(it) })
+        }
+    }
 
     // ---- Vistas ----
 
@@ -206,6 +297,16 @@ object HostWidgets {
         }.sortedBy { it.name.lowercase() }
     }
 
+    /** La app de un widget pendiente: su nombre e ícono y si el widget sigue instalado (en otro hilo). */
+    class ProviderApp(val name: String, val icon: Bitmap?, val installed: Boolean)
+
+    fun appOf(provider: ComponentName): ProviderApp? {
+        val pm = app.packageManager
+        val ai = runCatching { pm.getApplicationInfo(provider.packageName, 0) }.getOrNull() ?: return ProviderApp("", null, false)
+        val installed = runCatching { manager?.installedProviders?.any { it.provider == provider } == true }.getOrDefault(false)
+        return ProviderApp(pm.getApplicationLabel(ai).toString(), runCatching { iconBitmap(pm.getApplicationIcon(ai)) }.getOrNull(), installed)
+    }
+
     private fun iconBitmap(d: Drawable): Bitmap {
         val size = (40 * app.resources.displayMetrics.density).toInt()
         val b = createBitmap(size, size)
@@ -258,7 +359,14 @@ object HostWidgets {
     fun start(activity: Activity, d: Dependencies, provider: ComponentName, tileId: String?, cell: DpSize) {
         notice = null
         val m = manager ?: return fail(R.string.host_widget_failed)
-        val id = try { host().allocateAppWidgetId() } catch (e: Exception) { Log.w(TAG, "allocate", e); return fail(R.string.host_widget_failed) }
+        // Un lugar pendiente ya cuenta; uno nuevo no pasa del tope.
+        val filling = tileId?.let(d.dashboard::tile)?.type == TileTypes.HOST_WIDGET
+        if (!filling && d.dashboard.allTiles.count { it.type == TileTypes.HOST_WIDGET } >= MAX) return fail(R.string.host_widget_max)
+        val id = try {
+            synchronized(lock) { host().allocateAppWidgetId().also { saveOwned(owned() + it) } }
+        } catch (e: Exception) {
+            Log.w(TAG, "allocate", e); return fail(R.string.host_widget_failed)
+        }
         savePending(Pending(id, provider, tileId, cell))
         val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, null) } catch (e: Exception) { Log.w(TAG, "bind", e); false }
         if (allowed) configure(activity, d) else bindRequest = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
@@ -314,10 +422,9 @@ object HostWidgets {
         savePending(null)
         val data = dataOf(p.id, p.provider)
         val old = p.tileId?.let(d.dashboard::tile)
-        if (old != null) {
-            d.dashboard.setData(old.id, data)
-            idOf(old.data)?.let(::release)
-        } else {
+        // Al cambiar el widget de una pieza, el número viejo lo suelta el barrido (puede seguir en el «Deshacer»).
+        if (old != null) d.dashboard.setData(old.id, data)
+        else {
             val info = manager?.getAppWidgetInfo(p.id)
             val size = info?.let { cellsOf(it, p.cell) } ?: (4 to 2)
             if (!d.dashboard.add(TileTypes.HOST_WIDGET, size, limitsOf(TileTypes.HOST_WIDGET), data, plain = true)) {
@@ -340,9 +447,12 @@ object HostWidgets {
     }
 
     /** Suelta el número [id] ante Android (ya nadie lo usa). */
-    fun release(id: Int) {
+    private fun release(id: Int) {
         views.remove(id)
-        runCatching { host().deleteAppWidgetId(id) }
+        synchronized(lock) {
+            runCatching { host().deleteAppWidgetId(id) }
+            saveOwned(owned() - id)
+        }
         sync()
     }
 
