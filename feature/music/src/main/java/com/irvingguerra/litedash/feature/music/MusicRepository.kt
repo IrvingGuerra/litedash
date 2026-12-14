@@ -284,8 +284,13 @@ class MusicRepository(internal val context: Context) {
     /** QF: órdenes a su app de Bluetooth por aviso ([QfBluetoothLink]); null en otras familias. */
     internal val qfBluetooth: QfBluetoothLink? by lazy { QfBluetoothLink.of(context, headUnit, ::trace) }
 
-    /** FYT: el módulo Bluetooth de `com.syu.ms` para leer y mandar la música del celular ([FytBluetoothLink]); null en otras familias. */
-    internal val fytBluetooth: FytBluetoothLink? by lazy { FytBluetoothLink.of(context, headUnit, ::hear, ::trace) }
+    /**
+     * FYT: el módulo Bluetooth de `com.syu.ms` para leer y mandar la música del celular ([FytBluetoothLink]); null en otras
+     * familias. Consulta al instalador: se arma en [warmUp]; [fytReady] dice si ya se armó sin forzarlo.
+     */
+    private val fytLazy = lazy { FytBluetoothLink.of(context, headUnit, ::hear, ::trace) }
+    internal val fytBluetooth: FytBluetoothLink? by fytLazy
+    internal val fytReady get() = fytLazy.isInitialized()
 
     internal val topWayKeys by lazy { TopWayBluetoothKeys(store, factoryThread, ::trace) }
 
@@ -335,6 +340,9 @@ class MusicRepository(internal val context: Context) {
             headUnit
             nwdBluetooth
             qfBluetooth
+            // FYT: el servicio del launcher se prende aquí (consulta al instalador); el módulo se conecta al volver.
+            val fyt = fytBluetooth
+            if (fyt != null) FytLauncherService.enable(context)
             val pkg = bluetoothApp()?.takeIf { it != avrcpPackage && sourceOf(it) == SourceKind.BLUETOOTH }
             // En NWD el servicio de Bluetooth recibe play aunque su app no tenga receptor; en QF, su aviso.
             val silent = pkg?.takeIf { nwdBluetooth == null && qfBluetooth == null && isSilent(it) }
@@ -342,7 +350,10 @@ class MusicRepository(internal val context: Context) {
             listOfNotNull(preferred, radioApp?.takeUnless(::isOwn)).forEach { keyReceiver(it); appLabel(it) }
             mainHandler.post {
                 silentBluetoothApp = silent
-                if (users > 0) startAvrcp()
+                if (users > 0) {
+                    startAvrcp()
+                    fyt?.open()
+                }
             }
         }
     }

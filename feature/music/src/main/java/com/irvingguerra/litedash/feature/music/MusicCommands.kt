@@ -187,7 +187,8 @@ internal fun MusicRepository.skip(lens: Lens, forward: Boolean) {
  */
 private fun MusicRepository.throughFactoryBluetooth(pkg: String?, lens: Lens, command: Command): Boolean {
     if (pkg == null || pkg == avrcpPackage || sourceOf(pkg) != SourceKind.BLUETOOTH) return false
-    if (fytBluetooth?.music(command) == true) {
+    // Sin armar aún ([MusicRepository.warmUp]) no está conectado: no se arma aquí, en el hilo principal.
+    if (fytReady && fytBluetooth?.music(command) == true) {
         trace("${command.label} $pkg: módulo bluetooth fyt")
         return true
     }

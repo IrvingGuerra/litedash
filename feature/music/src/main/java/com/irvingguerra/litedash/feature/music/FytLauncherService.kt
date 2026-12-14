@@ -20,7 +20,8 @@ import androidx.annotation.RequiresApi
  * En las pantallas FYT, la música USB de fábrica (`com.syu.music`) y la app de Bluetooth (`com.syu.bt`) le avisan qué
  * suena al launcher de la pantalla arrancando un servicio suyo ([BluetoothFytMeta.LAUNCHER_MUSIC],
  * [BluetoothFytMeta.LAUNCHER_BLUETOOTH]). Este es ese servicio: solo lee los datos, los pasa a la música si está a la
- * vista ([sink]) y se cierra. No hace nada más con lo que reciba.
+ * vista ([sink]) y se cierra (a los [STOP_AFTER_MS], o al momento si la música no está a la vista). No hace nada más con
+ * lo que reciba.
  *
  * Con LiteDash detrás, Android 8+ solo deja arrancarlo como servicio en primer plano, y hay que ponerse en primer plano
  * en menos de 5 s o Android cierra LiteDash: por eso un aviso mínimo (sin sonido ni ícono) que se quita al terminar.
@@ -39,14 +40,23 @@ class FytLauncherService : Service() {
         val denied = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) goForeground().exceptionOrNull() else null
         val meta = BluetoothFytMeta.fromLauncher(intent?.action, intent?.extras.toMap())
         val note = denied?.let { "primer plano negado: ${it.javaClass.simpleName}" }
+        val to = sink
         if (meta != null) {
             BluetoothFytMeta.lastFrom = "último aviso al launcher: ${intent?.action}" + (note?.let { ", $it" } ?: "")
-            sink?.invoke(meta)
+            to?.invoke(meta)
         } else if (note != null) {
             BluetoothFytMeta.lastFrom = note
         }
         main.removeCallbacks(done)
-        main.postDelayed(done, STOP_AFTER_MS)
+        if (to == null) {
+            // Sin música a la vista los datos se tiran: se cierra ya (el primer plano ya se pidió arriba, como pide
+            // Android 8+). Con startId: si llegó otro aviso mientras, ese decide.
+            @Suppress("DEPRECATION")
+            runCatching { stopForeground(true) }
+            stopSelf(startId)
+        } else {
+            main.postDelayed(done, STOP_AFTER_MS)
+        }
         return START_NOT_STICKY
     }
 
