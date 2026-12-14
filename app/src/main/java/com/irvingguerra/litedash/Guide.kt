@@ -68,6 +68,7 @@ import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
@@ -171,7 +172,8 @@ internal fun GuideView(
     var topH by remember { mutableIntStateOf(0) }
     var bottomH by remember { mutableIntStateOf(0) }
     var sideW by remember { mutableIntStateOf(0) }
-    BoxWithConstraints(modifier.clipToBounds()) {
+    // Todo va sobre el mapa (un relleno propio): sin la sombra del vidrio.
+    OnSolid { BoxWithConstraints(modifier.clipToBounds()) {
         val density = LocalDensity.current
         val moving = active && !LocalHomeCovered.current
         // Con poco alto (1024×600, widget mediano) las tarjetas van compactas.
@@ -249,7 +251,7 @@ internal fun GuideView(
         // El límite de la calle y lo que viene en el camino, arriba de la llegada.
         val sign = if (compact) LIMIT_SIGN_SMALL else LIMIT_SIGN
         GuideSigns(d, sign, signsPlace(maxHeight, with(density) { topH.toDp() }, with(density) { bottomH.toDp() }, sign, gap))
-    }
+    } }
 }
 
 /**

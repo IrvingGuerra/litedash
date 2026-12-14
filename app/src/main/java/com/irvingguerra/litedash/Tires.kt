@@ -70,6 +70,7 @@ import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.TilePadding
@@ -455,7 +456,7 @@ private fun NoTires(d: Dependencies, modifier: Modifier, onSettings: (() -> Unit
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Label(stringResource(R.string.tires_no_source), Typography.subtitle, maxLines = 2)
+            OnSolid { Label(stringResource(R.string.tires_no_source), Typography.subtitle, maxLines = 2) }
             if (onSettings != null) Button(stringResource(R.string.tires_setup), onSettings, primary = true)
         }
     }
@@ -769,7 +770,7 @@ private fun TirePill(text: String, status: TireStatus, onClick: () -> Unit, modi
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(color ?: if (status.state == TireState.GOOD) c.good else c.textMuted))
-        Label(text, Typography.small.copy(fontWeight = FontWeight.SemiBold), color ?: c.text, maxLines = 1)
+        OnSolid { Label(text, Typography.small.copy(fontWeight = FontWeight.SemiBold), color ?: c.text, maxLines = 1) }
     }
 }
 

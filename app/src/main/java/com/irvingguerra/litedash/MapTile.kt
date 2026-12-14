@@ -73,6 +73,7 @@ import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Https
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Segmented
@@ -175,7 +176,8 @@ fun MapTile(
         val turnWidth = maxWidth - if (external) 16.dp else 68.dp
         val withPlaces = maxHeight >= PLACES_HEIGHT
         val withCompass = maxHeight >= COMPASS_HEIGHT
-        Card(Modifier.fillMaxSize()) {
+        // Lo de encima va sobre el mapa (un relleno propio): sin la sombra del vidrio.
+        Card(Modifier.fillMaxSize()) { OnSolid {
             LiveMap(d, look, Modifier.fillMaxSize(), tileId, onTap = onTap)
             // La vuelta no llega al botón de la app.
             NextTurn(d, Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = turnWidth))
@@ -195,7 +197,7 @@ fun MapTile(
                 d, look, Modifier.align(Alignment.TopEnd).padding(top = if (external) 8.dp else 60.dp, end = 8.dp), 44.dp,
                 c.surface.copy(alpha = 0.85f),
             )
-        }
+        } }
     }
 }
 
@@ -341,7 +343,8 @@ fun MapExpanded(
         }
         return
     }
-    Card(modifier.fillMaxSize()) {
+    // Lo de encima va sobre el mapa (un relleno propio): sin la sombra del vidrio.
+    Card(modifier.fillMaxSize()) { OnSolid {
         BoxWithConstraints(
             Modifier.fillMaxSize().focusRequester(rest).focusTarget().pointerInput(Unit) {
                 awaitEachGesture {
@@ -418,7 +421,7 @@ fun MapExpanded(
                 )
             }
         }
-    }
+    } }
 }
 
 /** Lo más ancho de la tarjeta del lugar o de la ruta. */

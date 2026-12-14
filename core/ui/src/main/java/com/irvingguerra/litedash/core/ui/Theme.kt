@@ -269,6 +269,21 @@ private fun glassTextShadow(density: Density) = with(density) {
     Shadow(Color.Black.copy(alpha = TEXT_SHADOW_ALPHA), Offset(0f, TEXT_SHADOW_DROP.toPx()), TEXT_SHADOW_BLUR.toPx())
 }
 
+/**
+ * Lo de adentro va sobre un relleno propio que tapa lo de atrás ([solid]: un botón lleno, una pastilla, el mapa): sin la
+ * sombra del vidrio, que solo le sirve al texto que va directo sobre tu fondo; sobre un relleno ensucia (más el texto
+ * oscuro sobre claro). Con un relleno translúcido el texto sigue sobre tu fondo y la conserva.
+ */
+@Composable
+fun OnSolid(solid: Boolean = true, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTextShadow provides if (solid) null else LocalTextShadow.current, content = content)
+}
+
+/** Si este relleno tapa lo de atrás (opaco o casi): lo de encima va [OnSolid]. */
+val Color.solid: Boolean get() = alpha >= SOLID_FILL
+
+private const val SOLID_FILL = 0.7f
+
 private const val TEXT_SHADOW_ALPHA = 0.45f
 private val TEXT_SHADOW_DROP = 1.dp
 private val TEXT_SHADOW_BLUR = 3.dp
@@ -343,15 +358,16 @@ fun IconButton(
 fun Button(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true) {
     val c = LocalColors.current
     val shape = RoundedCornerShape(Radius.inner)
+    val fill = if (primary) c.primary else c.surfaceHigh
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
-            .background(if (primary) c.primary else c.surfaceHigh)
+            .background(fill)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
-    ) { Label(text, Typography.body.copy(fontWeight = FontWeight.SemiBold), if (primary) c.onPrimary else c.text, 1) }
+    ) { OnSolid(fill.solid) { Label(text, Typography.body.copy(fontWeight = FontWeight.SemiBold), if (primary) c.onPrimary else c.text, 1) } }
 }
 
 /**

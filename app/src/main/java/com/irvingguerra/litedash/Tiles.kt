@@ -59,6 +59,8 @@ import com.irvingguerra.litedash.core.ui.CardOrBare
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.solid
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Radius
@@ -553,7 +555,7 @@ private fun PlacePill(text: String, background: Color, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.navigate, c.accent, 14.dp)
-        Label(text, Typography.small.copy(fontWeight = FontWeight.Medium), maxLines = 1, modifier = Modifier.padding(start = 6.dp))
+        OnSolid(background.solid) { Label(text, Typography.small.copy(fontWeight = FontWeight.Medium), maxLines = 1, modifier = Modifier.padding(start = 6.dp)) }
     }
 }
 

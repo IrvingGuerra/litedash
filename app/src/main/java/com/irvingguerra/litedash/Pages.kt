@@ -40,6 +40,8 @@ import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.solid
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
@@ -186,7 +188,7 @@ private fun PageChip(fill: Color, label: String, onClick: () -> Unit, content: @
     Box(
         Modifier.size(CHIP).clip(RoundedCornerShape(Radius.inner)).background(fill).clickable(onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { content() }
+    ) { OnSolid(fill.solid, content) }
 }
 
 private val CHIP = 40.dp

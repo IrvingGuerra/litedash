@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
@@ -154,12 +155,12 @@ private fun NewVersion(v: Version, onInstall: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.accent, shape).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    ) { OnSolid {
         Label(stringResource(R.string.new_version, v.name), Typography.subtitle)
         // Las notas del Release como lista corta (sin los títulos de sección).
         val (spanish, english) = remember(v.notes) { splitReleaseNotes(v.notes) }
         val notes = releaseNotes(localReleaseNotes(spanish, english)).filterNot { it.startsWith("###") }.take(6).joinToString("\n") { "• $it" }
         if (notes.isNotBlank()) Label(notes, Typography.small, c.textMuted, maxLines = 8)
         Button(stringResource(R.string.download_install, v.bytes / 1e6f), onInstall, primary = true)
-    }
+    } }
 }

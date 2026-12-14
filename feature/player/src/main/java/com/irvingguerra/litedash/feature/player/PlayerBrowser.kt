@@ -49,6 +49,8 @@ import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.solid
+import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Segmented
@@ -348,12 +350,13 @@ private const val SEARCH_PAUSE_MS = 400L
 @Composable
 private fun BrowserRow(icon: ImageVector, title: String, detail: String, selected: Boolean, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalColors.current
+    val fill = if (selected) c.surfaceHigh else c.surface
     Row(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(RoundedCornerShape(Radius.inner))
-            .background(if (selected) c.surfaceHigh else c.surface)
+            .background(fill)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -361,8 +364,10 @@ private fun BrowserRow(icon: ImageVector, title: String, detail: String, selecte
         Icon(icon, if (selected) c.accent else c.textMuted, 22.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Label(title, Typography.body, if (selected) c.accent else c.text, 1)
-            if (detail.isNotBlank()) Label(detail, Typography.small, c.textMuted, 1)
+            OnSolid(fill.solid) {
+                Label(title, Typography.body, if (selected) c.accent else c.text, 1)
+                if (detail.isNotBlank()) Label(detail, Typography.small, c.textMuted, 1)
+            }
         }
         if (trailing != null) Box { trailing() }
     }
