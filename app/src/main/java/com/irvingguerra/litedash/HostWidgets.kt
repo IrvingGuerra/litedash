@@ -138,15 +138,15 @@ object HostWidgets {
 
     /** Sube cuando se instala, actualiza o quita una app: los lugares sin app vuelven a mirar si ya está. */
     val packages = mutableIntStateOf(0)
-    private var watching = false
+    private var packageReceiver: android.content.BroadcastReceiver? = null
 
     /**
-     * Desde el primer widget de otra app en el inicio (nunca antes): avisos de apps instaladas, actualizadas o quitadas.
-     * Sin vistas el anfitrión no escucha y Android no avisaría que volvió la app de un lugar pendiente.
+     * Desde el primer widget de otra app en el inicio (nunca antes) hasta que ya no queda ninguno ([unwatchPackages]):
+     * avisos de apps instaladas, actualizadas o quitadas. Sin vistas el anfitrión no escucha y Android no avisaría que
+     * volvió la app de un lugar pendiente.
      */
     fun watchPackages() {
-        if (watching) return
-        watching = true
+        if (packageReceiver != null) return
         val filter = android.content.IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
@@ -168,7 +168,15 @@ object HostWidgets {
             }
         }
         runCatching { androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED) }
+            .onSuccess { packageReceiver = receiver }
             .onFailure { warn("packages", it) }
+    }
+
+    /** Ya no hay widgets de otras apps en el inicio: el receptor se quita (vuelve con el siguiente que se ponga). */
+    private fun unwatchPackages() {
+        val receiver = packageReceiver ?: return
+        packageReceiver = null
+        runCatching { app.unregisterReceiver(receiver) }.onFailure { warn("packages", it) }
     }
 
     /** Las apps de los widgets de otras apps que hay en el inicio. */
@@ -233,6 +241,7 @@ object HostWidgets {
      */
     private fun sweep() {
         val d = deps ?: return
+        if (!d.dashboard.hasHostWidgets()) unwatchPackages()
         if (!prefs().getBoolean(KEY_READY, false)) {
             if (!d.dashboard.hasHostWidgets()) return
             d.dashboard.fixHostWidgets(owned = null, fromBackup = true)
