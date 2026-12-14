@@ -3,6 +3,9 @@
     <string name="tile_map">Peta</string>
     <string name="tile_map_help">OpenStreetMap dengan posisi Anda · GPS hanya dipakai saat tampil di layar</string>
     <string name="map_waiting">Mencari lokasi Anda…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="other">Mencari lokasi Anda… (%1$d satelit)</item>
+    </plurals>
     <string name="map_location_off">Lokasi Android mati: nyalakan agar peta bisa menemukan Anda.</string>
     <string name="map_precise_missing">Lokasi akurat tidak ada: dengan perkiraan lokasi, peta mungkin tidak bisa menemukan Anda.</string>
     <string name="map_customize">Sesuaikan peta</string>

@@ -3,6 +3,10 @@
     <string name="tile_map">Térkép</string>
     <string name="tile_map_help">OpenStreetMap a helyzeteddel · csak akkor használ GPS-t, ha a képernyőn van</string>
     <string name="map_waiting">Helyzeted keresése…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Helyzeted keresése… (%1$d műhold)</item>
+        <item quantity="other">Helyzeted keresése… (%1$d műhold)</item>
+    </plurals>
     <string name="map_location_off">Az Android helymeghatározása ki van kapcsolva: kapcsold be, hogy a térkép megtaláljon.</string>
     <string name="map_precise_missing">Nincs pontos helyzet: hozzávetőleges helyzettel a térkép lehet, hogy nem talál meg.</string>
     <string name="map_customize">Térkép testreszabása</string>

@@ -3,6 +3,9 @@
     <string name="tile_map">地图</string>
     <string name="tile_map_help">显示你位置的 OpenStreetMap · 仅在显示时使用 GPS</string>
     <string name="map_waiting">正在定位…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="other">正在定位… (%1$d颗卫星)</item>
+    </plurals>
     <string name="map_location_off">Android 位置信息已关闭：请开启，地图才能找到你。</string>
     <string name="map_precise_missing">缺少精确位置：使用大致位置时，地图可能找不到你。</string>
     <string name="map_customize">自定义地图</string>

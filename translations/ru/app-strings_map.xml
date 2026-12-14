@@ -3,6 +3,12 @@
     <string name="tile_map">Карта</string>
     <string name="tile_map_help">OpenStreetMap с твоим местоположением · GPS только пока карта на экране</string>
     <string name="map_waiting">Ищем, где ты…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Ищем, где ты… (%1$d спутник)</item>
+        <item quantity="few">Ищем, где ты… (%1$d спутника)</item>
+        <item quantity="many">Ищем, где ты… (%1$d спутников)</item>
+        <item quantity="other">Ищем, где ты… (%1$d спутника)</item>
+    </plurals>
     <string name="map_location_off">Геолокация Android выключена: включи её, чтобы карта нашла тебя.</string>
     <string name="map_precise_missing">Нет точного местоположения: с приблизительным карта может тебя не найти.</string>
     <string name="map_customize">Настроить карту</string>

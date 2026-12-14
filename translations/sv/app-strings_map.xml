@@ -3,6 +3,10 @@
     <string name="tile_map">Karta</string>
     <string name="tile_map_help">OpenStreetMap med din position · använder GPS bara när den syns</string>
     <string name="map_waiting">Söker din plats…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Söker din plats… (%1$d satellit)</item>
+        <item quantity="other">Söker din plats… (%1$d satelliter)</item>
+    </plurals>
     <string name="map_location_off">Androids plats är avstängd: slå på den så att kartan hittar dig.</string>
     <string name="map_precise_missing">Exakt plats saknas: med ungefärlig plats kanske kartan inte hittar dig.</string>
     <string name="map_customize">Anpassa kartan</string>

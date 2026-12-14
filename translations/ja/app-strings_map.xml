@@ -3,6 +3,9 @@
     <string name="tile_map">地図</string>
     <string name="tile_map_help">現在地付きの OpenStreetMap · 画面に表示中のみ GPS を使用</string>
     <string name="map_waiting">現在地を探しています…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="other">現在地を探しています… (衛星 %1$d 基)</item>
+    </plurals>
     <string name="map_location_off">Android の位置情報がオフです。地図が現在地を見つけられるようにオンにしてください。</string>
     <string name="map_precise_missing">正確な位置情報がありません。おおよその位置情報では、地図が現在地を見つけられないことがあります。</string>
     <string name="map_customize">地図をカスタマイズ</string>

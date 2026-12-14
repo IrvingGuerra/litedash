@@ -3,6 +3,9 @@
     <string name="tile_map">지도</string>
     <string name="tile_map_help">내 위치가 표시되는 OpenStreetMap · 화면에 보일 때만 GPS 사용</string>
     <string name="map_waiting">위치를 찾는 중…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="other">위치를 찾는 중… (위성 %1$d개)</item>
+    </plurals>
     <string name="map_location_off">Android 위치가 꺼져 있어요. 지도가 위치를 찾을 수 있게 켜 주세요.</string>
     <string name="map_precise_missing">정확한 위치가 없어요. 대략적인 위치로는 지도가 위치를 못 찾을 수 있어요.</string>
     <string name="map_customize">지도 맞춤 설정</string>

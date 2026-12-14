@@ -8,6 +8,7 @@ import android.content.Intent
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
@@ -15,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.RequiresApi
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -197,6 +200,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         // Ya escuchando (p. ej. la guía tiene el GPS) y cambió la precisa: se vuelve a registrar con los proveedores de ahora.
         if (listening && precise != wasPrecise) {
             runCatching { manager.removeUpdates(listener) }
+            unwatchSatellites()
             listen()
         }
     }
@@ -204,10 +208,11 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /**
      * Con la precisa, el GPS y también la red: muchas pantallas no traen antena GPS (o no está
      * conectada) y Google Maps las ubica por Wi-Fi; sin la red, el mapa se quedaba buscando para
-     * siempre. Con la aproximada, solo la red.
+     * siempre. Con la aproximada, solo la red. Con la precisa también el pasivo: los puntos que ya pidan Waze, Android
+     * Auto u otra app llegan gratis (pasan por el mismo filtro que los nuestros, ver [fixUse]).
      */
     private fun providers(): List<String> {
-        val wanted = if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+        val wanted = if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
             else listOf(LocationManager.NETWORK_PROVIDER)
         val existing = manager.allProviders
         return wanted.filter { it in existing }
@@ -246,6 +251,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
                 false
             }
         }
+        if (LocationManager.GPS_PROVIDER in registered && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) watchSatellites()
         // Mientras llega el primer punto, la última conocida (el mapa no espera en blanco). Es una
         // llamada al sistema: fuera del hilo principal (el estado se puede escribir desde ahí).
         if (position == null) thread(name = "last-location") {
@@ -270,6 +276,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     private fun stop() {
         if (listening) {
             manager.removeUpdates(listener)
+            unwatchSatellites()
             listening = false
             registered = emptyList()
         }
@@ -286,10 +293,54 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         last = null
     }
 
-    /** Para el reporte técnico: qué proveedores escuchan y la última falla al registrarlos. */
-    fun describe(): String =
-        "GPS: " + (if (listening) "escucha ${registered.ifEmpty { listOf("ninguno") }.joinToString()}" else "sin escuchar") +
-            (failure?.let { " · falló $it" } ?: "")
+    /**
+     * Satélites que ve el GPS ahora (null = sin dato: GPS suelto, Android 6 o la pantalla no lo da) y cuántos usa en la
+     * posición. Solo se escuchan con el GPS pedido (Android 7+).
+     */
+    var satellites by mutableStateOf<Int?>(null)
+        private set
+    private var satellitesUsed = 0
+    /** El oyente de satélites registrado (un [SatelliteWatch]; Any para no nombrar GnssStatus en Android 6). */
+    private var satelliteWatch: Any? = null
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    @SuppressLint("MissingPermission") // solo con el GPS ya registrado (precisa)
+    private fun watchSatellites() {
+        val watch = SatelliteWatch { seen, used ->
+            satellitesUsed = used
+            satellites = seen
+        }
+        try {
+            @Suppress("DEPRECATION") // la versión con Executor es de Android 11; esta sirve de 7 en adelante
+            if (manager.registerGnssStatusCallback(watch, main)) satelliteWatch = watch
+        } catch (e: RuntimeException) {
+            // Algunas pantallas truenan con el estado del GNSS: sin satélites en el reporte, nada más.
+        }
+    }
+
+    private fun unwatchSatellites() {
+        val watch = satelliteWatch ?: return
+        satelliteWatch = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) runCatching { manager.unregisterGnssStatusCallback(watch as GnssStatus.Callback) }
+        satellites = null
+        satellitesUsed = 0
+    }
+
+    /** Para el reporte técnico: qué proveedores escuchan, satélites, el último punto y la última falla al registrarlos. */
+    fun describe(): String {
+        val now = SystemClock.elapsedRealtime()
+        val sky = satellites?.let { " · satélites $satellitesUsed/$it (usados/vistos)" } ?: ""
+        val lastFix = if (lastFixAt == 0L) " · sin puntos" else " · último punto $lastFixProvider hace ${(now - lastFixAt) / 1000} s"
+        return "GPS: " + (if (listening) "escucha ${registered.ifEmpty { listOf("ninguno") }.joinToString()}$sky" else "sin escuchar") +
+            lastFix + (failure?.let { " · falló $it" } ?: "")
+    }
+
+    /** De dónde llegó el último punto que se usó (gps, network, fused…) y su reloj de arranque (0 = ninguno). */
+    private var lastFixProvider: String? = null
+    private var lastFixAt = 0L
+    /** El último punto de GPS y de lo demás (red, fused) que se aceptó: el pasivo repite los nuestros y no se cuentan dos veces. */
+    private var lastGpsFix: Location? = null
+    private var lastOtherFix: Location? = null
 
     /** Reloj de arranque del último punto del GPS: mientras llega, la red (menos precisa) no lo pisa. */
     private var lastGpsAt = 0L
@@ -336,10 +387,19 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         // Sin señal, algunas pantallas mandan 0,0 como si fuera un punto (el mapa se iba al mar): se ignora.
         if (l.latitude == 0.0 && l.longitude == 0.0) return
         val now = SystemClock.elapsedRealtime()
-        if (l.provider != LocationManager.GPS_PROVIDER) {
+        // Un punto del pasivo dice de dónde viene de verdad (gps, network, fused): pasa por el mismo filtro.
+        val gps = l.provider == LocationManager.GPS_PROVIDER
+        val previous = if (gps) lastGpsFix else lastOtherFix
+        val repeat = previous != null && isRepeatFix(l.elapsedRealtimeNanos, l.time, previous.elapsedRealtimeNanos, previous.time, l.latitude == previous.latitude && l.longitude == previous.longitude)
+        val use = fixUse(gps, repeat, now - lastGpsAt)
+        if (use == FixUse.SKIP) return
+        if (gps) lastGpsFix = l else lastOtherFix = l
+        lastFixProvider = l.provider
+        lastFixAt = now
+        if (use == FixUse.MAP) {
             // La red solo mueve el punto del mapa: no trae velocidad ni rumbo y no cuenta para el viaje
             // (sin GPS, el velocímetro se queda con lo último en vez de apagarse en un túnel).
-            if (now - lastGpsAt >= GPS_FRESH_MS) position = l
+            position = l
             return
         }
         lastGpsAt = now
@@ -543,7 +603,10 @@ internal fun MapWaiting(trip: TripRepository, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val room = maxHeight >= MAP_WAITING_BUTTONS
         Column(Modifier.align(Alignment.Center).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Label(stringResource(R.string.map_waiting), Typography.body, c.textMuted, maxLines = 2)
+            // Con dato de satélites, cuántos ve (cambia solo cuando cambia la cuenta).
+            val seen = trip.satellites
+            val waiting = if (seen != null) pluralStringResource(R.plurals.map_waiting_satellites, seen, seen) else stringResource(R.string.map_waiting)
+            Label(waiting, Typography.body, c.textMuted, maxLines = 2)
             when {
                 !room -> Unit
                 trip.permitted && !locationOn -> {
@@ -614,6 +677,43 @@ internal class GpsUsers {
 
     /** Llegó la hora del retiro: true = nadie volvió y se apaga. */
     fun due(): Boolean = (stopPending && count == 0).also { stopPending = false }
+}
+
+/** Cuenta los satélites que ve el GPS y los que usa en la posición. */
+@RequiresApi(Build.VERSION_CODES.N)
+private class SatelliteWatch(private val onCount: (seen: Int, used: Int) -> Unit) : GnssStatus.Callback() {
+    override fun onSatelliteStatusChanged(status: GnssStatus) {
+        val seen = status.satelliteCount
+        var used = 0
+        for (i in 0 until seen) if (status.usedInFix(i)) used++
+        onCount(seen, used)
+    }
+}
+
+/** Dos puntos del mismo tipo a menos de esto (por su reloj de arranque) son el mismo: el pasivo repite los nuestros. */
+private const val SAME_FIX_NANOS = 500_000_000L
+
+/**
+ * ¿Este punto ya se usó? Con los relojes de arranque de los dos ([nanos], [lastNanos]; 0 = la pantalla no lo da): es el
+ * mismo si llegó a menos de [SAME_FIX_NANOS] después del anterior (el pasivo entrega otra vez el nuestro, o una app que
+ * pide más seguido). Sin ellos: misma hora y mismo lugar ([sameSpot]). Uno más viejo no se descarta (relojes raros).
+ */
+internal fun isRepeatFix(nanos: Long, time: Long, lastNanos: Long, lastTime: Long, sameSpot: Boolean): Boolean =
+    if (nanos != 0L && lastNanos != 0L) nanos - lastNanos in 0 until SAME_FIX_NANOS
+    else time == lastTime && sameSpot
+
+/** Qué se hace con un punto: nada, solo mover el mapa (red, fused) o todo (GPS: velocidad, rumbo y viaje). */
+internal enum class FixUse { SKIP, MAP, FULL }
+
+/**
+ * El filtro de puntos, igual para los nuestros y los del pasivo: un repetido no cuenta; uno de [gps] cuenta todo; uno de
+ * red o fused solo mueve el mapa, y solo si el último de GPS tiene [sinceGpsMs] ≥ [GPS_FRESH_MS] (nunca pisa uno bueno reciente).
+ */
+internal fun fixUse(gps: Boolean, repeat: Boolean, sinceGpsMs: Long): FixUse = when {
+    repeat -> FixUse.SKIP
+    gps -> FixUse.FULL
+    sinceGpsMs >= GPS_FRESH_MS -> FixUse.MAP
+    else -> FixUse.SKIP
 }
 
 /** Sin escuchar más que esto, el último rumbo se olvida. */

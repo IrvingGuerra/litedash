@@ -3,6 +3,10 @@
     <string name="tile_map">Map</string>
     <string name="tile_map_help">OpenStreetMap with your position · only uses GPS while on screen</string>
     <string name="map_waiting">Finding your location…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Finding your location… (%1$d satellite)</item>
+        <item quantity="other">Finding your location… (%1$d satellites)</item>
+    </plurals>
     <string name="map_location_off">Android location is off: turn it on so the map can find you.</string>
     <string name="map_precise_missing">Precise location is missing: with approximate location the map may not find you.</string>
     <string name="map_customize">Customize map</string>

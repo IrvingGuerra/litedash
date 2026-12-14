@@ -5,6 +5,11 @@
     <string name="tile_map">Mapa</string>
     <string name="tile_map_help">OpenStreetMap com sua posição · usa o GPS só enquanto está visível</string>
     <string name="map_waiting">Buscando sua localização…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Buscando sua localização… (%1$d satélite)</item>
+        <item quantity="many">Buscando sua localização… (%1$d satélites)</item>
+        <item quantity="other">Buscando sua localização… (%1$d satélites)</item>
+    </plurals>
     <string name="map_location_off">A localização do Android está desligada: ative-a para o mapa encontrar você.</string>
     <string name="map_precise_missing">Falta a localização precisa: com a aproximada, o mapa pode não encontrar você.</string>
     <string name="map_customize">Personalizar mapa</string>

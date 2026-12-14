@@ -3,6 +3,11 @@
     <string name="tile_map">Hartă</string>
     <string name="tile_map_help">OpenStreetMap cu poziția ta · folosește GPS doar cât e pe ecran</string>
     <string name="map_waiting">Se caută locația ta…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Se caută locația ta… (%1$d satelit)</item>
+        <item quantity="few">Se caută locația ta… (%1$d sateliți)</item>
+        <item quantity="other">Se caută locația ta… (%1$d de sateliți)</item>
+    </plurals>
     <string name="map_location_off">Locația Android este oprită: pornește-o ca harta să te găsească.</string>
     <string name="map_precise_missing">Lipsește locația precisă: cu cea aproximativă, harta s-ar putea să nu te găsească.</string>
     <string name="map_customize">Personalizează harta</string>

@@ -3,6 +3,10 @@
     <string name="tile_map">Karte</string>
     <string name="tile_map_help">OpenStreetMap mit deiner Position · GPS nur, solange sichtbar</string>
     <string name="map_waiting">Standort wird gesucht…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Standort wird gesucht… (%1$d Satellit)</item>
+        <item quantity="other">Standort wird gesucht… (%1$d Satelliten)</item>
+    </plurals>
     <string name="map_location_off">Der Android-Standort ist aus: Schalte ihn ein, damit die Karte dich findet.</string>
     <string name="map_precise_missing">Genauer Standort fehlt: Mit dem ungefähren findet dich die Karte vielleicht nicht.</string>
     <string name="map_customize">Karte anpassen</string>

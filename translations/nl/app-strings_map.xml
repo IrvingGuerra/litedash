@@ -3,6 +3,10 @@
     <string name="tile_map">Kaart</string>
     <string name="tile_map_help">OpenStreetMap met je positie · gebruikt gps alleen als hij in beeld is</string>
     <string name="map_waiting">Je locatie zoeken…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Je locatie zoeken… (%1$d satelliet)</item>
+        <item quantity="other">Je locatie zoeken… (%1$d satellieten)</item>
+    </plurals>
     <string name="map_location_off">Android-locatie staat uit: zet hem aan zodat de kaart je kan vinden.</string>
     <string name="map_precise_missing">Precieze locatie ontbreekt: met een geschatte locatie vindt de kaart je misschien niet.</string>
     <string name="map_customize">Kaart aanpassen</string>

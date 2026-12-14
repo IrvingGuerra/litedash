@@ -3,6 +3,10 @@
     <string name="tile_map">Χάρτης</string>
     <string name="tile_map_help">OpenStreetMap με τη θέση σας · χρησιμοποιεί GPS μόνο όταν φαίνεται</string>
     <string name="map_waiting">Εντοπισμός θέσης…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Εντοπισμός θέσης… (%1$d δορυφόρος)</item>
+        <item quantity="other">Εντοπισμός θέσης… (%1$d δορυφόροι)</item>
+    </plurals>
     <string name="map_location_off">Η τοποθεσία του Android είναι απενεργοποιημένη: ενεργοποιήστε την για να σας βρει ο χάρτης.</string>
     <string name="map_precise_missing">Λείπει η ακριβής τοποθεσία: με την κατά προσέγγιση ο χάρτης μπορεί να μη σας βρει.</string>
     <string name="map_customize">Προσαρμογή χάρτη</string>

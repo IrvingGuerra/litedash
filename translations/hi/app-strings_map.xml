@@ -3,6 +3,10 @@
     <string name="tile_map">मैप</string>
     <string name="tile_map_help">आपकी लोकेशन के साथ OpenStreetMap · GPS सिर्फ़ स्क्रीन पर रहते हुए</string>
     <string name="map_waiting">आपकी लोकेशन ढूँढ रहे हैं…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">आपकी लोकेशन ढूँढ रहे हैं… (%1$d उपग्रह)</item>
+        <item quantity="other">आपकी लोकेशन ढूँढ रहे हैं… (%1$d उपग्रह)</item>
+    </plurals>
     <string name="map_location_off">Android की लोकेशन बंद है: इसे चालू करें ताकि मैप आपको ढूँढ सके।</string>
     <string name="map_precise_missing">सटीक लोकेशन नहीं है: अनुमानित लोकेशन से मैप शायद आपको न ढूँढ पाए।</string>
     <string name="map_customize">मैप बदलें</string>

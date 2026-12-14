@@ -3,6 +3,10 @@
     <string name="tile_map">Harita</string>
     <string name="tile_map_help">Konumunuzla OpenStreetMap · yalnızca ekrandayken GPS kullanır</string>
     <string name="map_waiting">Konumunuz bulunuyor…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Konumunuz bulunuyor… (%1$d uydu)</item>
+        <item quantity="other">Konumunuz bulunuyor… (%1$d uydu)</item>
+    </plurals>
     <string name="map_location_off">Android konumu kapalı: haritanın sizi bulabilmesi için açın.</string>
     <string name="map_precise_missing">Hassas konum eksik: yaklaşık konumla harita sizi bulamayabilir.</string>
     <string name="map_customize">Haritayı özelleştir</string>

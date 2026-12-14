@@ -3,6 +3,12 @@
     <string name="tile_map">Карта</string>
     <string name="tile_map_help">OpenStreetMap із вашим місцезнаходженням · GPS працює лише тоді, коли карта на екрані</string>
     <string name="map_waiting">Визначаємо ваше місцезнаходження…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Визначаємо ваше місцезнаходження… (%1$d супутник)</item>
+        <item quantity="few">Визначаємо ваше місцезнаходження… (%1$d супутники)</item>
+        <item quantity="many">Визначаємо ваше місцезнаходження… (%1$d супутників)</item>
+        <item quantity="other">Визначаємо ваше місцезнаходження… (%1$d супутника)</item>
+    </plurals>
     <string name="map_location_off">Місцезнаходження Android вимкнено: увімкніть його, щоб карта могла вас знайти.</string>
     <string name="map_precise_missing">Відсутнє точне місцезнаходження: з приблизним карта може вас не знайти.</string>
     <string name="map_customize">Налаштувати карту</string>

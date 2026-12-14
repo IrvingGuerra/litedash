@@ -3,6 +3,12 @@
     <string name="tile_map">Mapa</string>
     <string name="tile_map_help">OpenStreetMap z Twoją pozycją · używa GPS tylko, gdy jest na ekranie</string>
     <string name="map_waiting">Szukanie Twojej lokalizacji…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Szukanie Twojej lokalizacji… (%1$d satelita)</item>
+        <item quantity="few">Szukanie Twojej lokalizacji… (%1$d satelity)</item>
+        <item quantity="many">Szukanie Twojej lokalizacji… (%1$d satelitów)</item>
+        <item quantity="other">Szukanie Twojej lokalizacji… (%1$d satelity)</item>
+    </plurals>
     <string name="map_location_off">Lokalizacja Androida jest wyłączona: włącz ją, żeby mapa mogła Cię znaleźć.</string>
     <string name="map_precise_missing">Brak dokładnej lokalizacji: z przybliżoną mapa może Cię nie znaleźć.</string>
     <string name="map_customize">Dostosuj mapę</string>

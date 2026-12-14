@@ -3,6 +3,11 @@
     <string name="tile_map">Mappa</string>
     <string name="tile_map_help">OpenStreetMap con la tua posizione · usa il GPS solo quando è visibile</string>
     <string name="map_waiting">Cerco la tua posizione…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="one">Cerco la tua posizione… (%1$d satellite)</item>
+        <item quantity="many">Cerco la tua posizione… (%1$d satelliti)</item>
+        <item quantity="other">Cerco la tua posizione… (%1$d satelliti)</item>
+    </plurals>
     <string name="map_location_off">La posizione di Android è disattivata: attivala perché la mappa ti trovi.</string>
     <string name="map_precise_missing">Manca la posizione precisa: con quella approssimativa la mappa potrebbe non trovarti.</string>
     <string name="map_customize">Personalizza mappa</string>

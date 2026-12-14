@@ -3,6 +3,9 @@
     <string name="tile_map">Bản đồ</string>
     <string name="tile_map_help">OpenStreetMap kèm vị trí của bạn · chỉ dùng GPS khi đang hiển thị</string>
     <string name="map_waiting">Đang tìm vị trí của bạn…</string>
+    <plurals name="map_waiting_satellites">
+        <item quantity="other">Đang tìm vị trí của bạn… (%1$d vệ tinh)</item>
+    </plurals>
     <string name="map_location_off">Vị trí của Android đang tắt: hãy bật lên để bản đồ tìm thấy bạn.</string>
     <string name="map_precise_missing">Thiếu vị trí chính xác: với vị trí gần đúng, bản đồ có thể không tìm thấy bạn.</string>
     <string name="map_customize">Tùy chỉnh bản đồ</string>
