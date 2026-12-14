@@ -184,9 +184,12 @@ internal fun MusicRepository.openAndReturn(verify: Boolean) {
     val over = openRadioOrStay(
         radioReturn,
         openOver = { openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } },
-        stay = {
-            mainHandler.removeCallbacks(pendingReturn)
-            open(play.pkg, radio = true)
+        cancelReturn = { mainHandler.removeCallbacks(pendingReturn) },
+        stay = { open(play.pkg, radio = true) },
+        // Lo mismo que hace el regreso a los [FACTORY_RETURN_MS], sin regresar: el perfil sabe que la radio suena.
+        markStarted = {
+            pendingReturn = Runnable { factoryFor(radio)?.started() }
+            mainHandler.postDelayed(pendingReturn, FACTORY_RETURN_MS)
         },
     )
     trace("radio sin control: se abre ${play.pkg}${if (over) " y se regresa" else if (!radioReturn) " y se queda" else ""}")
@@ -197,12 +200,20 @@ internal fun MusicRepository.openAndReturn(verify: Boolean) {
 
 /**
  * Cómo se abre la radio sin control: con «Regresar a LiteDash» ([back]) encima y de vuelta ([openOver], que dice si
- * regresará); sin él (lo apagó la persona, reporte 4B96C1) se abre y se queda ahí ([stay]): un regreso pendiente de
- * antes tampoco la saca. Devuelve si se regresa.
+ * regresará); sin él (lo apagó la persona, reporte 4B96C1) se cancela un regreso pendiente de antes ([cancelReturn]) y se
+ * abre y se queda ahí ([stay]); si quedó encima, se marca que la radio suena como al regresar ([markStarted]). Devuelve
+ * si se regresa.
  */
-internal inline fun openRadioOrStay(back: Boolean, openOver: () -> Boolean, stay: () -> Unit): Boolean =
+internal inline fun openRadioOrStay(
+    back: Boolean,
+    openOver: () -> Boolean,
+    cancelReturn: () -> Unit,
+    stay: () -> Opened,
+    markStarted: () -> Unit,
+): Boolean =
     if (back) openOver() else {
-        stay()
+        cancelReturn()
+        if (stay() == Opened.OVER) markStarted()
         false
     }
 
