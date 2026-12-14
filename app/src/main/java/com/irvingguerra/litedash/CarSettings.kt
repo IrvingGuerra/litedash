@@ -74,6 +74,8 @@ import com.irvingguerra.litedash.feature.car.CarStill
 import com.irvingguerra.litedash.feature.car.CarTurntable
 import com.irvingguerra.litedash.feature.car.CatalogEntry
 import com.irvingguerra.litedash.feature.car.PaintFinish
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Dónde se recuerda la pestaña de Tu auto. */
 private const val CAR_TABS = "car"
@@ -199,8 +201,22 @@ private fun ColumnScope.CarLook(prefs: Preferences, cars: CarRepository, pkg: Ca
     if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
     if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
     if (pkg != null && prefs.carStage) StageOptions(prefs)
+    DoorSettings(prefs)
     // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
     CarExtras.module?.Settings(pkg)
+}
+
+/**
+ * Puertas abiertas de la caja CAN (D#117): solo sale en pantallas que las dan (hoy HCN con CarInfo). Se revisa una
+ * vez fuera del hilo principal al abrir la pantalla.
+ */
+@Composable
+private fun DoorSettings(prefs: Preferences) {
+    var available by remember { mutableStateOf(prefs.carDoors) }
+    LaunchedEffect(Unit) { if (!available) available = withContext(Dispatchers.IO) { CarDoors.available() } }
+    if (!available) return
+    SwitchRow(stringResource(R.string.car_doors), prefs.carDoors, { prefs.carDoors = it }, stringResource(R.string.car_doors_help))
+    if (prefs.carDoors) SwitchRow(stringResource(R.string.car_doors_swap), prefs.carDoorsSwap, { prefs.carDoorsSwap = it }, stringResource(R.string.car_doors_swap_help))
 }
 
 /**

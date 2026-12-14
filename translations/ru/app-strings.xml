@@ -996,4 +996,14 @@
     <string name="holiday_lights_widgets">На виджетах</string>
     <string name="design_christmas">Новый год</string>
     <string name="design_christmas_tagline">Заснеженный лес, ночью и днём.</string>
+    <string name="car_doors">Открытые двери</string>
+    <string name="car_doors_help">Показывает их на вашей машине по данным CAN-блока экрана.</string>
+    <string name="car_doors_swap">Поменять передние двери</string>
+    <string name="car_doors_swap_help">Если открытая дверь показывается с другой стороны (правый руль).</string>
+    <string name="doors_open">Открыто: %1$s</string>
+    <string name="door_front_left">передняя левая</string>
+    <string name="door_front_right">передняя правая</string>
+    <string name="door_rear_left">задняя левая</string>
+    <string name="door_rear_right">задняя правая</string>
+    <string name="door_trunk">багажник</string>
 </resources>

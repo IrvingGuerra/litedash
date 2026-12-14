@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">An den Widgets</string>
     <string name="design_christmas">Weihnachten</string>
     <string name="design_christmas_tagline">Verschneiter Wald, bei Nacht und bei Tag.</string>
+    <string name="car_doors">Offene Türen</string>
+    <string name="car_doors_help">Zeigt sie an deinem Auto, mit den Daten der CAN-Box des Bildschirms.</string>
+    <string name="car_doors_swap">Vordertüren tauschen</string>
+    <string name="car_doors_swap_help">Wenn die geöffnete Tür auf der anderen Seite erscheint (Rechtslenker).</string>
+    <string name="doors_open">Offen: %1$s</string>
+    <string name="door_front_left">vorne links</string>
+    <string name="door_front_right">vorne rechts</string>
+    <string name="door_rear_left">hinten links</string>
+    <string name="door_rear_right">hinten rechts</string>
+    <string name="door_trunk">Kofferraum</string>
 </resources>

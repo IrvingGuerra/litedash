@@ -255,7 +255,7 @@ private fun CarWithMarks(d: Dependencies, health: List<SystemHealth>, modifier: 
     val marks = health.filter { it.level == HealthLevel.WARN || it.level == HealthLevel.FAULT }.map {
         val fault = it.level == HealthLevel.FAULT
         ProblemMark(it.zone.x, it.zone.y, if (fault) c.danger else c.warning, pulsing = pulsing && fault)
-    }
+    } + doorMarks(rememberOpenDoors(d))
     Box(modifier.aspectRatio(CAR_TOP_ASPECT)) {
         MyCarTop(d, Modifier.fillMaxSize())
         ProblemMarks(marks, Modifier.fillMaxSize())

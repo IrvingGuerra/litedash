@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">Στα widget</string>
     <string name="design_christmas">Χριστούγεννα</string>
     <string name="design_christmas_tagline">Χιονισμένο δάσος, νύχτα και μέρα.</string>
+    <string name="car_doors">Ανοιχτές πόρτες</string>
+    <string name="car_doors_help">Τις δείχνει στο αυτοκίνητό σου με τα δεδομένα του κουτιού CAN της οθόνης.</string>
+    <string name="car_doors_swap">Αντιστροφή μπροστινών</string>
+    <string name="car_doors_swap_help">Αν η πόρτα που ανοίγεις εμφανίζεται από την άλλη πλευρά (δεξιοτίμονο).</string>
+    <string name="doors_open">Ανοιχτή: %1$s</string>
+    <string name="door_front_left">εμπρός αριστερή</string>
+    <string name="door_front_right">εμπρός δεξιά</string>
+    <string name="door_rear_left">πίσω αριστερή</string>
+    <string name="door_rear_right">πίσω δεξιά</string>
+    <string name="door_trunk">πορτμπαγκάζ</string>
 </resources>

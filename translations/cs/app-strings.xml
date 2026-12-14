@@ -996,4 +996,14 @@
     <string name="holiday_lights_widgets">Na widgetech</string>
     <string name="design_christmas">Vánoce</string>
     <string name="design_christmas_tagline">Zasněžený les, v noci i ve dne.</string>
+    <string name="car_doors">Otevřené dveře</string>
+    <string name="car_doors_help">Ukáže je na tvém autě podle CAN boxu obrazovky.</string>
+    <string name="car_doors_swap">Prohodit přední dveře</string>
+    <string name="car_doors_swap_help">Když se otevřené dveře ukážou na druhé straně (pravostranné řízení).</string>
+    <string name="doors_open">Otevřené: %1$s</string>
+    <string name="door_front_left">přední levé</string>
+    <string name="door_front_right">přední pravé</string>
+    <string name="door_rear_left">zadní levé</string>
+    <string name="door_rear_right">zadní pravé</string>
+    <string name="door_trunk">kufr</string>
 </resources>

@@ -996,4 +996,14 @@
     <string name="holiday_lights_widgets">На віджетах</string>
     <string name="design_christmas">Різдво</string>
     <string name="design_christmas_tagline">Засніжений ліс, уночі й удень.</string>
+    <string name="car_doors">Відчинені двері</string>
+    <string name="car_doors_help">Показує їх на вашому авто за даними CAN-блоку екрана.</string>
+    <string name="car_doors_swap">Поміняти передні двері</string>
+    <string name="car_doors_swap_help">Якщо відчинені двері показуються з іншого боку (праве кермо).</string>
+    <string name="doors_open">Відчинено: %1$s</string>
+    <string name="door_front_left">передні ліві</string>
+    <string name="door_front_right">передні праві</string>
+    <string name="door_rear_left">задні ліві</string>
+    <string name="door_rear_right">задні праві</string>
+    <string name="door_trunk">багажник</string>
 </resources>

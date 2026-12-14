@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">บนวิดเจ็ต</string>
     <string name="design_christmas">คริสต์มาส</string>
     <string name="design_christmas_tagline">ป่าหิมะ ทั้งกลางคืนและกลางวัน</string>
+    <string name="car_doors">ประตูที่เปิดอยู่</string>
+    <string name="car_doors_help">แสดงบนรถของคุณจากข้อมูลกล่อง CAN ของหน้าจอ</string>
+    <string name="car_doors_swap">สลับประตูหน้า</string>
+    <string name="car_doors_swap_help">ถ้าประตูที่เปิดไปแสดงอีกฝั่ง (พวงมาลัยขวา)</string>
+    <string name="doors_open">เปิดอยู่: %1$s</string>
+    <string name="door_front_left">หน้าซ้าย</string>
+    <string name="door_front_right">หน้าขวา</string>
+    <string name="door_rear_left">หลังซ้าย</string>
+    <string name="door_rear_right">หลังขวา</string>
+    <string name="door_trunk">ท้ายรถ</string>
 </resources>

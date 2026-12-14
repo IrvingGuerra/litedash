@@ -982,4 +982,14 @@
     <string name="host_widget_no_match">No widgets match your search</string>
     <string name="host_widget_settings">Widget settings</string>
     <string name="host_widget_change">Change widget</string>
+    <string name="car_doors">Open doors</string>
+    <string name="car_doors_help">Shows them on your car using the screen\'s CAN box.</string>
+    <string name="car_doors_swap">Swap front doors</string>
+    <string name="car_doors_swap_help">If the door you open shows on the other side (right-hand drive).</string>
+    <string name="doors_open">Open: %1$s</string>
+    <string name="door_front_left">front left</string>
+    <string name="door_front_right">front right</string>
+    <string name="door_rear_left">rear left</string>
+    <string name="door_rear_right">rear right</string>
+    <string name="door_trunk">trunk</string>
 </resources>

@@ -996,4 +996,14 @@
     <string name="holiday_lights_widgets">Na widżetach</string>
     <string name="design_christmas">Święta</string>
     <string name="design_christmas_tagline">Ośnieżony las, nocą i za dnia.</string>
+    <string name="car_doors">Otwarte drzwi</string>
+    <string name="car_doors_help">Pokazuje je na twoim aucie dzięki skrzynce CAN ekranu.</string>
+    <string name="car_doors_swap">Zamień przednie drzwi</string>
+    <string name="car_doors_swap_help">Jeśli otwarte drzwi pokazują się po drugiej stronie (kierownica po prawej).</string>
+    <string name="doors_open">Otwarte: %1$s</string>
+    <string name="door_front_left">przednie lewe</string>
+    <string name="door_front_right">przednie prawe</string>
+    <string name="door_rear_left">tylne lewe</string>
+    <string name="door_rear_right">tylne prawe</string>
+    <string name="door_trunk">bagażnik</string>
 </resources>

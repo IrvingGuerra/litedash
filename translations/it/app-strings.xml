@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">Sui widget</string>
     <string name="design_christmas">Natale</string>
     <string name="design_christmas_tagline">Bosco innevato, di notte e di giorno.</string>
+    <string name="car_doors">Porte aperte</string>
+    <string name="car_doors_help">Le mostra sulla tua auto con i dati del box CAN dello schermo.</string>
+    <string name="car_doors_swap">Inverti porte anteriori</string>
+    <string name="car_doors_swap_help">Se la porta che apri appare dall\'altro lato (guida a destra).</string>
+    <string name="doors_open">Aperta: %1$s</string>
+    <string name="door_front_left">anteriore sx</string>
+    <string name="door_front_right">anteriore dx</string>
+    <string name="door_rear_left">posteriore sx</string>
+    <string name="door_rear_right">posteriore dx</string>
+    <string name="door_trunk">bagagliaio</string>
 </resources>

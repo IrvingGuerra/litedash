@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">Widget\'larda</string>
     <string name="design_christmas">Yılbaşı</string>
     <string name="design_christmas_tagline">Karlı orman, gece ve gündüz.</string>
+    <string name="car_doors">Açık kapılar</string>
+    <string name="car_doors_help">Ekranın CAN kutusundan gelen bilgiyle aracında gösterir.</string>
+    <string name="car_doors_swap">Ön kapıları değiştir</string>
+    <string name="car_doors_swap_help">Açtığın kapı diğer tarafta görünüyorsa (sağdan direksiyon).</string>
+    <string name="doors_open">Açık: %1$s</string>
+    <string name="door_front_left">sol ön</string>
+    <string name="door_front_right">sağ ön</string>
+    <string name="door_rear_left">sol arka</string>
+    <string name="door_rear_right">sağ arka</string>
+    <string name="door_trunk">bagaj</string>
 </resources>

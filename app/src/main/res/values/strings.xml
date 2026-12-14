@@ -1012,4 +1012,14 @@
     <string name="host_widget_no_match">Ningún widget coincide con tu búsqueda</string>
     <string name="host_widget_settings">Ajustes del widget</string>
     <string name="host_widget_change">Cambiar widget</string>
+    <string name="car_doors">Puertas abiertas</string>
+    <string name="car_doors_help">Las marca sobre tu auto con lo que da la caja CAN de la pantalla.</string>
+    <string name="car_doors_swap">Delanteras al revés</string>
+    <string name="car_doors_swap_help">Si la puerta que abres sale del otro lado (volante a la derecha).</string>
+    <string name="doors_open">Abierto: %1$s</string>
+    <string name="door_front_left">delantera izq.</string>
+    <string name="door_front_right">delantera der.</string>
+    <string name="door_rear_left">trasera izq.</string>
+    <string name="door_rear_right">trasera der.</string>
+    <string name="door_trunk">cajuela</string>
 </resources>

@@ -102,6 +102,8 @@ internal object PrefKeys {
     const val WHEEL_KEYS = "wheel_keys"
     const val CAR_ANGLE = "car_angle"
     const val CAR_SPIN = "car_spin"
+    const val CAR_DOORS = "car_doors"
+    const val CAR_DOORS_SWAP = "car_doors_swap"
     const val CAR_STAGE = "car_stage"
     const val CAR_STAGE_COLOR = "car_stage_color"
     const val CAR_STAGE_THICKNESS = "car_stage_thickness"
@@ -593,6 +595,10 @@ class Preferences(context: Context) {
 
     /** «Girar solo»: el auto del inicio da vueltas despacio mientras nadie lo toca (#54). */
     var carSpin by bool(PrefKeys.CAR_SPIN, false)
+    /** Puertas abiertas de la caja CAN sobre el auto (D#117; solo pantallas que las dan). */
+    var carDoors by bool(PrefKeys.CAR_DOORS, false)
+    /** Las delanteras al revés (autos con volante a la derecha). */
+    var carDoorsSwap by bool(PrefKeys.CAR_DOORS_SWAP, false)
     var carStage by bool(PrefKeys.CAR_STAGE, false)
     var carStageColor by mapped(PrefKeys.CAR_STAGE_COLOR, StageColor::fromStored) { it.stored }
     var carStageThickness by mapped(PrefKeys.CAR_STAGE_THICKNESS, StageThickness::fromStored) { it.stored }

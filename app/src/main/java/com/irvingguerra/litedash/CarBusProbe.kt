@@ -15,15 +15,14 @@ import android.os.Build
  */
 internal object CarBusProbe {
     private const val HCN_CARINFO = "com.hcn.autocan"
-    private const val HCN_PREFIX = "persist.vendor.cem."
     private val HCN_DOORS = (1..5).map { "cardoor$it" }
     private val HCN_LIGHTS = (0..2).map { "light$it" }
 
     /** La línea del reporte, o null si la pantalla no parece HCN (ni CarInfo ni ninguna de sus propiedades). */
     fun describe(context: Context): String? {
         val carInfo = versionOf(context, HCN_CARINFO)
-        val doors = HCN_DOORS.map { it to property(HCN_PREFIX + it) }
-        val lights = HCN_LIGHTS.map { it to property(HCN_PREFIX + it) }
+        val doors = HCN_DOORS.map { it to HcnProperties.get(it) }
+        val lights = HCN_LIGHTS.map { it to HcnProperties.get(it) }
         if (carInfo == null && (doors + lights).all { it.second.isNullOrEmpty() }) return null
         fun shown(values: List<Pair<String, String?>>) = values.joinToString(" ") { (k, v) ->
             "$k=" + when {
@@ -46,9 +45,16 @@ internal object CarBusProbe {
         info.versionName ?: "sí"
     }.getOrNull()
 
-    /** `android.os.SystemProperties.get`: no es pública; por reflexión. "" si no existe o SELinux no deja; null si falla. */
-    @SuppressLint("PrivateApi")
-    private fun property(name: String): String? = runCatching {
-        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as String
-    }.getOrNull()
+}
+
+/** Las propiedades `persist.vendor.cem.*` que escribe CarInfo de HCN (puertas, direccionales); las leen el reporte y las puertas. */
+@SuppressLint("PrivateApi")
+internal object HcnProperties {
+    private const val PREFIX = "persist.vendor.cem."
+
+    /** `android.os.SystemProperties.get`: no es pública; por reflexión (se busca una vez). */
+    private val getter by lazy { runCatching { Class.forName("android.os.SystemProperties").getMethod("get", String::class.java) }.getOrNull() }
+
+    /** La propiedad [name] (sin el prefijo): "" si no existe o SELinux no deja; null si falla. */
+    fun get(name: String): String? = runCatching { getter?.invoke(null, PREFIX + name) as String? }.getOrNull()
 }

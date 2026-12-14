@@ -987,4 +987,14 @@
     <string name="holiday_lights_widgets">Pe widgeturi</string>
     <string name="design_christmas">Crăciun</string>
     <string name="design_christmas_tagline">Pădure înzăpezită, noaptea și ziua.</string>
+    <string name="car_doors">Uși deschise</string>
+    <string name="car_doors_help">Le arată pe mașina ta cu datele cutiei CAN a ecranului.</string>
+    <string name="car_doors_swap">Inversează ușile din față</string>
+    <string name="car_doors_swap_help">Dacă ușa pe care o deschizi apare pe cealaltă parte (volan pe dreapta).</string>
+    <string name="doors_open">Deschisă: %1$s</string>
+    <string name="door_front_left">față stânga</string>
+    <string name="door_front_right">față dreapta</string>
+    <string name="door_rear_left">spate stânga</string>
+    <string name="door_rear_right">spate dreapta</string>
+    <string name="door_trunk">portbagaj</string>
 </resources>

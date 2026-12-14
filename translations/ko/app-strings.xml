@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">위젯</string>
     <string name="design_christmas">크리스마스</string>
     <string name="design_christmas_tagline">눈 덮인 숲, 밤과 낮.</string>
+    <string name="car_doors">열린 문</string>
+    <string name="car_doors_help">화면의 CAN 박스 정보로 차 위에 표시합니다.</string>
+    <string name="car_doors_swap">앞문 좌우 바꾸기</string>
+    <string name="car_doors_swap_help">연 문이 반대쪽에 보이면(우핸들).</string>
+    <string name="doors_open">열림: %1$s</string>
+    <string name="door_front_left">앞 왼쪽</string>
+    <string name="door_front_right">앞 오른쪽</string>
+    <string name="door_rear_left">뒤 왼쪽</string>
+    <string name="door_rear_right">뒤 오른쪽</string>
+    <string name="door_trunk">트렁크</string>
 </resources>

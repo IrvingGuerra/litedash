@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">A widgeteken</string>
     <string name="design_christmas">Karácsony</string>
     <string name="design_christmas_tagline">Havas erdő, éjjel és nappal.</string>
+    <string name="car_doors">Nyitott ajtók</string>
+    <string name="car_doors_help">Megmutatja őket az autódon a képernyő CAN-dobozának adataival.</string>
+    <string name="car_doors_swap">Első ajtók felcserélése</string>
+    <string name="car_doors_swap_help">Ha a kinyitott ajtó a másik oldalon jelenik meg (jobbkormányos).</string>
+    <string name="doors_open">Nyitva: %1$s</string>
+    <string name="door_front_left">bal első</string>
+    <string name="door_front_right">jobb első</string>
+    <string name="door_rear_left">bal hátsó</string>
+    <string name="door_rear_right">jobb hátsó</string>
+    <string name="door_trunk">csomagtartó</string>
 </resources>

@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">Trên các widget</string>
     <string name="design_christmas">Giáng sinh</string>
     <string name="design_christmas_tagline">Rừng tuyết, đêm và ngày.</string>
+    <string name="car_doors">Cửa đang mở</string>
+    <string name="car_doors_help">Hiển thị trên xe của bạn bằng dữ liệu hộp CAN của màn hình.</string>
+    <string name="car_doors_swap">Đổi cửa trước</string>
+    <string name="car_doors_swap_help">Nếu cửa bạn mở hiện ở phía bên kia (tay lái nghịch).</string>
+    <string name="doors_open">Đang mở: %1$s</string>
+    <string name="door_front_left">trước trái</string>
+    <string name="door_front_right">trước phải</string>
+    <string name="door_rear_left">sau trái</string>
+    <string name="door_rear_right">sau phải</string>
+    <string name="door_trunk">cốp</string>
 </resources>

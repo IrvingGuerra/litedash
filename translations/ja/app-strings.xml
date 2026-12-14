@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">ウィジェット</string>
     <string name="design_christmas">クリスマス</string>
     <string name="design_christmas_tagline">雪の森、夜も昼も。</string>
+    <string name="car_doors">開いているドア</string>
+    <string name="car_doors_help">画面のCANボックスの情報で車の上に表示します。</string>
+    <string name="car_doors_swap">前のドアを入れ替え</string>
+    <string name="car_doors_swap_help">開けたドアが反対側に出る場合(右ハンドル)。</string>
+    <string name="doors_open">開いています: %1$s</string>
+    <string name="door_front_left">前左</string>
+    <string name="door_front_right">前右</string>
+    <string name="door_rear_left">後左</string>
+    <string name="door_rear_right">後右</string>
+    <string name="door_trunk">トランク</string>
 </resources>

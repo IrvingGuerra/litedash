@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">Di widget</string>
     <string name="design_christmas">Natal</string>
     <string name="design_christmas_tagline">Hutan bersalju, malam dan siang.</string>
+    <string name="car_doors">Pintu terbuka</string>
+    <string name="car_doors_help">Menampilkannya di mobilmu dengan data kotak CAN layar.</string>
+    <string name="car_doors_swap">Tukar pintu depan</string>
+    <string name="car_doors_swap_help">Jika pintu yang kamu buka muncul di sisi lain (setir kanan).</string>
+    <string name="doors_open">Terbuka: %1$s</string>
+    <string name="door_front_left">depan kiri</string>
+    <string name="door_front_right">depan kanan</string>
+    <string name="door_rear_left">belakang kiri</string>
+    <string name="door_rear_right">belakang kanan</string>
+    <string name="door_trunk">bagasi</string>
 </resources>

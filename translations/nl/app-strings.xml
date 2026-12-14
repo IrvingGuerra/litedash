@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">Op de widgets</string>
     <string name="design_christmas">Kerst</string>
     <string name="design_christmas_tagline">Besneeuwd bos, bij nacht en bij dag.</string>
+    <string name="car_doors">Open deuren</string>
+    <string name="car_doors_help">Toont ze op je auto met de CAN-box van het scherm.</string>
+    <string name="car_doors_swap">Voordeuren omwisselen</string>
+    <string name="car_doors_swap_help">Als de deur die je opent aan de andere kant verschijnt (rechtsgestuurd).</string>
+    <string name="doors_open">Open: %1$s</string>
+    <string name="door_front_left">linksvoor</string>
+    <string name="door_front_right">rechtsvoor</string>
+    <string name="door_rear_left">linksachter</string>
+    <string name="door_rear_right">rechtsachter</string>
+    <string name="door_trunk">kofferbak</string>
 </resources>

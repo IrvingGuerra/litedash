@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">På widgetarna</string>
     <string name="design_christmas">Jul</string>
     <string name="design_christmas_tagline">Snöig skog, natt och dag.</string>
+    <string name="car_doors">Öppna dörrar</string>
+    <string name="car_doors_help">Visar dem på din bil med skärmens CAN-box.</string>
+    <string name="car_doors_swap">Byt framdörrar</string>
+    <string name="car_doors_swap_help">Om dörren du öppnar syns på andra sidan (högerstyrd).</string>
+    <string name="doors_open">Öppen: %1$s</string>
+    <string name="door_front_left">vänster fram</string>
+    <string name="door_front_right">höger fram</string>
+    <string name="door_rear_left">vänster bak</string>
+    <string name="door_rear_right">höger bak</string>
+    <string name="door_trunk">bagagelucka</string>
 </resources>

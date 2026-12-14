@@ -978,4 +978,14 @@
     <string name="holiday_lights_widgets">विजेट पर</string>
     <string name="design_christmas">क्रिसमस</string>
     <string name="design_christmas_tagline">बर्फ़ीला जंगल, रात और दिन।</string>
+    <string name="car_doors">खुले दरवाज़े</string>
+    <string name="car_doors_help">स्क्रीन के CAN बॉक्स की जानकारी से इन्हें आपकी कार पर दिखाता है।</string>
+    <string name="car_doors_swap">आगे के दरवाज़े बदलें</string>
+    <string name="car_doors_swap_help">अगर खोला गया दरवाज़ा दूसरी तरफ़ दिखे (दाईं ओर स्टीयरिंग)।</string>
+    <string name="doors_open">खुला: %1$s</string>
+    <string name="door_front_left">आगे बायाँ</string>
+    <string name="door_front_right">आगे दायाँ</string>
+    <string name="door_rear_left">पीछे बायाँ</string>
+    <string name="door_rear_right">पीछे दायाँ</string>
+    <string name="door_trunk">डिक्की</string>
 </resources>

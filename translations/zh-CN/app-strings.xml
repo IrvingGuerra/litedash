@@ -969,4 +969,14 @@
     <string name="holiday_lights_widgets">小组件上</string>
     <string name="design_christmas">圣诞</string>
     <string name="design_christmas_tagline">雪中森林，夜晚与白天。</string>
+    <string name="car_doors">车门未关</string>
+    <string name="car_doors_help">用屏幕 CAN 盒的数据在你的车上显示。</string>
+    <string name="car_doors_swap">前门左右互换</string>
+    <string name="car_doors_swap_help">如果打开的车门显示在另一侧(右舵)。</string>
+    <string name="doors_open">未关: %1$s</string>
+    <string name="door_front_left">左前</string>
+    <string name="door_front_right">右前</string>
+    <string name="door_rear_left">左后</string>
+    <string name="door_rear_right">右后</string>
+    <string name="door_trunk">后备箱</string>
 </resources>
