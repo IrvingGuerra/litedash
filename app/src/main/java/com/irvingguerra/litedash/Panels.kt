@@ -391,6 +391,6 @@ internal fun iconOf(type: String) = when (type) {
 
 /** Buscador de apps en la cabecera de un panel: píldora baja y hasta 420 dp, centrada entre el título y la ✕. */
 @Composable
-private fun PanelSearch(query: String, onChange: (String) -> Unit) {
+internal fun PanelSearch(query: String, onChange: (String) -> Unit) {
     TextInput(query, onChange, stringResource(R.string.search_app), Modifier.widthIn(max = 420.dp).fillMaxWidth(), icon = true, compact = true)
 }

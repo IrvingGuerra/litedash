@@ -5,9 +5,25 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.content.ComponentName
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import com.irvingguerra.litedash.core.ui.Button
+import com.irvingguerra.litedash.core.ui.Radius
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +31,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -33,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.Icons
@@ -53,6 +69,12 @@ fun HostWidgetTile(d: Dependencies, p: Tile) {
     if (id == null) return PendingHostWidget(d, p)
     val dark = LocalColors.current.dark
     val version = HostWidgets.version.intValue
+    // Con dos ventanas de LiteDash la vista está en una sola: la que vuelve al frente la toma.
+    var claim by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        claim++
+        onPauseOrDispose { }
+    }
     Card(Modifier.fillMaxSize()) {
         val view = remember(id, dark, version) { HostWidgets.view(id, dark) }
         if (view == null) {
@@ -63,7 +85,7 @@ fun HostWidgetTile(d: Dependencies, p: Tile) {
         } else AndroidView(
             factory = { FrameLayout(it) },
             update = { frame ->
-                if (view.parent !== frame) {
+                if (claim > 0 && view.parent !== frame) {
                     (view.parent as? ViewGroup)?.removeView(view)
                     frame.removeAllViews()
                     frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -87,8 +109,11 @@ private fun PendingHostWidget(d: Dependencies, p: Tile) {
     val app by produceState<HostWidgets.ProviderApp?>(null, provider) { value = withContext(Dispatchers.IO) { provider?.let(HostWidgets::appOf) } }
     val shown = app
     val installed = shown?.installed == true
+    // La celda del inicio, de lo que mide este widget (cada uno deja su aire por lado): para avisar su tamaño al widget.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val cell = DpSize((maxWidth + HostWidgets.GAP * 2) / p.width, (maxHeight + HostWidgets.GAP * 2) / p.height)
     Card(Modifier.fillMaxSize(), onClick = if (installed && provider != null) {
-        { context.findActivity()?.let { HostWidgets.start(it, d, provider, p.id, DpSize(48.dp, 48.dp)) } }
+        { context.findActivity()?.let { HostWidgets.start(it, d, provider, p.id, cell) } }
     } else null) {
         Column(Modifier.fillMaxSize().padding(12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             shown?.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(36.dp)) } ?: Icon(Icons.apps, c.textMuted, 32.dp)
@@ -100,46 +125,113 @@ private fun PendingHostWidget(d: Dependencies, p: Tile) {
             text?.let { Label(it, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = 3) }
             HostWidgets.notice?.takeIf { installed }?.let { Label(stringResource(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
         }
-    }
+    }    }
 }
 
-/** La lista de widgets de tus apps, por app; al tocar uno se pide el permiso, su configuración y se pone. */
+/**
+ * La lista de widgets de tus apps (PLAN_1.12 §3 y §4.6): buscador, por app con su ícono y cada widget con su vista
+ * previa y tamaño; una app con un solo widget lo enseña directo. Al tocar uno se pide el permiso, su configuración y se
+ * pone. Las vistas previas se hacen al asomarse y se olvidan al cerrar.
+ */
 @Composable
 fun PickWidgetPanel(d: Dependencies, tileId: String?, cell: DpSize, close: () -> Unit) {
     val context = LocalContext.current
     val c = LocalColors.current
+    val grid = d.dashboard.grid
     var apps by remember { mutableStateOf<List<HostWidgets.AppChoices>?>(null) }
-    LaunchedEffect(cell) { apps = withContext(Dispatchers.IO) { HostWidgets.choices(cell) } }
+    LaunchedEffect(cell, grid) { apps = withContext(Dispatchers.IO) { HostWidgets.choices(cell, grid) } }
+    var query by remember { mutableStateOf("") }
+    val previews = remember { mutableStateMapOf<ComponentName, Bitmap?>() }
     // Al ponerse el widget (también al volver de su configuración) se cierra.
     val placedAtStart = remember { HostWidgets.placed }
     LaunchedEffect(HostWidgets.placed) { if (HostWidgets.placed != placedAtStart) close() }
     LaunchedEffect(Unit) { HostWidgets.notice = null }
-    PanelScaffold(stringResource(R.string.pick_widget), close) {
-        HostWidgets.notice?.let { Label(stringResource(it), Typography.body, c.danger, modifier = Modifier.padding(bottom = 12.dp)) }
-        val list = apps
+    fun pick(w: HostWidgets.Choice) {
+        context.findActivity()?.let { HostWidgets.start(it, d, w.info.provider, tileId, cell) }
+    }
+    PanelScaffold(stringResource(R.string.pick_widget), close, header = { PanelSearch(query) { query = it } }) {
+        HostWidgets.notice?.let { notice ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Label(stringResource(notice), Typography.body, c.danger, modifier = Modifier.weight(1f))
+                val again = HostWidgets.lastTry
+                if (notice == R.string.host_widget_denied && again != null) Button(stringResource(R.string.retry), {
+                    context.findActivity()?.let { HostWidgets.start(it, d, again.first, again.second, cell) }
+                })
+            }
+        }
+        val list = apps?.let { filtered(it, query) }
         when {
             list == null -> Unit
-            list.isEmpty() -> Label(stringResource(R.string.host_widget_none), Typography.body, c.textMuted)
-            else -> Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                for (app in list) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        app.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(28.dp)) }
-                        Label(app.name, Typography.subtitle, maxLines = 1)
-                    }
-                    for (w in app.widgets) Card(Modifier.fillMaxWidth().height(56.dp), onClick = {
-                        context.findActivity()?.let { HostWidgets.start(it, d, w.info.provider, tileId, cell) }
-                    }) {
-                        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Label(w.label, Typography.body, maxLines = 1, modifier = Modifier.weight(1f))
-                            Label("${w.cells.first} × ${w.cells.second}", Typography.small, c.textMuted)
+            list.isEmpty() -> Label(stringResource(if (query.isBlank()) R.string.host_widget_none else R.string.host_widget_no_match), Typography.body, c.textMuted)
+            else -> LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (app in list) {
+                    val single = app.widgets.size == 1
+                    if (!single) item(key = app.pkg) {
+                        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            app.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(28.dp)) }
+                            Label(app.name, Typography.subtitle, maxLines = 1)
                         }
                     }
+                    items(app.widgets, key = { it.info.provider.flattenToShortString() }) { w ->
+                        WidgetChoice(w, app, single, previews, cell) { pick(w) }
+                    }
                 }
-                Box(Modifier.height(8.dp))
+                item { Box(Modifier.height(8.dp)) }
             }
         }
     }
 }
+
+/** Lo que coincide con [query]: toda la app si su nombre coincide; si no, solo sus widgets que coinciden. */
+private fun filtered(apps: List<HostWidgets.AppChoices>, query: String): List<HostWidgets.AppChoices> {
+    val q = query.trim()
+    if (q.isEmpty()) return apps
+    return apps.mapNotNull { app ->
+        if (app.name.contains(q, ignoreCase = true)) app
+        else app.widgets.filter { it.label.contains(q, ignoreCase = true) }.takeIf { it.isNotEmpty() }
+            ?.let { HostWidgets.AppChoices(app.pkg, app.name, app.icon, it) }
+    }
+}
+
+/** Un widget de la lista: su vista previa (o el ícono de su app), su nombre (el de su app si es el único, [single]) y su tamaño. */
+@Composable
+private fun WidgetChoice(
+    w: HostWidgets.Choice,
+    app: HostWidgets.AppChoices,
+    single: Boolean,
+    previews: SnapshotStateMap<ComponentName, Bitmap?>,
+    cell: DpSize,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val c = LocalColors.current
+    val provider = w.info.provider
+    val background = c.surface.copy(alpha = 1f).toArgb()
+    LaunchedEffect(provider) {
+        if (provider !in previews) previews[provider] = HostWidgetPreview.load(context, w.info, w.cells, cell, background)
+    }
+    val preview = previews[provider]
+    Card(Modifier.fillMaxWidth().height(PREVIEW_HEIGHT + 24.dp), onClick = onClick) {
+        Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(
+                Modifier.width(PREVIEW_WIDTH).fillMaxHeight().clip(RoundedCornerShape(Radius.inner)).background(c.surface.copy(alpha = 1f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (preview != null) Image(remember(preview) { preview.asImageBitmap() }, null, Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit)
+                else app.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(40.dp)) }
+                    ?: Icon(Icons.apps, c.textMuted, 32.dp)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Label(if (single) app.name else w.label, Typography.body, maxLines = 2)
+                if (single && w.label != app.name) Label(w.label, Typography.small, c.textMuted, maxLines = 1)
+            }
+            Label("${w.cells.width} × ${w.cells.height}", Typography.small, c.textMuted)
+        }
+    }
+}
+
+private val PREVIEW_WIDTH = 140.dp
+private val PREVIEW_HEIGHT = 84.dp
 
 internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

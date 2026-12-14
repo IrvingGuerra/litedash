@@ -776,6 +776,7 @@
     <string name="host_widget_error">Den här widgeten gick inte att visa</string>
     <string name="host_widget_gone">Den här widgeten finns inte längre</string>
     <string name="host_widget_none">Ingen av dina appar har widgetar</string>
+    <string name="host_widget_no_match">Inga widgetar matchar din sökning</string>
     <string name="host_widget_place">Tryck för att lägga till widgeten från %1$s</string>
     <string name="host_widget_missing">Appen för den här widgeten är inte installerad</string>
     <string name="host_widget_max">Du har redan 6 widgetar från andra appar: ta bort en för att lägga till en annan</string>

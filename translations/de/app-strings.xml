@@ -776,6 +776,7 @@
     <string name="host_widget_error">Dieses Widget konnte nicht angezeigt werden</string>
     <string name="host_widget_gone">Dieses Widget gibt es nicht mehr</string>
     <string name="host_widget_none">Keine deiner Apps hat Widgets</string>
+    <string name="host_widget_no_match">Kein Widget passt zu deiner Suche</string>
     <string name="host_widget_place">Tippe, um das Widget von %1$s hinzuzufügen</string>
     <string name="host_widget_missing">Die App dieses Widgets ist nicht installiert</string>
     <string name="host_widget_max">Du hast schon 6 Widgets anderer Apps: entferne eins, um ein neues hinzuzufügen</string>

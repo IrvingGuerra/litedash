@@ -1000,4 +1000,5 @@
     <string name="host_widget_place">Toca para poner el widget de %1$s</string>
     <string name="host_widget_missing">La app de este widget no está instalada</string>
     <string name="host_widget_max">Ya tienes 6 widgets de otras apps: quita uno para poner otro</string>
+    <string name="host_widget_no_match">Ningún widget coincide con tu búsqueda</string>
 </resources>

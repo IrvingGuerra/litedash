@@ -631,7 +631,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     val bindWidget = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         hostContext.findActivity()?.let { HostWidgets.bound(it, d, r.resultCode == android.app.Activity.RESULT_OK) }
     }
-    LaunchedEffect(HostWidgets.bindRequest) {
+    // Solo la ventana al frente (puede haber dos): la de atrás lo abriría en su tarea y el usuario volvería a ella.
+    LaunchedEffect(HostWidgets.bindRequest, inFront) {
+        if (!inFront) return@LaunchedEffect
         val request = HostWidgets.bindRequest ?: return@LaunchedEffect
         HostWidgets.bindRequest = null
         try {

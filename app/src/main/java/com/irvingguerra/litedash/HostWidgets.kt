@@ -34,7 +34,9 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
+import com.irvingguerra.litedash.feature.dashboard.Grid
 import com.irvingguerra.litedash.feature.dashboard.HostWidgetData
+import com.irvingguerra.litedash.feature.dashboard.SizeLimits
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.dashboard.mapHostWidgets
 import java.util.concurrent.Executors
@@ -58,6 +60,11 @@ object HostWidgets {
     private const val KEY_PENDING_TILE = "pending_tile"
     private const val KEY_PENDING_CELL_W = "pending_cell_w"
     private const val KEY_PENDING_CELL_H = "pending_cell_h"
+    private const val KEY_PENDING_W = "pending_w"
+    private const val KEY_PENDING_H = "pending_h"
+    private const val KEY_PENDING_AT = "pending_at"
+    /** Lo «a medio poner» que nunca regresó (el usuario se fue a otra cosa): se suelta tras este rato. */
+    private const val PENDING_STALE_MS = 30 * 60_000L
     /** Los números que nos dio Android y no hemos soltado (Android 6–7 no sabe decirlos; en 8+ se juntan con los suyos). */
     private const val KEY_OWNED = "owned"
     private const val TAG = "HostWidgets"
@@ -67,6 +74,7 @@ object HostWidgets {
     private const val LAUNCHER_CELL_GAP_DP = 30
     /** El aire que deja cada widget del inicio por lado (Dashboard GAP). */
     private const val GAP_DP = 6
+    val GAP = GAP_DP.dp
     const val MIN_CELLS = 2
     /** Cuántos widgets de otras apps caben en el inicio (memoria de las pantallas chicas, LD_A6). */
     const val MAX = 6
@@ -96,6 +104,9 @@ object HostWidgets {
         private set
     /** El permiso que hay que pedir con el diálogo de Android (lo lanza Home y regresa a [bound]). */
     var bindRequest by mutableStateOf<Intent?>(null)
+    /** El último widget que se intentó poner (para «Reintentar» tras negar el permiso): proveedor y pieza. */
+    var lastTry by mutableStateOf<Pair<ComponentName, String?>?>(null)
+        private set
 
     fun init(context: Context) {
         app = context.applicationContext
@@ -167,6 +178,7 @@ object HostWidgets {
         }
         if (!available) return
         val h = host()
+        readPending()?.takeIf { System.currentTimeMillis() - it.at > PENDING_STALE_MS }?.let { abandon(it, null) }
         val used = d.dashboard.hostWidgetIdsInUse(listOfNotNull(designUndo(d)?.page?.layout)) + listOfNotNull(readPending()?.id)
         // Antes de esta lista (W0) los números no se anotaban: la primera vez se adoptan los que están en uso (en Android
         // 6–7 no hay otra forma de saber que son nuestros y pasarían a pendientes).
@@ -275,24 +287,31 @@ object HostWidgets {
 
     // ---- La lista ----
 
-    class Choice(val info: AppWidgetProviderInfo, val label: String, val cells: Pair<Int, Int>)
+    class Choice(val info: AppWidgetProviderInfo, val label: String, val cells: Cells)
     class AppChoices(val pkg: String, val name: String, val icon: Bitmap?, val widgets: List<Choice>)
 
-    /** Los widgets de las apps instaladas, por app (en otro hilo: lee etiquetas e íconos). */
-    fun choices(cell: DpSize): List<AppChoices> {
+    /**
+     * Los widgets de las apps instaladas, por app (en otro hilo: lee etiquetas e íconos). Los que no caben ni a su mínimo
+     * en la cuadrícula [grid] no se ofrecen.
+     */
+    fun choices(cell: DpSize, grid: Grid?): List<AppChoices> {
         val m = manager ?: return emptyList()
         val pm = app.packageManager
         val providers = runCatching { m.installedProviders }.getOrDefault(emptyList())
             .filter { it.provider.packageName != app.packageName }
             .filter { it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
             .filter { Build.VERSION.SDK_INT < Build.VERSION_CODES.P || it.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER == 0 }
-        return providers.groupBy { it.provider.packageName }.map { (pkg, infos) ->
+        return providers.groupBy { it.provider.packageName }.mapNotNull { (pkg, infos) ->
+            val widgets = infos.mapNotNull { info ->
+                cellsOf(info, cell, grid)?.let { Choice(info, runCatching { info.loadLabel(pm) }.getOrNull() ?: pkg, it) }
+            }.sortedBy { it.label.lowercase() }
+            if (widgets.isEmpty()) return@mapNotNull null
             val ai = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
             AppChoices(
                 pkg,
                 ai?.let { pm.getApplicationLabel(it).toString() } ?: pkg,
                 ai?.let { runCatching { iconBitmap(pm.getApplicationIcon(it)) }.getOrNull() },
-                infos.map { Choice(it, it.loadLabel(pm), cellsOf(it, cell)) }.sortedBy { it.label.lowercase() },
+                widgets,
             )
         }.sortedBy { it.name.lowercase() }
     }
@@ -315,8 +334,16 @@ object HostWidgets {
         return b
     }
 
-    /** Cuántas de nuestras celdas pide el widget: lo que ocupa en un launcher normal, en dp, entre nuestra celda. */
-    fun cellsOf(info: AppWidgetProviderInfo, cell: DpSize): Pair<Int, Int> {
+    /** Las celdas de un widget en el inicio: con las que se pone y las menos a las que se deja achicar. */
+    class Cells(val width: Int, val height: Int, val minWidth: Int, val minHeight: Int) {
+        val limits get() = SizeLimits(minWidth, minHeight)
+    }
+
+    /**
+     * Cuántas de nuestras celdas pide el widget: lo que ocupa en un launcher normal, en dp, entre nuestra celda [cell]
+     * (PLAN_1.12 §4.5 y §10.12). Respeta su tamaño máximo y no pasa de la cuadrícula [grid]; si ni su mínimo cabe, null.
+     */
+    fun cellsOf(info: AppWidgetProviderInfo, cell: DpSize, grid: Grid?): Cells? {
         val density = app.resources.displayMetrics.density
         var w = info.minWidth / density
         var h = info.minHeight / density
@@ -325,50 +352,101 @@ object HostWidgets {
             val th = info.targetCellHeight * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
             if (info.targetCellWidth > 0 && tw >= w) w = tw.toFloat()
             if (info.targetCellHeight > 0 && th >= h) h = th.toFloat()
+            if (info.maxResizeWidth > 0) w = minOf(w, info.maxResizeWidth / density)
+            if (info.maxResizeHeight > 0) h = minOf(h, info.maxResizeHeight / density)
         }
+        // Lo menos: su «minResize» si se deja achicar de ese lado y es menor que lo normal.
+        val minW = (info.minResizeWidth / density).takeIf { info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0 && it > 0 && it < w } ?: w
+        val minH = (info.minResizeHeight / density).takeIf { info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0 && it > 0 && it < h } ?: h
         fun cells(dp: Float, cellDp: Float) = ceil((dp + 2 * GAP_DP) / cellDp).toInt().coerceAtLeast(MIN_CELLS)
-        return cells(w, cell.width.value) to cells(h, cell.height.value)
+        val leastW = cells(minW, cell.width.value)
+        val leastH = cells(minH, cell.height.value)
+        if (grid != null && (leastW > grid.columns || leastH > grid.rows)) return null
+        val maxW = grid?.columns ?: Int.MAX_VALUE
+        val maxH = grid?.rows ?: Int.MAX_VALUE
+        return Cells(
+            cells(w, cell.width.value).coerceIn(leastW, maxOf(leastW, maxW)),
+            cells(h, cell.height.value).coerceIn(leastH, maxOf(leastH, maxH)),
+            leastW,
+            leastH,
+        )
+    }
+
+    /** El tamaño que tendrá el widget de [cellsW] × [cellsH] celdas, para avisarlo a su app antes de que se dibuje. */
+    private fun sizeOptions(cellsW: Int, cellsH: Int, cell: DpSize): Bundle {
+        val w = (cellsW * cell.width.value - 2 * GAP_DP).coerceAtLeast(1f)
+        val h = (cellsH * cell.height.value - 2 * GAP_DP).coerceAtLeast(1f)
+        return Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w.toInt())
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, w.toInt())
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, h.toInt())
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h.toInt())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(w, h)))
+        }
     }
 
     // ---- Poner uno: permiso → configuración → al inicio ----
 
-    private class Pending(val id: Int, val provider: ComponentName, val tileId: String?, val cell: DpSize)
+    /** Lo que está a medio poner: el número, el widget, la pieza que llena (o nueva), la celda y su tamaño en celdas. */
+    private class Pending(
+        val id: Int,
+        val provider: ComponentName,
+        val tileId: String?,
+        val cell: DpSize,
+        val width: Int,
+        val height: Int,
+        val at: Long = System.currentTimeMillis(),
+    )
 
     private fun readPending(): Pending? {
         val p = prefs()
         val id = p.getInt(KEY_PENDING_ID, -1).takeIf { it >= 0 } ?: return null
         val provider = p.getString(KEY_PENDING_PROVIDER, null)?.let(ComponentName::unflattenFromString) ?: return null
         val cell = DpSize(p.getFloat(KEY_PENDING_CELL_W, 48f).dp, p.getFloat(KEY_PENDING_CELL_H, 48f).dp)
-        return Pending(id, provider, p.getString(KEY_PENDING_TILE, null), cell)
+        return Pending(
+            id, provider, p.getString(KEY_PENDING_TILE, null), cell,
+            p.getInt(KEY_PENDING_W, 4), p.getInt(KEY_PENDING_H, 2), p.getLong(KEY_PENDING_AT, 0L),
+        )
     }
 
     // commit: si Android cierra LiteDash mientras el usuario está en el permiso o en la configuración, al volver se sabe.
     private fun savePending(p: Pending?) = prefs().edit(commit = true) {
         if (p == null) {
-            remove(KEY_PENDING_ID); remove(KEY_PENDING_PROVIDER); remove(KEY_PENDING_TILE)
+            remove(KEY_PENDING_ID); remove(KEY_PENDING_PROVIDER); remove(KEY_PENDING_TILE); remove(KEY_PENDING_AT)
         } else {
             putInt(KEY_PENDING_ID, p.id)
             putString(KEY_PENDING_PROVIDER, p.provider.flattenToShortString())
             if (p.tileId != null) putString(KEY_PENDING_TILE, p.tileId) else remove(KEY_PENDING_TILE)
             putFloat(KEY_PENDING_CELL_W, p.cell.width.value)
             putFloat(KEY_PENDING_CELL_H, p.cell.height.value)
+            putInt(KEY_PENDING_W, p.width)
+            putInt(KEY_PENDING_H, p.height)
+            putLong(KEY_PENDING_AT, p.at)
         }
     }
 
     /** Elegido [provider] en la lista (para un widget nuevo o para cambiar el de [tileId]). */
     fun start(activity: Activity, d: Dependencies, provider: ComponentName, tileId: String?, cell: DpSize) {
         notice = null
+        lastTry = provider to tileId
         val m = manager ?: return fail(R.string.host_widget_failed)
+        val tile = tileId?.let(d.dashboard::tile)
         // Un lugar pendiente ya cuenta; uno nuevo no pasa del tope.
-        val filling = tileId?.let(d.dashboard::tile)?.type == TileTypes.HOST_WIDGET
+        val filling = tile?.type == TileTypes.HOST_WIDGET
         if (!filling && d.dashboard.allTiles.count { it.type == TileTypes.HOST_WIDGET } >= MAX) return fail(R.string.host_widget_max)
+        // El tamaño que tendrá: el de la pieza que llena, o el que pide el widget.
+        val size = tile?.let { it.width to it.height } ?: run {
+            val info = runCatching { m.installedProviders.firstOrNull { it.provider == provider } }.getOrNull()
+            val cells = info?.let { cellsOf(it, cell, d.dashboard.grid) } ?: return fail(R.string.host_widget_failed)
+            cells.width to cells.height
+        }
         val id = try {
             synchronized(lock) { host().allocateAppWidgetId().also { saveOwned(owned() + it) } }
         } catch (e: Exception) {
             Log.w(TAG, "allocate", e); return fail(R.string.host_widget_failed)
         }
-        savePending(Pending(id, provider, tileId, cell))
-        val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, null) } catch (e: Exception) { Log.w(TAG, "bind", e); false }
+        savePending(Pending(id, provider, tileId, cell, size.first, size.second))
+        val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, sizeOptions(size.first, size.second, cell)) } catch (e: Exception) { Log.w(TAG, "bind", e); false }
         if (allowed) configure(activity, d) else bindRequest = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
@@ -383,7 +461,10 @@ object HostWidgets {
 
     private fun configure(activity: Activity, d: Dependencies) {
         val p = readPending() ?: return
-        val info = manager?.getAppWidgetInfo(p.id) ?: return abandon(p, R.string.host_widget_failed)
+        val m = manager ?: return abandon(p, R.string.host_widget_failed)
+        val info = m.getAppWidgetInfo(p.id) ?: return abandon(p, R.string.host_widget_failed)
+        // Por el diálogo de permiso el tamaño no se pudo avisar al enlazar: se avisa antes de configurarlo o dibujarlo.
+        runCatching { m.updateAppWidgetOptions(p.id, sizeOptions(p.width, p.height, p.cell)) }.onFailure { Log.w(TAG, "options", it) }
         if (info.configure == null || optionalSetup(info)) return place(d, p)
         try {
             host().startAppWidgetConfigureActivityForResult(activity, p.id, 0, REQUEST_CONFIGURE, launchOptions())
@@ -425,14 +506,15 @@ object HostWidgets {
         // Al cambiar el widget de una pieza, el número viejo lo suelta el barrido (puede seguir en el «Deshacer»).
         if (old != null) d.dashboard.setData(old.id, data)
         else {
-            val info = manager?.getAppWidgetInfo(p.id)
-            val size = info?.let { cellsOf(it, p.cell) } ?: (4 to 2)
-            if (!d.dashboard.add(TileTypes.HOST_WIDGET, size, limitsOf(TileTypes.HOST_WIDGET), data, plain = true)) {
+            // Si no cabe con su tamaño, se intenta con su mínimo.
+            val limits = manager?.getAppWidgetInfo(p.id)?.let { cellsOf(it, p.cell, d.dashboard.grid) }?.limits ?: limitsOf(TileTypes.HOST_WIDGET)
+            if (!d.dashboard.add(TileTypes.HOST_WIDGET, p.width to p.height, limits, data, plain = true)) {
                 release(p.id)
                 notice = R.string.no_room
                 return
             }
         }
+        lastTry = null
         placed++
     }
 

@@ -768,6 +768,7 @@
     <string name="host_widget_error">Widget ini tidak bisa ditampilkan</string>
     <string name="host_widget_gone">Widget ini sudah tidak ada</string>
     <string name="host_widget_none">Tidak ada aplikasi Anda yang punya widget</string>
+    <string name="host_widget_no_match">Tidak ada widget yang cocok dengan pencarianmu</string>
     <string name="host_widget_place">Ketuk untuk menambahkan widget %1$s</string>
     <string name="host_widget_missing">Aplikasi widget ini tidak terpasang</string>
     <string name="host_widget_max">Anda sudah punya 6 widget dari aplikasi lain: hapus satu untuk menambah yang lain</string>

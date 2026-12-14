@@ -792,6 +792,7 @@
     <string name="host_widget_error">Не вдалося показати цей віджет</string>
     <string name="host_widget_gone">Цього віджета більше немає</string>
     <string name="host_widget_none">У жодного з ваших застосунків немає віджетів</string>
+    <string name="host_widget_no_match">Немає віджетів за вашим запитом</string>
     <string name="host_widget_place">Натисніть, щоб додати віджет %1$s</string>
     <string name="host_widget_missing">Застосунок цього віджета не встановлено</string>
     <string name="host_widget_max">У вас уже 6 віджетів інших застосунків: приберіть один, щоб додати інший</string>

@@ -765,6 +765,7 @@
     <string name="host_widget_error">แสดงวิดเจ็ตนี้ไม่ได้</string>
     <string name="host_widget_gone">วิดเจ็ตนี้ไม่มีแล้ว</string>
     <string name="host_widget_none">ไม่มีแอปของคุณที่มีวิดเจ็ต</string>
+    <string name="host_widget_no_match">ไม่มีวิดเจ็ตที่ตรงกับการค้นหา</string>
     <string name="host_widget_place">แตะเพื่อเพิ่มวิดเจ็ตของ %1$s</string>
     <string name="host_widget_missing">ไม่ได้ติดตั้งแอปของวิดเจ็ตนี้</string>
     <string name="host_widget_max">คุณมีวิดเจ็ตจากแอปอื่นครบ 6 อันแล้ว เอาออกหนึ่งอันเพื่อเพิ่มอันใหม่</string>

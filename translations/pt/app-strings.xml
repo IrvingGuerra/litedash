@@ -778,6 +778,7 @@
     <string name="host_widget_error">Não foi possível mostrar este widget</string>
     <string name="host_widget_gone">Este widget não existe mais</string>
     <string name="host_widget_none">Nenhum dos seus apps tem widgets</string>
+    <string name="host_widget_no_match">Nenhum widget corresponde à sua pesquisa</string>
     <string name="host_widget_place">Toque para adicionar o widget de %1$s</string>
     <string name="host_widget_missing">O app deste widget não está instalado</string>
     <string name="host_widget_max">Você já tem 6 widgets de outros apps: remova um para adicionar outro</string>

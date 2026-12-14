@@ -768,6 +768,7 @@
     <string name="host_widget_error">이 위젯을 표시하지 못했어요</string>
     <string name="host_widget_gone">이 위젯은 더 이상 없어요</string>
     <string name="host_widget_none">위젯이 있는 앱이 없어요</string>
+    <string name="host_widget_no_match">검색과 일치하는 위젯이 없습니다</string>
     <string name="host_widget_place">탭하여 %1$s 위젯 추가</string>
     <string name="host_widget_missing">이 위젯의 앱이 설치되어 있지 않아요</string>
     <string name="host_widget_max">다른 앱의 위젯이 이미 6개 있어요. 새로 추가하려면 하나를 빼 주세요</string>
