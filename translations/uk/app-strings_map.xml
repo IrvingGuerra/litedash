@@ -220,6 +220,9 @@
     <string name="speed_beep">Сигнал при перевищенні</string>
     <string name="speed_beep_help">Один сигнал, коли знак стане червоним, і ще кожні 5 секунд, якщо їдете ще на %1$s швидше.</string>
     <string name="speed_beep_test">Перевірити сигнал</string>
+    <string name="speed_beep_path">Сигнал звучить як</string>
+    <string name="speed_beep_path_help">Якщо його не чути поверх штатного радіо, виберіть «Навігація».</string>
+    <string name="speed_beep_quiet">Припинити сигнал через</string>
     <string name="speed_limit_sign">Обмеження швидкості: %1$s</string>
     <string name="road_alerts_title">Попередження на дорозі</string>
     <string name="road_alerts_help">Під час ведення попереджає про об’єкти попереду на маршруті за завантаженими картами.</string>

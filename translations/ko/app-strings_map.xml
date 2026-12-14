@@ -217,6 +217,9 @@
     <string name="speed_beep">초과 시 경고음</string>
     <string name="speed_beep_help">표지판이 빨간색이 되면 한 번, 거기서 %1$s 더 빠르게 달리면 5초마다 다시 울립니다.</string>
     <string name="speed_beep_test">경고음 테스트</string>
+    <string name="speed_beep_path">경고음 종류</string>
+    <string name="speed_beep_path_help">순정 라디오 때문에 들리지 않으면 내비게이션을 선택해 보세요.</string>
+    <string name="speed_beep_quiet">경고음 멈춤</string>
     <string name="speed_limit_sign">제한 속도: %1$s</string>
     <string name="road_alerts_title">도로 알림</string>
     <string name="road_alerts_help">길 안내 중 내려받은 지도를 바탕으로 경로 앞에 있는 것을 알려 줍니다.</string>

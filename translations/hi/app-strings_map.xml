@@ -218,6 +218,9 @@
     <string name="speed_beep">सीमा पार करने पर बीप</string>
     <string name="speed_beep_help">साइन लाल होने पर एक बीप, और अगर आप उससे भी %1$s ज़्यादा तेज़ चलें तो हर 5 सेकंड में एक और।</string>
     <string name="speed_beep_test">बीप जाँचें</string>
+    <string name="speed_beep_path">बीप इस तरह बजे</string>
+    <string name="speed_beep_path_help">अगर फ़ैक्टरी रेडियो के साथ सुनाई न दे, तो नेविगेशन आज़माएँ।</string>
+    <string name="speed_beep_quiet">इतने समय बाद बीप बंद करें</string>
     <string name="speed_limit_sign">गति सीमा: %1$s</string>
     <string name="road_alerts_title">रास्ते की चेतावनियाँ</string>
     <string name="road_alerts_help">नेविगेशन के दौरान, डाउनलोड किए गए मैप से आपके रास्ते में आगे आने वाली चीज़ों की चेतावनी देता है।</string>

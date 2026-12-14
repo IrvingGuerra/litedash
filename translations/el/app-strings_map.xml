@@ -218,6 +218,9 @@
     <string name="speed_beep">Ήχος όταν ξεπερνάς το όριο</string>
     <string name="speed_beep_help">Ένας ήχος όταν η πινακίδα γίνει κόκκινη και άλλος κάθε 5 δευτερόλεπτα αν πας ακόμη %1$s πιο γρήγορα.</string>
     <string name="speed_beep_test">Δοκιμή ήχου</string>
+    <string name="speed_beep_path">Ο ήχος ακούγεται ως</string>
+    <string name="speed_beep_path_help">Αν δεν τον ακούς πάνω από το εργοστασιακό ραδιόφωνο, δοκίμασε Πλοήγηση.</string>
+    <string name="speed_beep_quiet">Σταμάτα τον ήχο μετά από</string>
     <string name="speed_limit_sign">Όριο ταχύτητας: %1$s</string>
     <string name="road_alerts_title">Ειδοποιήσεις στον δρόμο</string>
     <string name="road_alerts_help">Κατά την πλοήγηση, προειδοποιεί για ό,τι έρχεται στη διαδρομή σου από τους χάρτες που κατέβασες.</string>

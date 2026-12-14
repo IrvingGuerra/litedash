@@ -105,4 +105,69 @@ class SpeedLimitUiTest {
         assertFalse(b.next(over = false, wayOver = false, now = 6_000))
         assertTrue(b.next(over = true, wayOver = false, now = OverBeep.REARM_MS))
     }
+
+    @Test
+    fun quietNeverBeepsExactlyLikeBefore() {
+        // Con «Nunca» (0) cada lectura da lo mismo que sin el tope.
+        val before = OverBeep()
+        val never = OverBeep()
+        val reads = listOf(
+            Triple(false, false, 0L), Triple(true, true, 1_000L), Triple(true, true, 6_000L), Triple(true, true, 40_000L),
+            Triple(true, true, 90_000L), Triple(false, false, 91_000L), Triple(true, false, 95_000L), Triple(true, false, 102_000L),
+        )
+        for ((over, way, now) in reads) assertEquals(before.next(over, way, now), never.next(over, way, now, BeepQuiet.NEVER.ms))
+    }
+
+    @Test
+    fun quietAfter30sStopsBeepingWhileStillOver() {
+        val b = OverBeep()
+        val q = BeepQuiet.S30.ms
+        assertTrue(b.next(over = true, wayOver = true, now = 0, quietMs = q))
+        assertTrue(b.next(over = true, wayOver = true, now = 25_000, quietMs = q))
+        // Desde los 30 s seguidos pasado, ya no.
+        assertFalse(b.next(over = true, wayOver = true, now = 30_000, quietMs = q))
+        assertFalse(b.next(over = true, wayOver = true, now = 60_000, quietMs = q))
+    }
+
+    @Test
+    fun quietComesBackAfterSlowingDownAndGoingOverAgain() {
+        val b = OverBeep()
+        val q = BeepQuiet.S30.ms
+        assertTrue(b.next(over = true, wayOver = true, now = 0, quietMs = q))
+        assertFalse(b.next(over = true, wayOver = true, now = 40_000, quietMs = q))
+        assertFalse(b.next(over = false, wayOver = false, now = 41_000, quietMs = q))
+        // Racha nueva: el primer pitido suena y vuelve a pitar cada 5 s hasta otros 30 s.
+        assertTrue(b.next(over = true, wayOver = true, now = 42_000, quietMs = q))
+        assertTrue(b.next(over = true, wayOver = true, now = 47_000, quietMs = q))
+        assertFalse(b.next(over = true, wayOver = true, now = 72_000, quietMs = q))
+    }
+
+    @Test
+    fun quietRespectsTheRearmAfterSlowingDown() {
+        val b = OverBeep()
+        val q = BeepQuiet.S30.ms
+        assertTrue(b.next(over = true, wayOver = true, now = 0, quietMs = q))
+        assertTrue(b.next(over = true, wayOver = true, now = 25_000, quietMs = q))
+        assertFalse(b.next(over = false, wayOver = false, now = 31_000, quietMs = q))
+        // Se pasa otra vez antes de 10 s del último pitido: no pita todavía.
+        assertFalse(b.next(over = true, wayOver = false, now = 32_000, quietMs = q))
+    }
+
+    @Test
+    fun theFirstBeepOfAStreakAlwaysSounds() {
+        for (quiet in BeepQuiet.entries) {
+            val b = OverBeep()
+            assertTrue(b.next(over = true, wayOver = false, now = 0, quietMs = quiet.ms))
+            assertFalse(b.next(over = false, wayOver = false, now = 1_000, quietMs = quiet.ms))
+            assertTrue(b.next(over = true, wayOver = false, now = 120_000, quietMs = quiet.ms))
+        }
+    }
+
+    @Test
+    fun storedBeepChoicesFallBackToToday() {
+        assertEquals(BeepPath.MUSIC, BeepPath.of(null))
+        assertEquals(BeepPath.NAVIGATION, BeepPath.of("NAVIGATION"))
+        assertEquals(BeepQuiet.NEVER, BeepQuiet.of(null))
+        assertEquals(BeepQuiet.S60, BeepQuiet.of("S60"))
+    }
 }

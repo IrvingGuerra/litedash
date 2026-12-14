@@ -218,6 +218,9 @@
     <string name="speed_beep">Piepen bij overschrijden</string>
     <string name="speed_beep_help">Eén piep als het bord rood wordt, en elke 5 seconden nog een als je nog %1$s harder rijdt.</string>
     <string name="speed_beep_test">Piep testen</string>
+    <string name="speed_beep_path">De pieptoon klinkt als</string>
+    <string name="speed_beep_path_help">Hoor je hem niet boven de fabrieksradio uit, probeer dan Navigatie.</string>
+    <string name="speed_beep_quiet">Stoppen met piepen na</string>
     <string name="speed_limit_sign">Snelheidslimiet: %1$s</string>
     <string name="road_alerts_title">Meldingen onderweg</string>
     <string name="road_alerts_help">Waarschuwt tijdens het navigeren voor wat er op je route komt, op basis van je gedownloade kaarten.</string>

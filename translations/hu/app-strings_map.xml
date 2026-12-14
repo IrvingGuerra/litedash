@@ -218,6 +218,9 @@
     <string name="speed_beep">Sípolás túllépéskor</string>
     <string name="speed_beep_help">Egy sípszó, amikor a tábla pirosra vált, és 5 másodpercenként újabb, ha még %1$s-val gyorsabban mész.</string>
     <string name="speed_beep_test">Hangjelzés kipróbálása</string>
+    <string name="speed_beep_path">A sípszó így szól</string>
+    <string name="speed_beep_path_help">Ha a gyári rádió mellett nem hallod, próbáld a Navigációt.</string>
+    <string name="speed_beep_quiet">Sípolás leállítása ennyi után</string>
     <string name="speed_limit_sign">Sebességkorlát: %1$s</string>
     <string name="road_alerts_title">Útközbeni figyelmeztetések</string>
     <string name="road_alerts_help">Navigáció közben figyelmeztet arra, ami az útvonaladon következik, a letöltött térképeid alapján.</string>

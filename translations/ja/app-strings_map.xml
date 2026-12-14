@@ -217,6 +217,9 @@
     <string name="speed_beep">超えたらビープ音</string>
     <string name="speed_beep_help">標識が赤くなったときに1回、そこからさらに%1$s速く走ると5秒ごとに鳴ります。</string>
     <string name="speed_beep_test">ビープ音を試す</string>
+    <string name="speed_beep_path">ビープ音の種類</string>
+    <string name="speed_beep_path_help">純正ラジオで聞こえない場合は「ナビ」を試してください。</string>
+    <string name="speed_beep_quiet">鳴らすのをやめるまで</string>
     <string name="speed_limit_sign">制限速度: %1$s</string>
     <string name="road_alerts_title">道路の注意</string>
     <string name="road_alerts_help">案内中、ダウンロードした地図をもとにルートの先にあるものを知らせます。</string>

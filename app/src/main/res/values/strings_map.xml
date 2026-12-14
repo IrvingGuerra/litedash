@@ -219,6 +219,9 @@
     <string name="speed_beep">Pitar al pasarte</string>
     <string name="speed_beep_help">Un pitido cuando el letrero se pone rojo y otro cada 5 segundos si vas todavía %1$s más rápido.</string>
     <string name="speed_beep_test">Probar el pitido</string>
+    <string name="speed_beep_path">El pitido suena como</string>
+    <string name="speed_beep_path_help">Si con la radio de fábrica no lo oyes, prueba Navegación.</string>
+    <string name="speed_beep_quiet">Dejar de pitar tras</string>
     <string name="speed_limit_sign">Límite de velocidad: %1$s</string>
     <string name="road_alerts_title">Avisos en el camino</string>
     <string name="road_alerts_help">Guiando, avisa lo que viene en tu ruta según tus mapas bajados.</string>

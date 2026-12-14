@@ -247,16 +247,7 @@ internal const val VOICE_SETTINGS = "com.android.settings.TTS_SETTINGS"
  * último).
  */
 private class Voice(private val appContext: Context, private val locale: Locale) {
-    private val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    private val attributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-        .build()
-    private val focusListener = AudioManager.OnAudioFocusChangeListener { }
-    private val focus: AudioFocusRequest? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(attributes).setOnAudioFocusChangeListener(focusListener).build()
-    } else null
+    private val focus = NavigationFocus(appContext, AudioAttributes.CONTENT_TYPE_SPEECH)
 
     private val main = Handler(Looper.getMainLooper())
     private val giveBack = Runnable { release() }
@@ -284,7 +275,7 @@ private class Voice(private val appContext: Context, private val locale: Locale)
         val ok = tts.setLanguage(locale)
         // Sin la voz de ese idioma, la del idioma sin región (es-MX → es); si tampoco hay, la de fábrica del motor.
         if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale(locale.language))
-        tts.setAudioAttributes(attributes)
+        tts.setAudioAttributes(focus.attributes)
         // Solo la frase suelta la música; el silencio de antes no.
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
@@ -319,7 +310,7 @@ private class Voice(private val appContext: Context, private val locale: Locale)
             }
             return
         }
-        grab()
+        focus.grab()
         // Si la voz se cae a media frase no avisa que terminó: la música regresa sola de todos modos.
         main.removeCallbacks(giveBack)
         main.postDelayed(giveBack, SILENCE_MS + (GIVE_BACK_MIN_MS + text.length * GIVE_BACK_PER_CHAR_MS).coerceAtMost(GIVE_BACK_MAX_MS))
@@ -333,17 +324,9 @@ private class Voice(private val appContext: Context, private val locale: Locale)
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun grab() {
-        if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.requestAudioFocus(focus)
-        else audio.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-    }
-
-    @Suppress("DEPRECATION")
     private fun release() {
         main.removeCallbacks(giveBack)
-        if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.abandonAudioFocusRequest(focus)
-        else audio.abandonAudioFocus(focusListener)
+        focus.release()
     }
 
     fun close() {
@@ -362,5 +345,34 @@ private class Voice(private val appContext: Context, private val locale: Locale)
         const val GIVE_BACK_MIN_MS = 2_000L
         const val GIVE_BACK_PER_CHAR_MS = 150L
         const val GIVE_BACK_MAX_MS = 12_000L
+    }
+}
+
+/**
+ * El foco de audio de las indicaciones de navegación: pide que la música baje (no que se pause) y lo suelta. Lo comparten
+ * la voz y el pitido del límite (cuando suena como navegación).
+ */
+internal class NavigationFocus(context: Context, contentType: Int) {
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val attributes: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+        .setContentType(contentType)
+        .build()
+    private val listener = AudioManager.OnAudioFocusChangeListener { }
+    private val request: AudioFocusRequest? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(attributes).setOnAudioFocusChangeListener(listener).build()
+    } else null
+
+    @Suppress("DEPRECATION")
+    fun grab() {
+        if (request != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.requestAudioFocus(request)
+        else audio.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+    }
+
+    @Suppress("DEPRECATION")
+    fun release() {
+        if (request != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.abandonAudioFocusRequest(request)
+        else audio.abandonAudioFocus(listener)
     }
 }
