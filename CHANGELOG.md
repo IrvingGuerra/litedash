@@ -4,6 +4,17 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.12.3] - 2026-12-14
+
+### Agregado
+- **Puertas abiertas:** en pantallas cuya caja CAN da las puertas (hoy las de HCN con CarInfo), LiteDash avisa sobre tu
+  auto qué puerta o la cajuela quedó abierta, y las marca en el auto visto desde arriba del Taller. Se prende en Ajustes →
+  Tu auto → Puertas abiertas (solo aparece si tu pantalla las da); con volante a la derecha, «Delanteras al revés».
+
+### Arreglado
+- **OBD por Wi‑Fi en pantallas con datos móviles:** la conexión con el adaptador ya no se va por el chip de datos y
+  conecta aunque el Wi‑Fi del adaptador no tenga internet.
+
 ## [1.12.2] - 2026-12-14
 
 ### Mejorado

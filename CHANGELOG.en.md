@@ -3,6 +3,17 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.12.3] - 2026-12-14
+
+### Added
+- **Open doors:** on head units whose CAN box reports the doors (HCN units with CarInfo for now), LiteDash shows on your
+  car which door or the trunk is open, and marks it on the top view in the Workshop. Turn it on in Settings → Your car →
+  Open doors (it only shows up if your head unit reports them); for right-hand drive, "Swap front doors".
+
+### Fixed
+- **Wi‑Fi OBD on head units with mobile data:** the connection to the adapter no longer goes out through the SIM and it
+  connects even though the adapter's Wi‑Fi has no internet.
+
 ## [1.12.2] - 2026-12-14
 
 ### Improved
