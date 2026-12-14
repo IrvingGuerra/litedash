@@ -4,6 +4,31 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.12.1] - 2026-12-14
+
+### Agregado
+- **Insignias de notificaciones:** un punto en el icono de las apps que tienen notificaciones, en la barra y en el cajón de
+  apps. Se prende en Ajustes → Inicio y apariencia → Barra de apps. Viene apagado.
+- **Mantener la pantalla encendida:** para quien usa LiteDash en un celular o una tablet, la pantalla ya no se apaga
+  mientras LiteDash está a la vista. Ajustes → Inicio y apariencia → Tema y brillo. Viene apagado.
+- **Volver al inicio si no tocas la pantalla:** si dejas abierto el cajón de apps o Ajustes, LiteDash regresa solo al
+  inicio tras 1, 2 o 5 minutos. Ajustes → Inicio y apariencia → Inicio. Viene en «Nunca».
+- **El pitido del límite puede sonar como navegación:** si con la radio de fábrica no oyes el pitido de «Pitar al pasarte»,
+  prueba «El pitido suena como: Navegación» en Ajustes → Apps → Navegación → Guía.
+- **Dejar de pitar tras 30 s o 1 min:** si sigues arriba del límite, el pitido se calla solo y vuelve cuando bajas y te
+  pasas otra vez. Viene en «Nunca».
+
+### Mejorado
+- **GPS:** LiteDash aprovecha también la posición que ya estén pidiendo otras apps (Waze, Android Auto), y «Buscando tu
+  ubicación…» dice cuántos satélites ve la antena.
+- **Reportes:** traen los satélites y de dónde llegó el último punto del GPS, y más datos de la radio de fábrica cuando no
+  se puede controlar.
+
+### Arreglado
+- **Llantas del Jeep Renegade:** en la 1.12.0 no salían aunque prendieras «Mi adaptador llega a la red de carrocería»,
+  porque el motor del Renegade usa una red distinta a la de los demás autos. Ya se leen.
+- **Vidrio:** el texto de los botones y pastillas con relleno (como «Acomodar inicio») ya no lleva sombra.
+
 ## [1.12.0] - 2026-12-13
 
 ### Agregado

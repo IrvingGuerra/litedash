@@ -3,6 +3,31 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.12.1] - 2026-12-14
+
+### Added
+- **Notification badges:** a dot on the icon of apps that have notifications, in the bar and in the app drawer. Turn it on
+  in Settings → Home & look → App bar. Off by default.
+- **Keep the screen on:** for those using LiteDash on a phone or tablet, the screen no longer turns off while LiteDash is
+  showing. Settings → Home & look → Theme & brightness. Off by default.
+- **Go back to home when the screen isn't touched:** if you leave the app drawer or Settings open, LiteDash returns to the
+  home screen by itself after 1, 2 or 5 minutes. Settings → Home & look → Home. Set to "Never" by default.
+- **The speed limit beep can sound like navigation:** if you can't hear the "Beep when you go over" beep over the factory
+  radio, try "The beep sounds like: Navigation" in Settings → Apps → Navigation → Guidance.
+- **Stop beeping after 30 s or 1 min:** if you stay over the limit, the beep goes quiet by itself and comes back when you
+  slow down and go over again. Set to "Never" by default.
+
+### Improved
+- **GPS:** LiteDash also uses the position other apps are already asking for (Waze, Android Auto), and "Finding your
+  location…" tells how many satellites the antenna sees.
+- **Reports:** they include the satellites and where the last GPS fix came from, and more details about the factory radio
+  when it can't be controlled.
+
+### Fixed
+- **Jeep Renegade tires:** in 1.12.0 they didn't show even with "My adapter reaches the body network" turned on, because
+  the Renegade's engine uses a different network than other cars. They are read now.
+- **Glass:** the text on filled buttons and pills (such as "Arrange home") no longer has a shadow.
+
 ## [1.12.0] - 2026-12-13
 
 ### Added
