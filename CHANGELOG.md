@@ -4,6 +4,26 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.12.0] - 2026-12-13
+
+### Agregado
+- **Widgets de otras apps:** pon en tu inicio los widgets de tus apps de Android (mapas, calendario, clima, música…). Al
+  acomodar el inicio, agrega el widget «Widget de otra app» y elige uno de la lista, con su vista previa y su tamaño. Siguen
+  el tema claro u oscuro de LiteDash, los cambias de tamaño como los demás y su engrane trae «Ajustes del widget» y
+  «Cambiar widget». Si desinstalas la app, el lugar se queda esperando y vuelve al reinstalarla. Solo en pantallas que traen
+  el servicio de widgets de Android.
+- **Pantallas FYT:** la canción, play/pausa, siguiente y anterior del Bluetooth y de la música USB de fábrica ya funcionan
+  desde LiteDash.
+- **Llantas del Jeep Renegade:** la presión y la temperatura de fábrica por OBD, con adaptadores que llegan a la red de
+  carrocería (como vLinker MC u OBDLink MX). Se prende en Taller → Adaptador y viajes → «Mi adaptador llega a la red de
+  carrocería» (solo sale con un Renegade).
+- **Probar la voz y el pitido:** botones en Ajustes → Apps → Navegación → Guía.
+
+### Arreglado
+- **Guía por voz:** un momento de silencio antes de cada frase, para que algunas pantallas no se coman la primera palabra.
+- **GPS:** se suelta unos segundos después de que nada lo usa, y de inmediato tras 10 minutos quieto con la pantalla
+  apagada.
+
 ## [1.11.5] - 2026-12-12
 
 ### Agregado

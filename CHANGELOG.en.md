@@ -3,6 +3,24 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.12.0] - 2026-12-13
+
+### Added
+- **Widgets from other apps:** put your Android apps' widgets (maps, calendar, weather, music…) on your home screen. While
+  arranging the home screen, add the "Widget from another app" widget and pick one from the list, with its preview and
+  size. They follow LiteDash's light or dark theme, resize like the others, and their gear has "Widget settings" and
+  "Change widget". If you uninstall the app, the spot waits and comes back when you reinstall it. Only on head units with
+  Android's widget service.
+- **FYT head units:** the song, play/pause, next and previous of the factory Bluetooth and USB music now work from LiteDash.
+- **Jeep Renegade tires:** factory pressure and temperature over OBD, with adapters that reach the body network (such as
+  vLinker MC or OBDLink MX). Turn it on in Workshop → Adapter and trips → "My adapter reaches the body network" (only
+  shown for a Renegade).
+- **Test the voice and the beep:** buttons in Settings → Apps → Navigation → Guidance.
+
+### Fixed
+- **Voice guidance:** a moment of silence before each phrase, so some head units don't swallow the first word.
+- **GPS:** released a few seconds after nothing uses it, and right away after 10 minutes parked with the screen off.
+
 ## [1.11.5] - 2026-12-12
 
 ### Added
