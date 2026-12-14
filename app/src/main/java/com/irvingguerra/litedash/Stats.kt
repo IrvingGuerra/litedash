@@ -70,6 +70,8 @@ class Stats(private val context: Context, private val enabled: () -> Boolean) {
             .put("radio", Firestore.text(FactoryAudio.radio(context).take(64)))
             .put("bluetooth", Firestore.text(FactoryAudio.bluetooth(context).take(64)))
             .put("ble", Firestore.bool(FactoryAudio.ble(context)))
+            // Si la pantalla trae el servicio de widgets de Android (para saber cuántas pueden poner los de otras apps).
+            .put("appWidgets", Firestore.bool(runCatching { HostWidgets.available }.getOrDefault(false)))
         // Solo si hay receta guardada: sin calibrar, el campo no va.
         FactoryAudio.bluetoothRecipe(context)?.let { fields.put("btRecipe", Firestore.text(it.take(RECIPE_MAX))) }
         FactoryAudio.radioRecipe(context)?.let { fields.put("fmRecipe", Firestore.text(it.take(RECIPE_MAX))) }

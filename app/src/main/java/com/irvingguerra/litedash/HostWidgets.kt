@@ -71,6 +71,8 @@ object HostWidgets {
     /** Los números que nos dio Android y no hemos soltado (Android 6–7 no sabe decirlos; en 8+ se juntan con los suyos). */
     private const val KEY_OWNED = "owned"
     private const val TAG = "HostWidgets"
+    /** Lo que contestó Android la última vez que se pidió poner un widget sin preguntar (para el reporte). */
+    private const val KEY_ALLOWED = "allowed"
 
     /** Celda de un launcher normal en dp (para `targetCellWidth/Height`, que vienen en esas celdas). */
     private const val LAUNCHER_CELL_DP = 74
@@ -97,6 +99,8 @@ object HostWidgets {
     private var listening = false
     /** El tema con el que se crearon las vistas: al cambiar, se vuelven a crear. */
     private var viewsDark: Boolean? = null
+    /** El idioma de LiteDash con que se hicieron las vistas (el widget y su aviso de error lo siguen). */
+    private var viewsLocale: String? = null
 
     /** Sube cuando las vistas guardadas ya no sirven (tema, letra, una app que cambió): los widgets se vuelven a colgar. */
     val version = mutableIntStateOf(0)
@@ -116,8 +120,54 @@ object HostWidgets {
     var lastTry by mutableStateOf<Pair<ComponentName, String?>?>(null)
         private set
 
+    /** El último error de un widget o del anfitrión en esta sesión (para el reporte). */
+    @Volatile
+    private var lastError: String? = null
+
+    /** Sin pisar el detalle que ya dejó [warn] para el mismo widget. */
+    fun noteError(where: String) {
+        if (lastError?.startsWith(where) != true) lastError = where
+    }
+
+    fun warn(where: String, e: Throwable) {
+        Log.w(TAG, where, e)
+        lastError = "$where: ${e.javaClass.simpleName}"
+    }
+
     fun init(context: Context) {
         app = context.applicationContext
+    }
+
+    /** Sube cuando se instala, actualiza o quita una app: los lugares sin app vuelven a mirar si ya está. */
+    val packages = mutableIntStateOf(0)
+    private var watching = false
+
+    /**
+     * Desde el primer widget de otra app en el inicio (nunca antes): avisos de apps instaladas, actualizadas o quitadas.
+     * Sin vistas el anfitrión no escucha y Android no avisaría que volvió la app de un lugar pendiente.
+     */
+    fun watchPackages() {
+        if (watching) return
+        watching = true
+        val filter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                packages.intValue++
+                val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                intent.data?.schemeSpecificPart?.takeIf { removed }?.let(::appRemoved)
+                if (host != null) {
+                    dropViews()
+                    scheduleSweep()
+                }
+            }
+        }
+        runCatching { androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED) }
+            .onFailure { warn("packages", it) }
     }
 
     /** Ya está el inicio: se revisan los números al rato y cada vez que cambie un acomodo. */
@@ -195,13 +245,19 @@ object HostWidgets {
         sweeper.execute {
             val freed = synchronized(lock) {
                 val now = owned()
-                val android = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { h.appWidgetIds.toSet() }.getOrNull().orEmpty() else emptySet()
+                val android = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { h.appWidgetIds.toSet() }.getOrNull() else null
                 // Solo lo que ya era nuestro cuando se vio quién usa qué, o lo que Android tiene y nunca anotamos: un
                 // número pedido mientras tanto no se toca.
-                val free = ((known intersect now) + (android - now)) - used
-                for (id in free) runCatching { h.deleteAppWidgetId(id) }.onFailure { Log.w(TAG, "delete $id", it) }
-                saveOwned(now + android - free)
-                free
+                val free = ((known intersect now) + (android.orEmpty() - now)) - used
+                for (id in free) runCatching { h.deleteAppWidgetId(id) }.onFailure { warn("delete $id", it) }
+                // Android 8+: lo que ya no tiene lo soltó él (se quitó la app del widget); deja de ser nuestro y su pieza
+                // pasa a pendiente. Lo pedido mientras tanto se queda aunque aún no aparezca.
+                val gone = if (android == null) emptySet() else ((known intersect now) - android - free).filterTo(HashSet()) { id ->
+                    // Dos señales: ni lo lista ni sabe de qué widget es.
+                    runCatching { manager?.getAppWidgetInfo(id) == null }.getOrDefault(false)
+                }
+                saveOwned(now + android.orEmpty() - free - gone)
+                free + gone
             }
             main.post {
                 for (id in freed) views.remove(id)
@@ -209,6 +265,20 @@ object HostWidgets {
                 d.dashboard.fixHostWidgets(owned())
             }
         }
+    }
+
+    /**
+     * Se quitó la app [pkg]: Android ya soltó los números de sus widgets. Dejan de ser nuestros y sus piezas pasan a
+     * lugar pendiente (vuelven al reinstalarla). En Android 6–7 el barrido no puede saberlo de otra forma.
+     */
+    private fun appRemoved(pkg: String) {
+        val d = deps ?: return
+        val gone = d.dashboard.allTiles.filter { it.type == TileTypes.HOST_WIDGET && providerOf(it.data)?.packageName == pkg }
+            .mapNotNull { idOf(it.data) }.toSet()
+        if (gone.isEmpty()) return
+        synchronized(lock) { saveOwned(owned() - gone) }
+        for (id in gone) views.remove(id)
+        d.dashboard.fixHostWidgets(owned())
     }
 
     /** [layout] para guardarse en un Diseño tuyo: sus widgets de otras apps como pendientes con su número de pista. */
@@ -236,14 +306,16 @@ object HostWidgets {
      * el tema de LiteDash: los recursos «-night» del widget lo siguen si Android lo deja.
      */
     fun view(id: Int, dark: Boolean): HostWidgetView? {
-        if (viewsDark != dark) dropViews()
+        val locale = runCatching { primaryLocale(app.resources.configuration).toLanguageTag() }.getOrNull()
+        if (viewsDark != dark || viewsLocale != locale) dropViews()
         viewsDark = dark
+        viewsLocale = locale
         views[id]?.let { return it }
         val info = manager?.getAppWidgetInfo(id) ?: return null
         val view = try {
             host().createView(widgetContext(dark), id, info) as? HostWidgetView
         } catch (e: Exception) {
-            Log.w(TAG, "createView $id", e)
+            warn("createView $id", e)
             null
         } ?: return null
         // Android 12+: los widgets que lo usan cambian sus letras y fondos si van sobre claro (el tema de LiteDash).
@@ -291,6 +363,8 @@ object HostWidgets {
 
     /** Alguna ventana de LiteDash a la vista ([visible]) o ya ninguna. */
     fun visibility(visible: Boolean) {
+        // Al volver a la vista: si mientras tanto se quitó la app de un widget, Android ya soltó su número.
+        if (visible && !this.visible && deps != null && host != null) scheduleSweep()
         this.visible = visible
         sync()
     }
@@ -307,7 +381,7 @@ object HostWidgets {
         try {
             if (want) h.startListening() else h.stopListening()
         } catch (e: Exception) {
-            Log.w(TAG, "listening=$want", e)
+            warn("listening=$want", e)
         }
     }
 
@@ -411,6 +485,33 @@ object HostWidgets {
         }
     }
 
+    // ---- Reporte ----
+
+    /**
+     * El renglón del reporte. Lo que se lee del inicio, aquí (hilo principal); lo que se le pregunta a Android, en la
+     * función que regresa (otro hilo).
+     */
+    fun describeLater(d: Dependencies): () -> String {
+        if (!available) return { "Widgets de otras apps: servicio=no" }
+        val inUse = d.dashboard.hostWidgetIdsInUse()
+        val pending = d.dashboard.allTiles.count { it.type == TileTypes.HOST_WIDGET && idOf(it.data) == null }
+        val p = prefs()
+        val allowed = if (p.contains(KEY_ALLOWED)) (if (p.getBoolean(KEY_ALLOWED, false)) "sí" else "no") else "-"
+        val error = lastError
+        return {
+            val m = manager
+            val loose = (owned() - inUse).size
+            val providers = runCatching { m?.installedProviders?.size }.getOrNull()
+            val widgets = inUse.sorted().joinToString { id ->
+                val provider = runCatching { m?.getAppWidgetInfo(id)?.provider?.flattenToShortString() }.getOrNull()
+                "$id=${provider ?: "sin info"}"
+            }
+            "Widgets de otras apps: servicio=sí, permiso=$allowed, en uso=${inUse.size}" +
+                (if (widgets.isEmpty()) "" else " ($widgets)") +
+                ", pendientes=$pending, sueltos=$loose, proveedores=${providers ?: "?"}, último error=${error ?: "ninguno"}"
+        }
+    }
+
     // ---- Poner uno: permiso → configuración → al inicio ----
 
     /** Lo que está a medio poner: el número, el widget, la pieza que llena (o nueva), la celda y su tamaño en celdas. */
@@ -469,10 +570,11 @@ object HostWidgets {
         val id = try {
             synchronized(lock) { host().allocateAppWidgetId().also { saveOwned(owned() + it) } }
         } catch (e: Exception) {
-            Log.w(TAG, "allocate", e); return fail(R.string.host_widget_failed)
+            warn("allocate", e); return fail(R.string.host_widget_failed)
         }
         savePending(Pending(id, provider, tileId, cell, size.first, size.second))
-        val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, sizeOptions(size.first, size.second, cell)) } catch (e: Exception) { Log.w(TAG, "bind", e); false }
+        val allowed = try { m.bindAppWidgetIdIfAllowed(id, provider, sizeOptions(size.first, size.second, cell)) } catch (e: Exception) { warn("bind", e); false }
+        prefs().edit { putBoolean(KEY_ALLOWED, allowed) }
         if (allowed) configure(activity, d) else bindRequest = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
@@ -490,14 +592,14 @@ object HostWidgets {
         val m = manager ?: return abandon(p, R.string.host_widget_failed)
         val info = m.getAppWidgetInfo(p.id) ?: return abandon(p, R.string.host_widget_failed)
         // Por el diálogo de permiso el tamaño no se pudo avisar al enlazar: se avisa antes de configurarlo o dibujarlo.
-        runCatching { m.updateAppWidgetOptions(p.id, sizeOptions(p.width, p.height, p.cell)) }.onFailure { Log.w(TAG, "options", it) }
+        runCatching { m.updateAppWidgetOptions(p.id, sizeOptions(p.width, p.height, p.cell)) }.onFailure { warn("options", it) }
         if (info.configure == null || optionalSetup(info)) return place(d, p)
         try {
             host().startAppWidgetConfigureActivityForResult(activity, p.id, 0, REQUEST_CONFIGURE, launchOptions())
         } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "configure", e); abandon(p, R.string.host_widget_failed)
+            warn("configure", e); abandon(p, R.string.host_widget_failed)
         } catch (e: SecurityException) {
-            Log.w(TAG, "configure", e); abandon(p, R.string.host_widget_failed)
+            warn("configure", e); abandon(p, R.string.host_widget_failed)
         }
     }
 
@@ -520,9 +622,9 @@ object HostWidgets {
         try {
             host().startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_RECONFIGURE, launchOptions())
         } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "reconfigure", e); fail(R.string.host_widget_failed)
+            warn("reconfigure", e); fail(R.string.host_widget_failed)
         } catch (e: SecurityException) {
-            Log.w(TAG, "reconfigure", e); fail(R.string.host_widget_failed)
+            warn("reconfigure", e); fail(R.string.host_widget_failed)
         }
     }
 
@@ -591,7 +693,10 @@ object HostWidgets {
 
         // Una app se instaló, se actualizó o se quitó: las vistas se vuelven a crear con lo nuevo.
         override fun onProvidersChanged() {
-            Handler(Looper.getMainLooper()).post { dropViews() }
+            Handler(Looper.getMainLooper()).post {
+                dropViews()
+                scheduleSweep()
+            }
         }
     }
 }
@@ -611,14 +716,16 @@ class HostWidgetView(context: Context) : AppWidgetHostView(context) {
         setPadding(0, 0, 0, 0)
     }
 
+    // Android la pide cuando el widget no se pudo inflar (lo atrapa él): se anota para el reporte.
     override fun getErrorView(): View = TextView(context).apply {
+        HostWidgets.noteError("widget $appWidgetId")
         text = context.getString(R.string.host_widget_error)
         gravity = Gravity.CENTER
         setTextColor(Color.GRAY)
     }
 
     private fun broke(e: Throwable) {
-        Log.w("HostWidgets", "widget $appWidgetId", e)
+        HostWidgets.warn("widget $appWidgetId", e)
         if (broken) return
         broken = true
         post {
@@ -671,7 +778,7 @@ class HostWidgetView(context: Context) : AppWidgetHostView(context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) updateAppWidgetSize(Bundle(), listOf(SizeF(w, h)))
             else @Suppress("DEPRECATION") updateAppWidgetSize(null, w.toInt(), h.toInt(), w.toInt(), h.toInt())
         } catch (e: Exception) {
-            Log.w("HostWidgets", "size $appWidgetId", e)
+            HostWidgets.warn("size $appWidgetId", e)
         }
     }
 

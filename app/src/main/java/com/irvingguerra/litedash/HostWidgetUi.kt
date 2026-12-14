@@ -69,9 +69,10 @@ import kotlinx.coroutines.withContext
 internal val LocalHostWidgetPreview = staticCompositionLocalOf { false }
 
 @Composable
-fun HostWidgetTile(d: Dependencies, p: Tile) {
+fun HostWidgetTile(d: Dependencies, p: Tile, onPick: () -> Unit) {
+    LaunchedEffect(Unit) { HostWidgets.watchPackages() }
     val id = HostWidgets.idOf(p.data)
-    if (id == null) return PendingHostWidget(d, p)
+    if (id == null) return PendingHostWidget(d, p, onPick)
     val inPreview = LocalHostWidgetPreview.current
     if (inPreview) DisposableEffect(id) {
         HostWidgets.previewing += id
@@ -93,6 +94,7 @@ fun HostWidgetTile(d: Dependencies, p: Tile) {
             Column(Modifier.fillMaxSize().padding(12.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                 Icon(Icons.apps, LocalColors.current.textMuted, 32.dp)
                 Label(stringResource(R.string.host_widget_gone), Typography.small.copy(textAlign = TextAlign.Center), LocalColors.current.textMuted, maxLines = 3)
+                Button(stringResource(R.string.host_widget_change), onPick)
             }
         } else AndroidView(
             factory = { FrameLayout(it) },
@@ -143,31 +145,39 @@ internal fun HostWidgetOptions(tile: Tile, onPickWidget: () -> Unit) {
  * toque pide el permiso y la configuración como un widget nuevo, en este mismo lugar. Si su app no está, lo dice.
  */
 @Composable
-private fun PendingHostWidget(d: Dependencies, p: Tile) {
+private fun PendingHostWidget(d: Dependencies, p: Tile, onPick: () -> Unit) {
     val context = LocalContext.current
     val c = LocalColors.current
     val provider = HostWidgets.providerOf(p.data)
-    val app by produceState<HostWidgets.ProviderApp?>(null, provider) { value = withContext(Dispatchers.IO) { provider?.let(HostWidgets::appOf) } }
+    val app by produceState<HostWidgets.ProviderApp?>(null, provider, HostWidgets.packages.intValue) { value = withContext(Dispatchers.IO) { provider?.let(HostWidgets::appOf) } }
     val shown = app
     val installed = shown?.installed == true
     // La celda del inicio, de lo que mide este widget (cada uno deja su aire por lado): para avisar su tamaño al widget.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val cell = DpSize((maxWidth + HostWidgets.GAP * 2) / p.width, (maxHeight + HostWidgets.GAP * 2) / p.height)
+    val tall = maxHeight >= PENDING_ICON_MIN_HEIGHT
     Card(Modifier.fillMaxSize(), onClick = if (installed && provider != null) {
         { context.findActivity()?.let { HostWidgets.start(it, d, provider, p.id, cell) } }
     } else null) {
         Column(Modifier.fillMaxSize().padding(12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            shown?.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(36.dp)) } ?: Icon(Icons.apps, c.textMuted, 32.dp)
+            // Con el botón de «Cambiar widget» el ícono solo va si sobra alto.
+            val roomy = installed || tall
+            if (roomy) shown?.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(36.dp)) } ?: Icon(Icons.apps, c.textMuted, 32.dp)
             val text = when {
                 shown == null -> null
                 installed -> stringResource(R.string.host_widget_place, shown.name)
                 else -> stringResource(R.string.host_widget_missing)
             }
-            text?.let { Label(it, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = 3) }
+            text?.let { Label(it, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = if (roomy) 3 else 2) }
+            // Sin su app: otro widget en su lugar (o quitarlo con la ✕ al acomodar).
+            if (shown != null && !installed) Button(stringResource(R.string.host_widget_change), onPick)
             HostWidgets.notice?.takeIf { installed }?.let { Label(stringResource(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
         }
     }    }
 }
+
+/** Alto desde el que el lugar sin app lleva ícono además del texto y el botón. */
+private val PENDING_ICON_MIN_HEIGHT = 170.dp
 
 /**
  * La lista de widgets de tus apps (PLAN_1.12 §3 y §4.6): buscador, por app con su ícono y cada widget con su vista
