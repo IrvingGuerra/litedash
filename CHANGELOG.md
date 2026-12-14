@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- **Plantilla «Mapa y carretera»:** el mapa en una columna alta, tu auto en la carretera grande al lado y abajo la
+  música con unos íconos de apps por elegir (Plantillas → Mapa).
+
 ## [1.12.0] - 2026-12-13
 
 ### Agregado

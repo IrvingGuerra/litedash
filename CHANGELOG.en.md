@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **"Map and road" template:** the map in a tall column, your car on the road beside it, and music plus a few app
+  icons to pick below (Templates → Map).
+
 ## [1.12.0] - 2026-12-13
 
 ### Added

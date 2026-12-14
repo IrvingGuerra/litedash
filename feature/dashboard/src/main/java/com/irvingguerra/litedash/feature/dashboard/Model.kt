@@ -331,6 +331,11 @@ enum class Template(val sizes: Set<ScreenSize>) {
      * el mapa contigo en medio. Al aplicarla, la página pasa a fondo de mapa ([DashboardState.template]).
      */
     MAP_BACKGROUND(ScreenSize.entries.toSet()),
+    /**
+     * El mapa en columna alta del lado del conductor, tu auto en la carretera grande al otro lado y abajo la música (que
+     * se desliza a la radio) con unos íconos de apps. De pie: el mapa arriba, la carretera y abajo lo mismo.
+     */
+    MAP_ROAD(ScreenSize.entries.toSet()),
 
     // Los acomodos de los Diseños (app/Designs.kt): uno por Diseño, para cualquier pantalla (de pie, muy ancha desde 2.6:1
     // o ancha). No salen en «Plantillas» (los Diseños tienen su galería).
@@ -366,6 +371,8 @@ val Template.mapBackground get() = this == Template.MAP_BACKGROUND || this == Te
 /** Las que no llevan auto (para quien no lo quiere ver en el inicio). */
 val Template.hasCar get() = this !in setOf(
     Template.SPEED, Template.MINIMAL, Template.SPEED_WIDGETS, Template.WALL_CARDS, Template.WALL_SIDE, Template.ROUTE, Template.MAP_BACKGROUND,
+    // Mapa y carretera lleva siempre la carretera (tu auto va en ella), no el auto 3D.
+    Template.MAP_ROAD,
     // Grafito lleva el auto solo de pie o en lugar del mapa si no cabe; el de Ruta es flotante; Neón no lo lleva; Pista
     // lo lleva siempre en la carretera.
     Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK,
@@ -429,6 +436,12 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
         place(TileTypes.MUSIC, col, row, width, music)
         place(TileTypes.RADIO, col, row + music, width, radio)
         if (music + radio < height) place(TileTypes.CLOCK, col, row + music + radio, width, height - music - radio)
+    }
+    // La música que se desliza a la radio y, a su lado, hasta 3 columnas de íconos de apps (de 1×1, por elegir).
+    fun audioAndApps(col: Int, row: Int, width: Int, height: Int) {
+        val apps = (width - 3).coerceIn(0, 3)
+        place(TileTypes.MUSIC, col, row, width - apps, height, AUDIO_SWIPE)
+        for (r in row until row + height) for (x in col + width - apps until col + width) place(TileTypes.APP, x, r, 1, 1)
     }
     // Fila de tarjetas de abajo: de dos filas desde 5, para que quepa el mapa.
     val strip = if (rows >= 5) 2 else 1
@@ -620,6 +633,27 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.CLOCK, start + half, music, width - half, gauges)
                 val row = music + gauges
                 if (rows - row >= 1) place(TileTypes.WEATHER, start, row, width, minOf(2, rows - row))
+            }
+        }
+        Template.MAP_ROAD -> {
+            if (c.vertical) {
+                val map = maxOf(2, rnd(rows * 0.4))
+                val low = if (rows >= 8) 2 else 1
+                mapOr(null, 0, 0, cols, map)
+                place(TileTypes.ROAD, 0, map, cols, rows - map - low)
+                audioAndApps(0, rows - low, cols, low)
+            } else {
+                val side = maxOf(3, rnd(cols * 0.32))
+                if (cols - side < 3) {
+                    // Angosta (teléfono): no cabe la columna del mapa; la carretera arriba y la música abajo.
+                    place(TileTypes.ROAD, 0, 0, cols, rows - 1)
+                    place(TileTypes.MUSIC, 0, rows - 1, cols, 1, AUDIO_SWIPE)
+                } else {
+                    val low = if (rows >= 5) 2 else 1
+                    mapOr(null, 0, 0, side, rows)
+                    place(TileTypes.ROAD, side, 0, cols - side, rows - low)
+                    audioAndApps(side, rows - low, cols - side, low)
+                }
             }
         }
         Template.DESIGN_GRAPHITE -> when {
@@ -867,6 +901,11 @@ private val STACK_DRIVE = listOf(TileTypes.CAR, TileTypes.TIRES, TileTypes.MUSIC
 private val STACK_AUDIO = listOf(TileTypes.MUSIC, TileTypes.RADIO)
 /** Tu auto en la carretera sin su velocidad (va junto a un velocímetro): lo que guarda la pieza. */
 private const val ROAD_NO_SPEED = "speed=hidden"
+/**
+ * La música que se desliza a la radio: la opción `swipe` del widget (app: WidgetFlags.SWIPE). Donde la app no la conoce
+ * es una opción más que se ignora y se ve la música de siempre.
+ */
+private const val AUDIO_SWIPE = "swipe=on"
 private val FREE_FALLBACK = listOf(TileTypes.CLOCK, TileTypes.WEATHER)
 
 /**

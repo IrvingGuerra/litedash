@@ -69,6 +69,7 @@ private fun nameOf(p: Template) = when (p) {
     Template.ROUTE -> R.string.template_route
     Template.VERTICAL_MAP -> R.string.template_vertical_map
     Template.MAP_BACKGROUND -> R.string.template_map_background
+    Template.MAP_ROAD -> R.string.template_map_road
     // Las de los Diseños no salen aquí (tienen su galería): ninguna pestaña las lleva.
     Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE, Template.DESIGN_COLUMN,
     Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST -> error("$p es de un Diseño")
@@ -78,7 +79,7 @@ private fun nameOf(p: Template) = when (p) {
 private fun Template.fits(vertical: Boolean) = if (vertical) ScreenSize.VERTICAL in sizes else sizes.any { it != ScreenSize.VERTICAL }
 
 /** Las que lucen el mapa: van en su pestaña y no se repiten en la del auto. */
-private val MAP_TEMPLATES = listOf(Template.MAP_BACKGROUND, Template.MAP_CAR, Template.COPILOT, Template.ROUTE, Template.VERTICAL_MAP)
+private val MAP_TEMPLATES = listOf(Template.MAP_BACKGROUND, Template.MAP_ROAD, Template.MAP_CAR, Template.COPILOT, Template.ROUTE, Template.VERTICAL_MAP)
 
 /**
  * Estilos de acomodo (una pestaña cada uno): con el auto 3D, con el mapa de protagonista,

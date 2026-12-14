@@ -106,6 +106,26 @@ class ModelTest {
     }
 
     @Test
+    fun mapRoadHasMapRoadSwipingMusicAndApps() {
+        for (c in carScreens) {
+            val tiles = Template.MAP_ROAD.layout(c)
+            assertTrue("MAP_ROAD en ${c.key} sin mapa", tiles.any { it.type == TileTypes.MAP })
+            assertEquals("MAP_ROAD en ${c.key}", 1, tiles.count { it.type == TileTypes.ROAD })
+            assertTrue("MAP_ROAD en ${c.key} sin auto 3D", tiles.none { it.type == TileTypes.CAR })
+            val music = tiles.single { it.type == TileTypes.MUSIC }
+            assertEquals("swipe=on", music.data)
+            val apps = tiles.filter { it.type == TileTypes.APP }
+            assertTrue("MAP_ROAD en ${c.key}: ${apps.size} apps", apps.size in 1..6)
+            // Sin huecos: llena la pantalla.
+            assertEquals("MAP_ROAD en ${c.key}", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+        }
+        // Acostada, el mapa a la izquierda y de alto completo.
+        val wide = Template.MAP_ROAD.layout(Grid(13, 6))
+        val map = wide.single { it.type == TileTypes.MAP }
+        assertEquals(listOf(0, 0, 6), listOf(map.col, map.row, map.height))
+    }
+
+    @Test
     fun cardsKeepMinimumWidthOnNarrowGrids() {
         // 5 columnas: lo que queda junto a la música no alcanza para velocidad y hora de 2 de ancho.
         for (c in listOf(Grid(5, 3), Grid(5, 4))) {
