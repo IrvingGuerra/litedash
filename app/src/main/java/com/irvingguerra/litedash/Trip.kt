@@ -338,9 +338,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /** De dónde llegó el último punto que se usó (gps, network, fused…) y su reloj de arranque (0 = ninguno). */
     private var lastFixProvider: String? = null
     private var lastFixAt = 0L
-    /** El último punto de GPS y de lo demás (red, fused) que se aceptó: el pasivo repite los nuestros y no se cuentan dos veces. */
-    private var lastGpsFix: Location? = null
-    private var lastOtherFix: Location? = null
+    /** Reloj de arranque del último punto que no es de GPS (red, fused) que se aceptó. */
+    private var lastOtherAt = 0L
 
     /** Reloj de arranque del último punto del GPS: mientras llega, la red (menos precisa) no lo pisa. */
     private var lastGpsAt = 0L
@@ -389,11 +388,10 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         val now = SystemClock.elapsedRealtime()
         // Un punto del pasivo dice de dónde viene de verdad (gps, network, fused): pasa por el mismo filtro.
         val gps = l.provider == LocationManager.GPS_PROVIDER
-        val previous = if (gps) lastGpsFix else lastOtherFix
-        val repeat = previous != null && isRepeatFix(l.elapsedRealtimeNanos, l.time, previous.elapsedRealtimeNanos, previous.time, l.latitude == previous.latitude && l.longitude == previous.longitude)
-        val use = fixUse(gps, repeat, now - lastGpsAt)
+        // Por nuestro reloj de llegada (el del punto viene mal en algunas pantallas).
+        val use = fixUse(gps, isRepeatFix(now - if (gps) lastGpsAt else lastOtherAt), now - lastGpsAt)
         if (use == FixUse.SKIP) return
-        if (gps) lastGpsFix = l else lastOtherFix = l
+        if (!gps) lastOtherAt = now
         lastFixProvider = l.provider
         lastFixAt = now
         if (use == FixUse.MAP) {
@@ -690,17 +688,14 @@ private class SatelliteWatch(private val onCount: (seen: Int, used: Int) -> Unit
     }
 }
 
-/** Dos puntos del mismo tipo a menos de esto (por su reloj de arranque) son el mismo: el pasivo repite los nuestros. */
-private const val SAME_FIX_NANOS = 500_000_000L
+/** Dos puntos del mismo tipo que llegan a menos de esto son el mismo: el pasivo repite los nuestros. */
+private const val SAME_FIX_MS = 500L
 
 /**
- * ¿Este punto ya se usó? Con los relojes de arranque de los dos ([nanos], [lastNanos]; 0 = la pantalla no lo da): es el
- * mismo si llegó a menos de [SAME_FIX_NANOS] después del anterior (el pasivo entrega otra vez el nuestro, o una app que
- * pide más seguido). Sin ellos: misma hora y mismo lugar ([sameSpot]). Uno más viejo no se descarta (relojes raros).
+ * ¿Este punto ya se usó? Si llegó a menos de [SAME_FIX_MS] del anterior de su tipo ([sinceLastMs]): el pasivo entrega
+ * otra vez el nuestro, o una app que pide más seguido.
  */
-internal fun isRepeatFix(nanos: Long, time: Long, lastNanos: Long, lastTime: Long, sameSpot: Boolean): Boolean =
-    if (nanos != 0L && lastNanos != 0L) nanos - lastNanos in 0 until SAME_FIX_NANOS
-    else time == lastTime && sameSpot
+internal fun isRepeatFix(sinceLastMs: Long): Boolean = sinceLastMs in 0 until SAME_FIX_MS
 
 /** Qué se hace con un punto: nada, solo mover el mapa (red, fused) o todo (GPS: velocidad, rumbo y viaje). */
 internal enum class FixUse { SKIP, MAP, FULL }
