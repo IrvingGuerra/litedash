@@ -32,6 +32,54 @@ object HostWidgetData {
         data.split(';').firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
 }
 
+/** Las celdas de un widget de otra app en el inicio: con las que se pone y las menos a las que se deja achicar. */
+class HostWidgetCells(val width: Int, val height: Int, val minWidth: Int, val minHeight: Int) {
+    val limits get() = SizeLimits(minWidth, minHeight)
+}
+
+/** Celda de un launcher normal en dp (para `targetCellWidth/Height`, que vienen en esas celdas). */
+private const val LAUNCHER_CELL_DP = 74
+private const val LAUNCHER_CELL_GAP_DP = 30
+
+/**
+ * Cuántas de nuestras celdas pide un widget (PLAN_1.12 §4.5 y §10.12), todo en dp: lo que ocupa en un launcher normal
+ * (su mínimo, o sus celdas destino si son más) entre nuestra celda, con [gap] de aire por lado y al menos [minCells].
+ * Respeta su máximo y no pasa de la cuadrícula [grid]; si ni su mínimo cabe, null. Un 0 en destino, máximo o
+ * `minResize` = no lo declara ([minResizeWidth]/[minResizeHeight] en 0 también si no se deja achicar de ese lado).
+ */
+fun hostWidgetCells(
+    minWidth: Float, minHeight: Float,
+    targetCellsW: Int, targetCellsH: Int,
+    maxWidth: Float, maxHeight: Float,
+    minResizeWidth: Float, minResizeHeight: Float,
+    cellWidth: Float, cellHeight: Float,
+    grid: Grid?, gap: Int, minCells: Int,
+): HostWidgetCells? {
+    var w = minWidth
+    var h = minHeight
+    val tw = targetCellsW * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
+    val th = targetCellsH * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
+    if (targetCellsW > 0 && tw >= w) w = tw.toFloat()
+    if (targetCellsH > 0 && th >= h) h = th.toFloat()
+    if (maxWidth > 0) w = minOf(w, maxWidth)
+    if (maxHeight > 0) h = minOf(h, maxHeight)
+    // Lo menos: su «minResize» si se deja achicar de ese lado y es menor que lo normal.
+    val minW = minResizeWidth.takeIf { it > 0 && it < w } ?: w
+    val minH = minResizeHeight.takeIf { it > 0 && it < h } ?: h
+    fun cells(dp: Float, cellDp: Float) = kotlin.math.ceil((dp + 2 * gap) / cellDp).toInt().coerceAtLeast(minCells)
+    val leastW = cells(minW, cellWidth)
+    val leastH = cells(minH, cellHeight)
+    if (grid != null && (leastW > grid.columns || leastH > grid.rows)) return null
+    val maxW = grid?.columns ?: Int.MAX_VALUE
+    val maxH = grid?.rows ?: Int.MAX_VALUE
+    return HostWidgetCells(
+        cells(w, cellWidth).coerceIn(leastW, maxOf(leastW, maxW)),
+        cells(h, cellHeight).coerceIn(leastH, maxOf(leastH, maxH)),
+        leastW,
+        leastH,
+    )
+}
+
 /** Los números de los widgets de otras apps de un acomodo (texto de [formatLayout]). */
 fun hostWidgetIds(layout: String): List<Int> =
     parseLayout(layout).filter { it.type == TileTypes.HOST_WIDGET }.mapNotNull { HostWidgetData.id(it.data) }

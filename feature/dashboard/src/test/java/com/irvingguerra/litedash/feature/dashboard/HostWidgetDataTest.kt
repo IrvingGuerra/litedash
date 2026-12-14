@@ -131,4 +131,52 @@ class HostWidgetDataTest {
         assertNull(pageOfKey("page_saved_at_3_20x10"))
         assertNull(pageOfKey("layout_10x5"))
     }
+
+    // Auditoría 1.12.1 (bloque 03, A11): las reglas del tamaño de un widget de otra app (PLAN_1.12 §4.5 y §10.12).
+    private fun cells(
+        minW: Float, minH: Float, targetW: Int = 0, targetH: Int = 0, maxW: Float = 0f, maxH: Float = 0f,
+        minResizeW: Float = 0f, minResizeH: Float = 0f, grid: Grid? = Grid(20, 10),
+    ) = hostWidgetCells(minW, minH, targetW, targetH, maxW, maxH, minResizeW, minResizeH, 50f, 50f, grid, gap = 6, minCells = 2)
+
+    private fun assertCells(expected: List<Int>, c: HostWidgetCells?) =
+        assertEquals(expected, c?.let { listOf(it.width, it.height, it.minWidth, it.minHeight) })
+
+    @Test
+    fun cellsComeFromTheMinimumWithTheGapAndAtLeastTwo() {
+        // (110 + 2·6) / 50 → 3; (40 + 12) / 50 → 2.
+        assertCells(listOf(3, 2, 3, 2), cells(110f, 40f))
+        // Uno diminuto pide al menos 2 × 2.
+        assertCells(listOf(2, 2, 2, 2), cells(10f, 10f))
+    }
+
+    @Test
+    fun targetCellsGrowItButNeverBelowTheMinimum() {
+        // 4 × 2 celdas de launcher = 266 × 118 dp → 6 × 3 nuestras.
+        assertCells(listOf(6, 3, 6, 3), cells(110f, 40f, targetW = 4, targetH = 2))
+        // Destino menor que el mínimo: manda el mínimo (300 dp → 7).
+        assertCells(listOf(7, 2, 7, 2), cells(300f, 40f, targetW = 2))
+        // El máximo corta al destino: 150 dp → 4.
+        assertCells(listOf(4, 2, 4, 2), cells(110f, 40f, targetW = 4, maxW = 150f))
+    }
+
+    @Test
+    fun minResizeOnlyLowersTheLeastSize() {
+        // Se deja achicar a 90 dp: lo menos baja a 3, lo normal sigue en 5.
+        assertCells(listOf(5, 2, 3, 2), cells(200f, 40f, minResizeW = 90f))
+        // Sin «se deja achicar» (0) o con un minResize mayor que lo normal, lo menos es lo normal.
+        assertCells(listOf(5, 2, 5, 2), cells(200f, 40f))
+        assertCells(listOf(5, 2, 5, 2), cells(200f, 40f, minResizeW = 250f))
+        assertCells(listOf(2, 5, 2, 3), cells(40f, 200f, minResizeH = 90f))
+    }
+
+    @Test
+    fun aWidgetThatDoesNotFitIsNotOfferedAndOneThatShrinksIsCapped() {
+        // Ni su mínimo cabe en 4 × 4: no se ofrece.
+        assertNull(cells(300f, 40f, grid = Grid(4, 4)))
+        assertNull(cells(40f, 300f, grid = Grid(4, 4)))
+        // Si se deja achicar a 3, cabe: se pone con lo que da la cuadrícula.
+        assertCells(listOf(4, 2, 3, 2), cells(300f, 40f, minResizeW = 90f, grid = Grid(4, 4)))
+        // Sin cuadrícula (aún no se arma) no hay tope.
+        assertCells(listOf(7, 2, 7, 2), cells(300f, 40f, grid = null))
+    }
 }

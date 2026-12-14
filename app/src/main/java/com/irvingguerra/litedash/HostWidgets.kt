@@ -36,12 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import com.irvingguerra.litedash.feature.dashboard.Grid
+import com.irvingguerra.litedash.feature.dashboard.HostWidgetCells
 import com.irvingguerra.litedash.feature.dashboard.HostWidgetData
-import com.irvingguerra.litedash.feature.dashboard.SizeLimits
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.dashboard.hostWidgetCells
 import com.irvingguerra.litedash.feature.dashboard.mapHostWidgets
 import java.util.concurrent.Executors
-import kotlin.math.ceil
 
 /**
  * Los widgets de Android de otras apps en el inicio (docs internos: PLAN_1.12). Un solo anfitrión para todo el proceso
@@ -74,9 +74,6 @@ object HostWidgets {
     /** Lo que contestó Android la última vez que se pidió poner un widget sin preguntar (para el reporte). */
     private const val KEY_ALLOWED = "allowed"
 
-    /** Celda de un launcher normal en dp (para `targetCellWidth/Height`, que vienen en esas celdas). */
-    private const val LAUNCHER_CELL_DP = 74
-    private const val LAUNCHER_CELL_GAP_DP = 30
     /** El aire que deja cada widget del inicio por lado (Dashboard GAP). */
     private const val GAP_DP = 6
     val GAP = GAP_DP.dp
@@ -390,7 +387,7 @@ object HostWidgets {
 
     // ---- La lista ----
 
-    class Choice(val info: AppWidgetProviderInfo, val label: String, val cells: Cells)
+    class Choice(val info: AppWidgetProviderInfo, val label: String, val cells: HostWidgetCells)
     class AppChoices(val pkg: String, val name: String, val icon: Bitmap?, val widgets: List<Choice>)
 
     /**
@@ -437,41 +434,29 @@ object HostWidgets {
         return b
     }
 
-    /** Las celdas de un widget en el inicio: con las que se pone y las menos a las que se deja achicar. */
-    class Cells(val width: Int, val height: Int, val minWidth: Int, val minHeight: Int) {
-        val limits get() = SizeLimits(minWidth, minHeight)
-    }
-
     /**
-     * Cuántas de nuestras celdas pide el widget: lo que ocupa en un launcher normal, en dp, entre nuestra celda [cell]
-     * (PLAN_1.12 §4.5 y §10.12). Respeta su tamaño máximo y no pasa de la cuadrícula [grid]; si ni su mínimo cabe, null.
+     * Cuántas de nuestras celdas pide el widget en el inicio, con nuestra celda [cell] y la cuadrícula [grid]: la cuenta
+     * está en [hostWidgetCells]; aquí solo se pasa lo que declara a dp (lo de Android 12+, solo ahí).
      */
-    fun cellsOf(info: AppWidgetProviderInfo, cell: DpSize, grid: Grid?): Cells? {
+    fun cellsOf(info: AppWidgetProviderInfo, cell: DpSize, grid: Grid?): HostWidgetCells? {
         val density = app.resources.displayMetrics.density
-        var w = info.minWidth / density
-        var h = info.minHeight / density
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val tw = info.targetCellWidth * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
-            val th = info.targetCellHeight * LAUNCHER_CELL_DP - LAUNCHER_CELL_GAP_DP
-            if (info.targetCellWidth > 0 && tw >= w) w = tw.toFloat()
-            if (info.targetCellHeight > 0 && th >= h) h = th.toFloat()
-            if (info.maxResizeWidth > 0) w = minOf(w, info.maxResizeWidth / density)
-            if (info.maxResizeHeight > 0) h = minOf(h, info.maxResizeHeight / density)
-        }
-        // Lo menos: su «minResize» si se deja achicar de ese lado y es menor que lo normal.
-        val minW = (info.minResizeWidth / density).takeIf { info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0 && it > 0 && it < w } ?: w
-        val minH = (info.minResizeHeight / density).takeIf { info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0 && it > 0 && it < h } ?: h
-        fun cells(dp: Float, cellDp: Float) = ceil((dp + 2 * GAP_DP) / cellDp).toInt().coerceAtLeast(MIN_CELLS)
-        val leastW = cells(minW, cell.width.value)
-        val leastH = cells(minH, cell.height.value)
-        if (grid != null && (leastW > grid.columns || leastH > grid.rows)) return null
-        val maxW = grid?.columns ?: Int.MAX_VALUE
-        val maxH = grid?.rows ?: Int.MAX_VALUE
-        return Cells(
-            cells(w, cell.width.value).coerceIn(leastW, maxOf(leastW, maxW)),
-            cells(h, cell.height.value).coerceIn(leastH, maxOf(leastH, maxH)),
-            leastW,
-            leastH,
+        // Destino y máximo solo existen en Android 12+.
+        val target = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) intArrayOf(info.targetCellWidth, info.targetCellHeight) else intArrayOf(0, 0)
+        val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) floatArrayOf(info.maxResizeWidth / density, info.maxResizeHeight / density) else floatArrayOf(0f, 0f)
+        return hostWidgetCells(
+            minWidth = info.minWidth / density,
+            minHeight = info.minHeight / density,
+            targetCellsW = target[0],
+            targetCellsH = target[1],
+            maxWidth = max[0],
+            maxHeight = max[1],
+            minResizeWidth = if (info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0) info.minResizeWidth / density else 0f,
+            minResizeHeight = if (info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0) info.minResizeHeight / density else 0f,
+            cellWidth = cell.width.value,
+            cellHeight = cell.height.value,
+            grid = grid,
+            gap = GAP_DP,
+            minCells = MIN_CELLS,
         )
     }
 

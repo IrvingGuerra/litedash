@@ -13,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.compose.ui.unit.DpSize
 import androidx.core.graphics.createBitmap
+import com.irvingguerra.litedash.feature.dashboard.HostWidgetCells
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -28,7 +29,7 @@ internal object HostWidgetPreview {
     private const val MAX_PX = 240
     private const val TAG = "HostWidgets"
 
-    suspend fun load(context: Context, info: AppWidgetProviderInfo, cells: HostWidgets.Cells, cell: DpSize, background: Int): Bitmap? {
+    suspend fun load(context: Context, info: AppWidgetProviderInfo, cells: HostWidgetCells, cell: DpSize, background: Int): Bitmap? {
         val density = context.resources.displayMetrics.density
         // Se dibuja al tamaño que tendrá en el inicio: así se acomoda como de verdad.
         val w = ((cells.width * cell.width.value - 12) * density).roundToInt().coerceAtLeast(1)
