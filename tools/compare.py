@@ -115,7 +115,7 @@ ROWS = [
         "agama": (S, "", ""), "cwg": (S, "", ""), "dashito": (D, "", ""), "cl": (S, "En PRO", "In PRO"),
     }),
     ("feat", {"es": "Tu auto en 3D", "en": "Your car in 3D"}, {
-        "ld": (S, "26 modelos, de tu color", "26 models, in your color"),
+        "ld": (S, "28 modelos, de tu color", "28 models, in your color"),
         "strada": (N, "Foto de tu auto", "Photo of your car"),
         "agama": (D, "", ""), "cwg": (D, "", ""),
         "dashito": (N, "Foto de tu auto", "Photo of your car"), "cl": (N, "", ""),
