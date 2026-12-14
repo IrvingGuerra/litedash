@@ -109,6 +109,7 @@ class Elm327(
      * Si llegó la respuesta de OTRO PID, la entrada quedó desfasada (un ">" tardío): se descarta y se resincroniza.
      */
     fun pid(pid: Int): IntArray? {
+        retryRestore()
         val head = "41%02X".format(pid)
         val lines = command("01%02X".format(pid))
         afterHead(head, lines)?.let { return hexBytes(it) }
@@ -185,25 +186,44 @@ class Elm327(
         if (x.kind == ObdError.ADAPTER_SILENT) resync()
         throw x
     } finally {
-        for (c in restore) restoreOne(c)
+        val failed = restore.filterNot(::restoreOne)
+        // Solo las recetas de otra red: ahí una orden que no quedó deja al motor en una red que no es la suya.
+        if (strict) pendingRestore = failed.takeIf { it.isNotEmpty() }
+    }
+
+    /** Órdenes de [module] (receta de otra red) que no quedaron al regresar al motor: [pid] las repite una vez. */
+    private var pendingRestore: List<String>? = null
+
+    /**
+     * Un intento más de lo que faltó (sin esto solo la siguiente lectura de llantas lo arreglaba, y si Llantas se
+     * detenía los medidores se quedaban en "NO DATA"). Una sola vez: un adaptador que nunca toma esa orden no se
+     * castiga en cada consulta.
+     */
+    private fun retryRestore() {
+        val pending = pendingRestore ?: return
+        pendingRestore = null
+        val left = pending.filterNot(::restoreOne)
+        if (left.isNotEmpty()) log("sin restaurar: ${left.joinToString(" ")}")
     }
 
     /**
      * Una orden de [module] para dejar el motor como estaba; si no la tomó ("?") o no contestó, se resincroniza y
      * se repite una vez: un encabezado de otro módulo que se queda puesto deja todos los medidores en "NO DATA".
+     * true si quedó.
      */
-    private fun restoreOne(c: String) {
+    private fun restoreOne(c: String): Boolean {
         repeat(2) { attempt ->
             try {
-                if (command(c).none { it == "?" }) return
+                if (command(c).none { it == "?" }) return true
                 log("restaurar $c: ?")
             } catch (x: ObdException) {
                 // Si el adaptador se perdió, el siguiente comando del motor lo dirá.
                 log("restaurar $c: ${x.message}")
-                if (x.kind != ObdError.ADAPTER_SILENT) return
+                if (x.kind != ObdError.ADAPTER_SILENT) return false
             }
-            if (attempt == 0) try { resync() } catch (_: ObdException) { return }
+            if (attempt == 0) try { resync() } catch (_: ObdException) { return false }
         }
+        return false
     }
 
     /** Qué PIDs del modo 01 contesta el auto (consultando 00, 20, 40… mientras haya más). */

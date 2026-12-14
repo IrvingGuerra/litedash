@@ -100,8 +100,8 @@ private val OBD_NAMES = Regex("obd|elm|vlink|vgate|icar|obdlink|konnwei|v-link",
 
 /**
  * Lo que se sabe de las llantas de fábrica en una conexión (se olvida al reconectar): si el protocolo
- * es CAN de 11 bits (las recetas son de ahí, y regresar al motor con "ATSH7DF" en otro dejaría de
- * leerlo), la receta que contestó aunque aún no haya presiones, y cuántas búsquedas van. Lo lee y
+ * es CAN (las recetas son de ahí; en 29 bits solo valen las de otra red y se regresa con su encabezado, no
+ * con "ATSH7DF"), la receta que contestó aunque aún no haya presiones, y cuántas búsquedas van. Lo lee y
  * escribe la corrutina de Llantas: por eso cada campo es @Volatile y el objeto es de una sola conexión.
  */
 private class TireSession(val elm: Elm327) {

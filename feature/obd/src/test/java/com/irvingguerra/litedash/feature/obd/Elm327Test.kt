@@ -209,6 +209,40 @@ class Elm327Test {
         assertEquals(listOf("ATSH750", "22C00B", "ATI", "ATSH7DF", "ATI", "ATSH7DF", "ATCRA"), link.sent)
     }
 
+    /** Auditoría 1.12.1: tras una receta de otra red, lo que no quedó al regresar al motor se repite antes del siguiente PID. */
+    @Test fun restauracion_de_otra_red_que_falla_se_repite_antes_del_siguiente_pid() {
+        var protocol = 0
+        val link = Scripted { cmd ->
+            when (cmd) {
+                // El adaptador no toma el regreso al protocolo del motor las dos primeras veces.
+                "ATSP7" -> if (protocol++ < 2) "?\r>" else "OK\r>"
+                "2240B1" -> "6240B10906\r>"
+                "010D" -> "410D32\r>"
+                else -> "OK\r>"
+            }
+        }
+        val elm = link.elm()
+        elm.module(listOf("ATSPB"), listOf("2240B1"), listOf("ATSP7", "ATCP18", "ATSHDB33F1"), strict = true)
+        assertEquals(listOf("ATSPB", "2240B1", "ATSP7", "ATI", "ATSP7", "ATCP18", "ATSHDB33F1"), link.sent)
+        link.sent.clear()
+        assertEquals(0x32, elm.pid(0x0D)!![0])
+        assertEquals(listOf("ATSP7", "010D"), link.sent)
+        // Una sola vez: el siguiente PID ya no manda nada de más.
+        link.sent.clear()
+        elm.pid(0x0D)
+        assertEquals(listOf("010D"), link.sent)
+    }
+
+    /** Las recetas de la red del motor quedan como estaban: una orden que el clon nunca toma no se repite en cada PID. */
+    @Test fun restauracion_de_la_misma_red_no_deja_pendientes() {
+        val link = Scripted { cmd -> if (cmd == "ATCEA") "?\r>" else if (cmd == "010D") "410D32\r>" else "6240B10906\r>" }
+        val elm = link.elm()
+        elm.module(listOf("ATSH750"), listOf("2240B1"), listOf("ATSH7DF", "ATCEA"))
+        link.sent.clear()
+        elm.pid(0x0D)
+        assertEquals(listOf("010D"), link.sent)
+    }
+
     @Test fun voltaje_del_adaptador_perdido_no_se_traga() {
         // Antes un runCatching lo volvía null y la caída nunca se notaba.
         try {

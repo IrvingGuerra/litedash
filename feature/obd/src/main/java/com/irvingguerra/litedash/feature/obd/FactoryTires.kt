@@ -5,7 +5,8 @@ import com.irvingguerra.litedash.core.vehicle.KPA_PER_PSI
 /*
  * Las recetas de esta tabla son derivadas de OBDb (https://github.com/OBDb), CC BY-SA 4.0,
  * adaptadas (compatible en un solo sentido con la GPL-3.0 de LiteDash). Solo las confirmadas con
- * capturas reales; el motor en CAN de 11 bits (el Renegade lee su módulo en otra red y regresa). La investigación completa está en lo interno
+ * capturas reales; el motor en CAN (de 11 bits, salvo el Renegade: 29 bits, y lee su módulo en otra red y regresa).
+ * La investigación completa está en lo interno
  * (docs/tpms/OBD_TPMS.md).
  */
 
