@@ -76,8 +76,8 @@ class ServicioMusica : NotificationListenerService() {
 
         /**
          * Con el acceso dado, algunas pantallas no conectan el servicio: se le pide a Android una vez por
-         * arranque, cuando la música empieza a escuchar, y solo si unos segundos después sigue sin conectar (al arrancar el
-         * proceso Android lo conecta solo: pedirlo antes era de más).
+         * arranque, cuando la música o las insignias ([NotificationBadges]) empiezan a escuchar, y solo si unos segundos
+         * después sigue sin conectar (al arrancar el proceso Android lo conecta solo: pedirlo antes era de más).
          */
         fun rebindIfNeeded(context: Context) {
             if (isConnected || !rebindAsked.compareAndSet(false, true)) return
