@@ -276,7 +276,8 @@ private fun glassTextShadow(density: Density) = with(density) {
  */
 @Composable
 fun OnSolid(solid: Boolean = true, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalTextShadow provides if (solid) null else LocalTextShadow.current, content = content)
+    // Sin relleno sólido no hace falta proveer nada: la sombra de afuera sigue igual.
+    if (solid) CompositionLocalProvider(LocalTextShadow provides null, content = content) else content()
 }
 
 /** Si este relleno tapa lo de atrás (opaco o casi): lo de encima va [OnSolid]. */

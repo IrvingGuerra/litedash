@@ -295,7 +295,6 @@ internal fun scaleLines(text: String, k: Int) = text.lineSequence().joinToString
 private const val PREFS_FILE = "dashboard"
 /** Marca de [DashboardStore.keepClockAndVolumeBare] (ya se hizo). */
 private const val BARE_CLOCK_VOLUME = "bare_clock_volume"
-/** Los widgets que hasta la 1.10.2 no dibujaban tarjeta. */
 /** Los acomodos en la cuadrícula fina (de 48 dp); los de 96 dp siguen con [OLD_LAYOUT_PREFIX]. */
 internal const val LAYOUT_KEY_PREFIX = "fine_layout_"
 /** Hora en que se guardó cada acomodo (no empieza con el prefijo de ellos para no confundirse). */
