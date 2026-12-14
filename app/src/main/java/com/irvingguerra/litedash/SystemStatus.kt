@@ -211,8 +211,9 @@ fun Volume(buttonSize: Dp, vertical: Boolean = false) {
 }
 
 /**
- * El nivel de la música que comparten la barra y el widget. Escucha los cambios del sistema solo mientras el
- * inicio se ve; con el volumen por tecla ([SystemVolume.byKey]) no hay barra.
+ * El nivel de la música, con el mismo cálculo para la barra y el widget (cada uno tiene el suyo y escucha por su
+ * cuenta). Escucha los cambios del sistema solo mientras el inicio se ve; con el volumen por tecla
+ * ([SystemVolume.byKey]) no hay barra.
  */
 @Stable
 private class VolumeLevel(context: Context) {
