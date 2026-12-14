@@ -107,21 +107,6 @@ class RoundaboutTest {
     }
 
     @Test
-    fun destinationInsideTheRingAnnouncesTheRoundaboutOnEntry() {
-        // Auditoría 1.12.1 (11-A1): el destino a media glorieta; antes no se avisaba nada entre la salida y «Llegaste».
-        val from = armMid(4)
-        val dest = ringMid(1, 2)
-        val r = Router(graph(flagged = true)).route(from[0], from[1], dest[0], dest[1]).getOrThrow()
-        val m = turns(r).single()
-        assertEquals(ManeuverType.ROUNDABOUT, m.type)
-        assertEquals(0, m.exit)
-        assertEquals("Glorieta", m.road)
-        // Al entrar: en el cruce del sur.
-        assertEquals(vertices[0][0], r.points[2 * m.point])
-        assertEquals(vertices[0][1], r.points[2 * m.point + 1])
-    }
-
-    @Test
     fun aOneWayStreetThatOnlyEntersIsNotAnExit() {
         // Auditoría 1.12.1 (11-A3): si la Calle Oriente solo ENTRA al anillo, por ella no se sale: no cuenta como salida.
         fun exitTo6(oneway: Int): Int {

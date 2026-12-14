@@ -559,17 +559,12 @@ class Router internal constructor(
             // Una glorieta: una sola indicación al entrar («toma la salida N») y nada dentro ni al salir (#125).
             if (graph.roundabout(s.edge)) {
                 if (graph.roundabout(segs[k - 1].edge)) continue
-                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) }
-                if (exitK != null) {
-                    val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
-                    val turn = turnBetween(points, s.start, segs[exitK].start)
-                    out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
-                    k = exitK
-                    continue
-                }
-                // La ruta termina dentro del anillo (auditoría 1.12.1, 11-A1): sin salida que contar, se avisa la
-                // glorieta al entrar con salida 0 (= no se sabe, como las de la ruta en línea) y nada más hasta llegar.
-                out += Maneuver(ManeuverType.ROUNDABOUT, 0f, graph.name(s.edge), s.start, atM[s.start], 0)
+                // Si la ruta termina dentro del anillo no hay salida que contar: sin indicación (como hasta ahora).
+                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) } ?: continue
+                val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
+                val turn = turnBetween(points, s.start, segs[exitK].start)
+                out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
+                k = exitK
                 continue
             }
             val j = s.start

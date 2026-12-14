@@ -84,4 +84,12 @@ class FuelVolumeTest {
         // El campo guarda lo recortado a 6 caracteres: «1234.5678» → «1234.5».
         assertEquals(1234.5f, parseTank("1234.5678".take(6), miles = false)!!, 0.001f)
     }
+
+    /** Auditoría 1.12.1 (segunda revisión): lo que se muestra en persa o árabe («45٫5») se vuelve a leer igual. */
+    @Test fun auditoria1121_tanqueConSeparadorArabe() {
+        val locale = java.util.Locale.forLanguageTag("fa")
+        val shown = tankText(45.5f, miles = false, locale)
+        assertEquals(45.5f, parseTank(shown, miles = false)!!, 0.01f)
+        assertEquals(45.5f, parseTank("45\u066B5", miles = false)!!, 0.01f)
+    }
 }

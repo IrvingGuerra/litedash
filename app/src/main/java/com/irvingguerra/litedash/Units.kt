@@ -62,10 +62,10 @@ fun fuelShown(percent: Float, units: UnitChoice): Float {
 
 /**
  * Lo escrito en el campo del tanque (en litros, o galones con [miles]) a litros; null si no es un tamaño válido. Acepta
- * coma o punto decimal y espacios.
+ * coma, punto o el separador árabe (٫, el que pone [tankText] en persa y árabe) y espacios.
  */
 fun parseTank(text: String, miles: Boolean): Float? {
-    val n = text.filterNot { it.isWhitespace() }.replace(',', '.').toFloatOrNull() ?: return null
+    val n = text.filterNot { it.isWhitespace() }.replace(',', '.').replace('\u066B', '.').toFloatOrNull() ?: return null
     val liters = if (miles) n / GAL_PER_L else n
     return liters.takeIf { it in TANK_MIN_L..TANK_MAX_L }
 }
