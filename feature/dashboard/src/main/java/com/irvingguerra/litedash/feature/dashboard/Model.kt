@@ -332,8 +332,8 @@ enum class Template(val sizes: Set<ScreenSize>) {
      */
     MAP_BACKGROUND(ScreenSize.entries.toSet()),
     /**
-     * El mapa en columna alta del lado del conductor, tu auto en la carretera grande al otro lado y abajo la música (que
-     * se desliza a la radio) con unos íconos de apps. De pie: el mapa arriba, la carretera y abajo lo mismo.
+     * El mapa en columna alta a la derecha, tu auto en la carretera grande a la izquierda y abajo unos íconos de apps y la
+     * música (que se desliza a la radio) junto al mapa. De pie: el mapa arriba, la carretera y abajo lo mismo.
      */
     MAP_ROAD(ScreenSize.entries.toSet()),
 
@@ -438,10 +438,12 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
         if (music + radio < height) place(TileTypes.CLOCK, col, row + music + radio, width, height - music - radio)
     }
     // La música que se desliza a la radio y, a su lado, hasta 3 columnas de íconos de apps (de 1×1, por elegir).
-    fun audioAndApps(col: Int, row: Int, width: Int, height: Int) {
+    // Con [appsFirst] los íconos van a la izquierda y la música a la derecha (junto al mapa).
+    fun audioAndApps(col: Int, row: Int, width: Int, height: Int, appsFirst: Boolean = false) {
         val apps = (width - 3).coerceIn(0, 3)
-        place(TileTypes.MUSIC, col, row, width - apps, height, AUDIO_SWIPE)
-        for (r in row until row + height) for (x in col + width - apps until col + width) place(TileTypes.APP, x, r, 1, 1)
+        val appsCol = if (appsFirst) col else col + width - apps
+        place(TileTypes.MUSIC, if (appsFirst) col + apps else col, row, width - apps, height, AUDIO_SWIPE)
+        for (r in row until row + height) for (x in appsCol until appsCol + apps) place(TileTypes.APP, x, r, 1, 1)
     }
     // Fila de tarjetas de abajo: de dos filas desde 5, para que quepa el mapa.
     val strip = if (rows >= 5) 2 else 1
@@ -649,10 +651,12 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                     place(TileTypes.ROAD, 0, 0, cols, rows - 1)
                     place(TileTypes.MUSIC, 0, rows - 1, cols, 1, AUDIO_SWIPE)
                 } else {
+                    // El mapa a la derecha (del lado del conductor con el volante a la derecha) y la música junto a él.
                     val low = if (rows >= 5) 2 else 1
-                    mapOr(null, 0, 0, side, rows)
-                    place(TileTypes.ROAD, side, 0, cols - side, rows - low)
-                    audioAndApps(side, rows - low, cols - side, low)
+                    val rest = cols - side
+                    place(TileTypes.ROAD, 0, 0, rest, rows - low)
+                    audioAndApps(0, rows - low, rest, low, appsFirst = true)
+                    mapOr(null, rest, 0, side, rows)
                 }
             }
         }

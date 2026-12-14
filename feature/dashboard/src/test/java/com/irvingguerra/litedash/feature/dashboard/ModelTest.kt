@@ -119,10 +119,13 @@ class ModelTest {
             // Sin huecos: llena la pantalla.
             assertEquals("MAP_ROAD en ${c.key}", c.columns * c.rows, tiles.sumOf { it.width * it.height })
         }
-        // Acostada, el mapa a la izquierda y de alto completo.
+        // Acostada, el mapa a la derecha y de alto completo, y la música junto a él (los íconos a la izquierda).
         val wide = Template.MAP_ROAD.layout(Grid(13, 6))
         val map = wide.single { it.type == TileTypes.MAP }
-        assertEquals(listOf(0, 0, 6), listOf(map.col, map.row, map.height))
+        assertEquals(listOf(13, 0, 6), listOf(map.col + map.width, map.row, map.height))
+        val music = wide.single { it.type == TileTypes.MUSIC }
+        assertEquals(map.col, music.col + music.width)
+        assertTrue(wide.filter { it.type == TileTypes.APP }.all { it.col < music.col })
     }
 
     @Test
