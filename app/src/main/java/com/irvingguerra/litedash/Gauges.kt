@@ -112,6 +112,8 @@ class GaugeSpec(
     val red: Float? = null,
     /** En unidades de EE. UU., un rango propio con números redondos (convertido tal cual salían 12, 24, 35…). */
     val imperial: ImperialScale? = null,
+    /** Las marcas van en miles (las rpm: «8» por 8000). */
+    val thousands: Boolean = false,
 ) {
     /** Hasta dónde llega el arco (unidad del bus) con estas unidades. */
     fun maxFor(units: UnitChoice) = imperial?.takeIf { units.miles }?.max ?: max
@@ -128,7 +130,7 @@ class GaugeSpec(
     /** El número de la marca [i], en la unidad que se ve (las rpm en miles). */
     fun label(i: Int, units: UnitChoice, locale: Locale): String {
         val max = maxFor(units)
-        val v = shown(min + (max - min) * i / ticksFor(units), units).let { if (shown(max, units) >= 1000f) it / 1000f else it }
+        val v = shown(min + (max - min) * i / ticksFor(units), units).let { if (thousands) it / 1000f else it }
         // Un cero con error de redondeo (-0.000001) no sale como "-0".
         return String.format(locale, "%.0f", if (kotlin.math.abs(v) < 0.5f) 0f else v)
     }
@@ -144,7 +146,7 @@ val GaugeSpecs = listOf(
     GaugeSpec(
         Signal.RPM, R.string.gauge_rpm, null, Icons.tachometer, ticks = 8,
         shown = { v, _ -> v }, unit = { R.string.unit_rpm }, decimals = 0,
-        min = 0f, max = 8000f, warning = { it >= 6500f }, red = 6500f,
+        min = 0f, max = 8000f, warning = { it >= 6500f }, red = 6500f, thousands = true,
     ),
     GaugeSpec(
         Signal.COOLANT, R.string.gauge_coolant, R.string.gauge_coolant_tag, Icons.thermometer, ticks = 9,

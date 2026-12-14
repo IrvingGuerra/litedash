@@ -39,6 +39,13 @@ class FuelVolumeTest {
         assertEquals(0.63f, fuel.fraction(63f, units), 0.0001f)
     }
 
+    /** Auditoría 1.12.1 (06-A5): con 1000 L o más las marcas no se dividen entre mil como las rpm. */
+    @Test
+    fun auditoria1121_tanqueGrandeSinMiles() {
+        val units = metric.copy(fuelTankL = fuelTankFor(FuelShow.VOLUME, 1200f))
+        assertEquals(listOf("0", "300", "600", "900", "1200"), (0..fuel.ticksFor(units)).map { fuel.label(it, units, Locale.US) })
+    }
+
     @Test
     fun galonesConUnidadesDeEstadosUnidos() {
         val units = UnitChoice(miles = true, fahrenheit = true, fuelTankL = 50f)
@@ -57,9 +64,24 @@ class FuelVolumeTest {
         assertNull(parseTank("abc", miles = false))
         assertNull(parseTank("0", miles = false))
         assertNull(parseTank("5000", miles = false))
-        assertEquals("50", tankText(50f, miles = false))
-        assertEquals("45.5", tankText(45.5f, miles = false))
-        assertEquals("13", tankText(parseTank("13", miles = true)!!, miles = true))
-        assertEquals("", tankText(0f, miles = false))
+        assertEquals("50", tankText(50f, miles = false, Locale.US))
+        assertEquals("45.5", tankText(45.5f, miles = false, Locale.US))
+        assertEquals("13", tankText(parseTank("13", miles = true)!!, miles = true, Locale.US))
+        assertEquals("", tankText(0f, miles = false, Locale.US))
+    }
+
+    /** Auditoría 1.12.1 (06-A3, A4): el separador del idioma al mostrarlo; coma, punto y espacios al leerlo. */
+    @Test
+    fun auditoria1121_tanqueConElSeparadorDelIdioma() {
+        assertEquals("45,5", tankText(45.5f, miles = false, Locale.GERMANY))
+        assertEquals("45.5", tankText(45.5f, miles = false, Locale("es", "MX")))
+        assertEquals("1234,5", tankText(1234.5f, miles = false, Locale.FRANCE))
+        assertEquals("50", tankText(50f, miles = false, Locale.GERMANY))
+        // Lo que se escribe en alemán vuelve a leerse igual (el valor guardado sigue en litros).
+        assertEquals(45.5f, parseTank(tankText(45.5f, miles = false, Locale.GERMANY), miles = false)!!, 0.001f)
+        assertEquals(1234.5f, parseTank(" 1 234,5 ", miles = false)!!, 0.001f)
+        assertEquals(45.5f, parseTank("\t45,5\u00A0", miles = false)!!, 0.001f)
+        // El campo guarda lo recortado a 6 caracteres: «1234.5678» → «1234.5».
+        assertEquals(1234.5f, parseTank("1234.5678".take(6), miles = false)!!, 0.001f)
     }
 }

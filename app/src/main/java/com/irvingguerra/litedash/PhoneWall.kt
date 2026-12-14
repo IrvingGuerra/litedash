@@ -29,7 +29,9 @@ internal fun wirePhoneWall(link: PhoneLink, context: Context, deps: () -> Depend
             link.sendWall(id, ok = false)
             return@wall
         }
-        refused = null
+        // Otra foto aceptada no limpia la rechazada: sus partes pueden llegar todavía (auditoría 1.12.1). Solo si
+        // vuelve a pedirse la misma, ya cuenta como aceptada.
+        if (refused == id) refused = null
         waiting = WallAsk(id, sha256, page)
     }
     val cars = link.onPackage

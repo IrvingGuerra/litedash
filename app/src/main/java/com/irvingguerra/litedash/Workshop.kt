@@ -223,12 +223,18 @@ private fun FuelCard(prefs: Preferences) {
         )
         if (prefs.fuelShow != FuelShow.VOLUME) return@SettingsCard
         // Lo escrito tal cual (con "5" a medio escribir "50" no se borra); se guarda en litros si es un tamaño válido.
-        var text by remember(miles) { mutableStateOf(tankText(prefs.fuelTankL, miles)) }
+        val locale = currentLocale()
+        var text by remember(miles) { mutableStateOf(tankText(prefs.fuelTankL, miles, locale)) }
         Label(stringResource(R.string.fuel_tank), Typography.label, c.textMuted)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextInput(
                 text,
-                { t -> text = t.take(TANK_TEXT_MAX); prefs.fuelTankL = parseTank(t, miles) ?: 0f },
+                { t ->
+                    // Se guarda lo que se ve: lo recortado, no lo pegado completo.
+                    val cut = t.take(TANK_TEXT_MAX)
+                    text = cut
+                    prefs.fuelTankL = parseTank(cut, miles) ?: 0f
+                },
                 stringResource(R.string.fuel_tank_hint),
                 Modifier.width(160.dp),
                 number = true,

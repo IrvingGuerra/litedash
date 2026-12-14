@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash
 
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Kilómetros que hay en una milla. */
@@ -58,18 +60,25 @@ fun fuelShown(percent: Float, units: UnitChoice): Float {
     return if (units.miles) liters * GAL_PER_L else liters
 }
 
-/** Lo escrito en el campo del tanque (en litros, o galones con [miles]) a litros; null si no es un tamaño válido. */
+/**
+ * Lo escrito en el campo del tanque (en litros, o galones con [miles]) a litros; null si no es un tamaño válido. Acepta
+ * coma o punto decimal y espacios.
+ */
 fun parseTank(text: String, miles: Boolean): Float? {
-    val n = text.trim().replace(',', '.').toFloatOrNull() ?: return null
+    val n = text.filterNot { it.isWhitespace() }.replace(',', '.').toFloatOrNull() ?: return null
     val liters = if (miles) n / GAL_PER_L else n
     return liters.takeIf { it in TANK_MIN_L..TANK_MAX_L }
 }
 
-/** Los litros guardados del tanque como se escriben en el campo (litros o galones), sin ceros de más; "" sin tamaño. */
-fun tankText(liters: Float, miles: Boolean): String {
+/**
+ * Los litros guardados del tanque como se escriben en el campo (litros o galones), sin ceros de más y con el separador
+ * decimal de [locale] ("45,5" en alemán); "" sin tamaño.
+ */
+fun tankText(liters: Float, miles: Boolean, locale: Locale): String {
     if (liters <= 0f) return ""
     val n = ((if (miles) liters * GAL_PER_L else liters) * 10).roundToInt() / 10f
-    return if (n % 1f == 0f) n.toInt().toString() else n.toString()
+    if (n % 1f == 0f) return n.toInt().toString()
+    return n.toString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
 }
 
 /** Velocidad y distancia elegidas en Ajustes; AUTO = según idioma y región ([imperialUnits]). */
