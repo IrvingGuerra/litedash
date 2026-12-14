@@ -793,6 +793,8 @@
     <string name="host_widget_gone">Tego widżetu już nie ma</string>
     <string name="host_widget_none">Żadna z twoich aplikacji nie ma widżetów</string>
     <string name="host_widget_no_match">Żaden widżet nie pasuje do wyszukiwania</string>
+    <string name="host_widget_settings">Ustawienia widżetu</string>
+    <string name="host_widget_change">Zmień widżet</string>
     <string name="host_widget_place">Dotknij, aby dodać widżet aplikacji %1$s</string>
     <string name="host_widget_missing">Aplikacja tego widżetu nie jest zainstalowana</string>
     <string name="host_widget_max">Masz już 6 widżetów z innych aplikacji: usuń jeden, aby dodać kolejny</string>

@@ -777,6 +777,8 @@
     <string name="host_widget_gone">Αυτό το widget δεν υπάρχει πια</string>
     <string name="host_widget_none">Καμία από τις εφαρμογές σας δεν έχει widget</string>
     <string name="host_widget_no_match">Κανένα widget δεν ταιριάζει με την αναζήτησή σου</string>
+    <string name="host_widget_settings">Ρυθμίσεις widget</string>
+    <string name="host_widget_change">Αλλαγή widget</string>
     <string name="host_widget_place">Πατήστε για να προσθέσετε το widget του %1$s</string>
     <string name="host_widget_missing">Η εφαρμογή αυτού του widget δεν είναι εγκατεστημένη</string>
     <string name="host_widget_max">Έχετε ήδη 6 widget από άλλες εφαρμογές: αφαιρέστε ένα για να προσθέσετε άλλο</string>

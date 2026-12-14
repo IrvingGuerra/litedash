@@ -28,6 +28,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
@@ -53,6 +54,8 @@ object HostWidgets {
     private const val HOST_ID = 0x11D
     /** El código con el que regresa la pantalla de configuración de un widget (a [MainActivity.onActivityResult]). */
     const val REQUEST_CONFIGURE = 0x11D1
+    /** El de «Ajustes del widget» de uno ya puesto: al regresar no se pone ni se suelta nada. */
+    const val REQUEST_RECONFIGURE = 0x11D2
     private const val PREFS = "host_widgets"
     private const val KEY_READY = "ready"
     private const val KEY_PENDING_ID = "pending_id"
@@ -104,6 +107,11 @@ object HostWidgets {
         private set
     /** El permiso que hay que pedir con el diálogo de Android (lo lanza Home y regresa a [bound]). */
     var bindRequest by mutableStateOf<Intent?>(null)
+    /**
+     * Los widgets que enseña ahora la vista previa de Opciones: la vista es una sola, así que mientras ella la tenga el
+     * inicio no la reclama, y al cerrarse la vuelve a tomar.
+     */
+    val previewing = mutableStateListOf<Int>()
     /** El último widget que se intentó poner (para «Reintentar» tras negar el permiso): proveedor y pieza. */
     var lastTry by mutableStateOf<Pair<ComponentName, String?>?>(null)
         private set
@@ -238,6 +246,8 @@ object HostWidgets {
             Log.w(TAG, "createView $id", e)
             null
         } ?: return null
+        // Android 12+: los widgets que lo usan cambian sus letras y fondos si van sobre claro (el tema de LiteDash).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching { view.setOnLightBackground(!dark) }
         views[id] = view
         sync()
         return view
@@ -247,7 +257,23 @@ object HostWidgets {
         val config = Configuration(app.resources.configuration)
         config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
-        return app.createConfigurationContext(config)
+        return ThemedWidgetContext(app.createConfigurationContext(config), config)
+    }
+
+    /**
+     * Android arma el contexto de la app del widget a partir del nuestro (`createApplicationContext`, o
+     * `createPackageContext` antes de Android 7) y en el camino pierde el tema: el widget salía con el del sistema.
+     * Este lo vuelve a poner en el contexto de la app del widget, así sus colores de noche/día siguen a LiteDash.
+     */
+    private class ThemedWidgetContext(base: Context, private val config: Configuration) : android.content.ContextWrapper(base) {
+        // Sobrescribe el método escondido de Context (mismo nombre y firma); @Keep para que R8 no lo quite.
+        @androidx.annotation.Keep
+        @Suppress("unused")
+        fun createApplicationContext(application: android.content.pm.ApplicationInfo, flags: Int): Context =
+            createPackageContext(application.packageName, flags)
+
+        override fun createPackageContext(packageName: String, flags: Int): Context =
+            super.createPackageContext(packageName, flags).createConfigurationContext(config)
     }
 
     private fun dropViews() {
@@ -480,6 +506,24 @@ object HostWidgets {
         val p = readPending() ?: return
         val info = manager?.getAppWidgetInfo(p.id)
         if (info != null && (ok || optionalSetup(info))) place(d, p) else abandon(p, null)
+    }
+
+    /** Si el widget [id] deja cambiar sus ajustes ya puesto (Android 9+ lo declara; antes no se sabe y no se ofrece). */
+    fun canReconfigure(id: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+        val info = manager?.getAppWidgetInfo(id) ?: return false
+        return info.configure != null && info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+    }
+
+    /** «Ajustes del widget»: abre su pantalla de configuración; cancelarla no cambia nada. */
+    fun reconfigure(activity: Activity, id: Int) {
+        try {
+            host().startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_RECONFIGURE, launchOptions())
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "reconfigure", e); fail(R.string.host_widget_failed)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "reconfigure", e); fail(R.string.host_widget_failed)
+        }
     }
 
     private fun optionalSetup(info: AppWidgetProviderInfo) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&

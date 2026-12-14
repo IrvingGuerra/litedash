@@ -793,6 +793,8 @@
     <string name="host_widget_gone">Tento widget už tu není</string>
     <string name="host_widget_none">Žádná z tvých aplikací nemá widgety</string>
     <string name="host_widget_no_match">Hledání neodpovídá žádný widget</string>
+    <string name="host_widget_settings">Nastavení widgetu</string>
+    <string name="host_widget_change">Změnit widget</string>
     <string name="host_widget_place">Klepnutím přidáš widget aplikace %1$s</string>
     <string name="host_widget_missing">Aplikace tohoto widgetu není nainstalovaná</string>
     <string name="host_widget_max">Už máš 6 widgetů z jiných aplikací: odeber jeden a přidej další</string>

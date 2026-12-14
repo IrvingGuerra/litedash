@@ -32,7 +32,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,10 +65,20 @@ import kotlinx.coroutines.withContext
  * Un widget de otra app en el inicio. La vista es del proceso ([HostWidgets.view]): aquí solo se cuelga en un marco
  * propio y se descuelga al salir (otra composición, como la vista previa de Opciones, la toma después).
  */
+/** Dentro de la vista previa de Opciones ([WidgetPreview]): ahí se enseña el widget y el inicio lo suelta. */
+internal val LocalHostWidgetPreview = staticCompositionLocalOf { false }
+
 @Composable
 fun HostWidgetTile(d: Dependencies, p: Tile) {
     val id = HostWidgets.idOf(p.data)
     if (id == null) return PendingHostWidget(d, p)
+    val inPreview = LocalHostWidgetPreview.current
+    if (inPreview) DisposableEffect(id) {
+        HostWidgets.previewing += id
+        onDispose { HostWidgets.previewing -= id }
+    }
+    // En el inicio, mientras Opciones lo enseña, se queda vacío (la vista no puede estar en dos lugares).
+    val yielded = !inPreview && id in HostWidgets.previewing
     val dark = LocalColors.current.dark
     val version = HostWidgets.version.intValue
     // Con dos ventanas de LiteDash la vista está en una sola: la que vuelve al frente la toma.
@@ -85,16 +97,45 @@ fun HostWidgetTile(d: Dependencies, p: Tile) {
         } else AndroidView(
             factory = { FrameLayout(it) },
             update = { frame ->
-                if (claim > 0 && view.parent !== frame) {
+                if (claim > 0 && !yielded && view.parent !== frame) {
                     (view.parent as? ViewGroup)?.removeView(view)
                     frame.removeAllViews()
                     frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 }
             },
             onRelease = { frame -> frame.removeAllViews() },
+            onReset = { frame -> frame.removeAllViews() },
             modifier = Modifier.fillMaxSize(),
         )
     }
+}
+
+/**
+ * Opciones de un widget de otra app: cuál es (el widget y su app), «Ajustes del widget» si se deja reconfigurar y
+ * «Cambiar widget». Con tarjeta o sin ella se elige al acomodar, como en los demás widgets.
+ */
+@Composable
+internal fun HostWidgetOptions(tile: Tile, onPickWidget: () -> Unit) {
+    val c = LocalColors.current
+    val context = LocalContext.current
+    val id = HostWidgets.idOf(tile.data)
+    val provider = HostWidgets.providerOf(tile.data)
+    val app by produceState<HostWidgets.ProviderApp?>(null, provider) { value = withContext(Dispatchers.IO) { provider?.let(HostWidgets::appOf) } }
+    val name by produceState<String?>(null, id) { value = withContext(Dispatchers.IO) { id?.let(HostWidgets::label) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        app?.icon?.let { Image(remember(it) { it.asImageBitmap() }, null, Modifier.size(36.dp)) }
+        Column {
+            name?.let { Label(it, Typography.subtitle, maxLines = 2) }
+            app?.name?.let { Label(it, Typography.small, c.textMuted, maxLines = 1) }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (id != null && HostWidgets.canReconfigure(id)) {
+            Button(stringResource(R.string.host_widget_settings), { context.findActivity()?.let { HostWidgets.reconfigure(it, id) } })
+        }
+        Button(stringResource(R.string.host_widget_change), onPickWidget)
+    }
+    HostWidgets.notice?.let { Label(stringResource(it), Typography.small, c.danger, maxLines = 2) }
 }
 
 /**

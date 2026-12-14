@@ -777,6 +777,8 @@
     <string name="host_widget_gone">Ez a widget már nem létezik</string>
     <string name="host_widget_none">Egyik alkalmazásodnak sincs widgetje</string>
     <string name="host_widget_no_match">Egy widget sem felel meg a keresésnek</string>
+    <string name="host_widget_settings">Widget beállításai</string>
+    <string name="host_widget_change">Widget cseréje</string>
     <string name="host_widget_place">Koppints a(z) %1$s widgetjének hozzáadásához</string>
     <string name="host_widget_missing">Ennek a widgetnek az alkalmazása nincs telepítve</string>
     <string name="host_widget_max">Már 6 widgeted van más alkalmazásokból: távolíts el egyet, hogy újat tehess be</string>

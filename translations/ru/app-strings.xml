@@ -793,6 +793,8 @@
     <string name="host_widget_gone">Этого виджета больше нет</string>
     <string name="host_widget_none">Ни у одного из твоих приложений нет виджетов</string>
     <string name="host_widget_no_match">Нет виджетов по вашему запросу</string>
+    <string name="host_widget_settings">Настройки виджета</string>
+    <string name="host_widget_change">Сменить виджет</string>
     <string name="host_widget_place">Нажми, чтобы добавить виджет %1$s</string>
     <string name="host_widget_missing">Приложение этого виджета не установлено</string>
     <string name="host_widget_max">У тебя уже 6 виджетов других приложений: убери один, чтобы добавить новый</string>

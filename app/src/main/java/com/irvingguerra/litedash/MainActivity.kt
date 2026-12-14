@@ -138,8 +138,12 @@ class MainActivity : ComponentActivity() {
     @Deprecated("Solo para la configuración de los widgets de otras apps")
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == HostWidgets.REQUEST_CONFIGURE) HostWidgets.configured(dependencies, resultCode == RESULT_OK)
-        else super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            HostWidgets.REQUEST_CONFIGURE -> HostWidgets.configured(dependencies, resultCode == RESULT_OK)
+            // El widget ya puesto se redibuja solo con lo nuevo.
+            HostWidgets.REQUEST_RECONFIGURE -> Unit
+            else -> super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onResume() {

@@ -769,6 +769,8 @@
     <string name="host_widget_gone">このウィジェットはもうありません</string>
     <string name="host_widget_none">ウィジェットのあるアプリがありません</string>
     <string name="host_widget_no_match">検索に一致するウィジェットはありません</string>
+    <string name="host_widget_settings">ウィジェットの設定</string>
+    <string name="host_widget_change">ウィジェットを変更</string>
     <string name="host_widget_place">タップして %1$s のウィジェットを追加</string>
     <string name="host_widget_missing">このウィジェットのアプリがインストールされていません</string>
     <string name="host_widget_max">他のアプリのウィジェットはすでに 6 個あります。追加するには 1 つ外してください</string>

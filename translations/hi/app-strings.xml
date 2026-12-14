@@ -774,6 +774,8 @@
     <string name="host_widget_gone">यह विजेट अब मौजूद नहीं है</string>
     <string name="host_widget_none">आपके किसी भी ऐप में विजेट नहीं हैं</string>
     <string name="host_widget_no_match">आपकी खोज से कोई विजेट मेल नहीं खाता</string>
+    <string name="host_widget_settings">विजेट सेटिंग्स</string>
+    <string name="host_widget_change">विजेट बदलें</string>
     <string name="host_widget_place">%1$s का विजेट जोड़ने के लिए टैप करें</string>
     <string name="host_widget_missing">इस विजेट का ऐप इंस्टॉल नहीं है</string>
     <string name="host_widget_max">आपके पास पहले से दूसरे ऐप्स के 6 विजेट हैं: नया जोड़ने के लिए एक हटाएँ</string>

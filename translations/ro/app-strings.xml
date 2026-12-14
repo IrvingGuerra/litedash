@@ -785,6 +785,8 @@
     <string name="host_widget_gone">Acest widget nu mai există</string>
     <string name="host_widget_none">Niciuna dintre aplicațiile tale nu are widgeturi</string>
     <string name="host_widget_no_match">Niciun widget nu se potrivește căutării</string>
+    <string name="host_widget_settings">Setările widgetului</string>
+    <string name="host_widget_change">Schimbă widgetul</string>
     <string name="host_widget_place">Atinge pentru a adăuga widgetul %1$s</string>
     <string name="host_widget_missing">Aplicația acestui widget nu este instalată</string>
     <string name="host_widget_max">Ai deja 6 widgeturi din alte aplicații: elimină unul ca să adaugi altul</string>

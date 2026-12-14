@@ -769,6 +769,8 @@
     <string name="host_widget_gone">此小组件已不存在</string>
     <string name="host_widget_none">你的应用都没有小组件</string>
     <string name="host_widget_no_match">没有与搜索匹配的小部件</string>
+    <string name="host_widget_settings">小部件设置</string>
+    <string name="host_widget_change">更换小部件</string>
     <string name="host_widget_place">点按以添加 %1$s 的小组件</string>
     <string name="host_widget_missing">此小组件所属的应用未安装</string>
     <string name="host_widget_max">你已有 6 个其他应用的小组件：移除一个才能添加新的</string>

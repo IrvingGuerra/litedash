@@ -777,6 +777,8 @@
     <string name="host_widget_gone">Bu widget artık yok</string>
     <string name="host_widget_none">Uygulamalarınızın hiçbirinde widget yok</string>
     <string name="host_widget_no_match">Aramanızla eşleşen widget yok</string>
+    <string name="host_widget_settings">Widget ayarları</string>
+    <string name="host_widget_change">Widget\'ı değiştir</string>
     <string name="host_widget_place">%1$s widget’ını eklemek için dokunun</string>
     <string name="host_widget_missing">Bu widget’ın uygulaması yüklü değil</string>
     <string name="host_widget_max">Diğer uygulamalardan zaten 6 widget’ınız var: başka birini eklemek için birini kaldırın</string>

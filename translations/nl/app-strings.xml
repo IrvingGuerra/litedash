@@ -777,6 +777,8 @@
     <string name="host_widget_gone">Deze widget bestaat niet meer</string>
     <string name="host_widget_none">Geen van je apps heeft widgets</string>
     <string name="host_widget_no_match">Geen widgets gevonden voor je zoekopdracht</string>
+    <string name="host_widget_settings">Widgetinstellingen</string>
+    <string name="host_widget_change">Widget wijzigen</string>
     <string name="host_widget_place">Tik om de widget van %1$s toe te voegen</string>
     <string name="host_widget_missing">De app van deze widget is niet geïnstalleerd</string>
     <string name="host_widget_max">Je hebt al 6 widgets van andere apps: haal er één weg om een andere toe te voegen</string>

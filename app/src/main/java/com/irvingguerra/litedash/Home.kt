@@ -1139,6 +1139,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         d, p.tileId, apps, cell,
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(p.tileId, back = p) },
+                        onPickWidget = { panel = Panel.PickWidget(p.tileId) },
                         preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook) { TileContent(d, t, loaded, car, revision, actions) } },
                     )
                 }

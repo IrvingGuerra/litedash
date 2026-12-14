@@ -1001,4 +1001,6 @@
     <string name="host_widget_missing">La app de este widget no está instalada</string>
     <string name="host_widget_max">Ya tienes 6 widgets de otras apps: quita uno para poner otro</string>
     <string name="host_widget_no_match">Ningún widget coincide con tu búsqueda</string>
+    <string name="host_widget_settings">Ajustes del widget</string>
+    <string name="host_widget_change">Cambiar widget</string>
 </resources>
