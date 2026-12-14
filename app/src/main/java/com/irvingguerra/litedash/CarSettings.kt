@@ -117,11 +117,13 @@ internal fun CarSettings(d: Dependencies) {
 
     if (tab == 0) BoxWithConstraints(Modifier.fillMaxWidth()) {
         val screen = LocalConfiguration.current
+        // El alto de la pantalla en los dp que se dibujan: «Tamaño de la interfaz» ya escaló la densidad (al 100 %, igual).
+        val screenHeight = screen.screenHeightDp.dp / prefs.scale
         // Acostada y con lugar: el auto se queda fijo a la izquierda y las opciones bajan solas a la derecha,
         // así se ve el cambio mientras se edita. De pie (o angosta) todo va en una columna como antes.
         val side = screen.screenWidthDp > screen.screenHeightDp && maxWidth >= CAR_SIDE_MIN_WIDTH
         if (side) {
-            val height = (screen.screenHeightDp.dp - CAR_SIDE_MARGIN).coerceAtLeast(CAR_SIDE_MIN_HEIGHT)
+            val height = (screenHeight - CAR_SIDE_MARGIN).coerceAtLeast(CAR_SIDE_MIN_HEIGHT)
             Card(Modifier.fillMaxWidth().widthIn(max = CAR_SIDE_MAX_WIDTH).height(height)) {
                 Row(Modifier.fillMaxSize().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
@@ -136,7 +138,7 @@ internal fun CarSettings(d: Dependencies) {
             }
         } else SettingsCard {
             // A lo más la mitad del alto de la pantalla (en una pantalla ancha y bajita el auto se salía): el ancho se ajusta.
-            val most = minOf(CAR_PREVIEW_WIDTH, screen.screenHeightDp.dp * CAR_PREVIEW_HEIGHT * CAR_PREVIEW_RATIO)
+            val most = minOf(CAR_PREVIEW_WIDTH, screenHeight * CAR_PREVIEW_HEIGHT * CAR_PREVIEW_RATIO)
             CarPicture(prefs, cars, pkg, Modifier.widthIn(max = most).fillMaxWidth().aspectRatio(CAR_PREVIEW_RATIO).align(Alignment.CenterHorizontally))
             Label(stringResource(R.string.car_home_help), Typography.small, c.textMuted)
             CarLook(prefs, cars, pkg, entry)
