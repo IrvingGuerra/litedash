@@ -80,6 +80,14 @@ fun hostWidgetCells(
     )
 }
 
+/**
+ * Cuánto esperar para volver a pedirle a Android un widget que no dio su información (al encender la pantalla, o con
+ * su app aún sin cargar), tras [attempt] intentos; null = ya no: luego solo con un aviso de Android o al volver a la vista.
+ */
+fun hostWidgetRetryMs(attempt: Int): Long? = HOST_WIDGET_RETRY_MS.getOrNull(attempt)
+
+private val HOST_WIDGET_RETRY_MS = longArrayOf(3_000, 10_000, 30_000, 60_000, 120_000, 300_000)
+
 /** Los números de los widgets de otras apps de un acomodo (texto de [formatLayout]). */
 fun hostWidgetIds(layout: String): List<Int> =
     parseLayout(layout).filter { it.type == TileTypes.HOST_WIDGET }.mapNotNull { HostWidgetData.id(it.data) }

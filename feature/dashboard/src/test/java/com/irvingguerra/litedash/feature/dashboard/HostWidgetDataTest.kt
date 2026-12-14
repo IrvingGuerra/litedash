@@ -179,4 +179,16 @@ class HostWidgetDataTest {
         // Sin cuadrícula (aún no se arma) no hay tope.
         assertCells(listOf(7, 2, 7, 2), cells(300f, 40f, grid = null))
     }
+
+    // Auditoría 1.12.1 (bloque 03, A1): el widget que no dio su información al encender vuelve solo, sin sondeo eterno.
+    @Test
+    fun aMissingWidgetIsRetriedAFewTimesAndThenStops() {
+        val delays = generateSequence(0) { it + 1 }.map(::hostWidgetRetryMs).takeWhile { it != null }.toList()
+        assertTrue("hay reintentos", delays.isNotEmpty())
+        assertTrue("el primero es pronto", delays.first()!! <= 5_000)
+        assertEquals("cada uno espera más que el anterior", delays, delays.sortedBy { it })
+        assertTrue("terminan en menos de 10 min", delays.sumOf { it!! } < 10 * 60_000)
+        assertNull("después ya no (solo avisos de Android o volver a la vista)", hostWidgetRetryMs(delays.size))
+        assertNull(hostWidgetRetryMs(100))
+    }
 }

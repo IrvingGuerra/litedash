@@ -40,6 +40,7 @@ import com.irvingguerra.litedash.feature.dashboard.HostWidgetCells
 import com.irvingguerra.litedash.feature.dashboard.HostWidgetData
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.dashboard.hostWidgetCells
+import com.irvingguerra.litedash.feature.dashboard.hostWidgetRetryMs
 import com.irvingguerra.litedash.feature.dashboard.mapHostWidgets
 import java.util.concurrent.Executors
 
@@ -155,6 +156,7 @@ object HostWidgets {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 packages.intValue++
+                retryMissing()
                 val pkg = intent.data?.schemeSpecificPart ?: return
                 val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
                 if (removed) appRemoved(pkg)
@@ -311,7 +313,7 @@ object HostWidgets {
         viewsDark = dark
         viewsLocale = locale
         views[id]?.let { return it }
-        val info = manager?.getAppWidgetInfo(id) ?: return null
+        val info = manager?.getAppWidgetInfo(id) ?: return missed(id)
         val view = try {
             host().createView(widgetContext(dark), id, info) as? HostWidgetView
         } catch (e: Exception) {
@@ -321,8 +323,40 @@ object HostWidgets {
         // Android 12+: los widgets que lo usan cambian sus letras y fondos si van sobre claro (el tema de LiteDash).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching { view.setOnLightBackground(!dark) }
         views[id] = view
+        missing -= id
+        if (missing.isEmpty()) retries = 0
         sync()
         return view
+    }
+
+    /**
+     * Los widgets que no dieron su información a Android (al encender, su app aún no carga; PLAN_1.12 §10.15): su pieza
+     * dice «ya no está» mientras tanto. Vuelven solos: unos cuantos reintentos al rato ([hostWidgetRetryMs], nunca
+     * para siempre) y otro con cada aviso de Android (apps, proveedores) o al volver a la vista ([retryMissing]).
+     */
+    private val missing = HashSet<Int>()
+    private var retries = 0
+    private var retryPosted = false
+    private val retryRun = Runnable {
+        retryPosted = false
+        retryMissing()
+    }
+
+    private fun missed(id: Int): HostWidgetView? {
+        missing += id
+        if (!retryPosted) hostWidgetRetryMs(retries)?.let {
+            retries++
+            retryPosted = true
+            main.postDelayed(retryRun, it)
+        }
+        return null
+    }
+
+    /** Las piezas de los widgets que no habían dado su información lo vuelven a intentar (solo si hay alguno). */
+    private fun retryMissing() {
+        if (missing.isEmpty()) return
+        missing.clear()
+        version.intValue++
     }
 
     private fun widgetContext(dark: Boolean): Context {
@@ -349,8 +383,9 @@ object HostWidgets {
     }
 
     private fun dropViews() {
-        if (views.isEmpty()) return
+        if (views.isEmpty() && missing.isEmpty()) return
         views.clear()
+        missing.clear()
         version.intValue++
     }
 
@@ -365,6 +400,7 @@ object HostWidgets {
     fun visibility(visible: Boolean) {
         // Al volver a la vista: si mientras tanto se quitó la app de un widget, Android ya soltó su número.
         if (visible && !this.visible && deps != null && host != null) scheduleSweep()
+        if (visible && !this.visible) retryMissing()
         this.visible = visible
         sync()
     }
