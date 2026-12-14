@@ -213,6 +213,13 @@ internal fun tireSearchGate(searches: Int, sinceLastMs: Long): FactoryTires? = w
 internal fun tireSearchFailed(searches: Int): FactoryTires =
     if (searches < ObdTiming.TIRE_SEARCHES) FactoryTires.Waiting else FactoryTires.Unsupported
 
+/**
+ * Motor en 29 bits y ninguna receta para este auto: con el VIN leído es definitivo; sin VIN aún no se sabe
+ * qué auto es y se trata como una búsqueda sin respuesta.
+ */
+internal fun wideWithoutRecipe(vinKnown: Boolean, searches: Int): FactoryTires =
+    if (vinKnown) FactoryTires.Unsupported else tireSearchFailed(searches)
+
 /** [TireProfiles] con primero las que corresponden al VIN (si se sabe); con el motor en 29 bits ([wide]), solo las de otra red. */
 internal fun ordered(vin: String?, bodyNetwork: Boolean, wide: Boolean = false): List<TireProfile> {
     val allowed = TireProfiles.filter { it.allowedFor(vin, bodyNetwork) && (!wide || it.otherBus) }

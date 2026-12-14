@@ -211,4 +211,14 @@ class ObdPolicyTest {
         }
         assertEquals("ATSH7DF", RESTORE_ENGINE.first())
     }
+
+    /** Auditoría 1.12.1: un motor en 29 bits sin receta no alterna entre «no la da» y «Buscando». */
+    @Test fun wideEngineWithoutRecipeIsFinalOnceTheVinIsKnown() {
+        // Con VIN: definitivo, y con la cuenta llena la compuerta contesta lo mismo pase el tiempo que pase.
+        assertEquals(FactoryTires.Unsupported, wideWithoutRecipe(vinKnown = true, searches = 1))
+        assertEquals(FactoryTires.Unsupported, tireSearchGate(ObdTiming.TIRE_SEARCHES, 0L))
+        // Sin VIN aún puede ser un Renegade: es una búsqueda sin respuesta más.
+        assertEquals(FactoryTires.Waiting, wideWithoutRecipe(vinKnown = false, searches = 1))
+        assertEquals(FactoryTires.Unsupported, wideWithoutRecipe(vinKnown = false, searches = ObdTiming.TIRE_SEARCHES))
+    }
 }

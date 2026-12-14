@@ -717,8 +717,9 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         s.lastSearch = now
         val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it }
         val recipes = ordered(vin, bodyNetwork, wide)
-        // En 29 bits y sin receta para este auto: no la da, como siempre (sin esperar más búsquedas).
-        if (wide && recipes.isEmpty()) return FactoryTires.Unsupported
+        // En 29 bits y sin receta para este auto: no la da, y ya no se busca más en esta conexión (prender la red
+        // de carrocería reinicia la cuenta). Sin VIN todavía no se sabe qué auto es: cuenta como búsqueda fallida.
+        if (wide && recipes.isEmpty()) return wideWithoutRecipe(vin != null, s.searches).also { if (vin != null) s.searches = ObdTiming.TIRE_SEARCHES }
         for (p in recipes) {
             if (tires !== s) return FactoryTires.NotConnected
             if (p === known) continue
