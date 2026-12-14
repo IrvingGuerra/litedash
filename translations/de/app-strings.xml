@@ -768,6 +768,17 @@
     <string name="tires">Reifen</string>
     <string name="tile_tires">Reifen</string>
     <string name="tile_tires_help">Druck deiner vier Reifen; ein Tipp zeigt sie groß</string>
+    <string name="tile_host_widget">Widget einer anderen App</string>
+    <string name="tile_host_widget_help">Die Widgets deiner Android-Apps, direkt auf dem Startbildschirm</string>
+    <string name="pick_widget">Widgets deiner Apps</string>
+    <string name="host_widget_denied">Ohne deine Erlaubnis kann LiteDash keine Widgets anderer Apps zeigen</string>
+    <string name="host_widget_failed">Dieses Widget konnte nicht hinzugefügt werden</string>
+    <string name="host_widget_error">Dieses Widget konnte nicht angezeigt werden</string>
+    <string name="host_widget_gone">Dieses Widget gibt es nicht mehr</string>
+    <string name="host_widget_none">Keine deiner Apps hat Widgets</string>
+    <string name="host_widget_place">Tippe, um das Widget von %1$s hinzuzufügen</string>
+    <string name="host_widget_missing">Die App dieses Widgets ist nicht installiert</string>
+    <string name="host_widget_max">Du hast schon 6 Widgets anderer Apps: entferne eins, um ein neues hinzuzufügen</string>
     <string name="tire_good">Gut</string>
     <string name="tire_low">Niedrig</string>
     <string name="tire_leak">Leck</string>

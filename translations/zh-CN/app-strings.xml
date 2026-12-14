@@ -760,6 +760,17 @@
     <string name="tires">轮胎</string>
     <string name="tile_tires">轮胎</string>
     <string name="tile_tires_help">四个轮胎的胎压；点按放大显示</string>
+    <string name="tile_host_widget">其他应用的小组件</string>
+    <string name="tile_host_widget_help">你的 Android 应用的小组件，直接放到主屏幕上</string>
+    <string name="pick_widget">你的应用的小组件</string>
+    <string name="host_widget_denied">没有你的许可，LiteDash 无法显示其他应用的小组件</string>
+    <string name="host_widget_failed">无法添加该小组件</string>
+    <string name="host_widget_error">无法显示此小组件</string>
+    <string name="host_widget_gone">此小组件已不存在</string>
+    <string name="host_widget_none">你的应用都没有小组件</string>
+    <string name="host_widget_place">点按以添加 %1$s 的小组件</string>
+    <string name="host_widget_missing">此小组件所属的应用未安装</string>
+    <string name="host_widget_max">你已有 6 个其他应用的小组件：移除一个才能添加新的</string>
     <string name="tire_good">良好</string>
     <string name="tire_low">偏低</string>
     <string name="tire_leak">漏气</string>

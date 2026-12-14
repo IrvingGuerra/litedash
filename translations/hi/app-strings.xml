@@ -765,6 +765,17 @@
     <string name="tires">टायर</string>
     <string name="tile_tires">टायर</string>
     <string name="tile_tires_help">आपके चारों टायरों का प्रेशर; एक टैप से बड़ा दिखता है</string>
+    <string name="tile_host_widget">दूसरे ऐप का विजेट</string>
+    <string name="tile_host_widget_help">आपके Android ऐप्स के विजेट, सीधे होम स्क्रीन पर</string>
+    <string name="pick_widget">आपके ऐप्स के विजेट</string>
+    <string name="host_widget_denied">आपकी अनुमति के बिना LiteDash दूसरे ऐप्स के विजेट नहीं दिखा सकता</string>
+    <string name="host_widget_failed">वह विजेट जोड़ा नहीं जा सका</string>
+    <string name="host_widget_error">यह विजेट दिखाया नहीं जा सका</string>
+    <string name="host_widget_gone">यह विजेट अब मौजूद नहीं है</string>
+    <string name="host_widget_none">आपके किसी भी ऐप में विजेट नहीं हैं</string>
+    <string name="host_widget_place">%1$s का विजेट जोड़ने के लिए टैप करें</string>
+    <string name="host_widget_missing">इस विजेट का ऐप इंस्टॉल नहीं है</string>
+    <string name="host_widget_max">आपके पास पहले से दूसरे ऐप्स के 6 विजेट हैं: नया जोड़ने के लिए एक हटाएँ</string>
     <string name="tire_good">ठीक</string>
     <string name="tire_low">कम</string>
     <string name="tire_leak">लीक</string>

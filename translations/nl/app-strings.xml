@@ -768,6 +768,17 @@
     <string name="tires">Banden</string>
     <string name="tile_tires">Banden</string>
     <string name="tile_tires_help">Spanning van je vier banden; één tik toont ze groot</string>
+    <string name="tile_host_widget">Widget van een andere app</string>
+    <string name="tile_host_widget_help">De widgets van je Android-apps, direct op je startscherm</string>
+    <string name="pick_widget">Widgets van je apps</string>
+    <string name="host_widget_denied">Zonder je toestemming kan LiteDash geen widgets van andere apps tonen</string>
+    <string name="host_widget_failed">Die widget kon niet worden toegevoegd</string>
+    <string name="host_widget_error">Deze widget kon niet worden getoond</string>
+    <string name="host_widget_gone">Deze widget bestaat niet meer</string>
+    <string name="host_widget_none">Geen van je apps heeft widgets</string>
+    <string name="host_widget_place">Tik om de widget van %1$s toe te voegen</string>
+    <string name="host_widget_missing">De app van deze widget is niet geïnstalleerd</string>
+    <string name="host_widget_max">Je hebt al 6 widgets van andere apps: haal er één weg om een andere toe te voegen</string>
     <string name="tire_good">Goed</string>
     <string name="tire_low">Laag</string>
     <string name="tire_leak">Lek</string>

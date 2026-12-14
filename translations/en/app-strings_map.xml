@@ -219,6 +219,7 @@
     <string name="speed_alert_at">At the limit</string>
     <string name="speed_beep">Beep when you go over</string>
     <string name="speed_beep_help">One beep when the sign turns red, and another every 5 seconds if you go %1$s faster still.</string>
+    <string name="speed_beep_test">Test the beep</string>
     <string name="speed_limit_sign">Speed limit: %1$s</string>
     <string name="road_alerts_title">Road alerts</string>
     <string name="road_alerts_help">While guiding, warns about what is ahead on your route from your downloaded maps.</string>
@@ -234,6 +235,7 @@
     <string name="voice_guide_on">Speak while guiding</string>
     <string name="voice_guide_no_engine">Your screen has no text-to-speech engine installed, so guidance can\'t speak. Install one (for example, Speech Services by Google) and pick it in Android.</string>
     <string name="voice_guide_engine_settings">Android voice settings</string>
+    <string name="voice_guide_test">Test the voice</string>
     <string name="voice_in_m" tools:ignore="PluralsCandidate">In %1$d meters</string>
     <string name="voice_in_km" tools:ignore="PluralsCandidate">In %1$s kilometers</string>
     <string name="voice_in_ft" tools:ignore="PluralsCandidate">In %1$d feet</string>

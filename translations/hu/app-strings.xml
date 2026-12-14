@@ -768,6 +768,17 @@
     <string name="tires">Gumik</string>
     <string name="tile_tires">Gumik</string>
     <string name="tile_tires_help">A négy gumi nyomása; egy koppintás nagyban mutatja</string>
+    <string name="tile_host_widget">Másik alkalmazás widgetje</string>
+    <string name="tile_host_widget_help">Az Android-alkalmazásaid widgetjei, közvetlenül a kezdőképernyőn</string>
+    <string name="pick_widget">Alkalmazásaid widgetjei</string>
+    <string name="host_widget_denied">Az engedélyed nélkül a LiteDash nem tudja megjeleníteni más alkalmazások widgetjeit</string>
+    <string name="host_widget_failed">Ezt a widgetet nem sikerült hozzáadni</string>
+    <string name="host_widget_error">Ezt a widgetet nem sikerült megjeleníteni</string>
+    <string name="host_widget_gone">Ez a widget már nem létezik</string>
+    <string name="host_widget_none">Egyik alkalmazásodnak sincs widgetje</string>
+    <string name="host_widget_place">Koppints a(z) %1$s widgetjének hozzáadásához</string>
+    <string name="host_widget_missing">Ennek a widgetnek az alkalmazása nincs telepítve</string>
+    <string name="host_widget_max">Már 6 widgeted van más alkalmazásokból: távolíts el egyet, hogy újat tehess be</string>
     <string name="tire_good">Jó</string>
     <string name="tire_low">Alacsony</string>
     <string name="tire_leak">Szivárgás</string>

@@ -784,6 +784,17 @@
     <string name="tires">Pneumatiky</string>
     <string name="tile_tires">Pneumatiky</string>
     <string name="tile_tires_help">Tlak ve všech čtyřech pneumatikách; klepnutím je zobrazíš ve velkém</string>
+    <string name="tile_host_widget">Widget z jiné aplikace</string>
+    <string name="tile_host_widget_help">Widgety tvých aplikací pro Android, přímo na úvodní obrazovce</string>
+    <string name="pick_widget">Widgety tvých aplikací</string>
+    <string name="host_widget_denied">Bez tvého svolení LiteDash nemůže zobrazit widgety jiných aplikací</string>
+    <string name="host_widget_failed">Ten widget se nepodařilo přidat</string>
+    <string name="host_widget_error">Tento widget se nepodařilo zobrazit</string>
+    <string name="host_widget_gone">Tento widget už tu není</string>
+    <string name="host_widget_none">Žádná z tvých aplikací nemá widgety</string>
+    <string name="host_widget_place">Klepnutím přidáš widget aplikace %1$s</string>
+    <string name="host_widget_missing">Aplikace tohoto widgetu není nainstalovaná</string>
+    <string name="host_widget_max">Už máš 6 widgetů z jiných aplikací: odeber jeden a přidej další</string>
     <string name="tire_good">V pořádku</string>
     <string name="tire_low">Nízký</string>
     <string name="tire_leak">Únik</string>

@@ -768,6 +768,17 @@
     <string name="tires">Ελαστικά</string>
     <string name="tile_tires">Ελαστικά</string>
     <string name="tile_tires_help">Η πίεση των τεσσάρων ελαστικών σας· ένα πάτημα τα δείχνει μεγάλα</string>
+    <string name="tile_host_widget">Widget άλλης εφαρμογής</string>
+    <string name="tile_host_widget_help">Τα widget των εφαρμογών Android σας, στην αρχική οθόνη</string>
+    <string name="pick_widget">Widget των εφαρμογών σας</string>
+    <string name="host_widget_denied">Χωρίς την άδειά σας το LiteDash δεν μπορεί να δείξει widget άλλων εφαρμογών</string>
+    <string name="host_widget_failed">Δεν ήταν δυνατή η προσθήκη αυτού του widget</string>
+    <string name="host_widget_error">Δεν ήταν δυνατή η εμφάνιση αυτού του widget</string>
+    <string name="host_widget_gone">Αυτό το widget δεν υπάρχει πια</string>
+    <string name="host_widget_none">Καμία από τις εφαρμογές σας δεν έχει widget</string>
+    <string name="host_widget_place">Πατήστε για να προσθέσετε το widget του %1$s</string>
+    <string name="host_widget_missing">Η εφαρμογή αυτού του widget δεν είναι εγκατεστημένη</string>
+    <string name="host_widget_max">Έχετε ήδη 6 widget από άλλες εφαρμογές: αφαιρέστε ένα για να προσθέσετε άλλο</string>
     <string name="tire_good">Καλή</string>
     <string name="tire_low">Χαμηλή</string>
     <string name="tire_leak">Διαρροή</string>

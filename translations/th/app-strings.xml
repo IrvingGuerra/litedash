@@ -757,6 +757,17 @@
     <string name="tires">ยาง</string>
     <string name="tile_tires">ยาง</string>
     <string name="tile_tires_help">แรงดันลมยางทั้งสี่เส้น แตะเพื่อดูขนาดใหญ่</string>
+    <string name="tile_host_widget">วิดเจ็ตจากแอปอื่น</string>
+    <string name="tile_host_widget_help">วิดเจ็ตจากแอป Android ของคุณ บนหน้าหลักได้เลย</string>
+    <string name="pick_widget">วิดเจ็ตจากแอปของคุณ</string>
+    <string name="host_widget_denied">หากไม่ได้รับอนุญาตจากคุณ LiteDash จะแสดงวิดเจ็ตของแอปอื่นไม่ได้</string>
+    <string name="host_widget_failed">เพิ่มวิดเจ็ตนั้นไม่ได้</string>
+    <string name="host_widget_error">แสดงวิดเจ็ตนี้ไม่ได้</string>
+    <string name="host_widget_gone">วิดเจ็ตนี้ไม่มีแล้ว</string>
+    <string name="host_widget_none">ไม่มีแอปของคุณที่มีวิดเจ็ต</string>
+    <string name="host_widget_place">แตะเพื่อเพิ่มวิดเจ็ตของ %1$s</string>
+    <string name="host_widget_missing">ไม่ได้ติดตั้งแอปของวิดเจ็ตนี้</string>
+    <string name="host_widget_max">คุณมีวิดเจ็ตจากแอปอื่นครบ 6 อันแล้ว เอาออกหนึ่งอันเพื่อเพิ่มอันใหม่</string>
     <string name="tire_good">ปกติ</string>
     <string name="tire_low">ต่ำ</string>
     <string name="tire_leak">รั่ว</string>

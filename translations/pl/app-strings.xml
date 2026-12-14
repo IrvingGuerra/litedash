@@ -784,6 +784,17 @@
     <string name="tires">Opony</string>
     <string name="tile_tires">Opony</string>
     <string name="tile_tires_help">Ciśnienie w czterech oponach; dotknięcie pokazuje je w dużym widoku</string>
+    <string name="tile_host_widget">Widżet z innej aplikacji</string>
+    <string name="tile_host_widget_help">Widżety twoich aplikacji na Androida, prosto na ekranie głównym</string>
+    <string name="pick_widget">Widżety twoich aplikacji</string>
+    <string name="host_widget_denied">Bez twojej zgody LiteDash nie może pokazywać widżetów innych aplikacji</string>
+    <string name="host_widget_failed">Nie udało się dodać tego widżetu</string>
+    <string name="host_widget_error">Nie udało się wyświetlić tego widżetu</string>
+    <string name="host_widget_gone">Tego widżetu już nie ma</string>
+    <string name="host_widget_none">Żadna z twoich aplikacji nie ma widżetów</string>
+    <string name="host_widget_place">Dotknij, aby dodać widżet aplikacji %1$s</string>
+    <string name="host_widget_missing">Aplikacja tego widżetu nie jest zainstalowana</string>
+    <string name="host_widget_max">Masz już 6 widżetów z innych aplikacji: usuń jeden, aby dodać kolejny</string>
     <string name="tire_good">Dobrze</string>
     <string name="tire_low">Niskie</string>
     <string name="tire_leak">Wyciek</string>

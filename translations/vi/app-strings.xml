@@ -760,6 +760,17 @@
     <string name="tires">Lốp</string>
     <string name="tile_tires">Lốp</string>
     <string name="tile_tires_help">Áp suất bốn lốp; nhấn để xem lớn</string>
+    <string name="tile_host_widget">Tiện ích từ ứng dụng khác</string>
+    <string name="tile_host_widget_help">Tiện ích từ các ứng dụng Android của bạn, ngay trên màn hình chính</string>
+    <string name="pick_widget">Tiện ích từ ứng dụng của bạn</string>
+    <string name="host_widget_denied">Nếu bạn không cho phép, LiteDash không thể hiển thị tiện ích của ứng dụng khác</string>
+    <string name="host_widget_failed">Không thể thêm tiện ích đó</string>
+    <string name="host_widget_error">Không thể hiển thị tiện ích này</string>
+    <string name="host_widget_gone">Tiện ích này không còn nữa</string>
+    <string name="host_widget_none">Không ứng dụng nào của bạn có tiện ích</string>
+    <string name="host_widget_place">Nhấn để thêm tiện ích của %1$s</string>
+    <string name="host_widget_missing">Ứng dụng của tiện ích này chưa được cài đặt</string>
+    <string name="host_widget_max">Bạn đã có 6 tiện ích từ ứng dụng khác: hãy bỏ một cái để thêm cái mới</string>
     <string name="tire_good">Tốt</string>
     <string name="tire_low">Thấp</string>
     <string name="tire_leak">Rò rỉ</string>

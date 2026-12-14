@@ -776,6 +776,17 @@
     <string name="tires">Anvelope</string>
     <string name="tile_tires">Anvelope</string>
     <string name="tile_tires_help">Presiunea celor patru anvelope; o atingere le arată mari</string>
+    <string name="tile_host_widget">Widget din altă aplicație</string>
+    <string name="tile_host_widget_help">Widgeturile aplicațiilor tale Android, direct pe ecranul de pornire</string>
+    <string name="pick_widget">Widgeturile aplicațiilor tale</string>
+    <string name="host_widget_denied">Fără permisiunea ta, LiteDash nu poate afișa widgeturile altor aplicații</string>
+    <string name="host_widget_failed">Widgetul nu a putut fi adăugat</string>
+    <string name="host_widget_error">Acest widget nu a putut fi afișat</string>
+    <string name="host_widget_gone">Acest widget nu mai există</string>
+    <string name="host_widget_none">Niciuna dintre aplicațiile tale nu are widgeturi</string>
+    <string name="host_widget_place">Atinge pentru a adăuga widgetul %1$s</string>
+    <string name="host_widget_missing">Aplicația acestui widget nu este instalată</string>
+    <string name="host_widget_max">Ai deja 6 widgeturi din alte aplicații: elimină unul ca să adaugi altul</string>
     <string name="tire_good">Bine</string>
     <string name="tire_low">Scăzută</string>
     <string name="tire_leak">Pierdere</string>

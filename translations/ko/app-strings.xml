@@ -760,6 +760,17 @@
     <string name="tires">타이어</string>
     <string name="tile_tires">타이어</string>
     <string name="tile_tires_help">네 타이어의 공기압. 탭하면 크게 보여요</string>
+    <string name="tile_host_widget">다른 앱의 위젯</string>
+    <string name="tile_host_widget_help">내 Android 앱의 위젯을 홈 화면에 바로</string>
+    <string name="pick_widget">내 앱의 위젯</string>
+    <string name="host_widget_denied">허용하지 않으면 LiteDash가 다른 앱의 위젯을 보여줄 수 없어요</string>
+    <string name="host_widget_failed">그 위젯을 추가하지 못했어요</string>
+    <string name="host_widget_error">이 위젯을 표시하지 못했어요</string>
+    <string name="host_widget_gone">이 위젯은 더 이상 없어요</string>
+    <string name="host_widget_none">위젯이 있는 앱이 없어요</string>
+    <string name="host_widget_place">탭하여 %1$s 위젯 추가</string>
+    <string name="host_widget_missing">이 위젯의 앱이 설치되어 있지 않아요</string>
+    <string name="host_widget_max">다른 앱의 위젯이 이미 6개 있어요. 새로 추가하려면 하나를 빼 주세요</string>
     <string name="tire_good">양호</string>
     <string name="tire_low">낮음</string>
     <string name="tire_leak">누설</string>

@@ -768,6 +768,17 @@
     <string name="tires">Däck</string>
     <string name="tile_tires">Däck</string>
     <string name="tile_tires_help">Trycket i dina fyra däck; ett tryck visar dem stort</string>
+    <string name="tile_host_widget">Widget från en annan app</string>
+    <string name="tile_host_widget_help">Widgetar från dina Android-appar, direkt på hemskärmen</string>
+    <string name="pick_widget">Widgetar från dina appar</string>
+    <string name="host_widget_denied">Utan ditt tillstånd kan LiteDash inte visa andra appars widgetar</string>
+    <string name="host_widget_failed">Den widgeten gick inte att lägga till</string>
+    <string name="host_widget_error">Den här widgeten gick inte att visa</string>
+    <string name="host_widget_gone">Den här widgeten finns inte längre</string>
+    <string name="host_widget_none">Ingen av dina appar har widgetar</string>
+    <string name="host_widget_place">Tryck för att lägga till widgeten från %1$s</string>
+    <string name="host_widget_missing">Appen för den här widgeten är inte installerad</string>
+    <string name="host_widget_max">Du har redan 6 widgetar från andra appar: ta bort en för att lägga till en annan</string>
     <string name="tire_good">Bra</string>
     <string name="tire_low">Lågt</string>
     <string name="tire_leak">Läcka</string>

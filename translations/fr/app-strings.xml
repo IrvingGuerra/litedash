@@ -766,6 +766,17 @@
     <string name="tires">Pneus</string>
     <string name="tile_tires">Pneus</string>
     <string name="tile_tires_help">Pression de vos quatre pneus ; un appui les affiche en grand</string>
+    <string name="tile_host_widget">Widget d\'une autre appli</string>
+    <string name="tile_host_widget_help">Les widgets de vos applis Android, directement sur l\'accueil</string>
+    <string name="pick_widget">Widgets de vos applis</string>
+    <string name="host_widget_denied">Sans votre autorisation, LiteDash ne peut pas afficher les widgets d\'autres applis</string>
+    <string name="host_widget_failed">Impossible d\'ajouter ce widget</string>
+    <string name="host_widget_error">Impossible d\'afficher ce widget</string>
+    <string name="host_widget_gone">Ce widget n\'existe plus</string>
+    <string name="host_widget_none">Aucune de vos applis n\'a de widgets</string>
+    <string name="host_widget_place">Appuyez pour ajouter le widget de %1$s</string>
+    <string name="host_widget_missing">L\'appli de ce widget n\'est pas installée</string>
+    <string name="host_widget_max">Vous avez déjà 6 widgets d\'autres applis : retirez-en un pour en ajouter un autre</string>
     <string name="tire_good">Bon</string>
     <string name="tire_low">Basse</string>
     <string name="tire_leak">Fuite</string>

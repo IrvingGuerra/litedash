@@ -784,6 +784,17 @@
     <string name="tires">Шини</string>
     <string name="tile_tires">Шини</string>
     <string name="tile_tires_help">Тиск у всіх чотирьох шинах; натискання покаже їх великим планом</string>
+    <string name="tile_host_widget">Віджет іншого застосунку</string>
+    <string name="tile_host_widget_help">Віджети ваших застосунків Android просто на головному екрані</string>
+    <string name="pick_widget">Віджети ваших застосунків</string>
+    <string name="host_widget_denied">Без вашого дозволу LiteDash не може показувати віджети інших застосунків</string>
+    <string name="host_widget_failed">Не вдалося додати цей віджет</string>
+    <string name="host_widget_error">Не вдалося показати цей віджет</string>
+    <string name="host_widget_gone">Цього віджета більше немає</string>
+    <string name="host_widget_none">У жодного з ваших застосунків немає віджетів</string>
+    <string name="host_widget_place">Натисніть, щоб додати віджет %1$s</string>
+    <string name="host_widget_missing">Застосунок цього віджета не встановлено</string>
+    <string name="host_widget_max">У вас уже 6 віджетів інших застосунків: приберіть один, щоб додати інший</string>
     <string name="tire_good">Норма</string>
     <string name="tire_low">Низький</string>
     <string name="tire_leak">Витік</string>
