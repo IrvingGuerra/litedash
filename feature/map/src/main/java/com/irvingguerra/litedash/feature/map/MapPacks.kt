@@ -1215,23 +1215,16 @@ class MapPacks private constructor(private val app: Context) {
     /**
      * Las marcas del camino de los tipos [kinds] (p. ej. radares) de tus mapas bajados en la caja dada, las más cercanas a
      * su centro primero y a lo más [max] ([RoadMarks]). Fuera del hilo principal. Solo abre el archivo de ruta de los
-     * estados que tocan la caja y traen marcas (se ve en su cabecera, una vez por archivo). Null si alguno no se pudo abrir
-     * ahora: así no se da la zona por pedida y se reintenta (auditoría 1.12.1).
+     * estados que tocan la caja y traen marcas (se ve en su cabecera, una vez por archivo).
      */
-    fun marksIn(south: Double, north: Double, west: Double, east: Double, kinds: Set<AlertKind>, max: Int): List<RoadMark>? {
+    fun marksIn(south: Double, north: Double, west: Double, east: Double, kinds: Set<AlertKind>, max: Int): List<RoadMark> {
         val all = ArrayList<RoadMark>()
-        var complete = true
         for (pack in installed) {
             val b = pack.bbox
             if (pack.routesSha.isEmpty() || b.size < 4 || b[0] > east || b[2] < west || b[1] > north || b[3] < south) continue
             val file = File(dir, "${pack.id}.ldm")
             if (!hasMarks(pack, file)) continue
-            val graph = synchronized(openLock) { graphOf(pack.id, retry = false) }
-            if (graph == null) {
-                // No abrió ahora (memoria, archivo ocupado o dañado): quien pidió lo vuelve a intentar después.
-                complete = false
-                continue
-            }
+            val graph = synchronized(openLock) { graphOf(pack.id, retry = false) } ?: continue
             try {
                 RoadMarks.inArea(graph, south, north, west, east, kinds, all)
             } catch (_: Exception) {
@@ -1239,7 +1232,7 @@ class MapPacks private constructor(private val app: Context) {
                 // si se soltó por borrarlo o cambiarlo, la lista de mapas cambia y el mapa vuelve a pedir).
             }
         }
-        return if (complete) RoadMarks.nearest(all, (south + north) / 2, (west + east) / 2, max) else null
+        return RoadMarks.nearest(all, (south + north) / 2, (west + east) / 2, max)
     }
 
     /** ¿El archivo de ruta de [pack] trae marcas? Por su cabecera (LDM1 y su cuenta de marcas), guardado por su huella. */

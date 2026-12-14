@@ -12,10 +12,10 @@ class RoadMark(val lat: Double, val lon: Double, val kind: AlertKind, val value:
 
 /**
  * De dónde salen las marcas que se ven en el mapa: las de la caja dada, las más cercanas a su centro primero y a lo más
- * [max]; null si alguna zona no se pudo leer (se vuelve a pedir después). Se llama fuera del hilo principal.
+ * [max]. Se llama fuera del hilo principal.
  */
 fun interface RoadMarkSource {
-    fun marksIn(south: Double, north: Double, west: Double, east: Double, max: Int): List<RoadMark>?
+    fun marksIn(south: Double, north: Double, west: Double, east: Double, max: Int): List<RoadMark>
 }
 
 /** La caja que se ve del mapa (solo las teselas de su zoom, sin lo lejano de la vista inclinada). */
