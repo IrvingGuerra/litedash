@@ -311,6 +311,8 @@
     <string name="parked_clock">Óra</string>
     <string name="parked_image">A képed</string>
     <string name="parked_no_image">Válassz képet a galériából; addig az óra látszik.</string>
+    <string name="home_after_idle">Vissza a kezdőképernyőre, ha nem érinted a képernyőt</string>
+    <string name="home_after_idle_never">Soha</string>
     <string name="reminder_service">Szerviz</string>
     <string name="reminder_verification">Környezetvédelmi vizsga</string>
     <string name="reminder_tax">Forgalmi engedély</string>
@@ -367,6 +369,8 @@
     <string name="key_stop">Leállítás</string>
     <string name="brightness">Fényerő</string>
     <string name="brightness_help">Egy fényerő nappalra és egy éjszakára (az éjszakát a „Mikor van éjszaka?” résznél állíthatod be).</string>
+    <string name="keep_screen_on">Képernyő bekapcsolva tartása</string>
+    <string name="keep_screen_on_help">Amíg a LiteDash látszik.</string>
     <string name="brightness_system">Rendszer fényereje</string>
     <string name="brightness_sun">Nappal és éjszaka</string>
     <string name="brightness_day">Nappal</string>

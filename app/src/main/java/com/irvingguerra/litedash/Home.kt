@@ -144,16 +144,18 @@ enum class Expanded { MEDIA, MAP }
 
 /** Qué panel está abierto encima del inicio (uno a la vez). */
 sealed interface Panel {
+    /** Los que abren Ajustes (cada uno en su sección). */
+    sealed interface InSettings : Panel
     data object Drawer : Panel
-    data object Settings : Panel
+    data object Settings : InSettings
     /** Ajustes abiertos en Acerca de y ayuda → Acerca de (desde el aviso de versión nueva). */
-    data object Updates : Panel
+    data object Updates : InSettings
     /** Ajustes abiertos en Acerca de y ayuda → Reportar un problema, en "Enviar un reporte" (desde el aviso de la calibración del sonido). */
-    data object Report : Panel
+    data object Report : InSettings
     /** Ajustes abiertos en Inicio y apariencia (en su pestaña Idioma y unidades), al volver de cambiar el idioma. */
-    data object Language : Panel
+    data object Language : InSettings
     /** Ajustes abiertos en Inicio y apariencia → Interfaz («Personalizar» en Diseños). */
-    data object Appearance : Panel
+    data object Appearance : InSettings
     data object AddTile : Panel
     data object Templates : Panel
     data object Designs : Panel
@@ -166,9 +168,9 @@ sealed interface Panel {
     /** Elegir un widget de otra app para una pieza existente ([tileId]) o para una nueva (null). */
     data class PickWidget(val tileId: String?) : Panel
     /** Ajustes abiertos en el Taller (pieza de acceso directo). */
-    data object Workshop : Panel
+    data object Workshop : InSettings
     /** Ajustes abiertos en Apps (para enlazar la radio desde la radio en grande, o bajar tu estado desde la ruta). */
-    data object AppsSettings : Panel
+    data object AppsSettings : InSettings
     /** Elegir qué dato muestra un medidor existente ([tileId]) o uno nuevo (null). */
     data class PickGauge(val tileId: String?, val back: Panel? = null) : Panel
     /** Estilo, color y demás de un velocímetro o medidor ([tileId]). */
@@ -182,9 +184,9 @@ sealed interface Panel {
     /** Las opciones de un widget sin panel propio ([WIDGET_OPTIONS]): reloj, clima, música… */
     data class CustomizeWidget(val tileId: String) : Panel
     /** Ajustes abiertos en Llantas (desde la vista de llantas o la pieza sin configurar). */
-    data object TiresSettings : Panel
+    data object TiresSettings : InSettings
     /** Ajustes abiertos en Celular, donde se vincula LiteDash Connect (desde «Controla la música desde tu celular»). */
-    data object PhoneSettings : Panel
+    data object PhoneSettings : InSettings
 }
 
 /**
@@ -673,6 +675,21 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 parked = true
             }
     }
+    // «Volver al inicio si no tocas la pantalla» (2B67D7): con «Nunca» no corre nada. Los mismos toques y botones del
+    // volante reinician la cuenta; con el teclado abierto se espera (sus teclas no pasan por aquí).
+    val homeAfterIdle = d.prefs.homeAfterIdle
+    if (homeAfterIdle > 0) {
+        val ime = WindowInsets.ime
+        val density = LocalDensity.current
+        LaunchedEffect(homeAfterIdle) {
+            snapshotFlow { Triple(touched, d.wheel.presses, returnsHomeWhenIdle(homeAfterIdle, panel, editing, ime.getBottom(density) > 0)) }
+                .collectLatest { (_, _, counts) ->
+                    if (!counts) return@collectLatest
+                    delay(homeAfterIdle * 60_000L)
+                    backToDashboard()
+                }
+        }
+    }
     // Algo opaco tapa todo el inicio (estacionado, que puede durar horas, o el auto o las llantas ya en grande): lo
     // de abajo sigue compuesto y medido (al destaparse se ve al instante y lo que crece sabe de dónde), pero no se
     // dibuja y lo que gasta descansa ([LocalHomeCovered]).
@@ -1083,7 +1100,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             CompositionLocalProvider(LocalGuidePill provides guidePill) { FitShort {
                 when (p) {
                     Panel.Drawer -> DrawerPanel(d, loaded, close = { panel = null })
-                    Panel.Settings, Panel.Updates, Panel.Report, Panel.Language, Panel.Appearance, Panel.Workshop, Panel.AppsSettings, Panel.TiresSettings, Panel.PhoneSettings -> SettingsPanel(
+                    is Panel.InSettings -> SettingsPanel(
                         d,
                         revision = revision,
                         close = { panel = null },
@@ -1264,6 +1281,16 @@ private fun Parked(d: Dependencies, onWake: () -> Unit) {
 }
 
 internal const val PARK_AFTER_MS = 5 * 60_000L
+
+/** Lo que se ofrece en «Volver al inicio si no tocas la pantalla» (minutos; 0 = nunca). */
+internal val HOME_AFTER_IDLE_MINUTES = listOf(0, 1, 2, 5)
+
+/**
+ * ¿Cuenta el tiempo sin tocar para volver solo al inicio? (reporte 2B67D7). Solo con la opción prendida
+ * ([minutes] > 0) y en el cajón o en Ajustes; nunca acomodando el inicio ni con el teclado abierto.
+ */
+internal fun returnsHomeWhenIdle(minutes: Int, panel: Panel?, editing: Boolean, keyboard: Boolean): Boolean =
+    minutes > 0 && !editing && !keyboard && (panel == Panel.Drawer || panel is Panel.InSettings)
 
 /** Lo que se asoma la barra oculta tras un toque en un hueco del inicio, y lo que tarda en aparecer o irse. */
 private const val BAR_PEEK_MS = 5_000L

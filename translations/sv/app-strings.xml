@@ -311,6 +311,8 @@
     <string name="parked_clock">Klocka</string>
     <string name="parked_image">Din bild</string>
     <string name="parked_no_image">Välj en bild från galleriet; tills dess visas klockan.</string>
+    <string name="home_after_idle">Gå tillbaka till hemskärmen när skärmen inte rörs</string>
+    <string name="home_after_idle_never">Aldrig</string>
     <string name="reminder_service">Service</string>
     <string name="reminder_verification">Avgaskontroll</string>
     <string name="reminder_tax">Fordonsskatt</string>
@@ -367,6 +369,8 @@
     <string name="key_stop">Stopp</string>
     <string name="brightness">Ljusstyrka</string>
     <string name="brightness_help">En ljusstyrka för dag och en för natt (natt ställs in i ”När är det natt?”).</string>
+    <string name="keep_screen_on">Håll skärmen på</string>
+    <string name="keep_screen_on_help">Medan LiteDash visas.</string>
     <string name="brightness_system">Systemets ljusstyrka</string>
     <string name="brightness_sun">Dag och natt</string>
     <string name="brightness_day">Dag</string>

@@ -311,6 +311,8 @@
     <string name="parked_clock">Uhr</string>
     <string name="parked_image">Dein Bild</string>
     <string name="parked_no_image">Wähle ein Bild aus deiner Galerie; bis dahin erscheint die Uhr.</string>
+    <string name="home_after_idle">Zurück zum Startbildschirm, wenn du den Bildschirm nicht berührst</string>
+    <string name="home_after_idle_never">Nie</string>
     <string name="reminder_service">Wartung</string>
     <string name="reminder_verification">HU/AU</string>
     <string name="reminder_tax">Kfz-Steuer</string>
@@ -367,6 +369,8 @@
     <string name="key_stop">Stopp</string>
     <string name="brightness">Helligkeit</string>
     <string name="brightness_help">Eine Helligkeit für den Tag und eine für die Nacht (die Nacht stellst du unter „Wann ist es Nacht?“ ein).</string>
+    <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
+    <string name="keep_screen_on_help">Solange LiteDash zu sehen ist.</string>
     <string name="brightness_system">Systemhelligkeit</string>
     <string name="brightness_sun">Tag und Nacht</string>
     <string name="brightness_day">Tag</string>

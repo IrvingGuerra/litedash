@@ -16,10 +16,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -256,6 +258,14 @@ internal fun ComponentActivity.LiteDashContent(d: Dependencies, revision: Int, c
     val hideStatusBar = d.prefs.hideStatusBar
     LaunchedEffect(hideStatusBar, revision) { applyStatusBar(window, hideStatusBar) }
     ApplyBrightness(d.prefs, night, revision)
+    // «Mantener la pantalla encendida»: solo la bandera de esta ventana (sin permiso ni wakelock); vale mientras se ve.
+    if (d.prefs.keepScreenOn) {
+        val view = LocalView.current
+        DisposableEffect(view) {
+            view.keepScreenOn = true
+            onDispose { view.keepScreenOn = false }
+        }
+    }
     // La piel de las tarjetas (lisas o de vidrio) vale para toda la app; el inicio le suma tu fondo desenfocado.
     val look = remember(d.prefs.cardStyle, d.prefs.cardOpacity, d.prefs.glassDepth) { CardLook(d.prefs.cardStyle, d.prefs.cardOpacity, depth = d.prefs.glassDepth) }
     LiteDashTheme(dark = dark, scale = d.prefs.scale, accent = d.prefs.accentColor, cards = d.prefs.cardColor) {

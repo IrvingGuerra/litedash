@@ -311,6 +311,8 @@
     <string name="parked_clock">Saat</string>
     <string name="parked_image">Görseliniz</string>
     <string name="parked_no_image">Galerinizden bir görsel seçin; o zamana kadar saat görünür.</string>
+    <string name="home_after_idle">Ekrana dokunulmazsa ana ekrana dön</string>
+    <string name="home_after_idle_never">Asla</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Emisyon kontrolü</string>
     <string name="reminder_tax">Tescil</string>
@@ -367,6 +369,8 @@
     <string name="key_stop">Durdur</string>
     <string name="brightness">Parlaklık</string>
     <string name="brightness_help">Gündüz için bir, gece için bir parlaklık (gece “Gece ne zaman?”ta ayarlanır).</string>
+    <string name="keep_screen_on">Ekranı açık tut</string>
+    <string name="keep_screen_on_help">LiteDash görünürken.</string>
     <string name="brightness_system">Sistem parlaklığı</string>
     <string name="brightness_sun">Gündüz ve gece</string>
     <string name="brightness_day">Gündüz</string>

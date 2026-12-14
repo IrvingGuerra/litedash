@@ -310,6 +310,8 @@
     <string name="parked_clock">Jam</string>
     <string name="parked_image">Gambar Anda</string>
     <string name="parked_no_image">Pilih gambar dari galeri Anda; sampai saat itu, jam yang tampil.</string>
+    <string name="home_after_idle">Kembali ke beranda jika layar tidak disentuh</string>
+    <string name="home_after_idle_never">Tidak pernah</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Uji emisi</string>
     <string name="reminder_tax">Pajak kendaraan</string>
@@ -364,6 +366,8 @@
     <string name="key_stop">Berhenti</string>
     <string name="brightness">Kecerahan</string>
     <string name="brightness_help">Satu kecerahan untuk siang dan satu untuk malam (malam diatur di “Kapan malam?”).</string>
+    <string name="keep_screen_on">Biarkan layar tetap menyala</string>
+    <string name="keep_screen_on_help">Selama LiteDash tampil.</string>
     <string name="brightness_system">Kecerahan sistem</string>
     <string name="brightness_sun">Siang dan malam</string>
     <string name="brightness_day">Siang</string>

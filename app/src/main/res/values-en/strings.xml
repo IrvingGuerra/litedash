@@ -317,6 +317,8 @@
     <string name="parked_clock">Clock</string>
     <string name="parked_image">Your image</string>
     <string name="parked_no_image">Pick an image from your gallery; until then, the clock shows.</string>
+    <string name="home_after_idle">Go back to home when the screen isn\'t touched</string>
+    <string name="home_after_idle_never">Never</string>
     <string name="reminder_service">Service</string>
     <string name="reminder_verification">Emissions check</string>
     <string name="reminder_tax">Registration</string>
@@ -374,6 +376,8 @@
     <string name="key_stop">Stop</string>
     <string name="brightness">Brightness</string>
     <string name="brightness_help">One brightness for day and one for night (night is set in “When is it night?”).</string>
+    <string name="keep_screen_on">Keep the screen on</string>
+    <string name="keep_screen_on_help">While LiteDash is showing.</string>
     <string name="brightness_system">System brightness</string>
     <string name="brightness_sun">Day and night</string>
     <string name="brightness_day">Day</string>

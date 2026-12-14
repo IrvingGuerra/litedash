@@ -311,6 +311,8 @@
     <string name="parked_clock">Ρολόι</string>
     <string name="parked_image">Η εικόνα σας</string>
     <string name="parked_no_image">Επιλέξτε μια εικόνα από τη συλλογή σας· μέχρι τότε φαίνεται το ρολόι.</string>
+    <string name="home_after_idle">Επιστροφή στην αρχική όταν δεν αγγίζετε την οθόνη</string>
+    <string name="home_after_idle_never">Ποτέ</string>
     <string name="reminder_service">Σέρβις</string>
     <string name="reminder_verification">Έλεγχος καυσαερίων</string>
     <string name="reminder_tax">Τέλη κυκλοφορίας</string>
@@ -367,6 +369,8 @@
     <string name="key_stop">Διακοπή</string>
     <string name="brightness">Φωτεινότητα</string>
     <string name="brightness_help">Μία φωτεινότητα για τη μέρα και μία για τη νύχτα (η νύχτα ορίζεται στο «Πότε είναι νύχτα;»).</string>
+    <string name="keep_screen_on">Η οθόνη να μένει αναμμένη</string>
+    <string name="keep_screen_on_help">Όσο φαίνεται το LiteDash.</string>
     <string name="brightness_system">Φωτεινότητα συστήματος</string>
     <string name="brightness_sun">Μέρα και νύχτα</string>
     <string name="brightness_day">Μέρα</string>

@@ -313,6 +313,8 @@
     <string name="parked_clock">Часы</string>
     <string name="parked_image">Твоё изображение</string>
     <string name="parked_no_image">Выбери изображение из галереи; пока его нет, показываются часы.</string>
+    <string name="home_after_idle">Возвращаться на главный экран, если не трогать экран</string>
+    <string name="home_after_idle_never">Никогда</string>
     <string name="reminder_service">ТО</string>
     <string name="reminder_verification">Проверка выбросов</string>
     <string name="reminder_tax">Регистрация</string>
@@ -373,6 +375,8 @@
     <string name="key_stop">Стоп</string>
     <string name="brightness">Яркость</string>
     <string name="brightness_help">Одна яркость для дня и другая для ночи (ночь задаётся в «Когда наступает ночь?»).</string>
+    <string name="keep_screen_on">Не выключать экран</string>
+    <string name="keep_screen_on_help">Пока LiteDash на экране.</string>
     <string name="brightness_system">Системная яркость</string>
     <string name="brightness_sun">День и ночь</string>
     <string name="brightness_day">День</string>

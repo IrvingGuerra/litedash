@@ -308,6 +308,8 @@
     <string name="parked_clock">घड़ी</string>
     <string name="parked_image">आपकी इमेज</string>
     <string name="parked_no_image">गैलरी से इमेज चुनें; तब तक घड़ी दिखेगी।</string>
+    <string name="home_after_idle">स्क्रीन न छूने पर होम पर लौटें</string>
+    <string name="home_after_idle_never">कभी नहीं</string>
     <string name="reminder_service">सर्विस</string>
     <string name="reminder_verification">प्रदूषण जाँच (PUC)</string>
     <string name="reminder_tax">रजिस्ट्रेशन</string>
@@ -364,6 +366,8 @@
     <string name="key_stop">स्टॉप</string>
     <string name="brightness">ब्राइटनेस</string>
     <string name="brightness_help">दिन के लिए एक ब्राइटनेस और रात के लिए एक (रात “रात कब है?” में तय होती है)।</string>
+    <string name="keep_screen_on">स्क्रीन चालू रखें</string>
+    <string name="keep_screen_on_help">जब तक LiteDash दिख रहा है।</string>
     <string name="brightness_system">सिस्टम ब्राइटनेस</string>
     <string name="brightness_sun">दिन और रात</string>
     <string name="brightness_day">दिन</string>

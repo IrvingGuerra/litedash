@@ -310,6 +310,8 @@
     <string name="parked_clock">时钟</string>
     <string name="parked_image">你的图片</string>
     <string name="parked_no_image">从图库选一张图片；在此之前显示时钟。</string>
+    <string name="home_after_idle">不触碰屏幕时返回主屏幕</string>
+    <string name="home_after_idle_never">从不</string>
     <string name="reminder_service">保养</string>
     <string name="reminder_verification">尾气检测</string>
     <string name="reminder_tax">年检/车船税</string>
@@ -364,6 +366,8 @@
     <string name="key_stop">停止</string>
     <string name="brightness">亮度</string>
     <string name="brightness_help">白天一个亮度，夜间一个亮度（夜间在“何时算夜间？”中设置）。</string>
+    <string name="keep_screen_on">保持屏幕常亮</string>
+    <string name="keep_screen_on_help">LiteDash 显示期间。</string>
     <string name="brightness_system">系统亮度</string>
     <string name="brightness_sun">日夜自动</string>
     <string name="brightness_day">白天</string>

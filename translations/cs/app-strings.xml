@@ -313,6 +313,8 @@
     <string name="parked_clock">Hodiny</string>
     <string name="parked_image">Tvůj obrázek</string>
     <string name="parked_no_image">Vyber obrázek z galerie; do té doby se zobrazují hodiny.</string>
+    <string name="home_after_idle">Vrátit se na plochu, když se obrazovky nedotýkáš</string>
+    <string name="home_after_idle_never">Nikdy</string>
     <string name="reminder_service">Servis</string>
     <string name="reminder_verification">Emise (STK)</string>
     <string name="reminder_tax">Registrace</string>
@@ -373,6 +375,8 @@
     <string name="key_stop">Zastavit</string>
     <string name="brightness">Jas</string>
     <string name="brightness_help">Jeden jas pro den a jeden pro noc (noc se nastavuje v „Kdy je noc?“).</string>
+    <string name="keep_screen_on">Nechat obrazovku zapnutou</string>
+    <string name="keep_screen_on_help">Dokud je LiteDash vidět.</string>
     <string name="brightness_system">Jas systému</string>
     <string name="brightness_sun">Den a noc</string>
     <string name="brightness_day">Den</string>

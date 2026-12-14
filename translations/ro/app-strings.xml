@@ -312,6 +312,8 @@
     <string name="parked_clock">Ceas</string>
     <string name="parked_image">Imaginea ta</string>
     <string name="parked_no_image">Alege o imagine din galerie; până atunci se arată ceasul.</string>
+    <string name="home_after_idle">Revino la ecranul principal dacă nu atingi ecranul</string>
+    <string name="home_after_idle_never">Niciodată</string>
     <string name="reminder_service">Revizie</string>
     <string name="reminder_verification">Verificare emisii</string>
     <string name="reminder_tax">Înmatriculare</string>
@@ -370,6 +372,8 @@
     <string name="key_stop">Stop</string>
     <string name="brightness">Luminozitate</string>
     <string name="brightness_help">O luminozitate pentru zi și una pentru noapte (noaptea se setează în „Când e noapte?”).</string>
+    <string name="keep_screen_on">Ține ecranul pornit</string>
+    <string name="keep_screen_on_help">Cât timp LiteDash e afișat.</string>
     <string name="brightness_system">Luminozitatea sistemului</string>
     <string name="brightness_sun">Zi și noapte</string>
     <string name="brightness_day">Zi</string>

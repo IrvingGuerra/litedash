@@ -307,6 +307,8 @@
     <string name="parked_clock">นาฬิกา</string>
     <string name="parked_image">รูปของคุณ</string>
     <string name="parked_no_image">เลือกรูปจากแกลเลอรี ระหว่างนี้จะแสดงนาฬิกา</string>
+    <string name="home_after_idle">กลับหน้าหลักเมื่อไม่ได้แตะหน้าจอ</string>
+    <string name="home_after_idle_never">ไม่ต้อง</string>
     <string name="reminder_service">เข้าศูนย์บริการ</string>
     <string name="reminder_verification">ตรวจไอเสีย</string>
     <string name="reminder_tax">ภาษีรถ</string>
@@ -361,6 +363,8 @@
     <string name="key_stop">หยุด</string>
     <string name="brightness">ความสว่าง</string>
     <string name="brightness_help">ความสว่างหนึ่งค่าสำหรับกลางวันและหนึ่งค่าสำหรับกลางคืน (กลางคืนตั้งใน “กลางคืนคือเมื่อไร”)</string>
+    <string name="keep_screen_on">เปิดหน้าจอค้างไว้</string>
+    <string name="keep_screen_on_help">ระหว่างที่ LiteDash แสดงอยู่</string>
     <string name="brightness_system">ความสว่างของระบบ</string>
     <string name="brightness_sun">กลางวันและกลางคืน</string>
     <string name="brightness_day">กลางวัน</string>

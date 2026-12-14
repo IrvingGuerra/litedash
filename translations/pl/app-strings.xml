@@ -313,6 +313,8 @@
     <string name="parked_clock">Zegar</string>
     <string name="parked_image">Twój obraz</string>
     <string name="parked_no_image">Wybierz obraz z galerii; do tego czasu widać zegar.</string>
+    <string name="home_after_idle">Wróć do ekranu głównego, gdy nie dotykasz ekranu</string>
+    <string name="home_after_idle_never">Nigdy</string>
     <string name="reminder_service">Przegląd</string>
     <string name="reminder_verification">Badanie spalin</string>
     <string name="reminder_tax">Rejestracja</string>
@@ -373,6 +375,8 @@
     <string name="key_stop">Stop</string>
     <string name="brightness">Jasność</string>
     <string name="brightness_help">Jedna jasność na dzień, druga na noc (noc ustawiasz w „Kiedy jest noc?”).</string>
+    <string name="keep_screen_on">Nie wygaszaj ekranu</string>
+    <string name="keep_screen_on_help">Dopóki LiteDash jest na ekranie.</string>
     <string name="brightness_system">Jasność systemu</string>
     <string name="brightness_sun">Dzień i noc</string>
     <string name="brightness_day">Dzień</string>

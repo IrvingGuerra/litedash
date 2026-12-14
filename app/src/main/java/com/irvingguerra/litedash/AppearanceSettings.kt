@@ -279,6 +279,10 @@ private fun ThemeBrightnessSettings(prefs: Preferences, revision: Int) {
     SettingsCard(stringResource(R.string.brightness), stringResource(R.string.brightness_help)) {
         BrightnessSettings(prefs, revision)
     }
+    // Sin título: el interruptor ya dice qué es.
+    SettingsCard {
+        SwitchRow(stringResource(R.string.keep_screen_on), prefs.keepScreenOn, { prefs.keepScreenOn = it }, stringResource(R.string.keep_screen_on_help))
+    }
     if (prefs.theme != ThemeMode.SUN && !prefs.brightnessBySun) {
         return SettingsCard(stringResource(R.string.night_source)) {
             // Con las luces aprendidas (o elegidas) que se note que siguen ahí y cómo volver a usarlas.
@@ -372,6 +376,13 @@ private fun HomeSettings(d: Dependencies, revision: Int, onEdit: () -> Unit, onT
         DriverNameField(prefs)
     }
     SettingsCard { ParkedSettings(prefs) }
+    SettingsCard(stringResource(R.string.home_after_idle)) {
+        Segmented(
+            HOME_AFTER_IDLE_MINUTES.map { m -> m to if (m == 0) stringResource(R.string.home_after_idle_never) else stringResource(R.string.route_minutes, m) },
+            prefs.homeAfterIdle,
+            { prefs.homeAfterIdle = it },
+        )
+    }
     SettingsCard(stringResource(R.string.welcome_home_title)) {
         // Al pedirlo a mano se vuelve a preguntar al abrir si no queda como inicio.
         MakeHome(revision) { prefs.dontAskHome = false }

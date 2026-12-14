@@ -98,6 +98,7 @@ internal object PrefKeys {
     const val RECENT_PLACES = "recent_places"
     const val PARKED_MODE = "parked_mode"
     const val PARKED_VIEW = "parked_view"
+    const val HOME_AFTER_IDLE = "home_after_idle"
     const val WHEEL_KEYS = "wheel_keys"
     const val CAR_ANGLE = "car_angle"
     const val CAR_SPIN = "car_spin"
@@ -143,6 +144,7 @@ internal object PrefKeys {
     const val BEST_ACCEL = "best_0_100"
     const val STATS = "anonymous_stats"
     const val HIDE_STATUS_BAR = "hide_status_bar"
+    const val KEEP_SCREEN_ON = "keep_screen_on"
     const val INTERNET_RADIO = "internet_radio"
     const val RADIO_UNIFIED = "radio_unified"
     const val TIRES_ON_CAR = "tires_on_car"
@@ -723,6 +725,9 @@ class Preferences(context: Context) {
     /** Reloj grande tras unos minutos sin tocar el inicio. */
     var parkedMode by bool(PrefKeys.PARKED_MODE, true)
 
+    /** Minutos sin tocar en el cajón o en Ajustes para volver solo al inicio; 0 = nunca (de fábrica). */
+    var homeAfterIdle by int(PrefKeys.HOME_AFTER_IDLE, 0)
+
     /** Lo que muestra el modo estacionado (de fábrica, el reloj). */
     var parkedView by mapped(PrefKeys.PARKED_VIEW, ParkedView::fromStored) { it.stored }
 
@@ -841,6 +846,9 @@ class Preferences(context: Context) {
 
     /** Ocultar la barra de Android de arriba (se asoma deslizando desde arriba); apagado de fábrica. */
     var hideStatusBar by bool(PrefKeys.HIDE_STATUS_BAR, false)
+
+    /** Que la pantalla no se apague mientras LiteDash está a la vista (bandera de la ventana); apagado de fábrica. */
+    var keepScreenOn by bool(PrefKeys.KEEP_SCREEN_ON, false)
 
     /** Contar esta pantalla en las estadísticas anónimas (ver [Stats]); prendido de fábrica. */
     var stats by bool(PrefKeys.STATS, true)

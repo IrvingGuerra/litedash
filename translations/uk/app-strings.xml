@@ -313,6 +313,8 @@
     <string name="parked_clock">Годинник</string>
     <string name="parked_image">Ваше зображення</string>
     <string name="parked_no_image">Виберіть зображення з галереї; поки його не обрано, показується годинник.</string>
+    <string name="home_after_idle">Повертатися на головний екран, якщо не торкатися екрана</string>
+    <string name="home_after_idle_never">Ніколи</string>
     <string name="reminder_service">ТО</string>
     <string name="reminder_verification">Перевірка викидів</string>
     <string name="reminder_tax">Реєстрація</string>
@@ -373,6 +375,8 @@
     <string name="key_stop">Стоп</string>
     <string name="brightness">Яскравість</string>
     <string name="brightness_help">Окрема яскравість для дня та для ночі (час ночі задається в пункті «Коли настає ніч?»).</string>
+    <string name="keep_screen_on">Не вимикати екран</string>
+    <string name="keep_screen_on_help">Поки LiteDash на екрані.</string>
     <string name="brightness_system">Системна яскравість</string>
     <string name="brightness_sun">День і ніч</string>
     <string name="brightness_day">День</string>

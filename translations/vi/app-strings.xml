@@ -310,6 +310,8 @@
     <string name="parked_clock">Đồng hồ</string>
     <string name="parked_image">Ảnh của bạn</string>
     <string name="parked_no_image">Chọn ảnh từ thư viện; trước đó, đồng hồ sẽ hiện.</string>
+    <string name="home_after_idle">Về màn hình chính khi không chạm vào màn hình</string>
+    <string name="home_after_idle_never">Không bao giờ</string>
     <string name="reminder_service">Bảo dưỡng</string>
     <string name="reminder_verification">Kiểm định khí thải</string>
     <string name="reminder_tax">Đăng ký xe</string>
@@ -364,6 +366,8 @@
     <string name="key_stop">Dừng</string>
     <string name="brightness">Độ sáng</string>
     <string name="brightness_help">Một độ sáng cho ngày và một cho đêm (ban đêm được đặt trong “Khi nào là ban đêm?”).</string>
+    <string name="keep_screen_on">Giữ màn hình luôn bật</string>
+    <string name="keep_screen_on_help">Khi LiteDash đang hiển thị.</string>
     <string name="brightness_system">Độ sáng hệ thống</string>
     <string name="brightness_sun">Ngày và đêm</string>
     <string name="brightness_day">Ngày</string>

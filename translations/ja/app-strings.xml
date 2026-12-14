@@ -310,6 +310,8 @@
     <string name="parked_clock">時計</string>
     <string name="parked_image">あなたの画像</string>
     <string name="parked_no_image">ギャラリーから画像を選んでください。選ぶまでは時計を表示します。</string>
+    <string name="home_after_idle">画面に触れないときはホームに戻る</string>
+    <string name="home_after_idle_never">しない</string>
     <string name="reminder_service">点検・整備</string>
     <string name="reminder_verification">排ガス検査</string>
     <string name="reminder_tax">登録・税</string>
@@ -364,6 +366,8 @@
     <string name="key_stop">停止</string>
     <string name="brightness">明るさ</string>
     <string name="brightness_help">昼用と夜用の明るさを1つずつ設定します（夜の判定は「いつ夜にする？」で設定）。</string>
+    <string name="keep_screen_on">画面をつけたままにする</string>
+    <string name="keep_screen_on_help">LiteDash を表示している間。</string>
     <string name="brightness_system">システムの明るさ</string>
     <string name="brightness_sun">昼と夜</string>
     <string name="brightness_day">昼</string>

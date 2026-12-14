@@ -181,17 +181,30 @@ internal fun MusicRepository.radioSettled(heard: Boolean) {
 internal fun MusicRepository.openAndReturn(verify: Boolean) {
     val play = fmPlay ?: return
     radio.starting = null
-    // Sin regreso (lo apagó la persona): se abre y se queda ahí; un regreso pendiente de antes tampoco la saca.
-    val over = if (radioReturn) openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } else {
-        mainHandler.removeCallbacks(pendingReturn)
-        open(play.pkg, radio = true)
-        false
-    }
+    val over = openRadioOrStay(
+        radioReturn,
+        openOver = { openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } },
+        stay = {
+            mainHandler.removeCallbacks(pendingReturn)
+            open(play.pkg, radio = true)
+        },
+    )
     trace("radio sin control: se abre ${play.pkg}${if (over) " y se regresa" else if (!radioReturn) " y se queda" else ""}")
     play.verifyOpen = verify
     mainHandler.removeCallbacks(radioCheck)
     mainHandler.postDelayed(radioCheck, RADIO_VERIFY_MS)
 }
+
+/**
+ * Cómo se abre la radio sin control: con «Regresar a LiteDash» ([back]) encima y de vuelta ([openOver], que dice si
+ * regresará); sin él (lo apagó la persona, reporte 4B96C1) se abre y se queda ahí ([stay]): un regreso pendiente de
+ * antes tampoco la saca. Devuelve si se regresa.
+ */
+internal inline fun openRadioOrStay(back: Boolean, openOver: () -> Boolean, stay: () -> Unit): Boolean =
+    if (back) openOver() else {
+        stay()
+        false
+    }
 
 /**
  * FM de fábrica: play sin abrir su app (se le pide el audio a la radio). Si en [FACTORY_ANSWER_MS] la radio no dice que

@@ -1491,7 +1491,11 @@ class MusicRepository(internal val context: Context) {
 
     /**
      * Fuentes sin receptor ni servicio: no hay cómo hablarles (el reporte las describe con [AppProbe]). Las enlazadas y la
-     * de Bluetooth de marca aunque no se haya enlazado (reporte E48170: `com.tw.bt` adivinada no salía).
+     * de Bluetooth de marca aunque no se haya enlazado (reporte E48170: `com.tw.bt` adivinada no salía). También la radio
+     * enlazada sin perfil de marca ni sesión aunque tenga receptor (reporte 3AD99A). Fuera del hilo principal.
      */
-    fun silentSources(): List<String> = (sourceApps.values + listOfNotNull(knownBluetooth)).distinct().filter { !isOwn(it) && isSilent(it) }
+    fun silentSources(): List<String> {
+        val loneRadio = sourceApps[SourceKind.RADIO]?.takeIf { pkg -> radioKind(pkg) == null && sessions().none { it.packageName == pkg } }
+        return (sourceApps.values + listOfNotNull(knownBluetooth)).distinct().filter { !isOwn(it) && (it == loneRadio || isSilent(it)) }
+    }
 }

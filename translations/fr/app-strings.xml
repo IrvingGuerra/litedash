@@ -313,6 +313,8 @@
     <string name="parked_clock">Horloge</string>
     <string name="parked_image">Votre image</string>
     <string name="parked_no_image">Choisissez une image dans votre galerie ; en attendant, l\'horloge s\'affiche.</string>
+    <string name="home_after_idle">Revenir à l\'accueil si l\'écran n\'est pas touché</string>
+    <string name="home_after_idle_never">Jamais</string>
     <string name="reminder_service">Entretien</string>
     <string name="reminder_verification">Contrôle antipollution</string>
     <string name="reminder_tax">Immatriculation</string>
@@ -369,6 +371,8 @@
     <string name="key_stop">Arrêt</string>
     <string name="brightness">Luminosité</string>
     <string name="brightness_help">Une luminosité pour le jour et une pour la nuit (la nuit se règle dans « Quand fait-il nuit ? »).</string>
+    <string name="keep_screen_on">Garder l\'écran allumé</string>
+    <string name="keep_screen_on_help">Tant que LiteDash est affiché.</string>
     <string name="brightness_system">Luminosité du système</string>
     <string name="brightness_sun">Jour et nuit</string>
     <string name="brightness_day">Jour</string>
