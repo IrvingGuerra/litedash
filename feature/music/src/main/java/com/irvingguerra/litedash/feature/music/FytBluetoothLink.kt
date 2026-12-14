@@ -17,7 +17,8 @@ import java.util.concurrent.Executors
  * `com.syu.ms.toolkit`, interfaz `com.syu.ipc.IRemoteToolkit`, módulo 2 = Bluetooth). Aquí se hace lo mismo:
  * - Leer: se registra a sus avisos (0 título, 1 artista, 13 estado con 1 = sonando, 34 A2DP con 0 = sin celular) y los
  *   pasa como un aviso más ([BroadcastMeta]) al mismo camino que los demás ([onMeta]).
- * - Mandar: transacción 1 con 0 anterior, 1 siguiente, 2 play/pausa (alterna: solo se manda si el estado lo pide).
+ * - Mandar: transacción 1 con 0 anterior, 1 siguiente, 2 play/pausa (alterna: solo se manda si el estado lo pide, y el
+ *   estado cambia al mandarlo).
  *
  * Solo se crea en la familia FYT con `com.syu.bt` y `com.syu.ms` instalados ([of]); se conecta mientras la música está a
  * la vista ([open]/[close]). Si el servicio dice ser otra interfaz, ya no se le manda nada (un código de otro firmware
@@ -38,6 +39,8 @@ internal class FytBluetoothLink private constructor(
     /** El último estado que avisó (null = aún no se sabe): play/pausa alterna, así que solo se manda lo que cambia algo. */
     @Volatile private var playing: Boolean? = null
     @Volatile private var heard = 0
+    /** Título y artista llegan en avisos aparte: se mandan siempre juntos ([FytSong]). */
+    private val song = FytSong()
 
     /** Mientras la música está a la vista: se conecta y se registra a sus avisos. */
     fun open() {
@@ -50,6 +53,7 @@ internal class FytBluetoothLink private constructor(
     fun close() {
         val m = module
         module = null
+        song.reset()
         if (m != null) worker.execute { CODES.forEach { register(m, it, on = false) } }
         if (bound) runCatching { context.unbindService(connection) }
         bound = false
@@ -67,6 +71,9 @@ internal class FytBluetoothLink private constructor(
             Command.PLAY -> if (playing == false) 2 else return false
             Command.PAUSE -> if (playing == true) 2 else return false
         }
+        // 2 alterna: se da por hecho al mandarlo (el aviso del módulo lo corrige), o un segundo toque antes del aviso
+        // alternaría otra vez.
+        if (code == 2) playing = !playing!!
         worker.execute {
             val data = Parcel.obtain()
             try {
@@ -176,7 +183,7 @@ internal class FytBluetoothLink private constructor(
                 val ints = data.createIntArray()
                 data.createFloatArray()
                 val strs = data.createStringArray()
-                BluetoothFytMeta.fromModule(what, ints?.firstOrNull(), strs?.firstOrNull())
+                BluetoothFytMeta.fromModule(what, ints?.firstOrNull(), strs?.firstOrNull())?.let { song.join(what, it) }
             }.getOrNull() ?: return true
             heard++
             meta.playing?.let { playing = it }
@@ -210,6 +217,48 @@ internal class FytBluetoothLink private constructor(
             } else {
                 null
             }
+    }
+}
+
+/**
+ * El módulo FYT avisa título y artista por separado y en cualquier orden: esto los junta para que cada aviso lleve los
+ * dos (puro, probado en `FytBluetoothTest`). Un título nuevo borra el artista, salvo que el artista haya llegado antes
+ * que él (el título de ahora ya tenía el suyo) o que aún no hubiera título (al conectar). Avisos en el hilo de Binder.
+ */
+internal class FytSong {
+    private var title: String? = null
+    private var artist: String? = null
+    /** El título de ahora ya recibió su artista. */
+    private var titleHasArtist = false
+    /** Llegó otro artista cuando el título ya tenía el suyo: es el de la canción que sigue. */
+    private var artistAhead = false
+
+    @Synchronized
+    fun join(what: Int, meta: BroadcastMeta): BroadcastMeta = when (what) {
+        BluetoothFytMeta.TITLE -> {
+            if (meta.title != title) {
+                val keep = artistAhead || title == null
+                if (!keep) artist = null
+                titleHasArtist = keep && artist != null
+                title = meta.title
+                artistAhead = false
+            }
+            meta.copy(artist = artist)
+        }
+        BluetoothFytMeta.ARTIST -> {
+            if (titleHasArtist) artistAhead = true else titleHasArtist = true
+            artist = meta.artist
+            meta.copy(title = title)
+        }
+        else -> meta
+    }
+
+    @Synchronized
+    fun reset() {
+        title = null
+        artist = null
+        titleHasArtist = false
+        artistAhead = false
     }
 }
 
