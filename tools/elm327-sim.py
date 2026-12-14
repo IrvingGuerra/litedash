@@ -49,9 +49,18 @@ LATE_PROMPT_S = 3.5
 # carrocería del Renegade (ahí el motor no contesta).
 ENGINE_PROTO = "7" if ARGS.jeep == "renegade" else "6"
 ENGINE_HEADER = "DB33F1" if ARGS.jeep == "renegade" else "7DF"
-# A qué módulo se le habla (ATSH); de fábrica, el motor.
-header = ENGINE_HEADER
-proto = "0"
+
+
+class Session:
+    """Lo que recuerda el adaptador en una conexión: a qué módulo se le habla (ATSH; de fábrica, el motor) y el
+    protocolo (ATSP). Cada conexión empieza con el suyo y ATZ/ATD lo regresan a lo de fábrica, como un ELM real."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.header = ENGINE_HEADER
+        self.proto = "0"
 
 
 def multi(data):
@@ -172,15 +181,19 @@ def live(pid):
     return values.get(pid)
 
 
-def reply(cmd):
-    global mil, header, proto
+def reply(cmd, session):
+    global mil
     cmd = cmd.replace(" ", "").upper()
+    if cmd in ("ATZ", "ATD"):
+        session.reset()
+        return "\r\rELM327 v1.5" if cmd == "ATZ" else "OK"
     if cmd.startswith("ATSH"):
-        header = cmd[4:]
+        session.header = cmd[4:]
         return "OK"
     if cmd.startswith("ATSP"):
-        proto = cmd[4:].lstrip("A") or "0"
+        session.proto = cmd[4:].lstrip("A") or "0"
         return "OK"
+    header, proto = session.header, session.proto
     if cmd == "ATDPN":
         return "AB" if proto == "B" else "A" + ENGINE_PROTO
     # Por la red B solo contesta el RFHUB; un 29 bits fuera de ella, nadie.
@@ -195,8 +208,6 @@ def reply(cmd):
             return "NO DATA"
         text = answer()
         return text if len(text) <= 14 else multi(text)
-    if cmd == "ATZ":
-        return "\r\rELM327 v1.5"
     if cmd == "ATI":
         return "ELM327 v1.5"
     if cmd == "ATRV":
@@ -237,6 +248,7 @@ def mode01(cmd):
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
         print("Conectado", self.client_address)
+        session = Session()
         buf = b""
         while True:
             data = self.request.recv(256)
@@ -248,7 +260,7 @@ class Handler(socketserver.BaseRequestHandler):
                 cmd = line.decode(errors="ignore").strip()
                 if not cmd:
                     continue
-                out = reply(cmd)
+                out = reply(cmd, session)
                 prompt = prompt_fate(cmd)
                 print(cmd, "->", out.replace("\r", " | "), "" if prompt == "ok" else "[" + prompt + "]")
                 if prompt == "drop":
