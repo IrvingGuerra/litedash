@@ -140,7 +140,8 @@ internal object GraphTiles {
 
     private fun cellOf(deg: Double, cell: Double, shift: Double) = ((deg + shift) / cell).toInt()
 
-    private inline fun forEachCell(south: Double, north: Double, west: Double, east: Double, cell: Double, action: (Int) -> Unit) {
+    /** Cada llave de celda (renglón × 65536 + columna) de lado [cell] que toca la caja; también para [RoadMarks]. */
+    internal inline fun forEachCell(south: Double, north: Double, west: Double, east: Double, cell: Double, action: (Int) -> Unit) {
         for (r in cellOf(south, cell, 90.0)..cellOf(north, cell, 90.0)) {
             for (c in cellOf(west, cell, 180.0)..cellOf(east, cell, 180.0)) action(r * 65536 + c)
         }

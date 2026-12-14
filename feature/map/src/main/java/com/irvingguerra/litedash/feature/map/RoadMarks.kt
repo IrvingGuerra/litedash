@@ -36,7 +36,7 @@ internal class ViewBox(val south: Double, val north: Double, val west: Double, v
 internal const val MARKS_MAX_SPAN_DEG = 0.18
 
 /** A lo más tantas marcas en el mapa a la vez (pantallas lentas; más, es ruido). */
-const val MAX_MAP_MARKS = 40
+internal const val MAX_MAP_MARKS = 40
 
 /** Las marcas del camino de un archivo de ruta en una caja. Sin Android, para probarlo con JUnit. */
 internal object RoadMarks {
@@ -74,17 +74,14 @@ internal object RoadMarks {
             }
         }
         // Las de los cruces: los de las celdas de la caja (están ordenados por celda).
-        val cell = RoadGraph.CELL_DEG
-        for (r in ((south + 90) / cell).toInt()..((north + 90) / cell).toInt()) {
-            for (c in ((west + 180) / cell).toInt()..((east + 180) / cell).toInt()) {
-                val (first, next) = graph.cellVertices(r * 65536 + c) ?: continue
-                for (v in first until next) {
-                    val lat = graph.latE6(v) / 1e6
-                    val lon = graph.lonE6(v) / 1e6
-                    if (!inBox(lat, lon)) continue
-                    graph.marks(v, edge = false) { _, type, _, value ->
-                        RoadAlert.kindOf(type)?.takeIf { it in kinds }?.let { out += RoadMark(lat, lon, it, value) }
-                    }
+        GraphTiles.forEachCell(south, north, west, east, RoadGraph.CELL_DEG) { key ->
+            val (first, next) = graph.cellVertices(key) ?: return@forEachCell
+            for (v in first until next) {
+                val lat = graph.latE6(v) / 1e6
+                val lon = graph.lonE6(v) / 1e6
+                if (!inBox(lat, lon)) continue
+                graph.marks(v, edge = false) { _, type, _, value ->
+                    RoadAlert.kindOf(type)?.takeIf { it in kinds }?.let { out += RoadMark(lat, lon, it, value) }
                 }
             }
         }
