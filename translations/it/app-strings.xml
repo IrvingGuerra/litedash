@@ -517,6 +517,8 @@
     <string name="logo_remove">Rimuovi immagine</string>
     <string name="logo_intro">Animazione iniziale</string>
     <string name="bar_title">Barra delle app</string>
+    <string name="notification_badges">Badge di notifica</string>
+    <string name="notification_badges_help">Un punto sull\'icona delle app con notifiche.</string>
     <string name="bar_hide">Nascondi la barra delle app</string>
     <string name="bar_hide_help">Tocca un punto libero della Home (o il suo bordo) per vederla per qualche secondo; lì trovi Impostazioni.</string>
     <string name="bar_buttons">Pulsanti</string>

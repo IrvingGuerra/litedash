@@ -527,6 +527,8 @@
     <string name="logo_remove">Usuń obraz</string>
     <string name="logo_intro">Animacja startowa</string>
     <string name="bar_title">Pasek aplikacji</string>
+    <string name="notification_badges">Plakietki powiadomień</string>
+    <string name="notification_badges_help">Kropka na ikonie aplikacji z powiadomieniami.</string>
     <string name="bar_hide">Ukryj pasek aplikacji</string>
     <string name="bar_hide_help">Dotknij wolnego miejsca na ekranie głównym (lub jego krawędzi), by zobaczyć go przez kilka sekund; tam są Ustawienia.</string>
     <string name="bar_buttons">Przyciski</string>

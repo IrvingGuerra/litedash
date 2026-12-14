@@ -129,6 +129,7 @@ internal object PrefKeys {
     const val BAR_PROJECTION_ADDED = "bar_projection_added"
     const val BAR_STYLE = "bar_style"
     const val BAR_HIDDEN = "bar_hidden"
+    const val NOTIFICATION_BADGES = "notification_badges"
     const val LOGO_INTRO = "logo_intro"
     const val LIGHTS_KEY = "lights_key"
     const val LIGHTS_ON = "lights_on_value"
@@ -732,6 +733,9 @@ class Preferences(context: Context) {
 
     /** La barra de LiteDash oculta: solo se ve al acomodar el inicio (de ahí se entra a Ajustes). */
     var barHidden by bool(PrefKeys.BAR_HIDDEN, false)
+
+    /** El punto en el icono de las apps con avisos sin atender (barra y cajón); de fábrica no. */
+    var notificationBadges by bool(PrefKeys.NOTIFICATION_BADGES, false)
 
     /** Los botones de la barra en orden, con sus dos divisiones (siempre con Ajustes al final, [BarItem.normalize]). */
     var barItems: List<BarItem>

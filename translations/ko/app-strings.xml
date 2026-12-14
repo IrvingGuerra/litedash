@@ -512,6 +512,8 @@
     <string name="logo_remove">이미지 삭제</string>
     <string name="logo_intro">시작 애니메이션</string>
     <string name="bar_title">앱 바</string>
+    <string name="notification_badges">알림 배지</string>
+    <string name="notification_badges_help">알림이 있는 앱 아이콘에 점을 표시합니다.</string>
     <string name="bar_hide">앱 바 숨기기</string>
     <string name="bar_hide_help">홈 화면의 빈 곳(또는 가장자리)을 탭하면 몇 초간 보입니다. 설정은 거기에 있습니다.</string>
     <string name="bar_buttons">버튼</string>

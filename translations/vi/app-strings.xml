@@ -512,6 +512,8 @@
     <string name="logo_remove">Xóa ảnh</string>
     <string name="logo_intro">Hiệu ứng mở đầu</string>
     <string name="bar_title">Thanh ứng dụng</string>
+    <string name="notification_badges">Huy hiệu thông báo</string>
+    <string name="notification_badges_help">Một chấm trên biểu tượng của ứng dụng có thông báo.</string>
     <string name="bar_hide">Ẩn thanh ứng dụng</string>
     <string name="bar_hide_help">Chạm vào chỗ trống trên màn hình chính (hoặc mép màn hình) để xem thanh trong vài giây; Cài đặt nằm ở đó.</string>
     <string name="bar_buttons">Nút</string>

@@ -512,6 +512,8 @@
     <string name="logo_remove">移除图片</string>
     <string name="logo_intro">开场动画</string>
     <string name="bar_title">应用栏</string>
+    <string name="notification_badges">通知圆点</string>
+    <string name="notification_badges_help">在有通知的应用图标上显示一个圆点。</string>
     <string name="bar_hide">隐藏应用栏</string>
     <string name="bar_hide_help">轻触主屏幕空白处（或屏幕边缘）即可显示几秒；设置就在其中。</string>
     <string name="bar_buttons">按钮</string>

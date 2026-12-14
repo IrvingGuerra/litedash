@@ -340,14 +340,22 @@ fun MapAppSettings(d: Dependencies) {
         Typography.small,
         LocalColors.current.textMuted,
     )
-    // Sin el acceso a avisos no llegan las vueltas de tu app de mapas: el mismo ajuste de Android que Módulos → Permisos.
-    // Se vuelve a revisar al regresar a LiteDash (se da allá).
-    var notifications by remember { mutableStateOf(true) }
+    // Sin el acceso a avisos no llegan las vueltas de tu app de mapas.
+    AllowNotificationsButton(d, wanted = mapApps.isNotEmpty())
+}
+
+/**
+ * Sin el acceso a avisos (el mismo ajuste de Android que Módulos → Permisos), un botón que lleva a darlo; solo si hace
+ * falta ([wanted]). Se vuelve a revisar al regresar a LiteDash (se da allá).
+ */
+@Composable
+internal fun AllowNotificationsButton(d: Dependencies, wanted: Boolean) {
+    var granted by remember { mutableStateOf(true) }
     LifecycleResumeEffect(d.music) {
-        notifications = d.music.hasPermission()
+        granted = d.music.hasPermission()
         onPauseOrDispose {}
     }
-    if (mapApps.isNotEmpty() && !notifications) Button(stringResource(R.string.map_allow_notifications), { d.music.requestPermission() }, primary = true)
+    if (wanted && !granted) Button(stringResource(R.string.map_allow_notifications), { d.music.requestPermission() }, primary = true)
 }
 
 /** Las apps instaladas que abren una dirección ("geo:") o son de mapas. Consulta a Android: fuera del hilo principal. */

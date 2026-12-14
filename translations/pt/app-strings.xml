@@ -519,6 +519,8 @@
     <string name="logo_remove">Remover imagem</string>
     <string name="logo_intro">Animação de abertura</string>
     <string name="bar_title">Barra de apps</string>
+    <string name="notification_badges">Indicadores de notificação</string>
+    <string name="notification_badges_help">Um ponto no ícone dos apps com notificações.</string>
     <string name="bar_hide">Ocultar a barra de apps</string>
     <string name="bar_hide_help">Toque em um espaço livre da tela inicial (ou na borda) para vê-la por alguns segundos; as Configurações estão nela.</string>
     <string name="bar_buttons">Botões</string>

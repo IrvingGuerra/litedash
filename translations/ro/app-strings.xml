@@ -522,6 +522,8 @@
     <string name="logo_remove">Elimină imaginea</string>
     <string name="logo_intro">Animație de pornire</string>
     <string name="bar_title">Bara de aplicații</string>
+    <string name="notification_badges">Insigne de notificare</string>
+    <string name="notification_badges_help">Un punct pe pictograma aplicațiilor cu notificări.</string>
     <string name="bar_hide">Ascunde bara de aplicații</string>
     <string name="bar_hide_help">Atinge un loc liber de pe ecranul principal (sau marginea lui) ca s-o vezi câteva secunde; acolo sunt Setările.</string>
     <string name="bar_buttons">Butoane</string>

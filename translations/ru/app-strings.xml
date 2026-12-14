@@ -527,6 +527,8 @@
     <string name="logo_remove">Убрать изображение</string>
     <string name="logo_intro">Заставка</string>
     <string name="bar_title">Панель приложений</string>
+    <string name="notification_badges">Значки уведомлений</string>
+    <string name="notification_badges_help">Точка на значке приложений с уведомлениями.</string>
     <string name="bar_hide">Скрыть панель приложений</string>
     <string name="bar_hide_help">Коснись свободного места на главном экране (или его края), чтобы увидеть её на несколько секунд; там есть настройки.</string>
     <string name="bar_buttons">Кнопки</string>

@@ -514,6 +514,8 @@
     <string name="logo_remove">इमेज हटाएँ</string>
     <string name="logo_intro">शुरुआती एनिमेशन</string>
     <string name="bar_title">ऐप्स बार</string>
+    <string name="notification_badges">सूचना बैज</string>
+    <string name="notification_badges_help">जिन ऐप्स में सूचनाएँ हैं, उनके आइकन पर एक बिंदु।</string>
     <string name="bar_hide">ऐप्स बार छिपाएँ</string>
     <string name="bar_hide_help">इसे कुछ सेकंड देखने के लिए होम स्क्रीन की किसी खाली जगह (या किनारे) पर टैप करें; सेटिंग्स वहीं हैं।</string>
     <string name="bar_buttons">बटन</string>

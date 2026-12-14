@@ -92,6 +92,8 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
     section(null) {
         SwitchRow(stringResource(R.string.bar_hide), prefs.barHidden, { prefs.barHidden = it }, stringResource(R.string.bar_hide_help))
         SwitchRow(stringResource(R.string.hide_status_bar), prefs.hideStatusBar, { prefs.hideStatusBar = it }, stringResource(R.string.hide_status_bar_help))
+        // También vale para el cajón de apps: por eso va aquí, aunque la barra esté oculta.
+        NotificationBadgesSetting(d)
     }
     // En la pestaña, oculta solo quedan los interruptores; en el panel se está acomodando y la barra se ve: va todo.
     if (prefs.barHidden && inTab) return

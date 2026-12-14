@@ -517,6 +517,8 @@
     <string name="logo_remove">Αφαίρεση εικόνας</string>
     <string name="logo_intro">Κινούμενη εισαγωγή</string>
     <string name="bar_title">Γραμμή εφαρμογών</string>
+    <string name="notification_badges">Σήματα ειδοποιήσεων</string>
+    <string name="notification_badges_help">Μια κουκκίδα στο εικονίδιο των εφαρμογών με ειδοποιήσεις.</string>
     <string name="bar_hide">Απόκρυψη γραμμής εφαρμογών</string>
     <string name="bar_hide_help">Πατήστε ένα ελεύθερο σημείο της αρχικής (ή την άκρη της) για να τη δείτε για λίγα δευτερόλεπτα· εκεί είναι οι Ρυθμίσεις.</string>
     <string name="bar_buttons">Κουμπιά</string>

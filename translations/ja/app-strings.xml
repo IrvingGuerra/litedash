@@ -512,6 +512,8 @@
     <string name="logo_remove">画像を削除</string>
     <string name="logo_intro">起動アニメーション</string>
     <string name="bar_title">アプリバー</string>
+    <string name="notification_badges">通知バッジ</string>
+    <string name="notification_badges_help">通知があるアプリのアイコンに点を表示します。</string>
     <string name="bar_hide">アプリバーを隠す</string>
     <string name="bar_hide_help">ホーム画面の空いている所（または画面の端）をタップすると数秒間表示されます。設定はそこにあります。</string>
     <string name="bar_buttons">ボタン</string>

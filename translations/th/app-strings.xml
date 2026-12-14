@@ -509,6 +509,8 @@
     <string name="logo_remove">ลบรูป</string>
     <string name="logo_intro">แอนิเมชันเปิดตัว</string>
     <string name="bar_title">แถบแอป</string>
+    <string name="notification_badges">ป้ายการแจ้งเตือน</string>
+    <string name="notification_badges_help">จุดบนไอคอนของแอปที่มีการแจ้งเตือน</string>
     <string name="bar_hide">ซ่อนแถบแอป</string>
     <string name="bar_hide_help">แตะที่ว่างบนหน้าหลัก (หรือขอบจอ) เพื่อดูแถบสักครู่ การตั้งค่าอยู่ในแถบนั้น</string>
     <string name="bar_buttons">ปุ่ม</string>

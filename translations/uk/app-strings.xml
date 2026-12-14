@@ -527,6 +527,8 @@
     <string name="logo_remove">Видалити зображення</string>
     <string name="logo_intro">Заставка запуску</string>
     <string name="bar_title">Панель застосунків</string>
+    <string name="notification_badges">Значки сповіщень</string>
+    <string name="notification_badges_help">Крапка на значку застосунків зі сповіщеннями.</string>
     <string name="bar_hide">Приховати панель застосунків</string>
     <string name="bar_hide_help">Натисніть у будь-якому вільному місці головного екрана (або на його краю), щоб показати панель на кілька секунд; там доступні налаштування.</string>
     <string name="bar_buttons">Кнопки</string>

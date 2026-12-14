@@ -517,6 +517,8 @@
     <string name="logo_remove">Ta bort bild</string>
     <string name="logo_intro">Introanimation</string>
     <string name="bar_title">Appfält</string>
+    <string name="notification_badges">Aviseringsmärken</string>
+    <string name="notification_badges_help">En prick på ikonen för appar med aviseringar.</string>
     <string name="bar_hide">Dölj appfältet</string>
     <string name="bar_hide_help">Tryck på en ledig yta på startskärmen (eller dess kant) för att se det i några sekunder; där finns Inställningar.</string>
     <string name="bar_buttons">Knappar</string>

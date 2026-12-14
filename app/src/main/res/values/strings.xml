@@ -536,6 +536,8 @@
     <string name="logo_remove">Quitar imagen</string>
     <string name="logo_intro">Animación de entrada</string>
     <string name="bar_title">Barra de apps</string>
+    <string name="notification_badges">Insignias de notificaciones</string>
+    <string name="notification_badges_help">Un punto en el icono de las apps con notificaciones.</string>
     <string name="bar_hide">Ocultar la barra de apps</string>
     <string name="bar_hide_help">Toca un espacio libre del inicio (o su orilla) para verla unos segundos; ahí está Ajustes.</string>
     <string name="hide_status_bar">Ocultar la barra de Android (la de arriba)</string>

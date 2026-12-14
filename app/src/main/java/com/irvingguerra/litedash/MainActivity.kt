@@ -51,7 +51,11 @@ class MainActivity : ComponentActivity() {
         val theme = dependencies.prefs.theme
         edgeToEdge(if (theme == ThemeMode.SUN || theme == ThemeMode.SYSTEM) isSystemNight() else theme == ThemeMode.DARK)
         setContent {
-            LiteDashContent(dependencies, revision.intValue) { Home(dependencies, revision.intValue, homePressed.intValue) }
+            LiteDashContent(dependencies, revision.intValue) {
+                // La barra y el cajón viven en el inicio: solo aquí se siguen los avisos para sus insignias.
+                FollowNotificationBadges(dependencies.prefs)
+                Home(dependencies, revision.intValue, homePressed.intValue)
+            }
         }
         // Al encender el auto LiteDash arranca antes que la barra del sistema de algunas pantallas (TS10): se quedaba
         // con el hueco de una barra que ya no está. Se vuelve a medir unas veces mientras la pantalla termina de arrancar.

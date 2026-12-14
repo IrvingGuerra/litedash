@@ -512,6 +512,8 @@
     <string name="logo_remove">Hapus gambar</string>
     <string name="logo_intro">Animasi pembuka</string>
     <string name="bar_title">Bilah aplikasi</string>
+    <string name="notification_badges">Lencana notifikasi</string>
+    <string name="notification_badges_help">Titik pada ikon aplikasi yang punya notifikasi.</string>
     <string name="bar_hide">Sembunyikan bilah aplikasi</string>
     <string name="bar_hide_help">Ketuk tempat kosong di beranda (atau tepinya) untuk melihatnya beberapa detik; Setelan ada di sana.</string>
     <string name="bar_buttons">Tombol</string>

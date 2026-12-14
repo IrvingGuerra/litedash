@@ -517,6 +517,8 @@
     <string name="logo_remove">Bild entfernen</string>
     <string name="logo_intro">Startanimation</string>
     <string name="bar_title">App-Leiste</string>
+    <string name="notification_badges">Benachrichtigungspunkte</string>
+    <string name="notification_badges_help">Ein Punkt auf dem Symbol von Apps mit Benachrichtigungen.</string>
     <string name="bar_hide">App-Leiste ausblenden</string>
     <string name="bar_hide_help">Tippe auf eine freie Stelle des Startbildschirms (oder seinen Rand), um sie ein paar Sekunden zu sehen; dort sind die Einstellungen.</string>
     <string name="bar_buttons">Buttons</string>

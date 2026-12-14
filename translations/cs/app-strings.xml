@@ -527,6 +527,8 @@
     <string name="logo_remove">Odebrat obrázek</string>
     <string name="logo_intro">Úvodní animace</string>
     <string name="bar_title">Lišta aplikací</string>
+    <string name="notification_badges">Odznaky oznámení</string>
+    <string name="notification_badges_help">Tečka na ikoně aplikací s oznámeními.</string>
     <string name="bar_hide">Skrýt lištu aplikací</string>
     <string name="bar_hide_help">Klepni na volné místo na ploše (nebo na její okraj) a na pár sekund se zobrazí; najdeš v ní Nastavení.</string>
     <string name="bar_buttons">Tlačítka</string>

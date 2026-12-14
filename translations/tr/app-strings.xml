@@ -517,6 +517,8 @@
     <string name="logo_remove">Görseli kaldır</string>
     <string name="logo_intro">Açılış animasyonu</string>
     <string name="bar_title">Uygulama çubuğu</string>
+    <string name="notification_badges">Bildirim rozetleri</string>
+    <string name="notification_badges_help">Bildirimi olan uygulamaların simgesinde bir nokta.</string>
     <string name="bar_hide">Uygulama çubuğunu gizle</string>
     <string name="bar_hide_help">Birkaç saniye görmek için ana ekranda boş bir yere (veya kenarına) dokunun; Ayarlar orada.</string>
     <string name="bar_buttons">Düğmeler</string>

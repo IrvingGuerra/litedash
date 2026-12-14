@@ -129,12 +129,13 @@ fun AppBar(
     val look = LocalCardLook.current
     val inner = remember(c, look.style, vertical) { if (vertical) c else contentColors(c, look, plain = false) }
     val item = @Composable { it: BarItem -> CompositionLocalProvider(LocalColors provides inner) { BarButton(it, sizes, vertical, musicOpen, mapOpen, actions, guiding) } }
+    val badged = badgedApps(prefs)
     val favoritesBlock = @Composable { maxApps: Int? ->
         val shown = if (maxApps != null) favorites.take(maxApps) else favorites
         if (vertical) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (app in shown) AppShortcut(repo, app, sizes.button, sizes.icon)
+            for (app in shown) AppShortcut(repo, app, sizes.button, sizes.icon, badged)
         } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            for (app in shown) AppShortcut(repo, app, sizes.box, sizes.icon)
+            for (app in shown) AppShortcut(repo, app, sizes.box, sizes.icon, badged)
         }
     }
     val floating = !vertical && prefs.barStyle == BarStyle.FLOATING
@@ -481,11 +482,11 @@ private fun DockLayout(vertical: Boolean, wrap: Boolean, start: @Composable () -
     }
 }
 
-/** Una app favorita de la barra: su ícono, un toque la abre. */
+/** Una app favorita de la barra: su ícono (con el punto de avisos si [badged]), un toque la abre. */
 @Composable
-private fun AppShortcut(repo: AppRepository, app: App, box: Dp, icon: Dp) {
+private fun AppShortcut(repo: AppRepository, app: App, box: Dp, icon: Dp, badged: ((String) -> Boolean)?) {
     val context = LocalContext.current
     Box(Modifier.size(box).clip(RoundedCornerShape(Radius.inner)).clickable { repo.open(context, app) }, contentAlignment = Alignment.Center) {
-        AppIcon(repo, app, icon)
+        AppIcon(repo, app, icon, badged = badged)
     }
 }

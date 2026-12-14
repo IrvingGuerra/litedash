@@ -941,6 +941,8 @@
     <string name="bar_size_small">Compacte</string>
     <string name="bar_size_normal">Normale</string>
     <string name="bar_size_large">Grande</string>
+    <string name="notification_badges">Pastilles de notification</string>
+    <string name="notification_badges_help">Un point sur l\'icône des applis qui ont des notifications.</string>
     <string name="bar_hide">Masquer la barre d\'applis</string>
     <string name="bar_hide_help">Touchez un espace libre de l\'accueil (ou son bord) pour la voir quelques secondes ; les Paramètres s\'y trouvent.</string>
     <string name="bar_buttons">Boutons</string>

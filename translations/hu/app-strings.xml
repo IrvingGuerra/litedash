@@ -517,6 +517,8 @@
     <string name="logo_remove">Kép eltávolítása</string>
     <string name="logo_intro">Indítási animáció</string>
     <string name="bar_title">Alkalmazássáv</string>
+    <string name="notification_badges">Értesítési jelvények</string>
+    <string name="notification_badges_help">Egy pont az értesítéssel rendelkező alkalmazások ikonján.</string>
     <string name="bar_hide">Alkalmazássáv elrejtése</string>
     <string name="bar_hide_help">Koppints egy szabad helyre a kezdőképernyőn (vagy a szélére), és pár másodpercig látod; ott vannak a Beállítások.</string>
     <string name="bar_buttons">Gombok</string>
