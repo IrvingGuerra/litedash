@@ -114,6 +114,9 @@
     <string name="option_artwork">Mostrar la carátula</string>
     <string name="option_logo">Mostrar el logo de la estación</string>
     <string name="option_skip">Botones de anterior y siguiente</string>
+    <string name="option_swipe_radio">Deslizar a la radio</string>
+    <string name="option_swipe_music">Deslizar a la música</string>
+    <string name="option_swipe_help">Desliza el widget a un lado para cambiar entre la música y la radio.</string>
     <string name="option_app_name">Mostrar el nombre</string>
     <string name="option_change_app">Elegir app</string>
     <string name="option_opens">Al tocarlo abre</string>

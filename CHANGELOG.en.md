@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Music and radio in one widget:** in the Music (or Radio) widget options turn on "Swipe to radio" to switch
+  between them by swiping the widget. Off by default.
+
 ## [1.12.0] - 2026-12-13
 
 ### Added

@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- **Música y radio en un solo widget:** en las opciones del widget Música (o Radio) prende «Deslizar a la radio» para
+  pasar de una a otra deslizando el widget. Viene apagado.
+
 ## [1.12.0] - 2026-12-13
 
 ### Agregado

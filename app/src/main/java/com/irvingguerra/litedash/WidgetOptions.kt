@@ -79,6 +79,16 @@ object WidgetFlags {
     const val CARD = "card"
     const val CARD_ON = "on"
 
+    /**
+     * La música que se desliza a la radio (o la radio a la música) en el mismo widget ("swipe=on"; AudioSwipe). De
+     * fábrica no: no se escribe.
+     */
+    const val SWIPE = "swipe"
+    const val SWIPE_ON = "on"
+
+    /** Si la música o la radio [data] se desliza a la otra ([SWIPE]). */
+    fun swipes(data: String) = value(data, SWIPE) == SWIPE_ON
+
     /** Si el auto 3D [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
 
@@ -229,6 +239,12 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
         TileTypes.MUSIC, TileTypes.RADIO -> {
             FlagRow(d, tile, WidgetFlags.ART, if (tile.type == TileTypes.RADIO) R.string.option_logo else R.string.option_artwork)
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
+            SwitchRow(
+                stringResource(if (tile.type == TileTypes.RADIO) R.string.option_swipe_music else R.string.option_swipe_radio),
+                WidgetFlags.swipes(tile.data),
+                { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.SWIPE, if (it) WidgetFlags.SWIPE_ON else null)) },
+                help = stringResource(R.string.option_swipe_help),
+            )
         }
         TileTypes.VOLUME -> {
             FlagRow(d, tile, WidgetFlags.BUTTONS, R.string.option_volume_buttons)

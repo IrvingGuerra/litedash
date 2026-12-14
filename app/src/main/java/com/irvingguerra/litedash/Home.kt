@@ -353,24 +353,33 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             } else piece()
         }
         // Aunque sean grandes, sin biblioteca ni estaciones: eso vive en la pantalla Música (un toque la abre).
-        TileTypes.MUSIC -> MusicTile(
-            d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
-            onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
-        )
-        TileTypes.RADIO -> RadioTile(
-            d.music, revision,
-            // Play sin estación: la radio por internet elige en la pantalla Música; sin radio enlazada, los ajustes.
-            onIdle = {
-                if (d.music.radioInternet) actions.onMedia(MediaTab.RADIO)
-                else {
-                    openRadioSettings()
-                    actions.onPanel(Panel.AppsSettings)
-                }
-            },
-            modifier = Modifier.expandable(p, actions),
-            artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
-            onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
-        )
+        TileTypes.MUSIC, TileTypes.RADIO -> {
+            // Al abrirse en grande, la pestaña de lo que se ve (con la música que se desliza, puede ser la otra).
+            val music: @Composable () -> Unit = {
+                MusicTile(
+                    d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
+                    onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p.copy(type = TileTypes.MUSIC)) } },
+                )
+            }
+            val radio: @Composable () -> Unit = {
+                RadioTile(
+                    d.music, revision,
+                    // Play sin estación: la radio por internet elige en la pantalla Música; sin radio enlazada, los ajustes.
+                    onIdle = {
+                        if (d.music.radioInternet) actions.onMedia(MediaTab.RADIO)
+                        else {
+                            openRadioSettings()
+                            actions.onPanel(Panel.AppsSettings)
+                        }
+                    },
+                    modifier = Modifier.expandable(p, actions),
+                    artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
+                    onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p.copy(type = TileTypes.RADIO)) } },
+                )
+            }
+            val (first, second) = if (p.type == TileTypes.MUSIC) music to radio else radio to music
+            if (WidgetFlags.swipes(p.data)) AudioSwipe(first, second, editing = actions.editing()) else first()
+        }
         TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())

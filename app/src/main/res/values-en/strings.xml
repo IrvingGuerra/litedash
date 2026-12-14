@@ -113,6 +113,9 @@
     <string name="option_artwork">Show the cover</string>
     <string name="option_logo">Show the station logo</string>
     <string name="option_skip">Previous and next buttons</string>
+    <string name="option_swipe_radio">Swipe to radio</string>
+    <string name="option_swipe_music">Swipe to music</string>
+    <string name="option_swipe_help">Swipe the widget sideways to switch between music and radio.</string>
     <string name="option_app_name">Show the name</string>
     <string name="option_change_app">Choose app</string>
     <string name="option_opens">Tapping it opens</string>

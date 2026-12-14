@@ -111,6 +111,9 @@
     <string name="option_artwork">Tampilkan sampul</string>
     <string name="option_logo">Tampilkan logo stasiun</string>
     <string name="option_skip">Tombol sebelumnya dan berikutnya</string>
+    <string name="option_swipe_radio">Geser ke radio</string>
+    <string name="option_swipe_music">Geser ke musik</string>
+    <string name="option_swipe_help">Geser widget ke samping untuk berpindah antara musik dan radio.</string>
     <string name="option_app_name">Tampilkan nama</string>
     <string name="option_change_app">Pilih aplikasi</string>
     <string name="option_opens">Jika diketuk membuka</string>
