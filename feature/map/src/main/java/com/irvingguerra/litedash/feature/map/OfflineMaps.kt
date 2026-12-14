@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
 import java.io.File
 import java.io.IOException
@@ -413,7 +414,12 @@ class OfflineMaps private constructor(private val app: Context) {
 
         /** La única por proceso (la usan el mapa, su panel y el chip de conexión). */
         fun get(context: Context): OfflineMaps =
-            instance ?: synchronized(this) { instance ?: OfflineMaps(context.applicationContext).also { instance = it } }
+            instance ?: synchronized(this) {
+                // Se crea en la instantánea global: si se crea dentro de una composición, su lista (estado de Compose) nace en
+                // la instantánea de esa composición y, al aplicarse, su valor inicial vacío pisaba lo que el hilo de fondo ya
+                // había leído del disco (los mapas bajados salían como no bajados tras abrir la app).
+                instance ?: Snapshot.global { OfflineMaps(context.applicationContext) }.also { instance = it }
+            }
 
         private fun name(key: Long) = "${keyZ(key)}_${keyX(key)}_${keyY(key)}"
     }

@@ -12,6 +12,10 @@ Todos los cambios que nota quien usa LiteDash. Formato
   del mapa ni los botones. Se prende en Ajustes → Apps → Navegación → Aspecto del mapa → «Calles que cruzan» (viene
   apagada).
 
+### Arreglado
+- **Mapas sin conexión:** a veces, al abrir LiteDash, un mapa ya bajado salía como si no lo estuviera (sin ruta, búsqueda
+  ni calles sin internet) hasta volver a abrir la app.
+
 ## [1.12.3] - 2026-12-14
 
 ### Agregado

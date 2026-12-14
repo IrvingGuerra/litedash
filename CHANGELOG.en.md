@@ -11,6 +11,10 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVe
   route, and doesn't cover the map's own street names or the buttons. Turn it on in Settings → Apps → Navigation → Map
   look → "Cross streets" (off by default).
 
+### Fixed
+- **Offline maps:** sometimes, when LiteDash opened, a map you had already downloaded showed as not downloaded (no offline
+  route, search or streets) until the app was opened again.
+
 ## [1.12.3] - 2026-12-14
 
 ### Added

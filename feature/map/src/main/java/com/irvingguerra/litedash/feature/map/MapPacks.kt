@@ -9,6 +9,7 @@ import android.net.NetworkRequest
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
 import com.irvingguerra.litedash.core.ui.HttpStatusException
 import com.irvingguerra.litedash.core.ui.Https
@@ -1657,7 +1658,12 @@ class MapPacks private constructor(private val app: Context) {
         }
 
         fun get(context: Context): MapPacks =
-            instance ?: synchronized(this) { instance ?: MapPacks(context.applicationContext).also { instance = it } }
+            instance ?: synchronized(this) {
+                // Se crea en la instantánea global: si se crea dentro de una composición, su lista (estado de Compose) nace en
+                // la instantánea de esa composición y, al aplicarse, su valor inicial vacío pisaba lo que el hilo de fondo ya
+                // había leído del disco (los mapas bajados salían como no bajados tras abrir la app).
+                instance ?: Snapshot.global { MapPacks(context.applicationContext) }.also { instance = it }
+            }
 
         /**
          * ¿La lista guardada ([exists], guardada en [savedAt]) sirve todavía? Si tiene menos de [maxAgeMs] y es de después de
