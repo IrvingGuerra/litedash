@@ -164,8 +164,14 @@ class Elm327(
      * pregunta lo demás: no es este módulo). Siempre deja el adaptador como lo espera el motor
      * ([restore]): si no, los medidores dejarían de leer.
      */
-    fun module(setup: List<String>, requests: List<String>, restore: List<String>): List<IntArray?> = try {
-        for (c in setup) command(c)
+    fun module(setup: List<String>, requests: List<String>, restore: List<String>, strict: Boolean = false): List<IntArray?> = try {
+        // [strict] (receta de otra red): si el adaptador no toma una orden de preparación ("?"), no se pregunta nada: con
+        // el encabezado puesto pero sin cambiar de red, la pregunta saldría por la red del motor.
+        if (strict) {
+            for (c in setup) if (command(c).any { it == "?" }) return emptyList<IntArray?>().also { log("preparar $c: ?") }
+        } else {
+            for (c in setup) command(c)
+        }
         val out = ArrayList<IntArray?>(requests.size)
         for (r in requests) {
             val reply = parseModuleReply(r, command(r, MODULE_TIMEOUT_MS))

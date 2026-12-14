@@ -631,6 +631,8 @@
     <string name="fuel_gallons">Gallons</string>
     <string name="fuel_tank">Tank size</string>
     <string name="fuel_tank_hint">Capacity</string>
+    <string name="obd_body_network">My adapter reaches the body network</string>
+    <string name="obd_body_network_help">To read your car\'s factory tire sensors. Only with adapters that switch networks, like vLinker MC or OBDLink MX: a regular ELM327 can\'t.</string>
     <string name="fuel_volume_help">An estimate from the percentage your car reports and the tank size. Without a size, it stays in percent.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>
     <string name="alert_not_charging">The battery isn\'t charging (%1$s with the engine running). Check the alternator or belt.</string>

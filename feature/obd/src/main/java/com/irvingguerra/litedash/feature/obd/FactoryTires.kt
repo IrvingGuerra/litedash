@@ -32,9 +32,15 @@ internal class TireProfile(
     val decode: (List<IntArray>) -> FactoryTires.Values,
 )
 
-/** ¿Se puede probar esta receta en el auto de este [vin]? Las de otra red solo con su VIN. */
-internal fun TireProfile.allowedFor(vin: String?): Boolean =
-    !otherBus || (vin != null && vinPrefixes.any { vin.startsWith(it) })
+/**
+ * ¿Se puede probar esta receta en el auto de este [vin]? Las de otra red solo con su VIN y si la persona dijo que su
+ * adaptador llega a esa red ([bodyNetwork], D#93): un ELM327 común no cambia de red y la pregunta saldría por la del motor.
+ */
+internal fun TireProfile.allowedFor(vin: String?, bodyNetwork: Boolean): Boolean =
+    !otherBus || (bodyNetwork && vin != null && vinPrefixes.any { vin.startsWith(it) })
+
+/** ¿El auto de este [vin] tiene sus llantas en otra red (y se pregunta si el adaptador llega)? */
+fun bodyNetworkCar(vin: String?): Boolean = vin != null && TireProfiles.any { p -> p.otherBus && p.vinPrefixes.any { vin.startsWith(it) } }
 
 /**
  * Lo que deja el adaptador como estaba tras una receta: si cambió de red, primero el protocolo del motor ([engineDpn] =
@@ -194,8 +200,8 @@ internal fun tireSearchFailed(searches: Int): FactoryTires =
     if (searches < ObdTiming.TIRE_SEARCHES) FactoryTires.Waiting else FactoryTires.Unsupported
 
 /** [TireProfiles] con primero las que corresponden al VIN (si se sabe). */
-internal fun ordered(vin: String?): List<TireProfile> {
-    val allowed = TireProfiles.filter { it.allowedFor(vin) }
+internal fun ordered(vin: String?, bodyNetwork: Boolean): List<TireProfile> {
+    val allowed = TireProfiles.filter { it.allowedFor(vin, bodyNetwork) }
     if (vin.isNullOrEmpty()) return allowed
     val (mine, rest) = allowed.partition { p -> p.vinPrefixes.any { vin.startsWith(it) } }
     return mine + rest

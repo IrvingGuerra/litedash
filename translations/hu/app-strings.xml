@@ -614,6 +614,8 @@
     <string name="fuel_gallons">Gallon</string>
     <string name="fuel_tank">Tank mérete</string>
     <string name="fuel_tank_hint">Űrtartalom</string>
+    <string name="obd_body_network">Az adapterem eléri a karosszéria-hálózatot</string>
+    <string name="obd_body_network_help">Az autó gyári abroncsérzékelőinek olvasásához. Csak hálózatot váltó adapterekkel, mint a vLinker MC vagy az OBDLink MX: egy átlagos ELM327 nem éri el.</string>
     <string name="fuel_volume_help">Becslés az autó által jelzett százalékból és a tank méretéből. Méret nélkül százalékban marad.</string>
     <string name="alert_hot">A motor túlmelegszik (%1$s). Állj meg biztonságosan, és állítsd le.</string>
     <string name="alert_not_charging">Az akkumulátor nem töltődik (%1$s járó motorral). Ellenőrizd a generátort vagy a szíjat.</string>

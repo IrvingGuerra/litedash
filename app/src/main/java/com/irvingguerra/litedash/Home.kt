@@ -948,6 +948,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 val grid = remember(gridWidth, gridHeight) { Grid.forSize(gridWidth.value, gridHeight.value) }
                                 // Carga el acomodo de esta cuadrícula antes de dibujar (solo hace algo si cambió).
                                 if (inFront || d.dashboard.grid == null) d.dashboard.use(grid)
+                                // Un widget de otra app que se terminó de configurar con LiteDash cerrada se pone ya.
+                                LaunchedEffect(Unit) { HostWidgets.gridReady(d) }
                                 val cellNow = DpSize(maxWidth / grid.columns, maxHeight / grid.rows)
                                 SideEffect { cell = cellNow }
                                 // Con algo en grande encima (la música o el mapa) el tablero tampoco se dibuja.

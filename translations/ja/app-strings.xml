@@ -609,6 +609,8 @@
     <string name="fuel_gallons">ガロン</string>
     <string name="fuel_tank">タンク容量</string>
     <string name="fuel_tank_hint">容量</string>
+    <string name="obd_body_network">アダプターがボディネットワークに届く</string>
+    <string name="obd_body_network_help">車の純正タイヤセンサーを読み取るための設定です。vLinker MC や OBDLink MX のようにネットワークを切り替えられるアダプターのみ対応。一般的な ELM327 では届きません。</string>
     <string name="fuel_volume_help">車が示すパーセントとタンク容量から計算した目安です。容量が未入力ならパーセントのままです。</string>
     <string name="alert_hot">エンジンがオーバーヒートしています（%1$s）。安全な場所に停車し、エンジンを切ってください。</string>
     <string name="alert_not_charging">バッテリーが充電されていません（エンジン作動中に %1$s）。オルタネーターかベルトを点検してください。</string>

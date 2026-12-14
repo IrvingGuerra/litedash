@@ -619,6 +619,8 @@
     <string name="fuel_gallons">Galoane</string>
     <string name="fuel_tank">Capacitatea rezervorului</string>
     <string name="fuel_tank_hint">Capacitate</string>
+    <string name="obd_body_network">Adaptorul meu ajunge la rețeaua de caroserie</string>
+    <string name="obd_body_network_help">Pentru a citi senzorii de anvelope din fabrică ai mașinii. Doar cu adaptoare care schimbă rețeaua, ca vLinker MC sau OBDLink MX: un ELM327 obișnuit nu ajunge.</string>
     <string name="fuel_volume_help">O estimare din procentul dat de mașină și capacitatea rezervorului. Fără capacitate, rămâne în procente.</string>
     <string name="alert_hot">Motorul se supraîncălzește (%1$s). Oprește în siguranță și oprește motorul.</string>
     <string name="alert_not_charging">Bateria nu se încarcă (%1$s cu motorul pornit). Verifică alternatorul sau cureaua.</string>

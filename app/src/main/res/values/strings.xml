@@ -653,6 +653,8 @@
     <string name="fuel_gallons">Galones</string>
     <string name="fuel_tank">Tamaño del tanque</string>
     <string name="fuel_tank_hint">Capacidad</string>
+    <string name="obd_body_network">Mi adaptador llega a la red de carrocería</string>
+    <string name="obd_body_network_help">Para leer las llantas de fábrica de tu auto. Solo con adaptadores que cambian de red, como vLinker MC u OBDLink MX: un ELM327 común no llega.</string>
     <string name="fuel_volume_help">Un estimado con el porcentaje que da tu auto y el tamaño del tanque. Sin tamaño, sigue en porcentaje.</string>
     <string name="alert_hot">Motor muy caliente (%1$s). Oríllate con cuidado y apágalo.</string>
     <string name="alert_not_charging">La batería no está cargando (%1$s con el motor encendido). Revisa el alternador o la banda.</string>

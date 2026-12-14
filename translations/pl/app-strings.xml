@@ -624,6 +624,8 @@
     <string name="fuel_gallons">Galony</string>
     <string name="fuel_tank">Pojemność zbiornika</string>
     <string name="fuel_tank_hint">Pojemność</string>
+    <string name="obd_body_network">Mój adapter sięga do sieci nadwozia</string>
+    <string name="obd_body_network_help">Do odczytu fabrycznych czujników opon auta. Tylko z adapterami, które przełączają sieć, jak vLinker MC czy OBDLink MX: zwykły ELM327 tam nie sięga.</string>
     <string name="fuel_volume_help">Szacunek na podstawie procentu podawanego przez auto i pojemności zbiornika. Bez pojemności zostaje w procentach.</string>
     <string name="alert_hot">Silnik się przegrzewa (%1$s). Zatrzymaj się bezpiecznie i wyłącz go.</string>
     <string name="alert_not_charging">Akumulator się nie ładuje (%1$s przy pracującym silniku). Sprawdź alternator lub pasek.</string>

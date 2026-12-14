@@ -614,6 +614,8 @@
     <string name="fuel_gallons">Gallonen</string>
     <string name="fuel_tank">Tankgröße</string>
     <string name="fuel_tank_hint">Fassungsvermögen</string>
+    <string name="obd_body_network">Mein Adapter erreicht das Karosserie-Netz</string>
+    <string name="obd_body_network_help">Um die werkseitigen Reifensensoren deines Autos zu lesen. Nur mit Adaptern, die das Netz wechseln, wie vLinker MC oder OBDLink MX: Ein normaler ELM327 schafft das nicht.</string>
     <string name="fuel_volume_help">Ein Schätzwert aus dem Prozentwert deines Autos und der Tankgröße. Ohne Größe bleibt es in Prozent.</string>
     <string name="alert_hot">Motor überhitzt (%1$s). Halte sicher an und stell ihn ab.</string>
     <string name="alert_not_charging">Die Batterie lädt nicht (%1$s bei laufendem Motor). Prüfe Lichtmaschine oder Riemen.</string>

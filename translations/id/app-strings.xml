@@ -609,6 +609,8 @@
     <string name="fuel_gallons">Galon</string>
     <string name="fuel_tank">Ukuran tangki</string>
     <string name="fuel_tank_hint">Kapasitas</string>
+    <string name="obd_body_network">Adaptor saya menjangkau jaringan bodi</string>
+    <string name="obd_body_network_help">Untuk membaca sensor ban bawaan pabrik mobil Anda. Hanya dengan adaptor yang bisa berpindah jaringan, seperti vLinker MC atau OBDLink MX: ELM327 biasa tidak bisa.</string>
     <string name="fuel_volume_help">Perkiraan dari persentase yang diberikan mobil dan ukuran tangki. Tanpa ukuran, tetap dalam persen.</string>
     <string name="alert_hot">Mesin terlalu panas (%1$s). Menepilah dengan aman dan matikan mesin.</string>
     <string name="alert_not_charging">Aki tidak mengisi (%1$s dengan mesin menyala). Periksa alternator atau sabuk.</string>

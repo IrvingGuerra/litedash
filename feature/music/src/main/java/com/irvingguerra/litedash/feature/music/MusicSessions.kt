@@ -76,6 +76,7 @@ internal fun MusicRepository.start() {
     ContextCompat.registerReceiver(context, broadcasts, filter, ContextCompat.RECEIVER_EXPORTED)
     // FYT: la música del celular por el módulo Bluetooth de com.syu.ms y lo que sus apps le avisan al launcher.
     fytBluetooth?.open()
+    if (fytBluetooth != null) FytLauncherService.enable(context)
     FytLauncherService.sink = ::hear
     NotificationService.media = notifications
     loadSourceNotes()

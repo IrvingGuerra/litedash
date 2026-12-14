@@ -614,6 +614,8 @@
     <string name="fuel_gallons">Gallon</string>
     <string name="fuel_tank">Tankens storlek</string>
     <string name="fuel_tank_hint">Volym</string>
+    <string name="obd_body_network">Min adapter når karossnätverket</string>
+    <string name="obd_body_network_help">För att läsa bilens fabriksmonterade däcksensorer. Bara med adaptrar som byter nätverk, som vLinker MC eller OBDLink MX: en vanlig ELM327 klarar det inte.</string>
     <string name="fuel_volume_help">En uppskattning utifrån procenten bilen anger och tankens storlek. Utan storlek visas procent.</string>
     <string name="alert_hot">Motorn överhettas (%1$s). Stanna på ett säkert ställe och stäng av den.</string>
     <string name="alert_not_charging">Batteriet laddas inte (%1$s med motorn igång). Kontrollera generatorn eller remmen.</string>

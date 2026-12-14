@@ -611,6 +611,8 @@
     <string name="fuel_gallons">गैलन</string>
     <string name="fuel_tank">टैंक का आकार</string>
     <string name="fuel_tank_hint">क्षमता</string>
+    <string name="obd_body_network">मेरा एडैप्टर बॉडी नेटवर्क तक पहुँचता है</string>
+    <string name="obd_body_network_help">आपकी कार के फ़ैक्टरी टायर सेंसर पढ़ने के लिए। सिर्फ़ नेटवर्क बदलने वाले एडैप्टर के साथ, जैसे vLinker MC या OBDLink MX: आम ELM327 वहाँ तक नहीं पहुँचता।</string>
     <string name="fuel_volume_help">आपकी कार के बताए प्रतिशत और टैंक के आकार से एक अनुमान। आकार के बिना यह प्रतिशत में ही रहता है।</string>
     <string name="alert_hot">इंजन ज़्यादा गरम (%1$s)। सुरक्षित जगह रुकें और बंद करें।</string>
     <string name="alert_not_charging">बैटरी चार्ज नहीं हो रही (इंजन चलते हुए %1$s)। अल्टरनेटर या बेल्ट देखें।</string>

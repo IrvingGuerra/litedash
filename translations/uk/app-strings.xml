@@ -624,6 +624,8 @@
     <string name="fuel_gallons">Галони</string>
     <string name="fuel_tank">Об\'єм бака</string>
     <string name="fuel_tank_hint">Об\'єм</string>
+    <string name="obd_body_network">Мій адаптер дістає до мережі кузова</string>
+    <string name="obd_body_network_help">Щоб читати заводські датчики шин авто. Лише з адаптерами, що перемикають мережу, як-от vLinker MC або OBDLink MX: звичайний ELM327 туди не дістає.</string>
     <string name="fuel_volume_help">Оцінка за відсотком, який повідомляє авто, та об\'ємом бака. Без об\'єму залишається у відсотках.</string>
     <string name="alert_hot">Двигун перегрівається (%1$s). Безпечно зупиніться та заглушіть його.</string>
     <string name="alert_not_charging">Акумулятор не заряджається (%1$s при працюючому двигуні). Перевірте генератор або ремінь.</string>

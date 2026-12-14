@@ -158,9 +158,11 @@ object HostWidgets {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 packages.intValue++
+                val pkg = intent.data?.schemeSpecificPart ?: return
                 val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
-                intent.data?.schemeSpecificPart?.takeIf { removed }?.let(::appRemoved)
-                if (host != null) {
+                if (removed) appRemoved(pkg)
+                // Solo si es la app de un widget puesto: rehacer las vistas por cualquier app las haría parpadear.
+                if (host != null && placedPackages().contains(pkg)) {
                     dropViews()
                     scheduleSweep()
                 }
@@ -169,6 +171,10 @@ object HostWidgets {
         runCatching { androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED) }
             .onFailure { warn("packages", it) }
     }
+
+    /** Las apps de los widgets de otras apps que hay en el inicio. */
+    private fun placedPackages(): Set<String> = deps?.dashboard?.allTiles.orEmpty()
+        .filter { it.type == TileTypes.HOST_WIDGET }.mapNotNullTo(HashSet()) { providerOf(it.data)?.packageName }
 
     /** Ya está el inicio: se revisan los números al rato y cada vez que cambie un acomodo. */
     fun attach(d: Dependencies) {
@@ -238,9 +244,6 @@ object HostWidgets {
         val h = host()
         readPending()?.takeIf { System.currentTimeMillis() - it.at > PENDING_STALE_MS }?.let { abandon(it, null) }
         val used = d.dashboard.hostWidgetIdsInUse(listOfNotNull(designUndo(d)?.page?.layout)) + listOfNotNull(readPending()?.id)
-        // Antes de esta lista (W0) los números no se anotaban: la primera vez se adoptan los que están en uso (en Android
-        // 6–7 no hay otra forma de saber que son nuestros y pasarían a pendientes).
-        if (!prefs().contains(KEY_OWNED)) synchronized(lock) { saveOwned(used) }
         val known = owned()
         sweeper.execute {
             val freed = synchronized(lock) {
@@ -558,9 +561,15 @@ object HostWidgets {
         lastTry = provider to tileId
         val m = manager ?: return fail(R.string.host_widget_failed)
         val tile = tileId?.let(d.dashboard::tile)
-        // Un lugar pendiente ya cuenta; uno nuevo no pasa del tope.
-        val filling = tile?.type == TileTypes.HOST_WIDGET
-        if (!filling && d.dashboard.allTiles.count { it.type == TileTypes.HOST_WIDGET } >= MAX) return fail(R.string.host_widget_max)
+        val all = d.dashboard.allTiles.filter { it.type == TileTypes.HOST_WIDGET }
+        // Un widget nuevo no pasa del tope; llenar un lugar pendiente tampoco deja más de [MAX] puestos (Tus Diseños en
+        // varias páginas pueden traer más lugares). Cambiar el de una pieza puesta no suma.
+        val over = when {
+            tile?.type != TileTypes.HOST_WIDGET -> all.size >= MAX
+            idOf(tile.data) == null -> all.count { idOf(it.data) != null } >= MAX
+            else -> false
+        }
+        if (over) return fail(R.string.host_widget_max)
         // El tamaño que tendrá: el de la pieza que llena, o el que pide el widget.
         val size = tile?.let { it.width to it.height } ?: run {
             val info = runCatching { m.installedProviders.firstOrNull { it.provider == provider } }.getOrNull()
@@ -605,9 +614,24 @@ object HostWidgets {
 
     /** Regresó la pantalla de configuración del widget (a [MainActivity.onActivityResult]). */
     fun configured(d: Dependencies, ok: Boolean) {
+        // Android cerró LiteDash mientras se configuraba: el inicio aún no se arma; se pone en cuanto esté ([gridReady]).
+        if (d.dashboard.grid == null) {
+            configuredLater = ok
+            return
+        }
         val p = readPending() ?: return
         val info = manager?.getAppWidgetInfo(p.id)
         if (info != null && (ok || optionalSetup(info))) place(d, p) else abandon(p, null)
+    }
+
+    /** El resultado de configurar que llegó antes de armarse el inicio. */
+    private var configuredLater: Boolean? = null
+
+    /** Ya hay inicio: lo que regresó de configurar mientras no lo había se pone ahora. */
+    fun gridReady(d: Dependencies) {
+        val ok = configuredLater ?: return
+        configuredLater = null
+        configured(d, ok)
     }
 
     /** Si el widget [id] deja cambiar sus ajustes ya puesto (Android 9+ lo declara; antes no se sabe y no se ofrece). */
@@ -648,9 +672,10 @@ object HostWidgets {
     private fun place(d: Dependencies, p: Pending) {
         savePending(null)
         val data = dataOf(p.id, p.provider)
-        val old = p.tileId?.let(d.dashboard::tile)
+        // En cualquier página: si Android cerró LiteDash mientras tanto, la que se ve puede ser otra.
+        val old = p.tileId?.let { id -> d.dashboard.allTiles.firstOrNull { it.id == id } }
         // Al cambiar el widget de una pieza, el número viejo lo suelta el barrido (puede seguir en el «Deshacer»).
-        if (old != null) d.dashboard.setData(old.id, data)
+        if (old != null) d.dashboard.changeDataEverywhere { if (it.id == old.id) data else null }
         else {
             // Si no cabe con su tamaño, se intenta con su mínimo.
             val limits = manager?.getAppWidgetInfo(p.id)?.let { cellsOf(it, p.cell, d.dashboard.grid) }?.limits ?: limitsOf(TileTypes.HOST_WIDGET)
