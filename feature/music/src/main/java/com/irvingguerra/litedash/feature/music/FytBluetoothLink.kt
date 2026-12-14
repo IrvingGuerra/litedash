@@ -31,7 +31,6 @@ internal class FytBluetoothLink private constructor(
     private val context = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "bluetooth-fyt") }
-    @Volatile private var toolkit: IBinder? = null
     @Volatile private var module: IBinder? = null
     private var bound = false
     /** El servicio no es el que se espera o no dio el módulo: ya no se intenta. */
@@ -51,7 +50,6 @@ internal class FytBluetoothLink private constructor(
     fun close() {
         val m = module
         module = null
-        toolkit = null
         if (m != null) worker.execute { CODES.forEach { register(m, it, on = false) } }
         if (bound) runCatching { context.unbindService(connection) }
         bound = false
@@ -118,7 +116,6 @@ internal class FytBluetoothLink private constructor(
                     if (refused || !bound) return@post
                     if (said != TOOLKIT) return@post refuse("su interfaz es $said")
                     if (m == null || modSaid != MODULE) return@post refuse("el módulo Bluetooth no contestó ($modSaid)")
-                    toolkit = binder
                     module = m
                     trace("bluetooth fyt: conectado")
                     worker.execute { CODES.forEach { register(m, it, on = true) } }
@@ -129,7 +126,6 @@ internal class FytBluetoothLink private constructor(
         override fun onServiceDisconnected(name: ComponentName?) {
             // Android lo vuelve a conectar solo si regresa (onServiceConnected otra vez).
             module = null
-            toolkit = null
         }
     }
 
