@@ -123,6 +123,9 @@ private const val FLAT_ZOOM_DROP = 2
 /** Lo que se espera a que la vista se quede quieta antes de pedir sus marcas del camino (ms). */
 private const val MARKS_SETTLE_MS = 400L
 
+/** Si una consulta de marcas no pudo leer alguna zona, cuánto se espera para volver a pedirla (ms; como las teselas). */
+private const val MARKS_RETRY_MS = 30_000L
+
 /** Lo que se agranda la vista por cada orilla al pedir sus marcas (fracción de su lado): moverse poco no vuelve a pedir. */
 private const val MARKS_GROW = 0.5
 
@@ -717,14 +720,28 @@ fun MapCanvas(
         if (roadMarks == null) marks = emptyList()
         if (roadMarks == null || !active) return@LaunchedEffect
         var asked: ViewBox? = null
-        snapshotFlow { frame.view }.collectLatest { v ->
-            if (v == null || asked?.let { v.inside(it) } == true) return@collectLatest
-            delay(MARKS_SETTLE_MS)
-            val box = v.grown(MARKS_GROW)
-            marks = withContext(Dispatchers.IO) {
-                runCatching { roadMarks.marksIn(box.south, box.north, box.west, box.east, MAX_MAP_MARKS) }.getOrDefault(emptyList())
+        frame.wantsView = true
+        try {
+            snapshotFlow { frame.view }.collectLatest { v ->
+                if (v == null || asked?.let { v.inside(it) } == true) return@collectLatest
+                delay(MARKS_SETTLE_MS)
+                val box = v.grown(MARKS_GROW)
+                while (true) {
+                    val got = withContext(Dispatchers.IO) {
+                        runCatching { roadMarks.marksIn(box.south, box.north, box.west, box.east, MAX_MAP_MARKS) }.getOrNull()
+                    }
+                    if (got != null) {
+                        marks = got
+                        asked = box
+                        break
+                    }
+                    // Alguna zona no se pudo leer (memoria, archivo ocupado): se queda lo de antes y se vuelve a pedir en un
+                    // rato, sin dar esta caja por pedida (auditoría 1.12.1).
+                    delay(MARKS_RETRY_MS)
+                }
             }
-            asked = box
+        } finally {
+            frame.wantsView = false
         }
     }
     val onPan by rememberUpdatedState { at: Offset, delta: Offset ->

@@ -215,8 +215,12 @@ private val MAP_CAMERAS = setOf(AlertKind.CAMERA)
 internal fun rememberMapCameras(d: Dependencies): RoadMarkSource? {
     val context = LocalContext.current
     val on = d.prefs.alertCameras
-    return remember(context, on) {
-        if (!on) null else MapPacks.get(context).let { packs -> RoadMarkSource { s, n, w, e, max -> packs.marksIn(s, n, w, e, MAP_CAMERAS, max) } }
+    val packs = remember(context, on) { if (on) MapPacks.get(context) else null }
+    // Con la lista de mapas en la llave, bajar o borrar un mapa da una fuente nueva y el mapa vuelve a pedir sus radares
+    // aunque no se mueva (auditoría 1.12.1).
+    val installed = packs?.installed
+    return remember(packs, installed) {
+        packs?.let { p -> RoadMarkSource { s, n, w, e, max -> p.marksIn(s, n, w, e, MAP_CAMERAS, max) } }
     }
 }
 

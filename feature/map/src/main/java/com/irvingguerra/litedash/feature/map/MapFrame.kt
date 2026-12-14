@@ -92,6 +92,14 @@ internal class MapFrame : ScreenPoint {
     var view by mutableStateOf<ViewBox?>(null)
         private set
 
+    /** ¿Alguien pide marcas del camino? Solo entonces se arma [view] (con «Radares» apagado, ni eso; auditoría 1.12.1). */
+    var wantsView = false
+        set(value) {
+            if (field == value) return
+            field = value
+            view = if (value) viewBox() else null
+        }
+
     /** Las marcas del camino (radares) en el mundo (zoom 0: x, y) y dónde van en la pantalla las que se ven. */
     private var marksSource: List<RoadMark> = emptyList()
     private var marksWorld = DoubleArray(0)
@@ -359,7 +367,7 @@ internal class MapFrame : ScreenPoint {
             plan.fill(projection, fx, fy, zoom, atX, atY, ts)
             if (keysChanged()) {
                 wanted = plan.orderedKeys()
-                view = viewBox()
+                if (wantsView) view = viewBox()
             }
         }
         val n = (1 shl zoom).toDouble()
