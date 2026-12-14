@@ -78,11 +78,10 @@ internal fun CoverBleed(
         val onImage = remember(c) { c.copy(text = Color.White, textMuted = Color.White.copy(alpha = MUTED_ALPHA)) }
         val shadow = remember(density) { with(density) { Shadow(Color.Black.copy(alpha = SHADOW_ALPHA), Offset(0f, 1.dp.toPx()), 4.dp.toPx()) } }
         val tall = maxHeight > 150.dp
-        val roomy = maxHeight >= LABEL_ROOM
         val room = (maxWidth - maxHeight * ART_COVERED).coerceAtLeast(maxWidth * TEXT_MIN_SHARE)
         CompositionLocalProvider(LocalColors provides onImage, LocalTextShadow provides shadow) {
             val title: @Composable () -> Unit = {
-                if (label != null && roomy) Label(label.uppercase(), Typography.label, onImage.textMuted, 1, Modifier.padding(bottom = 2.dp))
+                if (label != null) Label(label.uppercase(), Typography.label, onImage.textMuted, 1, Modifier.padding(bottom = 2.dp))
                 text(tall)
             }
             when (side) {
@@ -232,6 +231,5 @@ private const val TEXT_MIN_SHARE = 0.38f
 /** Ancha: el fondo desenfocado, un poco más oscuro para que la carátula nítida resalte. */
 private const val BACKDROP_DIM = 0x1A000000
 private val COMPACT_BELOW = 300.dp
-private val LABEL_ROOM = 120.dp
 private val BLEED_MIN_HEIGHT = 140.dp
 private val BLEED_MIN_WIDTH = 240.dp
