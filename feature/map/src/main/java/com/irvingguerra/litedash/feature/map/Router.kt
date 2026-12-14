@@ -559,11 +559,17 @@ class Router internal constructor(
             // Una glorieta: una sola indicación al entrar («toma la salida N») y nada dentro ni al salir (#125).
             if (graph.roundabout(s.edge)) {
                 if (graph.roundabout(segs[k - 1].edge)) continue
-                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) } ?: continue
-                val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
-                val turn = turnBetween(points, s.start, segs[exitK].start)
-                out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
-                k = exitK
+                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) }
+                if (exitK != null) {
+                    val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
+                    val turn = turnBetween(points, s.start, segs[exitK].start)
+                    out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
+                    k = exitK
+                    continue
+                }
+                // La ruta termina dentro del anillo (auditoría 1.12.1, 11-A1): sin salida que contar, se avisa la
+                // glorieta al entrar con salida 0 (= no se sabe, como las de la ruta en línea) y nada más hasta llegar.
+                out += Maneuver(ManeuverType.ROUNDABOUT, 0f, graph.name(s.edge), s.start, atM[s.start], 0)
                 continue
             }
             val j = s.start
@@ -613,20 +619,7 @@ class Router internal constructor(
     }
 
     /** Cuánto se da vuelta en el punto [j] (grados, + a la derecha): rumbo de unos 15 m antes contra unos 15 m después. */
-    private fun turnAngle(points: IntArray, j: Int): Float {
-        val n = points.size / 2
-        var a = j - 1
-        while (a > 0 && flatMeters(points, a, j) < TURN_LOOK_M) a--
-        var b = j + 1
-        while (b < n - 1 && flatMeters(points, j, b) < TURN_LOOK_M) b++
-        if (a < 0 || b >= n) return 0f
-        val inB = bearing(points, a, j)
-        val outB = bearing(points, j, b)
-        var d = outB - inB
-        while (d > 180) d -= 360
-        while (d < -180) d += 360
-        return d.toFloat()
-    }
+    private fun turnAngle(points: IntArray, j: Int): Float = turnBetween(points, j, j)
 
     /**
      * Los puntos de forma del tramo de [s] entre [fromM] y [toM] metros desde su cruce de salida (en ese orden: si

@@ -48,11 +48,11 @@ internal object LdmWriter {
     /**
      * Escribe el archivo; regresa el número nuevo de cada vértice original (ya ordenados por celda). Con [roundabouts]
      * (índices de tramos) o [marks] sale un LDM1 sin dibujo, con perfiles (esos tramos llevan la bandera de glorieta) y
-     * sus marcas.
+     * sus marcas. [wideProfiles] = índice de perfil de 4 bytes (armar_mapa.py lo usa con más de 65 535 perfiles).
      */
     fun write(
         file: File, vertices: List<IntArray>, edges: List<Edge>, turns: List<Turn>, roundabouts: Set<Int> = emptySet(),
-        marks: List<Mark> = emptyList(),
+        marks: List<Mark> = emptyList(), wideProfiles: Boolean = false,
     ): IntArray {
         val ldm1 = roundabouts.isNotEmpty() || marks.isNotEmpty()
         val base = if (ldm1) 128 else 64
@@ -145,7 +145,10 @@ internal object LdmWriter {
         var oProfiles = 0
         if (ldm1) {
             oEdgeProfile = base + body.size()
-            for (e in edges.indices) body.u16(if (e in roundabouts) 1 else 0)
+            for (e in edges.indices) {
+                val p = if (e in roundabouts) 1 else 0
+                if (wideProfiles) body.u32(p) else body.u16(p)
+            }
             oProfiles = base + body.size()
             for (flags in intArrayOf(0, 1)) {
                 body.u8(flags)
@@ -171,7 +174,7 @@ internal object LdmWriter {
             head.u32(2) // perfiles
             head.u32(marks.size) // marcas
             head.u32(oEdgeProfile); head.u32(oProfiles); head.u32(oMarks)
-            head.u8(2); head.u8(0) // ancho del índice de perfil; 0 = se maneja por la derecha
+            head.u8(if (wideProfiles) 4 else 2); head.u8(0) // ancho del índice de perfil; 0 = se maneja por la derecha
         }
         while (head.size() < base) head.u8(0)
         file.writeBytes(head.toByteArray() + body.toByteArray())
