@@ -36,6 +36,8 @@
     <string name="map_palette_custom">Color propio</string>
     <string name="map_route_flow">Animar la ruta</string>
     <string name="map_route_flow_help">Las flechas de la ruta avanzan hacia donde vas. En pantallas con poca memoria se quedan quietas.</string>
+    <string name="map_cross">Calles que cruzan</string>
+    <string name="map_cross_help">Nombres de las calles que vas a cruzar, sobre el mapa al manejar. Salen de tus mapas sin conexión.</string>
     <string name="map_offline">Sin conexión</string>
     <string name="map_offline_help">Guarda el mapa de una zona para verlo sin internet. Para buscar y trazar rutas, baja tu estado.</string>
     <string name="map_offline_here">Tu zona</string>

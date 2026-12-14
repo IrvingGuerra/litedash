@@ -66,4 +66,12 @@ class MapLookTest {
         assertEquals(GuideZoom.MID, MapLook.parse("you=car;guide=mid").guideZoom)
         assertEquals(GuideZoom.NEAR, MapLook.parse("guide=raro").guideZoom)
     }
+
+    @Test
+    fun crossStreetsAreOffByDefaultAndSavedWhenOn() {
+        assertEquals("", MapLook().encode())
+        assertEquals("cross=on", MapLook(cross = true).encode())
+        assertEquals(true, MapLook.parse("you=car;cross=on").cross)
+        assertEquals(false, MapLook.parse("cross=raro").cross)
+    }
 }

@@ -28,6 +28,8 @@
     <string name="map_palette_custom">Warna sendiri</string>
     <string name="map_route_flow">Animasikan rute</string>
     <string name="map_route_flow_help">Panah pada rute mengalir ke arah tujuan Anda. Di layar dengan memori kecil, panah tetap diam.</string>
+    <string name="map_cross">Jalan yang dilintasi</string>
+    <string name="map_cross_help">Nama jalan yang akan kamu lintasi, di peta saat mengemudi. Diambil dari peta offline-mu.</string>
     <string name="map_offline">Offline</string>
     <string name="map_offline_help">Simpan peta suatu zona agar bisa dilihat tanpa internet. Untuk mencari dan membuat rute, unduh provinsi Anda.</string>
     <string name="map_offline_here">Zona Anda</string>

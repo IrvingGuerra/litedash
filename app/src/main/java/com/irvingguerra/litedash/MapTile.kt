@@ -505,7 +505,7 @@ private fun LiveMap(
         MapCanvas(
             store, position.latitude, position.longitude, d.trip.bearing, kmh, look, Modifier.fillMaxSize(), camera, navigating,
             active = active, onTap = onTap, pin = pin, onLongPress = onLongPress, route = route, fixedZoom = fixedZoom, focus = focus,
-            marker = marker, roadMarks = rememberMapCameras(d),
+            marker = marker, roadMarks = rememberMapCameras(d), crossStreets = rememberCrossStreets(look),
             underArrow = if (streetUnder) camera.street?.let { { StreetPill(it) } } else null,
         )
         // Con la tarjeta de un lugar abajo a la izquierda, lo de aquí estorba (al cerrarla vuelve a ti).
@@ -596,7 +596,7 @@ internal fun MapBackdrop(d: Dependencies, focus: Rect?, covered: Boolean, guide:
             active = !LocalHomeCovered.current && !covered, focus = view, interactive = false,
             navigation = guiding, turnAhead = onRoute && turnAhead(session.route, s),
             route = session?.route?.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, marker = marker,
-            roadMarks = rememberMapCameras(d),
+            roadMarks = rememberMapCameras(d), crossStreets = rememberCrossStreets(look),
             // De viaje y sin guía, la calle donde vas bajo tu flecha (guiando, la guía ya dice la calle).
             underArrow = if (session == null && camera.driving) camera.street?.let { { StreetPill(it) } } else null,
         )
@@ -994,6 +994,7 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
         ColorPicker(look.custom?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Unspecified, {}, CARD_COLORS) { set(look.copy(custom = it.rgb())) }
     }
     SwitchRow(stringResource(R.string.map_route_flow), look.flow, { set(look.copy(flow = it)) }, stringResource(R.string.map_route_flow_help))
+    SwitchRow(stringResource(R.string.map_cross), look.cross, { set(look.copy(cross = it)) }, stringResource(R.string.map_cross_help))
 }
 
 /** El color sin alfa (RGB), como lo guarda [MapLook.custom]. */

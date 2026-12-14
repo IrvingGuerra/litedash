@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** El azul de la ruta a escala real (la franja bajo tu auto, como Tesla) y de la barra de avance de la guía. */
 val ROUTE_BLUE = Color(0xFF3D8BFF)
@@ -106,6 +107,24 @@ internal class MapFrame : ScreenPoint {
     private var marksAt = FloatArray(0)
     private var marksShown = 0
     private val markAt = FloatArray(3)
+
+    /** Las calles que vas a cruzar: sus globitos en el mundo (zoom 0) y dónde van en la pantalla los que se ven. */
+    private var crossSource: List<CrossStreet> = emptyList()
+    private var crossWorld = DoubleArray(0)
+    private var crossAt = FloatArray(0)
+    private var crossIndex = IntArray(0)
+    private var crossShown = 0
+    private val crossText = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+    private val crossFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = CROSS_FILL }
+    private val crossBoxes = Array(MAX_CROSS_BOXES) { android.graphics.RectF() }
+    private val crossMetrics = android.graphics.Paint.FontMetrics()
+    private var crossMeasured: List<CrossStreet>? = null
+    private var crossNames: Array<String> = emptyArray()
+    private var crossWidths = FloatArray(0)
     private var sorted = LongArray(0)
     private var requested = LongArray(0)
     private var requestedCount = -1
@@ -343,6 +362,7 @@ internal class MapFrame : ScreenPoint {
         routePlaneWidth: Float = 0f,
         routeArrows: Boolean = false,
         marks: List<RoadMark> = emptyList(),
+        crossings: List<CrossStreet> = emptyList(),
     ) {
         if (density != arrowFor) {
             arrowFor = density
@@ -376,6 +396,7 @@ internal class MapFrame : ScreenPoint {
         arrowDegrees = arrowBearing
         pinShown = !pinX.isNaN() && toScreen(pinX, pinY, pinAt)
         placeMarks(marks, n)
+        placeCrossings(crossings, n)
         routeWide = routePlaneWidth
         river = if (names != null && zoom >= names.maxZoom) (ts / labelTs).coerceIn(1f, 2f) else 1f
         traceRoute(routeWorld, n, routeDone)
@@ -481,6 +502,7 @@ internal class MapFrame : ScreenPoint {
         val within = focus?.let { Rect(it.left * size.width, it.top * size.height, it.right * size.width, it.bottom * size.height) }
         labelPaint?.let { paint -> drawIntoCanvas { drawLabels(it.nativeCanvas, layout.placed, paint, within) } }
         drawMarks(within)
+        if (crossShown > 0) drawIntoCanvas { drawCrossings(it.nativeCanvas, within, layout.placed, labelPaint?.textSize ?: 0f) }
         if (pinShown) drawPin(accent)
         if (youShown) drawArrow(marker, focus)
     }
@@ -512,6 +534,89 @@ internal class MapFrame : ScreenPoint {
             marksAt[2 * marksShown + 1] = markAt[1]
             marksShown++
         }
+    }
+
+    /** Dónde van en la pantalla los globitos de las calles que cruzas (sus coordenadas del mundo se sacan una vez por lista). */
+    private fun placeCrossings(crossings: List<CrossStreet>, n: Double) {
+        if (crossings !== crossSource) {
+            crossSource = crossings
+            crossWorld = DoubleArray(crossings.size * 2) { i -> crossings[i / 2].let { if (i % 2 == 0) tileX(it.labelLon, 0) else tileY(it.labelLat, 0) } }
+            crossAt = FloatArray(crossings.size * 2)
+            crossIndex = IntArray(crossings.size)
+        }
+        crossShown = 0
+        for (i in crossings.indices) {
+            if (!toScreen(crossWorld[2 * i] * n, crossWorld[2 * i + 1] * n, markAt)) continue
+            if (markAt[1] < projection.edge) continue
+            crossAt[2 * crossShown] = markAt[0]
+            crossAt[2 * crossShown + 1] = markAt[1]
+            crossIndex[crossShown] = i
+            crossShown++
+        }
+    }
+
+    /**
+     * Los globitos de las calles que cruzas: pastilla oscura con el nombre en blanco, la más cercana primero; uno que
+     * choca con otro ya puesto o con un nombre de calle del mapa ([labels], letra de [labelSize] px) no se dibuja: ahí el
+     * nombre ya se lee. De fondo del inicio, solo en el hueco libre ([within]).
+     */
+    private fun drawCrossings(canvas: android.graphics.Canvas, within: Rect?, labels: List<PlacedLabel>, labelSize: Float) {
+        val size = CROSS_TEXT_DP * unit
+        if (crossText.textSize != size) {
+            crossText.textSize = size
+            crossMeasured = null
+        }
+        // Nombres recortados y anchos: una vez por lista (o por tamaño de letra), no en cada cuadro.
+        if (crossMeasured !== crossSource) {
+            crossMeasured = crossSource
+            crossNames = Array(crossSource.size) { i ->
+                crossSource[i].name.let { if (it.length > CROSS_MAX_CHARS) it.take(CROSS_MAX_CHARS - 1) + "…" else it }
+            }
+            crossWidths = FloatArray(crossSource.size) { crossText.measureText(crossNames[it]) }
+            crossText.getFontMetrics(crossMetrics)
+        }
+        val padX = 8 * unit
+        val padY = 4 * unit
+        val fm = crossMetrics
+        val h = fm.descent - fm.ascent + 2 * padY
+        var placed = 0
+        for (k in 0 until crossShown) {
+            val x = crossAt[2 * k]
+            val y = crossAt[2 * k + 1]
+            if (within != null && !within.contains(Offset(x, y))) continue
+            if (placed == crossBoxes.size) break
+            val i = crossIndex[k]
+            val w = crossWidths[i] + 2 * padX
+            val box = crossBoxes[placed]
+            box.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+            // Entero en la vista y fuera de la columna de botones de la derecha (lupa, brújula, + y −).
+            if (box.left < CROSS_EDGE_DP * unit || box.right > width - CROSS_BUTTONS_DP * unit || box.bottom > height - CROSS_EDGE_DP * unit) continue
+            var hit = false
+            for (j in 0 until placed) if (android.graphics.RectF.intersects(crossBoxes[j], box)) { hit = true; break }
+            if (hit) continue
+            for (label in labels) if (hitsLabel(label, box, labelSize)) { hit = true; break }
+            if (hit) continue
+            placed++
+            canvas.drawRoundRect(box, h / 2, h / 2, crossFill)
+            canvas.drawText(crossNames[i], x, y - (fm.ascent + fm.descent) / 2, crossText)
+        }
+    }
+
+    /** ¿El globito [box] se encima con el nombre [label] (un renglón girado de alto ~[size])? Se mide a lo largo de su línea. */
+    private fun hitsLabel(label: PlacedLabel, box: android.graphics.RectF, size: Float): Boolean {
+        val r = Math.toRadians(label.degrees.toDouble())
+        val dx = (cos(r) * label.width / 2).toFloat()
+        val dy = (sin(r) * label.width / 2).toFloat()
+        // El renglón como segmento engordado: choca si alguna de sus puntas o su centro cae en la caja agrandada.
+        val pad = size * 0.6f
+        val left = box.left - pad; val right = box.right + pad; val top = box.top - pad; val bottom = box.bottom + pad
+        for (k in 0..4) {
+            val t = k / 2f - 1f
+            val x = label.x + dx * t
+            val y = label.y + dy * t
+            if (x in left..right && y in top..bottom) return true
+        }
+        return false
     }
 
     /** Los radares: el mismo letrero de la guía, chico; de fondo del inicio, solo en el hueco libre ([within]). */
@@ -945,3 +1050,21 @@ internal fun clipToView(
     out[3] = y0 + (y1 - y0) * t1
     return true
 }
+
+/** El globito de las calles que cruzas: grafito casi opaco (se lee igual de día y de noche). */
+private const val CROSS_FILL = 0xE61A1D22.toInt()
+
+/** El tamaño del nombre en los globitos (dp). */
+private const val CROSS_TEXT_DP = 12f
+
+/** Lo más largo que se escribe un nombre en un globito (luego «…»). */
+private const val CROSS_MAX_CHARS = 24
+
+/** Lo menos que se separa un globito de las orillas del mapa (dp)… */
+private const val CROSS_EDGE_DP = 8f
+
+/** …y de la orilla derecha, donde van los botones del mapa (dp). */
+private const val CROSS_BUTTONS_DP = 72f
+
+/** Cuántos globitos caben a la vez (las calles que cruzan son 4 a lo más). */
+private const val MAX_CROSS_BOXES = 8

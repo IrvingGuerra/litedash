@@ -31,6 +31,8 @@
     <string name="map_palette_custom">Vlastní barva</string>
     <string name="map_route_flow">Animovat trasu</string>
     <string name="map_route_flow_help">Šipky na trase plynou směrem jízdy. Na obrazovkách s malou pamětí zůstávají na místě.</string>
+    <string name="map_cross">Křižující ulice</string>
+    <string name="map_cross_help">Názvy ulic, které brzy přejedeš, na mapě během jízdy. Berou se z tvých offline map.</string>
     <string name="map_offline">Offline</string>
     <string name="map_offline_help">Ulož si mapu oblasti a uvidíš ji bez internetu. Pro hledání a trasy si stáhni svůj kraj.</string>
     <string name="map_offline_here">Tvoje oblast</string>

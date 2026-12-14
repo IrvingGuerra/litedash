@@ -47,6 +47,8 @@ data class MapLook(
     val car: Boolean = false,
     /** Guiando (widget, en grande y de fondo): Cerca (de fábrica), Medio o Lejos. */
     val guideZoom: GuideZoom = GuideZoom.NEAR,
+    /** Los nombres de las calles que vas a cruzar, en globitos (de tus mapas bajados); apagado de fábrica. */
+    val cross: Boolean = false,
 ) {
     /** ¿Se ve oscuro? Con [MapStyle.THEME], lo que diga el tema de LiteDash ([themeDark]). */
     fun dark(themeDark: Boolean) = when (style) {
@@ -65,6 +67,7 @@ data class MapLook(
         "$VIEW=$TILT".takeIf { tilted },
         "$YOU=$CAR".takeIf { car },
         guideZoom.takeIf { it != GuideZoom.NEAR }?.let { "$GUIDE=${it.stored}" },
+        "$CROSS=on".takeIf { cross },
     ).joinToString(";")
 
     /**
@@ -92,6 +95,7 @@ data class MapLook(
         private const val YOU = "you"
         private const val CAR = "car"
         private const val GUIDE = "guide"
+        private const val CROSS = "cross"
 
         /** El grafito de las tarjetas de fábrica: «Como mi interfaz» sin color elegido. */
         private const val GRAPHITE = 0x1A1D22
@@ -108,6 +112,7 @@ data class MapLook(
                 tilted = f[VIEW] == TILT,
                 car = f[YOU] == CAR,
                 guideZoom = GuideZoom.entries.firstOrNull { it.stored == f[GUIDE] } ?: GuideZoom.NEAR,
+                cross = f[CROSS] == "on",
             )
         }
     }

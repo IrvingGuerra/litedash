@@ -318,7 +318,7 @@ private fun ArrowView(
             active = active, onTap = onTap,
             turnAhead = onRoute && turnAhead(session.route, s),
             route = session.route.points, routeDone = s?.let { it.point + it.fraction } ?: 0f,
-            focus = view, marker = marker, roadMarks = rememberMapCameras(d),
+            focus = view, marker = marker, roadMarks = rememberMapCameras(d), crossStreets = rememberCrossStreets(look),
         )
     }
 }

@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.13.0] - 2026-12-14
+
+### Agregado
+- **Calles que cruzan:** al manejar, el mapa pone los nombres de las calles que vas a cruzar junto a cada cruce, sin
+  internet: salen de tus mapas sin conexión. Funciona en el mapa plano y en 3D, con o sin ruta, y no tapa los nombres
+  del mapa ni los botones. Se prende en Ajustes → Apps → Navegación → Aspecto del mapa → «Calles que cruzan» (viene
+  apagada).
+
 ## [1.12.3] - 2026-12-14
 
 ### Agregado

@@ -32,6 +32,8 @@
     <string name="map_palette_custom">Cor própria</string>
     <string name="map_route_flow">Animar a rota</string>
     <string name="map_route_flow_help">As setas da rota avançam para onde você vai. Em telas com pouca memória, ficam paradas.</string>
+    <string name="map_cross">Ruas que cruzam</string>
+    <string name="map_cross_help">Nomes das ruas que você vai cruzar, no mapa enquanto dirige. Vêm dos seus mapas offline.</string>
     <string name="map_offline">Offline</string>
     <string name="map_offline_help">Salve o mapa de uma região para vê-lo sem internet. Para buscar e traçar rotas, baixe seu estado.</string>
     <string name="map_offline_here">Sua região</string>

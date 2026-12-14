@@ -63,10 +63,12 @@ import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -74,6 +76,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -586,6 +589,8 @@ fun MapCanvas(
     underArrow: (@Composable () -> Unit)? = null,
     /** De dónde salen las marcas del camino que se dibujan (los radares); null = ninguna. */
     roadMarks: RoadMarkSource? = null,
+    /** De dónde salen las calles que vas a cruzar (con «Calles que cruzan» prendido en [look]); null = ninguna. */
+    crossStreets: CrossStreetSource? = null,
 ) {
     // La ruta en coordenadas del mundo (zoom 0), una vez: cada cuadro solo la multiplica por su zoom.
     val routeWorld = remember(route) {
@@ -734,6 +739,39 @@ fun MapCanvas(
             frame.wantsView = false
         }
     }
+    // Las calles que vas a cruzar: se buscan al moverte (a lo más cada CROSS_EVERY_MS, o antes si avanzaste CROSS_MOVE_M o
+    // giraste), fuera del hilo principal; las de antes se quedan mientras sigan adelante. Solo con la opción, el mapa a
+    // la vista y un rumbo (detenido se quedan como estaban).
+    var crossings by remember { mutableStateOf<List<CrossStreet>>(emptyList()) }
+    val here by rememberUpdatedState(Here(lat, lon, bearing, kmh))
+    LaunchedEffect(crossStreets, active, look.cross) {
+        if (crossStreets == null || !active || !look.cross) {
+            crossings = emptyList()
+            return@LaunchedEffect
+        }
+        val seen = HashMap<String, Long>()
+        var asked: Here? = null
+        var askedAt = 0L
+        snapshotFlow { here }.conflate().collect { h ->
+            val now = android.os.SystemClock.uptimeMillis()
+            val moved = asked?.let { metersBetween(it.lat, it.lon, h.lat, h.lon) } ?: Double.MAX_VALUE
+            val heading = h.bearing
+            if (heading == null) {
+                // Sin rumbo (detenido): se quedan, salvo que ya te moviste bastante sin él.
+                if (moved > CROSS_FORGET_M && crossings.isNotEmpty()) crossings = emptyList()
+                return@collect
+            }
+            val turned = asked?.bearing?.let { abs(((heading - it) % 360f + 540f) % 360f - 180f) > CROSS_TURN_DEG } ?: true
+            if (!turned && moved < CROSS_MOVE_M && now - askedAt < CROSS_EVERY_MS) return@collect
+            if (!turned && moved < CROSS_STILL_M && now - askedAt < CROSS_IDLE_MS) return@collect
+            asked = h
+            askedAt = now
+            val got = withContext(Dispatchers.IO) {
+                runCatching { crossStreets.crossingsAt(h.lat, h.lon, heading, crossReach(h.kmh)) }.getOrNull()
+            } ?: return@collect
+            crossings = keepCrossings(got, crossings, h.lat, h.lon, heading, now, seen)
+        }
+    }
     val onPan by rememberUpdatedState { at: Offset, delta: Offset ->
         val projection = frame.projection
         val a = frame.dragFrom
@@ -866,6 +904,7 @@ fun MapCanvas(
                         routeWidth?.let { it.toPx() * ts * n.toFloat() / (tilePx(density) * 2f.pow(driveZoom)) } ?: 0f,
                         routeArrows = canFlow,
                         marks = marks,
+                        crossings = crossings,
                     )
                 }
                 // Leer el avance aquí solo vuelve a pintar (no rehace el cuadro).
@@ -964,6 +1003,30 @@ private val WHOLE = Rect(0f, 0f, 1f, 1f)
 
 /** Cómo quedó el mapa movido a mano (para volver a contar el rato antes de regresar a ti con cada cambio). */
 private data class Touched(val panX: Double, val panY: Double, val zoom: Int?, val scale: Float)
+
+/** Dónde vas para buscar las calles que cruzas: posición, rumbo (null = sin rumbo) y velocidad. */
+private data class Here(val lat: Double, val lon: Double, val bearing: Float?, val kmh: Float?)
+
+/** Metros entre dos puntos cercanos (plano local; para distancias de calles basta). */
+private fun metersBetween(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
+    val dy = (bLat - aLat) * RoadGraph.M_PER_DEG
+    val dx = (bLon - aLon) * RoadGraph.M_PER_DEG * cos(Math.toRadians(aLat))
+    return sqrt(dx * dx + dy * dy)
+}
+
+/** Las calles que cruzas se vuelven a buscar a lo más cada esto… */
+private const val CROSS_EVERY_MS = 1_200L
+
+/** …o antes si avanzaste esto (m) o giraste esto (grados). */
+private const val CROSS_MOVE_M = 10.0
+private const val CROSS_TURN_DEG = 25f
+
+/** Casi sin moverte (el GPS baila), se busca a lo más cada CROSS_IDLE_MS. */
+private const val CROSS_STILL_M = 4.0
+private const val CROSS_IDLE_MS = 4_000L
+
+/** Sin rumbo, las de antes se quitan si te moviste más que esto. */
+private const val CROSS_FORGET_M = 40.0
 
 /** Si el mapa ya salió de la vista (para dejarle a otro lo que animaba). */
 private class Shown {

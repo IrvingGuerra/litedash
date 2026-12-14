@@ -29,6 +29,8 @@
     <string name="map_palette_custom">Egen färg</string>
     <string name="map_route_flow">Animera rutten</string>
     <string name="map_route_flow_help">Pilarna på rutten rör sig mot dit du ska. På skärmar med lite minne står de stilla.</string>
+    <string name="map_cross">Korsande gator</string>
+    <string name="map_cross_help">Namnen på gatorna du snart korsar, på kartan medan du kör. De kommer från dina offlinekartor.</string>
     <string name="map_offline">Offline</string>
     <string name="map_offline_help">Spara kartan för en zon för att se den utan internet. Ladda ner ditt län för att söka och planera rutter.</string>
     <string name="map_offline_here">Din zon</string>

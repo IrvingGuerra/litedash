@@ -1213,6 +1213,21 @@ class MapPacks private constructor(private val app: Context) {
     }
 
     /**
+     * Las calles que vas a cruzar adelante de ([lat], [lon]) yendo hacia [headingDeg], hasta [reachM] metros, según tus mapas
+     * bajados ([crossingsAhead]); vacía si ahí no hay calles bajadas. Fuera del hilo principal.
+     */
+    fun crossingsAt(lat: Double, lon: Double, headingDeg: Float, reachM: Double): List<CrossStreet> {
+        val pack = installed.firstOrNull { it.routesSha.isNotEmpty() && it.contains(lat, lon) } ?: return emptyList()
+        if (!File(dir, "${pack.id}.ldm").isFile) return emptyList()
+        val graph = synchronized(openLock) { graphOf(pack.id, retry = false) } ?: return emptyList()
+        return try {
+            crossingsAhead(graph, lat, lon, headingDeg, reachM)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
      * Las marcas del camino de los tipos [kinds] (p. ej. radares) de tus mapas bajados en la caja dada, las más cercanas a
      * su centro primero y a lo más [max] ([RoadMarks]). Fuera del hilo principal. Solo abre el archivo de ruta de los
      * estados que tocan la caja y traen marcas (se ve en su cabecera, una vez por archivo).

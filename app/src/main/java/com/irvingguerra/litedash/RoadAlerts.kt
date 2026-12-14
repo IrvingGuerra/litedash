@@ -34,6 +34,8 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.map.AlertKind
+import com.irvingguerra.litedash.feature.map.CrossStreetSource
+import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.ROAD_SIGN_BLUE
 import com.irvingguerra.litedash.feature.map.RoadAlert
@@ -222,6 +224,18 @@ internal fun rememberMapCameras(d: Dependencies): RoadMarkSource? {
     return remember(packs, installed) {
         packs?.let { p -> RoadMarkSource { s, n, w, e, max -> p.marksIn(s, n, w, e, MAP_CAMERAS, max) } }
     }
+}
+
+/**
+ * De dónde salen las calles que vas a cruzar (los globitos del mapa; el mapa solo pregunta con «Calles que cruzan»
+ * prendido en su aspecto). Con la lista de mapas en la llave: bajar o borrar uno da una fuente nueva.
+ */
+@Composable
+internal fun rememberCrossStreets(look: MapLook): CrossStreetSource? {
+    val context = LocalContext.current
+    val packs = remember(context, look.cross) { if (look.cross) MapPacks.get(context) else null }
+    val installed = packs?.installed
+    return remember(packs, installed) { packs?.let { p -> CrossStreetSource(p::crossingsAt) } }
 }
 
 /** Ajustes → Apps → Navegación → Guía: qué avisos del camino se enseñan. */

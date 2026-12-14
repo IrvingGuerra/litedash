@@ -29,6 +29,8 @@
     <string name="map_palette_custom">Δικό μου χρώμα</string>
     <string name="map_route_flow">Κίνηση διαδρομής</string>
     <string name="map_route_flow_help">Τα βέλη της διαδρομής κινούνται προς τα εκεί που πας. Σε οθόνες με λίγη μνήμη μένουν ακίνητα.</string>
+    <string name="map_cross">Κάθετοι δρόμοι</string>
+    <string name="map_cross_help">Τα ονόματα των δρόμων που θα διασχίσεις, στον χάρτη ενώ οδηγείς. Έρχονται από τους χάρτες σου εκτός σύνδεσης.</string>
     <string name="map_offline">Εκτός σύνδεσης</string>
     <string name="map_offline_help">Αποθηκεύστε τον χάρτη μιας ζώνης για να τον βλέπετε χωρίς internet. Για αναζήτηση και διαδρομές, κατεβάστε την περιφέρειά σας.</string>
     <string name="map_offline_here">Η ζώνη σας</string>

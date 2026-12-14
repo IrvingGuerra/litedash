@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.13.0] - 2026-12-14
+
+### Added
+- **Cross streets:** while you drive, the map shows the names of the streets you are about to cross next to each
+  intersection, without internet: they come from your offline maps. It works on the flat and 3D map, with or without a
+  route, and doesn't cover the map's own street names or the buttons. Turn it on in Settings → Apps → Navigation → Map
+  look → "Cross streets" (off by default).
+
 ## [1.12.3] - 2026-12-14
 
 ### Added

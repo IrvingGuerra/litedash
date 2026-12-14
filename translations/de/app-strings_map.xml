@@ -29,6 +29,8 @@
     <string name="map_palette_custom">Eigene Farbe</string>
     <string name="map_route_flow">Route animieren</string>
     <string name="map_route_flow_help">Die Pfeile auf der Route fließen in deine Fahrtrichtung. Auf Bildschirmen mit wenig Speicher bleiben sie stehen.</string>
+    <string name="map_cross">Querstraßen</string>
+    <string name="map_cross_help">Namen der Straßen, die du gleich kreuzt, beim Fahren auf der Karte. Sie kommen aus deinen Offline-Karten.</string>
     <string name="map_offline">Offline</string>
     <string name="map_offline_help">Speichere die Karte einer Zone, um sie ohne Internet zu sehen. Zum Suchen und für Routen lade dein Bundesland.</string>
     <string name="map_offline_here">Deine Zone</string>

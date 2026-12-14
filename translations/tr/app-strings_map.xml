@@ -29,6 +29,8 @@
     <string name="map_palette_custom">Kendi rengim</string>
     <string name="map_route_flow">Rotayı canlandır</string>
     <string name="map_route_flow_help">Rotadaki oklar gittiğiniz yöne doğru akar. Belleği az olan ekranlarda sabit kalır.</string>
+    <string name="map_cross">Kesişen sokaklar</string>
+    <string name="map_cross_help">Birazdan geçeceğin sokakların adları, sürüş sırasında haritada. Çevrimdışı haritalarından gelir.</string>
     <string name="map_offline">Çevrimdışı</string>
     <string name="map_offline_help">İnternet olmadan görmek için bir bölgenin haritasını kaydedin. Arama yapmak ve rota oluşturmak için ilinizi indirin.</string>
     <string name="map_offline_here">Bölgeniz</string>

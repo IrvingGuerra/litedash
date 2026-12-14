@@ -28,6 +28,8 @@
     <string name="map_palette_custom">Màu riêng</string>
     <string name="map_route_flow">Tạo chuyển động cho tuyến đường</string>
     <string name="map_route_flow_help">Các mũi tên trên tuyến đường chạy về hướng bạn đi. Trên màn hình ít bộ nhớ, chúng đứng yên.</string>
+    <string name="map_cross">Đường cắt ngang</string>
+    <string name="map_cross_help">Tên các con đường bạn sắp băng qua, trên bản đồ khi lái xe. Lấy từ bản đồ ngoại tuyến của bạn.</string>
     <string name="map_offline">Ngoại tuyến</string>
     <string name="map_offline_help">Lưu bản đồ của một khu vực để xem khi không có internet. Để tìm kiếm và lập lộ trình, hãy tải tỉnh của bạn.</string>
     <string name="map_offline_here">Khu vực của bạn</string>
