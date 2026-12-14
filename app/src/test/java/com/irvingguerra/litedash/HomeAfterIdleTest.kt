@@ -32,4 +32,20 @@ class HomeAfterIdleTest {
         )
         for (panel in busy) assertFalse(panel.toString(), returnsHomeWhenIdle(5, panel, editing = false, keyboard = false))
     }
+
+    // Auditoría 1.12.1 (A1): con otra pantalla encima (el selector de fotos, guardar un archivo, un permiso) no cuenta,
+    // así no se cierra Ajustes ni se pierde lo elegido; al volver al frente, cuenta otra vez.
+    @Test
+    fun report2B67D7_notWhileInBackground() {
+        assertFalse(returnsHomeWhenIdle(1, Panel.Settings, editing = false, keyboard = false, inFront = false))
+        assertFalse(returnsHomeWhenIdle(1, Panel.Drawer, editing = false, keyboard = false, inFront = false))
+        assertTrue(returnsHomeWhenIdle(1, Panel.Settings, editing = false, keyboard = false, inFront = true))
+    }
+
+    // Auditoría 1.12.1 (A3): con una confirmación abierta encima de Ajustes no cuenta (sus toques no llegan al inicio).
+    @Test
+    fun report2B67D7_notWhileAlertOpen() {
+        assertFalse(returnsHomeWhenIdle(1, Panel.Settings, editing = false, keyboard = false, inFront = true, alert = true))
+        assertTrue(returnsHomeWhenIdle(1, Panel.Settings, editing = false, keyboard = false, inFront = true, alert = false))
+    }
 }

@@ -57,6 +57,9 @@ class Alert(
 /** Muestra una [Alert]; la pone [AlertHost] encima de todo. */
 fun interface Alerts {
     fun ask(alert: Alert)
+
+    /** ¿Hay una pregunta abierta? Se lee como estado (sus toques no llegan a lo de abajo). */
+    val showing: Boolean get() = false
 }
 
 val LocalAlerts = staticCompositionLocalOf<Alerts> { error("Sin AlertHost") }
@@ -71,7 +74,12 @@ fun AlertHost(content: @Composable () -> Unit) {
     var asked by remember { mutableStateOf<Alert?>(null) }
     var shown by remember { mutableStateOf<Alert?>(null) }
     val progress = remember { Animatable(0f) }
-    val alerts = remember { Alerts { asked = it } }
+    val alerts = remember {
+        object : Alerts {
+            override fun ask(alert: Alert) { asked = alert }
+            override val showing get() = asked != null
+        }
+    }
     LaunchedEffect(asked) {
         val next = asked
         if (next != null) {

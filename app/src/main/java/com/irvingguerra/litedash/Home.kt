@@ -676,13 +676,18 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             }
     }
     // «Volver al inicio si no tocas la pantalla» (2B67D7): con «Nunca» no corre nada. Los mismos toques y botones del
-    // volante reinician la cuenta; con el teclado abierto se espera (sus teclas no pasan por aquí).
+    // volante reinician la cuenta; con el teclado abierto se espera (sus teclas no pasan por aquí). Tampoco cuenta con
+    // otra pantalla encima (el selector de fotos, guardar un archivo, un permiso) ni con una confirmación abierta: sus
+    // toques no llegan aquí. Al volver, la cuenta empieza de cero.
     val homeAfterIdle = d.prefs.homeAfterIdle
     if (homeAfterIdle > 0) {
         val ime = WindowInsets.ime
         val density = LocalDensity.current
+        val alerts = LocalAlerts.current
         LaunchedEffect(homeAfterIdle) {
-            snapshotFlow { Triple(touched, d.wheel.presses, returnsHomeWhenIdle(homeAfterIdle, panel, editing, ime.getBottom(density) > 0)) }
+            snapshotFlow {
+                Triple(touched, d.wheel.presses, returnsHomeWhenIdle(homeAfterIdle, panel, editing, ime.getBottom(density) > 0, inFront, alerts.showing))
+            }
                 .collectLatest { (_, _, counts) ->
                     if (!counts) return@collectLatest
                     delay(homeAfterIdle * 60_000L)
@@ -1287,10 +1292,18 @@ internal val HOME_AFTER_IDLE_MINUTES = listOf(0, 1, 2, 5)
 
 /**
  * ¿Cuenta el tiempo sin tocar para volver solo al inicio? (reporte 2B67D7). Solo con la opción prendida
- * ([minutes] > 0) y en el cajón o en Ajustes; nunca acomodando el inicio ni con el teclado abierto.
+ * ([minutes] > 0) y en el cajón o en Ajustes; nunca acomodando el inicio, con el teclado abierto, con LiteDash
+ * detrás de otra pantalla (![inFront]) ni con una confirmación abierta ([alert]).
  */
-internal fun returnsHomeWhenIdle(minutes: Int, panel: Panel?, editing: Boolean, keyboard: Boolean): Boolean =
-    minutes > 0 && !editing && !keyboard && (panel == Panel.Drawer || panel is Panel.InSettings)
+internal fun returnsHomeWhenIdle(
+    minutes: Int,
+    panel: Panel?,
+    editing: Boolean,
+    keyboard: Boolean,
+    inFront: Boolean = true,
+    alert: Boolean = false,
+): Boolean =
+    minutes > 0 && inFront && !alert && !editing && !keyboard && (panel == Panel.Drawer || panel is Panel.InSettings)
 
 /** Lo que se asoma la barra oculta tras un toque en un hueco del inicio, y lo que tarda en aparecer o irse. */
 private const val BAR_PEEK_MS = 5_000L
