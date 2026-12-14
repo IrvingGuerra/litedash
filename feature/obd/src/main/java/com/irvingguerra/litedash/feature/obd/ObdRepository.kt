@@ -702,18 +702,24 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     suspend fun factoryTires(): FactoryTires {
         if (state == ObdState.CONNECTING) return FactoryTires.Waiting
         val s = tires?.takeIf { state == ObdState.ON } ?: return FactoryTires.NotConnected
-        val can = s.can ?: (withElm("ATDPN", s.elm) { it.command("ATDPN").firstOrNull().also { d -> s.dpn = d }?.removePrefix("A") in CAN_11_BIT } ?: return FactoryTires.NotConnected)
+        val can = s.can ?: (withElm("ATDPN", s.elm) { canEngine(it.command("ATDPN").firstOrNull().also { d -> s.dpn = d }) } ?: return FactoryTires.NotConnected)
             .also { s.can = it }
         if (!can) return FactoryTires.Unsupported
+        // Con el motor en 29 bits (D#93, Renegade) solo valen las recetas de otra red.
+        val wide = wideEngine(s.dpn)
         // La receta guardada solo si se puede en este auto (las de otra red, con su VIN; sin VIN aún, a la búsqueda).
-        val known = (s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile })?.takeIf { it.allowedFor(s.vin ?: lastReport?.vin, bodyNetwork) }
+        val known = (s.candidate ?: TireProfiles.firstOrNull { it.id == tireProfile })
+            ?.takeIf { it.allowedFor(s.vin ?: lastReport?.vin, bodyNetwork) && (!wide || it.otherBus) }
         if (known != null) readTires(s, known)?.let { return keep(s, known, it) }
         val now = SystemClock.elapsedRealtime()
         tireSearchGate(s.searches, now - s.lastSearch)?.let { return it }
         s.searches++
         s.lastSearch = now
         val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it }
-        for (p in ordered(vin, bodyNetwork)) {
+        val recipes = ordered(vin, bodyNetwork, wide)
+        // En 29 bits y sin receta para este auto: no la da, como siempre (sin esperar más búsquedas).
+        if (wide && recipes.isEmpty()) return FactoryTires.Unsupported
+        for (p in recipes) {
             if (tires !== s) return FactoryTires.NotConnected
             if (p === known) continue
             val found = readTires(s, p) ?: continue
@@ -1007,8 +1013,6 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         private const val MAX_EVENTS = 12
         /** Una presión de llanta creíble (kPa): con eso se guarda la receta. */
         private val CREDIBLE_KPA = 100f..450f
-        /** "ATDPN": CAN de 11 bits a 500 o 250 kbps. */
-        private val CAN_11_BIT = setOf("6", "8")
 
         /** Hay un adaptador guardado (sin crear el escáner ni tocar Bluetooth). */
         fun hasSavedTarget(context: Context) =

@@ -119,6 +119,22 @@ class FactoryTiresTest {
         assertEquals(false, bodyNetworkCar(null))
     }
 
+    // D#93 (reporte A1A386): el motor del Renegade habla CAN de 29 bits ("A7"); la 1.12.0 lo daba por «sin llantas» antes
+    // de probar su receta. Ahí solo se prueba la de otra red y al terminar se regresa al motor con su encabezado de 29.
+    @Test fun d93_renegade_con_el_motor_en_29_bits() {
+        assertEquals(true, canEngine("A7"))
+        assertEquals(true, wideEngine("A7"))
+        assertEquals(false, wideEngine("A6"))
+        assertEquals(false, canEngine("A3"))
+        assertEquals(listOf("Jeep Renegade"), ordered("1C4BU0000GP000123", bodyNetwork = true, wide = true).map { it.id })
+        assertEquals(emptyList<TireProfile>(), ordered("1C4BU0000GP000123", bodyNetwork = false, wide = true))
+        assertEquals(emptyList<TireProfile>(), ordered("JA32W8FV0AU000123", bodyNetwork = true, wide = true))
+        assertEquals(
+            listOf("ATSP7", "ATCP18", "ATSHDB33F1") + RESTORE_ENGINE.drop(1),
+            restoreFor(profile("Jeep Renegade"), "A7"),
+        )
+    }
+
     @Test fun renegade_rechazo_del_modulo_no_cuenta() = assertNull(parseModuleReply("2240B1", listOf("7F2231")))
 
     @Test fun renegade_solo_con_su_vin() {

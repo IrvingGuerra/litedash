@@ -45,9 +45,12 @@ HEADERS = ARGS.encabezados
 NO_DATA = {int(p, 16) for p in ARGS.no_data.split(",") if p.strip()}
 # Lo que tarda el ">" tardío: más que el plazo de LiteDash (3 s).
 LATE_PROMPT_S = 3.5
-# A qué módulo se le habla (ATSH); "7DF" = el motor.
-header = "7DF"
-# El protocolo elegido (ATSP): "0"/"6" = el motor; "B" = la red de carrocería del Renegade (ahí el motor no contesta).
+# El protocolo elegido (ATSP): "0"/"6" = el motor ("7" en el Renegade: 29 bits, encabezado DB33F1); "B" = la red de
+# carrocería del Renegade (ahí el motor no contesta).
+ENGINE_PROTO = "7" if ARGS.jeep == "renegade" else "6"
+ENGINE_HEADER = "DB33F1" if ARGS.jeep == "renegade" else "7DF"
+# A qué módulo se le habla (ATSH); de fábrica, el motor.
+header = ENGINE_HEADER
 proto = "0"
 
 
@@ -179,11 +182,14 @@ def reply(cmd):
         proto = cmd[4:].lstrip("A") or "0"
         return "OK"
     if cmd == "ATDPN":
-        return "AB" if proto == "B" else "A6"
+        return "AB" if proto == "B" else "A" + ENGINE_PROTO
     # Por la red B solo contesta el RFHUB; un 29 bits fuera de ella, nadie.
     if not cmd.startswith("AT") and (proto == "B") != (ARGS.jeep == "renegade" and header == "DAC7F1"):
         return "NO DATA"
-    if header != "7DF" and not cmd.startswith("AT"):
+    # El motor solo contesta en su protocolo y con su encabezado (un 7DF que se queda puesto en 29 bits lo deja mudo).
+    if not cmd.startswith("AT") and proto not in ("0", ENGINE_PROTO, "B"):
+        return "NO DATA"
+    if header != ENGINE_HEADER and not cmd.startswith("AT"):
         answer = tpms(header, cmd)
         if answer is None:
             return "NO DATA"

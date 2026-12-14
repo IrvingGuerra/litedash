@@ -42,14 +42,28 @@ internal fun TireProfile.allowedFor(vin: String?, bodyNetwork: Boolean): Boolean
 /** ¿El auto de este [vin] tiene sus llantas en otra red (y se pregunta si el adaptador llega)? */
 fun bodyNetworkCar(vin: String?): Boolean = vin != null && TireProfiles.any { p -> p.otherBus && p.vinPrefixes.any { vin.startsWith(it) } }
 
+/** "ATDPN" (p. ej. "A6") sin la A de «automático». */
+private fun protocolOf(dpn: String?) = dpn?.removePrefix("A")
+
+/** El motor habla CAN (11 o 29 bits, a 500 o 250 kbps): solo ahí hay recetas. */
+internal fun canEngine(dpn: String?) = protocolOf(dpn) in setOf("6", "7", "8", "9")
+
+/**
+ * El motor habla CAN de 29 bits (D#93: el Renegade, "A7"): los módulos de las recetas de 11 bits no están ahí; solo
+ * valen las de otra red.
+ */
+internal fun wideEngine(dpn: String?) = protocolOf(dpn) in setOf("7", "9")
+
 /**
  * Lo que deja el adaptador como estaba tras una receta: si cambió de red, primero el protocolo del motor ([engineDpn] =
- * lo que dijo "ATDPN", p. ej. "A6"; fijo, sin volver a buscar) y luego [RESTORE_ENGINE].
+ * lo que dijo "ATDPN", p. ej. "A6"; fijo, sin volver a buscar) y luego [RESTORE_ENGINE] (con el motor en 29 bits, su
+ * encabezado de 29: 18DB33F1).
  */
 internal fun restoreFor(p: TireProfile, engineDpn: String?): List<String> {
     if (!p.otherBus) return RESTORE_ENGINE
-    val proto = engineDpn?.removePrefix("A")?.takeIf { it.length == 1 } ?: "0"
-    return listOf("ATSP$proto", "ATCP18") + RESTORE_ENGINE
+    val proto = protocolOf(engineDpn)?.takeIf { it.length == 1 } ?: "0"
+    val engine = if (wideEngine(engineDpn)) listOf("ATSHDB33F1") + RESTORE_ENGINE.drop(1) else RESTORE_ENGINE
+    return listOf("ATSP$proto", "ATCP18") + engine
 }
 
 /** Lo que dan las recetas: sin receta (el repositorio le pone la que contestó). */
@@ -199,9 +213,9 @@ internal fun tireSearchGate(searches: Int, sinceLastMs: Long): FactoryTires? = w
 internal fun tireSearchFailed(searches: Int): FactoryTires =
     if (searches < ObdTiming.TIRE_SEARCHES) FactoryTires.Waiting else FactoryTires.Unsupported
 
-/** [TireProfiles] con primero las que corresponden al VIN (si se sabe). */
-internal fun ordered(vin: String?, bodyNetwork: Boolean): List<TireProfile> {
-    val allowed = TireProfiles.filter { it.allowedFor(vin, bodyNetwork) }
+/** [TireProfiles] con primero las que corresponden al VIN (si se sabe); con el motor en 29 bits ([wide]), solo las de otra red. */
+internal fun ordered(vin: String?, bodyNetwork: Boolean, wide: Boolean = false): List<TireProfile> {
+    val allowed = TireProfiles.filter { it.allowedFor(vin, bodyNetwork) && (!wide || it.otherBus) }
     if (vin.isNullOrEmpty()) return allowed
     val (mine, rest) = allowed.partition { p -> p.vinPrefixes.any { vin.startsWith(it) } }
     return mine + rest
