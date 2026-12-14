@@ -17,7 +17,8 @@ import java.io.IOException
  * al abrir el inicio, escribe `screens/{id}` en Firestore por REST (nombres de la nube en inglés). El id es un número al
  * azar de esta instalación; se manda solo la versión, el canal (GitHub o Play), Android, el idioma en que se ve LiteDash,
  * el tamaño de pantalla, desde qué día se usa, la radio y el Bluetooth DE FÁBRICA de la pantalla ([FactoryAudio]: solo
- * apps del sistema, para saber qué familias soportar; nada de ubicación ni del usuario) y, si ya se calibró, la receta de
+ * apps del sistema, para saber qué familias soportar; nada de ubicación ni del usuario), si la pantalla trae el servicio
+ * de widgets de Android (`appWidgets`) y, si ya se calibró, la receta de
  * sonido que le funcionó a cada uno (`btRecipe`, `fmRecipe`: para el catálogo compartido de recetas). Las reglas de Firestore solo dejan escribir
  * esos campos y nadie puede leerlos desde la app. Se apaga en Ajustes → Acerca de y ayuda → Acerca de → Estadísticas.
  */

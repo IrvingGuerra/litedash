@@ -80,9 +80,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Ícono de Wi-Fi o datos en la barra (permiso normal, sin pregunta). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Clima y tema por el sol: solo la ubicación aproximada, y solo si lo activas. -->
+    <!-- Ubicación, solo si prendes algo que la use: con la aproximada bastan el clima y el tema por el sol; la precisa
+         (mapa, guía, límite y viaje) se pide junto con ella. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Viaje (velocímetro): GPS, solo si agregas la pieza y mientras se ve. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Sin esto, los permisos de arriba hacen «requerida» la ubicación y Play no ofrece LiteDash a pantallas sin ella. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
