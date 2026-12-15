@@ -23,7 +23,7 @@ import androidx.core.content.ContextCompat
  * - **Todas:** negro y el brillo de esta ventana al mínimo.
  * - **NWD y otras con la adición de Allwinner** (`android.os.Hardware.setLcdBacklightEnable`): apaga la luz del LCD de
  *   verdad, un nivel más abajo que el apagado de fábrica, así el kernel cree que sigue prendida y deja pasar las teclas
- *   del volante (siguiente, volumen). Dato de CleanLauncher.
+ *   del volante (siguiente, volumen).
  *
  * Un viaje contando o una ruta guiándose siguen con la pantalla apagada (el GPS no se suelta); si nada lo usaba, no se
  * prende. Sin guía, tras [STILL_MS] sin moverte (estacionado) se suelta; al tocar la pantalla el inicio lo vuelve a pedir.
@@ -74,6 +74,11 @@ class ScreenOffActivity : Activity() {
         @Suppress("DEPRECATION") // la forma que sirve desde Android 6
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         window.attributes = window.attributes.apply { screenBrightness = DARKEST }
+        // Con «Mantener la pantalla encendida» Android tampoco se duerme aquí: se queda negra hasta que la toquen
+        // (auditoría 1.12.1, 01-A2; reporte 7AA675).
+        if (app.dependenciesReady && app.dependencies.prefs.keepScreenOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         val black = View(this).apply { setBackgroundColor(Color.BLACK) }
         setContentView(black)
         // Los botones de la barra de Android, atenuados. Ocultarla del todo no: la primera vez Android pone encima
@@ -139,7 +144,7 @@ class ScreenOffActivity : Activity() {
         private const val DARKEST = 0.01f
 
         /**
-         * Lo que la prende sola. Reversa y llamadas de las NWD (CleanLauncher); el apagado de Android (quitar la llave):
+         * Lo que la prende sola. Reversa y llamadas de las NWD; el apagado de Android (quitar la llave):
          * así al volver a dar contacto se ve el inicio.
          */
         internal val WAKE = listOf(
