@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Build the data for the map demo on litedash.dev (site/data/map-demo.json).
+"""Arma los datos del demo del mapa en litedash.dev (site/data/map-demo.json).
 
-Real streets of Mexico City (Reforma / Angel de la Independencia / Juarez / Roma Norte) from
-OpenStreetMap, pre-projected to SVG coordinates so the page never fetches tiles or calls an API.
+Calles reales de la Ciudad de México (Reforma / Ángel de la Independencia / Juárez / Roma Norte) de
+OpenStreetMap, ya proyectadas a coordenadas SVG para que la página nunca baje mosaicos ni llame a una API.
 
     python3 tools/web-map-demo.py [--cache DIR]
 
-Network use happens only here, at build time:
-  * one Overpass API query (roads, parks, fuel/cafe/parking POIs in the bounding box);
-  * one OSRM route per demo place (9 calls, 1 s apart) from a fixed start next to the Angel.
-Raw responses are cached in --cache (default: a temp dir) and reused on the next run, never
-written into the repo. Map data (c) OpenStreetMap contributors, ODbL.
+La red solo se usa aquí, al armar:
+  * una consulta a la API de Overpass (calles, parques y lugares de gasolina/café/estacionamiento en el recuadro);
+  * una ruta de OSRM por cada lugar del demo (9 llamadas, 1 s entre una y otra) desde un inicio fijo junto al Ángel.
+Las respuestas tal cual se guardan en --cache (de entrada, una carpeta temporal) y se reusan la siguiente vez; nunca
+van al repo. Datos del mapa (c) colaboradores de OpenStreetMap, ODbL.
 """
 import argparse
 import json
@@ -26,16 +26,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data" / "map-demo.json"
 UA = "LiteDash-site-builder"
 
-# Bounding box (south, west, north, east): ~2.8 x 2.3 km (east edge of Chapultepec park to Roma Norte)
+# Recuadro (sur, oeste, norte, este): ~2.8 x 2.3 km (de la orilla este de Chapultepec a la Roma Norte)
 S, W, N, E = 19.4130, -99.1805, 19.4335, -99.1540
-START = (19.42665, -99.16905)  # Paseo de la Reforma, just west of the Angel (lat, lon)
-VIEW_W = 1000  # SVG width; height follows the bbox aspect
+START = (19.42665, -99.16905)  # Paseo de la Reforma, poco al oeste del Ángel (lat, lon)
+VIEW_W = 1000  # Ancho del SVG; el alto sale de la proporción del recuadro
 CATEGORIES = ("fuel", "cafe", "parking")
 PER_CATEGORY = 3
-SKIP_NAMES = {"Estacionamineto Leibnitz"}  # misspelled in OSM: better fix it upstream than show it
-DEFAULT_SPEED = 50  # typical urban limit in CDMX when OSM has no maxspeed (marked "typical" in JSON)
+SKIP_NAMES = {"Estacionamineto Leibnitz"}  # mal escrito en OSM: mejor corregirlo allá que mostrarlo
+DEFAULT_SPEED = 50  # límite urbano típico en la CDMX cuando OSM no trae maxspeed (marcado "typical" en el JSON)
 
-ROAD_CLASS = {  # highway -> drawing class (0 = big avenue ... 2 = local street)
+ROAD_CLASS = {  # highway -> clase de dibujo (0 = avenida grande ... 2 = calle local)
     "motorway": 0, "trunk": 0, "primary": 0, "motorway_link": 0, "trunk_link": 0, "primary_link": 0,
     "secondary": 1, "tertiary": 1, "secondary_link": 1, "tertiary_link": 1,
     "residential": 2, "unclassified": 2, "living_street": 2,
@@ -50,11 +50,11 @@ def fetch(url, cache, data=None):
     with urllib.request.urlopen(req, timeout=120) as r:
         raw = r.read()
     cache.write_bytes(raw)
-    time.sleep(1)  # be gentle with the public servers
+    time.sleep(1)  # sin abusar de los servidores públicos
     return json.loads(raw)
 
 
-# ── projection ───────────────────────────────────────────
+# ── proyección ────────────────────────────────────────────
 KX = math.cos(math.radians((S + N) / 2))
 SCALE = VIEW_W / ((E - W) * KX)
 VIEW_H = round((N - S) * SCALE)
@@ -66,7 +66,7 @@ def proj(lat, lon):
 
 
 def dp(pts, tol):
-    """Douglas-Peucker simplification (closed rings are split in two halves)."""
+    """Simplificación de Douglas-Peucker (los anillos cerrados se parten en dos mitades)."""
     if len(pts) < 3:
         return pts
     if len(pts) > 4 and pts[0] == pts[-1]:
@@ -87,7 +87,7 @@ def dp(pts, tol):
 
 
 def join_nums(vals):
-    """Numbers joined with the fewest separators (a minus sign separates by itself)."""
+    """Números unidos con los menos separadores posibles (el signo de menos ya separa solo)."""
     out = ""
     for i, v in enumerate(vals):
         s = str(v)
@@ -96,7 +96,7 @@ def join_nums(vals):
 
 
 def path_d(lines):
-    """Relative SVG path for several polylines (integer coords)."""
+    """Trazo SVG relativo para varias polilíneas (coordenadas enteras)."""
     out, cx, cy = [], 0, 0
     for pts in lines:
         q = [(round(x), round(y)) for x, y in pts]
@@ -134,7 +134,7 @@ def main():
     roads = {0: [], 1: [], 2: []}
     parks = []
     speed_by_name = {}
-    names = {}  # labeled avenue name -> all its points
+    names = {}  # nombre de la avenida con etiqueta -> todos sus puntos
     pois = {c: [] for c in CATEGORIES}
     for el in osm["elements"]:
         t = el.get("tags", {})
@@ -164,9 +164,9 @@ def main():
         for p in sorted(pois[cat], key=lambda p: math.dist(proj(p["lat"], p["lon"]), (sx, sy))):
             pp = proj(p["lat"], p["lon"])
             if p["name"] in seen or any(math.dist(pp, proj(c["lat"], c["lon"])) * M_PER_UNIT < 80 for c in chosen):
-                continue  # same place mapped twice
+                continue  # el mismo lugar mapeado dos veces
             d = math.dist(proj(p["lat"], p["lon"]), (sx, sy)) * M_PER_UNIT
-            if d < 350:  # too close for an interesting route
+            if d < 350:  # muy cerca para una ruta que valga la pena
                 continue
             seen.add(p["name"])
             chosen.append(p)
@@ -205,7 +205,7 @@ def main():
                 "route": [[round(x), round(y)] for x, y in line], "steps": steps,
             })
 
-    # labels for the big avenues: along the farthest pair of points of all their segments
+    # etiquetas de las avenidas grandes: sobre el par de puntos más lejanos de todos sus tramos
     LABELED = ("Avenida Paseo de la Reforma", "Avenida Insurgentes Sur", "Avenida Insurgentes Centro",
                "Avenida Chapultepec")
     for el in osm["elements"]:
@@ -224,9 +224,9 @@ def main():
         ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
         ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        if math.dist(mid, (sx, sy)) < 150:  # keep the label away from the car at the start
+        if math.dist(mid, (sx, sy)) < 150:  # la etiqueta lejos del auto al inicio
             mid = (mid[0] + (b[0] - mid[0]) * 0.5, mid[1] + (b[1] - mid[1]) * 0.5)
-        m = min(pts, key=lambda p: math.dist(p, mid))  # sit on the real road
+        m = min(pts, key=lambda p: math.dist(p, mid))  # sobre la calle de verdad
         labels.append({"t": nm.replace("Avenida ", "Av. "), "p": [round(m[0]), round(m[1])], "a": round(ang)})
 
     data = {

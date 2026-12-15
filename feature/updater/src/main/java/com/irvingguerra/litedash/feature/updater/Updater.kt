@@ -154,14 +154,12 @@ class Updater(
      * del APK, no se instala). [progress] va de 0 a 1.
      */
     suspend fun download(v: Version, progress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
+        // La suma va primero: sin ella no se baja el APK de balde. Va al reporte: sin suma no se sabe si llegó bien
+        // (no es lo mismo que llegar dañado).
+        val expected = v.checksums?.let { url -> checksumOf(open(url).inputStream.bufferedReader().use { it.readLines() }, apkName(v.name)) }
+            ?: error("sin suma SHA-256 para comprobarlo")
         val target = File(context.cacheDir, APK_FILE)
         val computed = Https.download(context, v.apk, target, v.bytes, GITHUB_JSON, progress)
-        val expected = v.checksums?.let { url -> checksumOf(open(url).inputStream.bufferedReader().use { it.readLines() }, apkName(v.name)) }
-        // Va al reporte: sin suma no se sabe si llegó bien (no es lo mismo que llegar dañado).
-        if (expected == null) {
-            target.delete()
-            error("sin suma SHA-256 para comprobarlo")
-        }
         if (!expected.equals(computed, ignoreCase = true)) {
             target.delete()
             error("El archivo llegó dañado")

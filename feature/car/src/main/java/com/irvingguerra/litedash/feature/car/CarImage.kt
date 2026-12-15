@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -254,7 +253,7 @@ private fun DrawScope.drawCarLayersAt(c: CarLayers, car: Rect, reflection: Boole
         }
         c.under?.let { u -> c.underBox?.let { drawLayer(u, it.inCar(car)) } }
     }
-    if (stage == null) floor() else clipPath(Path().apply { addOval(stage.top(car)) }) { floor() }
+    if (stage == null) floor() else clipPath(stage.topPath(car)) { floor() }
     drawLayer(c.car, car)
 }
 

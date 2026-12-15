@@ -1031,8 +1031,8 @@ private fun OfflineSection(d: Dependencies) {
     val noState = packs.installed.isEmpty() && outside
     var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
     // Desde un pedido de mapa («Ver sus estados»): por estado, con lo buscado ya escrito.
-    if (pendingPackQuery.isNotEmpty()) picked = false
-    val byZone = picked ?: noState
+    LaunchedEffect(pendingPackQuery) { if (pendingPackQuery.isNotEmpty()) picked = false }
+    val byZone = pendingPackQuery.isEmpty() && (picked ?: noState)
     Segmented(
         listOf(false to stringResource(R.string.map_offline_by_state), true to stringResource(R.string.map_offline_by_zone)),
         byZone,
@@ -1139,9 +1139,11 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
     // Escribiendo, de cualquier país (también por el nombre en otro idioma o por el del país).
     // Desde un pedido de mapa («Ver sus estados») llega ya escrito.
     var query by rememberSaveable { mutableStateOf("") }
-    if (pendingPackQuery.isNotEmpty()) {
-        query = pendingPackQuery
-        pendingPackQuery = ""
+    LaunchedEffect(pendingPackQuery) {
+        if (pendingPackQuery.isNotEmpty()) {
+            query = pendingPackQuery
+            pendingPackQuery = ""
+        }
     }
     TextInput(query, { query = it }, stringResource(R.string.map_pack_search), Modifier.fillMaxWidth(), icon = true)
     val q = normalize(query.trim())
@@ -1339,8 +1341,11 @@ internal fun regionSearchKeys(region: NamedRegion, locale: Locale): Set<String> 
 internal fun regionOwnKeys(region: NamedRegion, locale: Locale): Set<String> =
     ((REGION_NAME_LANGUAGES + locale.language).map { region.name(it) } + idName(region.id)).map { normalize(it) }.toSet()
 
-/** Lo que el buscador de estados trae escrito la próxima vez que se abre ([openOfflineMaps]). */
-internal var pendingPackQuery = ""
+/**
+ * Lo que el buscador de estados trae escrito la próxima vez que se abre ([openOfflineMaps]). Es estado de Compose para
+ * que también lo tome una sección Sin conexión ya abierta, y se consume en un efecto, no al componer.
+ */
+internal var pendingPackQuery by mutableStateOf("")
 
 /**
  * Bajo «Quiero el mapa de mi país»: si lo escrito en [note] ya existe, decirlo antes de mandar el pedido. Los estados que
