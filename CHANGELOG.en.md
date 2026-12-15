@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.13.4] - 2026-12-15
+
+### Added
+- **TopWay head units:** when you send a "Day and night / headlights" report, LiteDash notes what the screen sends while
+  you write (shift into reverse, turn the lights on, open a door). With that we will learn to read headlights, reverse
+  and doors on each TopWay.
+
 ## [1.13.3] - 2026-12-14
 
 ### Changed

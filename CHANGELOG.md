@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.13.4] - 2026-12-15
+
+### Agregado
+- **Pantallas TopWay:** al mandar un reporte de «Día y noche / faros», LiteDash anota lo que manda la pantalla mientras
+  escribes (mete reversa, prende las luces, abre una puerta). Con eso aprenderemos a leer faros, reversa y puertas de
+  cada TopWay.
+
 ## [1.13.3] - 2026-12-14
 
 ### Cambiado
