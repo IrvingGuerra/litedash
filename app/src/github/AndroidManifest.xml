@@ -11,7 +11,7 @@
             Pantallas FYT: su música USB (com.syu.music) y su app de Bluetooth (com.syu.bt) avisan
             qué suena al launcher arrancando este servicio; solo lee esos datos y se cierra.
             Con LiteDash detrás Android 8+ obliga a ponerlo en primer plano un momento. Viene apagado:
-            se prende solo en las pantallas FYT (FytLauncherService.enable).
+            se prende solo en las pantallas FYT (FytLauncherService.follow).
         -->
         <service
             android:name="com.irvingguerra.litedash.feature.music.FytLauncherService"

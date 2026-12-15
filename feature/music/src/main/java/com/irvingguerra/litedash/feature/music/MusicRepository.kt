@@ -340,9 +340,11 @@ class MusicRepository(internal val context: Context) {
             headUnit
             nwdBluetooth
             qfBluetooth
-            // FYT: el servicio del launcher se prende aquí (consulta al instalador); el módulo se conecta al volver.
+            // FYT: el servicio del launcher se prende (o se apaga si ya no es FYT) aquí, porque consulta al instalador;
+            // el módulo se conecta al volver.
             val fyt = fytBluetooth
-            if (fyt != null) FytLauncherService.enable(context)
+            // Se apaga solo si ya no es de la familia FYT (no si falta un paquete: puede estar actualizándose).
+            if (fyt != null) FytLauncherService.follow(context, true) else if (headUnit != HeadUnit.FYT) FytLauncherService.follow(context, false)
             val pkg = bluetoothApp()?.takeIf { it != avrcpPackage && sourceOf(it) == SourceKind.BLUETOOTH }
             // En NWD el servicio de Bluetooth recibe play aunque su app no tenga receptor; en QF, su aviso.
             val silent = pkg?.takeIf { nwdBluetooth == null && qfBluetooth == null && isSilent(it) }

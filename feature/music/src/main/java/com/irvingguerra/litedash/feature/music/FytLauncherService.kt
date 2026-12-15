@@ -91,14 +91,18 @@ class FytLauncherService : Service() {
 
         /**
          * Viene apagado (en ninguna otra pantalla debe arrancar): se prende la primera vez que la música ve una pantalla FYT
-         * y se queda así. En la versión de Play el servicio no existe y no hace nada. Bloquea: consulta al instalador.
+         * ([fyt]) y se queda así. Si la pantalla deja de verse FYT (otro firmware, se quitó su módulo), regresa a apagado
+         * de fábrica: así nada lo vuelve a arrancar (auditoría 1.12.1, 08-A2). Solo escribe si cambia. En la versión de
+         * Play el servicio no existe y no hace nada. Bloquea: consulta al instalador.
          */
-        internal fun enable(context: Context) {
+        internal fun follow(context: Context, fyt: Boolean) {
             runCatching {
                 val c = ComponentName(context, FytLauncherService::class.java)
                 val pm = context.packageManager
-                if (pm.getComponentEnabledSetting(c) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                    pm.setComponentEnabledSetting(c, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+                val on = pm.getComponentEnabledSetting(c) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                if (on != fyt) {
+                    val state = if (fyt) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                    pm.setComponentEnabledSetting(c, state, PackageManager.DONT_KILL_APP)
                 }
             }
         }
