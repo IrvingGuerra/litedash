@@ -27,6 +27,12 @@ class NotificationBadgesTest {
     }
 
     @Test
+    fun pausedMusicDoesNotCount() {
+        // Auditoría 1.12.1 (08-A6): en pausa, el aviso de la música ya no es fijo ni de primer plano, pero sigue sin contar.
+        assertFalse(countsForBadge("com.spotify.music", clearable = true, flags = 0, self = self, media = true))
+    }
+
+    @Test
     fun groupSummariesDoNotCount() {
         assertFalse(countsForBadge("com.google.android.gm", clearable = true, flags = Notification.FLAG_GROUP_SUMMARY, self = self))
     }

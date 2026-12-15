@@ -9,10 +9,10 @@ import androidx.compose.runtime.setValue
 
 /**
  * ¿Ese aviso pone el punto en el icono de su app? Solo los que el usuario puede descartar: nada de los fijos (servicios
- * en primer plano, música), los resúmenes de grupo ni los de la propia LiteDash ([self]).
+ * en primer plano), la música ([media], también en pausa), los resúmenes de grupo ni los de la propia LiteDash ([self]).
  */
-fun countsForBadge(packageName: String, clearable: Boolean, flags: Int, self: String): Boolean =
-    clearable && packageName != self &&
+fun countsForBadge(packageName: String, clearable: Boolean, flags: Int, self: String, media: Boolean = false): Boolean =
+    clearable && !media && packageName != self &&
         flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_GROUP_SUMMARY) == 0
 
 /**
@@ -75,7 +75,7 @@ object NotificationBadges {
     private fun track(sbn: StatusBarNotification) {
         val me = self ?: return
         val flags = sbn.notification?.flags ?: 0
-        if (countsForBadge(sbn.packageName, sbn.isClearable, flags, me)) counted[sbn.key] = sbn.packageName
+        if (countsForBadge(sbn.packageName, sbn.isClearable, flags, me, sbn.notification != null && sbn.isMedia())) counted[sbn.key] = sbn.packageName
         else counted.remove(sbn.key)
     }
 
