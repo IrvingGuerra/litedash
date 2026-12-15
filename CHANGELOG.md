@@ -4,6 +4,21 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.13.1] - 2026-12-14
+
+### Cambiado
+- **Volver al inicio si no tocas la pantalla:** ya no te saca del Taller ni de Llantas, que se dejan abiertos para ver
+  sensores, gráficas o el diagnóstico mientras manejas.
+- **Insignias de notificaciones:** la música en pausa ya no pone un punto en el icono de su app.
+- **Apagar pantalla:** con «Mantener la pantalla encendida» prendido, Android ya no se duerme mientras la pantalla está
+  apagada con la luna; se prende al tocarla.
+
+### Arreglado
+- **Guía en glorietas:** si tu destino está en la glorieta, ahora avisa «Entra a la glorieta» (antes no decía nada hasta
+  la llegada).
+- **Calles que cruzan:** los nombres ya no se ponen encima de tu flecha o de tu auto.
+- **Pantallas FYT:** si la pantalla deja de ser FYT, el servicio para su música Bluetooth se apaga solo.
+
 ## [1.13.0] - 2026-12-14
 
 ### Agregado

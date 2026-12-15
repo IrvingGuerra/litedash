@@ -3,6 +3,21 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.13.1] - 2026-12-14
+
+### Changed
+- **Go back to home when the screen isn't touched:** it no longer takes you out of the Workshop or Tires, which you
+  leave open to watch sensors, charts or diagnostics while you drive.
+- **Notification badges:** paused music no longer puts a dot on its app's icon.
+- **Screen off:** with "Keep the screen on" turned on, Android no longer goes to sleep while the screen is off with the
+  moon button; a tap turns it back on.
+
+### Fixed
+- **Roundabout guidance:** if your destination is on the roundabout, it now says "Enter the roundabout" (before, it said
+  nothing until you arrived).
+- **Cross streets:** the names no longer sit on top of your arrow or your car.
+- **FYT head units:** if the head unit is no longer an FYT, the service for its Bluetooth music turns itself off.
+
 ## [1.13.0] - 2026-12-14
 
 ### Added
