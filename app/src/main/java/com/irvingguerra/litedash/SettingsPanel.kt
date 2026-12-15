@@ -94,10 +94,14 @@ fun SettingsPanel(
     start: SettingsSection = SettingsSection.CAR,
     /** Las llantas a pantalla completa (desde la tarjeta de Salud). */
     onTires: () -> Unit = {},
+    /** La sección que se ve, cada vez que cambia (la usa «Volver al inicio si no tocas la pantalla»). */
+    onSection: (SettingsSection) -> Unit = {},
 ) {
     val c = LocalColors.current
     // Si el inicio pide otra sección con Ajustes abiertos (p. ej. el aviso de la calibración), cambia a ella.
     var section by rememberSaveable(start) { mutableStateOf(start) }
+    // Con la sección de llave se lee aquí mismo: así se avisa cada vez que cambia (no solo al abrir).
+    LaunchedEffect(section) { onSection(section) }
     BoxWithConstraints(
         Modifier
             .fillMaxSize()

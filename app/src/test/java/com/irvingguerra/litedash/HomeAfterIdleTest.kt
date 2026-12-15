@@ -13,6 +13,18 @@ class HomeAfterIdleTest {
         }
     }
 
+    // Auditoría 1.12.1 (15-A1): Taller (sensores, gráficas, 0–100) y Llantas se dejan abiertos mirando, sin tocar.
+    @Test
+    fun report2B67D7_notInWorkshopOrTires() {
+        // Da igual cómo se abrió: desde el menú de Ajustes o desde su widget, cuenta la sección que se ve.
+        for (panel in listOf(Panel.Settings, Panel.Workshop, Panel.TiresSettings)) {
+            assertFalse(returnsHomeWhenIdle(1, panel, editing = false, keyboard = false, section = SettingsSection.WORKSHOP))
+            assertFalse(returnsHomeWhenIdle(1, panel, editing = false, keyboard = false, section = SettingsSection.TIRES))
+        }
+        // Y al cambiar del Taller a otra sección, vuelve a contar.
+        assertTrue(returnsHomeWhenIdle(1, Panel.Workshop, editing = false, keyboard = false, section = SettingsSection.APPS))
+    }
+
     // Con «Nunca» (de fábrica) no corre nada.
     @Test
     fun report2B67D7_neverMeansNever() {

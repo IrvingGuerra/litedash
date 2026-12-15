@@ -504,6 +504,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // Recién cambiado el idioma, de vuelta en Ajustes, donde se eligió.
     // En la bienvenida (se cambió el idioma desde ahí) no se abre Ajustes debajo.
     var panel by remember { mutableStateOf<Panel?>(Panel.Language.takeIf { MainActivity.takeReopenLanguage() && d.prefs.welcomeSeen }) }
+    // La sección que se ve en Ajustes (la elija el menú o el widget que lo abrió): Taller y Llantas no vuelven solos al inicio.
+    var settingsSection by remember { mutableStateOf<SettingsSection?>(null) }
     var editing by remember { mutableStateOf(false) }
     // LiteDash puede estar abierto dos veces (como inicio y como app) y el estado es uno solo por proceso. Una sola
     // regla: solo la ventana al frente decide la cuadrícula (la de atrás no se vuelve a medir y deshacía lo que se
@@ -686,7 +688,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         val alerts = LocalAlerts.current
         LaunchedEffect(homeAfterIdle) {
             snapshotFlow {
-                Triple(touched, d.wheel.presses, returnsHomeWhenIdle(homeAfterIdle, panel, editing, ime.getBottom(density) > 0, inFront, alerts.showing))
+                Triple(touched, d.wheel.presses, returnsHomeWhenIdle(homeAfterIdle, panel, editing, ime.getBottom(density) > 0, inFront, alerts.showing, settingsSection))
             }
                 .collectLatest { (_, _, counts) ->
                     if (!counts) return@collectLatest
@@ -1125,6 +1127,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             else -> SettingsSection.CAR
                         },
                         onTires = { panel = null; tiresLayer.open = true },
+                        onSection = { settingsSection = it },
                     )
                     Panel.Templates -> TemplatesPanel(d.dashboard, close = { panel = null }, onDesigns = { panel = Panel.Designs })
                     Panel.Designs -> DesignsPanel(d, close = { panel = null }, onCustomize = {
@@ -1294,7 +1297,8 @@ internal val HOME_AFTER_IDLE_MINUTES = listOf(0, 1, 2, 5)
 /**
  * ¿Cuenta el tiempo sin tocar para volver solo al inicio? (reporte 2B67D7). Solo con la opción prendida
  * ([minutes] > 0) y en el cajón o en Ajustes; nunca acomodando el inicio, con el teclado abierto, con LiteDash
- * detrás de otra pantalla (![inFront]) ni con una confirmación abierta ([alert]).
+ * detrás de otra pantalla (![inFront]) ni con una confirmación abierta ([alert]). En Ajustes, la [section] Taller o Llantas
+ * tampoco: ahí se dejan abiertos para ver sensores, gráficas o el diagnóstico sin tocar (auditoría 1.12.1, 15-A1).
  */
 internal fun returnsHomeWhenIdle(
     minutes: Int,
@@ -1303,8 +1307,10 @@ internal fun returnsHomeWhenIdle(
     keyboard: Boolean,
     inFront: Boolean = true,
     alert: Boolean = false,
+    section: SettingsSection? = null,
 ): Boolean =
-    minutes > 0 && inFront && !alert && !editing && !keyboard && (panel == Panel.Drawer || panel is Panel.InSettings)
+    minutes > 0 && inFront && !alert && !editing && !keyboard &&
+        (panel == Panel.Drawer || panel is Panel.InSettings && section != SettingsSection.WORKSHOP && section != SettingsSection.TIRES)
 
 /** Lo que se asoma la barra oculta tras un toque en un hueco del inicio, y lo que tarda en aparecer o irse. */
 private const val BAR_PEEK_MS = 5_000L
