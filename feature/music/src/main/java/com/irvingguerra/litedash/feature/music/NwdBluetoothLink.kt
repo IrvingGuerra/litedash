@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * El servicio de Bluetooth de las pantallas NWD (`com.bt.bc03`, interfaz `com.bt.BTFeature`): play, pausa, siguiente y
  * anterior de la música del celular sin abrir su app, y pedirle la canción (contesta con su aviso
- * [NwdBluetooth.ID3]). Códigos documentados por CleanLauncher (@jhontandazo008); sin probar en una NWD real.
+ * [NwdBluetooth.ID3]). Sin probar en una NWD real.
  *
  * Solo se crea en la familia NWD con el servicio instalado ([of]) y no se conecta hasta la primera orden ([NwdBinder]).
  */

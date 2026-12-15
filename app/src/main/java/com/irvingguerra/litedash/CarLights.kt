@@ -133,7 +133,7 @@ internal fun lightsAreOn(on: String, current: String?): Boolean {
 
 /**
  * Los faros de fábrica de las pantallas NWD (Allwinner T3): el MCU escribe `mcu_no_source_device_state` y su bit `0x2` es
- * la iluminación (ILL). Documentado por CleanLauncher (@jhontandazo008). Solo se usa si la persona no aprendió sus luces.
+ * la iluminación (ILL). Solo se usa si la persona no aprendió sus luces.
  */
 internal val NWD_LIGHTS = LightsKey("system", "mcu_no_source_device_state")
 internal const val NWD_LIGHTS_ON = "bit:2"

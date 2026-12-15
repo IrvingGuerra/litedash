@@ -63,7 +63,7 @@ class FactoryBluetoothTest {
         // Fijado antes de pasar las recetas propias de TopWay y FYT del enum HeadUnit al perfil (P2): ids y orden de la
         // 1.5.26 (van en estadísticas y en el catálogo; FactoryAudio.countedRecipe los usa).
         val base = listOf(Recipes.PLAIN, Recipes.OPEN_FACTORY)
-        // NWD suma la suya en la 1.8.5 (APP_IN_OUT 15/1/0 + A2DP_UNMUTE, documentado por CleanLauncher); las demás igual.
+        // NWD suma la suya en la 1.8.5 (APP_IN_OUT 15/1/0 + A2DP_UNMUTE); las demás igual.
         val own = mapOf(
             HeadUnit.TOPWAY to listOf(Recipes.TW_SOURCE8), HeadUnit.FYT to listOf(Recipes.FYT_TOGGLE),
             HeadUnit.NWD to listOf(Recipes.NWD_APP_BT),

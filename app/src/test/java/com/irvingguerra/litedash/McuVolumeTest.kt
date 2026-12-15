@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Volumen del MCU de las pantallas NWD (`mcu_system_volume` de `mcu_max_volume`, según CleanLauncher). */
+/** Volumen del MCU de las pantallas NWD (`mcu_system_volume` de `mcu_max_volume`). */
 class McuVolumeTest {
     @Test
     fun readsTheLevelAndItsMax() {

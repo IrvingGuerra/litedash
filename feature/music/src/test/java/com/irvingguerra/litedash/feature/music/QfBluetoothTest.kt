@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Bluetooth de las pantallas QF (`com.qf.bluetooth`), con el protocolo de Astra H Launcher (Koretion, GPL-3.0). */
+/** Bluetooth de las pantallas QF (`com.qf.bluetooth`), con el protocolo de su app de fábrica. */
 class QfBluetoothTest {
     @Test
     fun commandsKeepTheirNumbers() {

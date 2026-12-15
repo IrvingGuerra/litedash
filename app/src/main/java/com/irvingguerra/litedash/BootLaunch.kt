@@ -25,8 +25,7 @@ import java.util.concurrent.TimeUnit
  * arrancar o despertar la pantalla LiteDash se pone al frente unos segundos después.
  *
  * Avisos de encendido: el de Android (BOOT_COMPLETED), el encendido rápido de MediaTek y los de
- * cada marca (FYT, GLSX, Microntek) según la guía de arranque de HeadUnit Revived
- * (gist.github.com/andrecuellar/3c39b4f1bdc03a5c4e97336217f13c38). Desde Android 10 una app solo
+ * cada marca (FYT, GLSX, Microntek), según lo que manda cada una al arrancar. Desde Android 10 una app solo
  * puede abrirse sola con el permiso "Mostrar sobre otras apps". El receptor está apagado (no corre)
  * mientras la opción esté apagada. Desde Android 8 los avisos de marca (ACC) solo llegan al
  * manifiesto si el sistema los manda a apps en segundo plano; el que siempre llega es el de arranque.
@@ -123,7 +122,7 @@ object BootLaunch {
 
     /**
      * El MCU de las pantallas NWD (Allwinner T3) avisa el encendido y el apagado del auto con esta acción y el byte
-     * [NWD_MCU_EXTRA]: 1 = prendido, 3 = apagado. Documentado por CleanLauncher (@jhontandazo008).
+     * [NWD_MCU_EXTRA]: 1 = prendido, 3 = apagado.
      */
     const val NWD_MCU_STATE = "com.nwd.action.ACTION_MCU_STATE_CHANGE"
     const val NWD_MCU_EXTRA = "extra_mcu_state"

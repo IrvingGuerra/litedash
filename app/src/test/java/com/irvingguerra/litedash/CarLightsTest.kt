@@ -106,7 +106,7 @@ class CarLightsTest {
         assertFalse(lightsAreOn("min:142", "30"))
     }
 
-    /** Faros de fábrica NWD (CleanLauncher): bit 0x2 de `mcu_no_source_device_state`; los demás bits no cuentan. */
+    /** Faros de fábrica NWD: bit 0x2 de `mcu_no_source_device_state`; los demás bits no cuentan. */
     @Test fun nwdFactoryLightsReadTheIllBit() {
         assertTrue(lightsAreOn(NWD_LIGHTS_ON, "2"))
         assertTrue(lightsAreOn(NWD_LIGHTS_ON, "3"))

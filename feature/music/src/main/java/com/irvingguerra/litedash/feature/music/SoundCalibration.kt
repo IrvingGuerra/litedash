@@ -348,7 +348,7 @@ private class FytToggle(private val host: SoundHost) : BluetoothRecipe(Recipes.F
 }
 
 /**
- * NWD: lo que hace su app de música Bluetooth al entrar (documentado por CleanLauncher, @jhontandazo008): avisa al
+ * NWD: lo que hace su app de música Bluetooth al entrar: avisa al
  * kernel que entra la app 15 (`APP_IN_OUT` 15/1/0) y, 500 ms después, quita el silencio que la radio le pone al
  * amplificador (`A2DP_UNMUTE`). Pedir solo la fuente elige la del teléfono y deja el amplificador callado. Solo con el
  * servicio de Bluetooth NWD instalado ([NwdBluetoothLink.PACKAGE]) y una vez mientras siga aplicada; si la radio tomó la

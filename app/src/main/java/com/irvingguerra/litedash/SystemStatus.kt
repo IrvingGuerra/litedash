@@ -242,7 +242,7 @@ private class VolumeLevel(context: Context) {
 
     fun adjust(direction: Int) {
         SystemVolume.adjust(app, direction)
-        // La tecla va en otro hilo y el MCU tarda en anotar el nivel: se vuelve a leer (como CleanLauncher).
+        // La tecla va en otro hilo y el MCU tarda en anotar el nivel: se vuelve a leer.
         if (nwd) for (ms in MCU_REREAD_MS) main.postDelayed(reread, ms)
     }
 
@@ -569,8 +569,8 @@ private val MCU_REREAD_MS = longArrayOf(60, 250, 600)
 
 /**
  * El volumen de las pantallas NWD: lo lleva su MCU, no Android, y lo anota en los ajustes del sistema
- * (`mcu_system_volume` de `mcu_max_volume`; nombres documentados por CleanLauncher, @jhontandazo008). Solo se lee: se
- * cambia con la tecla, como siempre. Sin el ajuste (otra NWD, o no lo anota) es null y todo queda como antes.
+ * (`mcu_system_volume` de `mcu_max_volume`, nombres que usa el MCU de las NWD). Solo se lee: se cambia con
+ * la tecla, como siempre. Sin el ajuste (otra NWD, o no lo anota) es null y todo queda como antes.
  */
 internal data class McuVolume(val level: Int, val max: Int) {
     companion object {

@@ -7,8 +7,8 @@ import android.os.Parcelable
  * La canción del reproductor de fábrica de las NWD (`com.nwd.android.music.ui`): la mete en los extras de su
  * `com.android.music.metachanged`, y sin una clase con este nombre Android no puede leer NINGÚN extra de ese aviso
  * (en Android ≤ 12 el bundle se lee entero), así que su título y artista se perdían. Basta con poder leerla: los
- * campos van en el mismo orden que los escribe la de fábrica (13: 8 textos, un número y 4 textos; dato de
- * CleanLauncher). El nombre y el paquete no se pueden cambiar (R8 los conserva: `proguard-rules.pro`).
+ * campos van en el mismo orden que los escribe la de fábrica (13: 8 textos, un número y 4 textos).
+ * El nombre y el paquete no se pueden cambiar (R8 los conserva: `proguard-rules.pro`).
  */
 class MusicBean private constructor(parcel: Parcel) : Parcelable {
     private val head = Array(8) { parcel.readString() }

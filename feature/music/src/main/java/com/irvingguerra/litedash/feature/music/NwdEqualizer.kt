@@ -7,8 +7,8 @@ import kotlin.coroutines.resume
 /**
  * El ecualizador de las pantallas NWD: su servicio de ajustes (`com.nwd.setting.service`, interfaz `SettingFeature`)
  * guarda graves, medios, agudos, el ajuste de fábrica, balance, fader y loudness en su amplificador. Código 6 pone
- * (tipo, valor) y 7 lee (tipo → valor, −1 si falla); códigos documentados por CleanLauncher (@jhontandazo008). Solo en
- * la familia NWD con el servicio instalado ([MusicRepository.equalizer]); sin probar en una NWD real.
+ * (tipo, valor) y 7 lee (tipo → valor, −1 si falla). Solo en la familia NWD con el servicio instalado
+ * ([MusicRepository.equalizer]); sin probar en una NWD real.
  */
 class NwdEqualizer internal constructor(context: Context, trace: (String) -> Unit) {
     private val binder = NwdBinder(context, ACTION, PACKAGE, DESCRIPTOR, "ecualizador nwd", trace)
@@ -46,8 +46,8 @@ class NwdEqualizer internal constructor(context: Context, trace: (String) -> Uni
 
     /**
      * Las 10 bandas del DSP ([BAND_HZ], de grave a agudo), 0–6 con el centro en [BAND_CENTER]; null si alguna no contesta
-     * (el servicio de esa pantalla no las tiene). Códigos 31 pone / 32 lee con el tipo 11 + banda en un byte, documentados
-     * por CleanLauncher (@jhontandazo008, `SoundClient`); sin probar en una NWD real.
+     * (el servicio de esa pantalla no las tiene). Códigos 31 pone / 32 lee con el tipo 11 + banda en un byte;
+     * sin probar en una NWD real.
      */
     suspend fun readBands(): List<Int>? {
         val bands = ArrayList<Int>(BAND_HZ.size)

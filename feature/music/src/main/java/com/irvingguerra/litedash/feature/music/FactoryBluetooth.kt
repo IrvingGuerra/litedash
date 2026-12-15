@@ -228,7 +228,7 @@ internal object YfTechBluetooth : FactoryBluetoothKind(
 
 /**
  * NWD (Allwinner T3): su servicio de Bluetooth `com.bt.bc03` avisa la canción del celular (`ACTION_AVRCP_MUSIC_ID3`) y el
- * play/pausa por avisos `com.bt.*`, sin paquete. Documentado por CleanLauncher (@jhontandazo008); sin probar en una NWD real.
+ * play/pausa por avisos `com.bt.*`, sin paquete. Sin probar en una NWD real.
  */
 internal object NwdBluetooth : FactoryBluetoothKind(
     "nwd", HeadUnit.NWD,
@@ -260,7 +260,7 @@ internal object ReglinkBluetooth : FactoryBluetoothKind("reglink", HeadUnit.REGL
 /**
  * QF (TS10 y parecidas, `com.qf.bluetooth`): su app avisa la canción del celular (`com.qf.action.BT.MUSIC.INFO`, con
  * `songName` y `songSinger`) y recibe play, pausa, siguiente y anterior por un aviso a su paquete ([QfBluetoothLink]).
- * Protocolo de Astra H Launcher (Koretion, GPL-3.0); al final de la lista: no le quita el lugar a ninguna marca de antes.
+ * Protocolo de su app de fábrica; al final de la lista: no le quita el lugar a ninguna marca de antes.
  * Sin probar en una QF real.
  */
 internal object QfBluetooth : FactoryBluetoothKind("qf", HeadUnit.QF, BrandBluetooth(QfBluetoothLink.PACKAGE, HeadUnit.QF)) {

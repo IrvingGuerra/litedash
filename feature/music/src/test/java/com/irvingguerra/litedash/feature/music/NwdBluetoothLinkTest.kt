@@ -3,7 +3,7 @@ package com.irvingguerra.litedash.feature.music
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Órdenes al servicio de Bluetooth NWD (`com.bt.BTFeature`, código 23), según CleanLauncher (@jhontandazo008). */
+/** Órdenes al servicio de Bluetooth NWD (`com.bt.BTFeature`, código 23). */
 class NwdBluetoothLinkTest {
     @Test
     fun musicCommandsKeepTheirNumbers() {

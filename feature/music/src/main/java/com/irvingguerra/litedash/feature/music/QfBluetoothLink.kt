@@ -5,7 +5,7 @@ import android.content.Intent
 
 /**
  * Las órdenes a la música del celular en las pantallas QF: un aviso `com.qf.action.BT.MUSIC.CONTROL` a su app de
- * Bluetooth con `command` (1 anterior, 2 siguiente, 4 play, 5 pausa), como Astra H Launcher (Koretion, GPL-3.0). Sin
+ * Bluetooth con `command` (1 anterior, 2 siguiente, 4 play, 5 pausa). Sin
  * abrir su app ni conectarse a nada. Solo se crea en la familia QF con su app instalada ([of]); sin probar en una QF real.
  */
 internal class QfBluetoothLink private constructor(private val context: Context, private val trace: (String) -> Unit) {

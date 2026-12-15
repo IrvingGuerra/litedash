@@ -11,7 +11,7 @@ import android.os.Parcel
 import java.util.concurrent.Executors
 
 /**
- * Un servicio de las pantallas NWD por Binder (sin su AIDL: códigos documentados por CleanLauncher, @jhontandazo008).
+ * Un servicio de las pantallas NWD por Binder (sin su AIDL, solo con los códigos de cada llamada).
  * No se conecta hasta la primera llamada; si el servicio dice ser otra interfaz ([descriptor]) o no contesta, ya no se
  * le manda nada (un código de otro firmware podría hacer otra cosa). Las llamadas van en su propio hilo, en orden; lo
  * que contestan regresa al hilo principal. Se crea y se usa desde el hilo principal.

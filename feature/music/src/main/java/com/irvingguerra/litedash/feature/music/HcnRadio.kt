@@ -15,8 +15,7 @@ import java.util.Locale
  * La radio FM de las pantallas Hengchen (HCN: Junsun/Jansun V1 y V7, UIS8581A, MT8163 y otras; app
  * `com.hcn.autoradio`). Su app sí atiende las teclas de medios (siguiente/anterior funcionaban), pero no
  * dice la estación y el play no la arranca si está cerrada. Se le habla a su servicio `FMPlugService`
- * (Binder `com.hcn.autoradio.IRadioServiceAPI`) como Radio+ (edman01, MIT: `RadioBackendContract`,
- * `LegacyHcnRadioApi`) y OpenRadioFM (kapi21, Apache-2.0: `MT8163Engine`, variante "8581a"):
+ * (Binder `com.hcn.autoradio.IRadioServiceAPI`), incluida la variante "8581a":
  * - **Dos contratos con el mismo nombre**: el de 31 llamadas (V7) y el de 25 (MT8163). Iguales hasta la 16;
  *   de la 17 en adelante cambian (en el de 31 la 17 guarda favorita; en el de 25 la 25 pone a sonar). Se
  *   distinguen SOLO leyendo: la 19 es la frecuencia en el de 31 y `IsAS` (0/1) en el de 25, donde la 18 es la

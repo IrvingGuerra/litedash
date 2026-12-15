@@ -104,7 +104,7 @@ internal fun launchIntent(context: Context, pkg: String, bluetooth: Boolean = fa
  * radio. Sin esto, «play» en Radio abría la del Bluetooth (issue #58: 8227L con `com.ts.MainUI`). Solo esa familia.
  */
 /**
- * Apps de Bluetooth de fábrica cuya pantalla de la música no es la de inicio: se abre esa (QF, como Astra H Launcher).
+ * Apps de Bluetooth de fábrica cuya pantalla de la música no es la de inicio: se abre esa (QF).
  * Solo si existe y se puede abrir desde fuera; si no, como siempre.
  */
 private val BLUETOOTH_SCREENS = mapOf(QfBluetoothLink.PACKAGE to "com.qf.bluetooth.MusicActivity")

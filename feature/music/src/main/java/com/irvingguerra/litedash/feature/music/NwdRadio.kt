@@ -12,8 +12,7 @@ import android.provider.Settings
 /**
  * La radio FM de las pantallas NWD (Allwinner T3/K2401 y otras; app de fábrica `com.nwd.radio`), que no
  * publica sesión, receptor ni servicio de música. La app que se ve es solo la cara; la radio son dos
- * servicios del sistema, y se les habla como lo hacen OpenRadioFM (kapi21, Apache-2.0: `NWDTunerAdapter`,
- * `QS6Engine`) y Radio+ (edman01, MIT: `NwdRadioApi`, `NwdAudioRouting`):
+ * servicios del sistema, y se les habla directo:
  * - **El sintonizador** `com.nwd.radio.service/.RadioService` (Binder `com.nwd.radio.service.RadioFeature`):
  *   la estación (`getCurrentFrequency`), buscar la siguiente o la anterior (`search`), el tipo de
  *   sintonizador (`getRadioType`: 2 = Allwinner, que suena por Android; 0 = el MCU) y el aviso de cada
