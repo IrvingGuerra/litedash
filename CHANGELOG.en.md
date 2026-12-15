@@ -3,6 +3,19 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.13.3] - 2026-12-14
+
+### Changed
+- **Theme and brightness:** "When is it night?" now sits right below Brightness, and "Keep the screen on" goes last.
+- **Radio with "Return to LiteDash after opening it" off:** while you pick a station in the radio app, LiteDash no longer calibrates the
+  sound; it does so when the radio goes back to home on its own.
+- **Offline maps:** if you download the map from the route card and the network drops, the download no longer keeps
+  waiting all session once you close it; resume it with its button.
+
+### Fixed
+- **Allow notifications:** on head units without Android's notification access screen, the button now opens Android
+  Settings (before, it did nothing).
+
 ## [1.13.2] - 2026-12-14
 
 ### Changed

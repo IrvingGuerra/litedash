@@ -4,6 +4,19 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.13.3] - 2026-12-14
+
+### Cambiado
+- **Tema y brillo:** «¿Cuándo es de noche?» ahora va justo debajo de Brillo y «Mantener la pantalla encendida» al final.
+- **Radio con «Regresar a LiteDash al abrirla» apagado:** mientras eliges estación en la app de la radio, LiteDash ya no calibra el
+  sonido; lo hace cuando la radio regresa sola al inicio.
+- **Mapas sin conexión:** si bajas el mapa desde la tarjeta de la ruta y se corta la red, la descarga ya no queda
+  esperando toda la sesión al cerrarla; se retoma con su botón.
+
+### Arreglado
+- **Permitir avisos:** en pantallas que no traen la pantalla de Android del acceso a avisos, el botón ahora abre los
+  Ajustes de Android (antes no hacía nada).
+
 ## [1.13.2] - 2026-12-14
 
 ### Cambiado
