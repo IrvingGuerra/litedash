@@ -277,8 +277,13 @@ class MusicRepository(internal val context: Context) {
     /** El perfil de Bluetooth de fábrica de esta pantalla ([FactoryBluetoothKind]; sin uno de marca, el genérico). */
     internal val bluetoothKind: FactoryBluetoothKind by lazy { FactoryBluetoothKind.forFamily(headUnit) }
 
-    /** NWD: el servicio de Bluetooth de la pantalla para play, pausa y canción ([NwdBluetoothLink]); null en otras familias. */
-    internal val nwdBluetooth: NwdBluetoothLink? by lazy { NwdBluetoothLink.of(context, headUnit, ::trace) }
+    /**
+     * NWD: el servicio de Bluetooth de la pantalla para play, pausa y canción ([NwdBluetoothLink]); null en otras familias.
+     * Consulta al instalador: se arma en [warmUp]; [nwdReady] dice si ya se armó sin forzarlo.
+     */
+    private val nwdLazy = lazy { NwdBluetoothLink.of(context, headUnit, ::trace) }
+    internal val nwdBluetooth: NwdBluetoothLink? by nwdLazy
+    private val nwdReady get() = nwdLazy.isInitialized()
 
     /** TopWay con `com.tw.bt`: sus botones de música como teclas al MCU ([TopWayBluetoothKeys], #68). */
     /** QF: órdenes a su app de Bluetooth por aviso ([QfBluetoothLink]); null en otras familias. */
@@ -552,6 +557,8 @@ class MusicRepository(internal val context: Context) {
     private var nwdSongAskedAt = -NWD_SONG_GAP_MS
 
     private fun askNwdSong() {
+        // Sin armar aún no se arma aquí, en el hilo principal: el aviso de play se repite y la siguiente vez pide.
+        if (!nwdReady) return
         val now = SystemClock.elapsedRealtime()
         if (now - nwdSongAskedAt < NWD_SONG_GAP_MS) return
         nwdSongAskedAt = now
