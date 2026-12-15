@@ -121,6 +121,8 @@ internal class MapFrame : ScreenPoint {
     }
     private val crossFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = CROSS_FILL }
     private val crossBoxes = Array(MAX_CROSS_BOXES) { android.graphics.RectF() }
+    /** Lo que ocupa tu flecha (o tu auto) en este cuadro: ningún globito se pone encima. */
+    private val youBox = android.graphics.RectF()
     private val crossMetrics = android.graphics.Paint.FontMetrics()
     private var crossMeasured: List<CrossStreet>? = null
     private var crossNames: Array<String> = emptyArray()
@@ -502,7 +504,10 @@ internal class MapFrame : ScreenPoint {
         val within = focus?.let { Rect(it.left * size.width, it.top * size.height, it.right * size.width, it.bottom * size.height) }
         labelPaint?.let { paint -> drawIntoCanvas { drawLabels(it.nativeCanvas, layout.placed, paint, within) } }
         drawMarks(within)
-        if (crossShown > 0) drawIntoCanvas { drawCrossings(it.nativeCanvas, within, layout.placed, labelPaint?.textSize ?: 0f) }
+        if (crossShown > 0) {
+            youBox(marker, focus)
+            drawIntoCanvas { drawCrossings(it.nativeCanvas, within, layout.placed, labelPaint?.textSize ?: 0f) }
+        }
         if (pinShown) drawPin(accent)
         if (youShown) drawArrow(marker, focus)
     }
@@ -594,6 +599,7 @@ internal class MapFrame : ScreenPoint {
             var hit = false
             for (j in 0 until placed) if (android.graphics.RectF.intersects(crossBoxes[j], box)) { hit = true; break }
             if (hit) continue
+            if (android.graphics.RectF.intersects(youBox, box)) continue
             for (label in labels) if (hitsLabel(label, box, labelSize)) { hit = true; break }
             if (hit) continue
             placed++
@@ -660,6 +666,24 @@ internal class MapFrame : ScreenPoint {
             drawOval(Color.Black.copy(alpha = 0.3f), Offset(-7 * u, -3 * u), Size(14 * u, 6 * u))
             drawPath(pin, accent)
             drawCircle(Color.White, 5 * u, Offset(0f, -27 * u))
+        }
+    }
+
+    /**
+     * [youBox] = lo que dibuja [drawArrow] (con un margen de 4 dp), o vacío si no se ve tu posición. Así un globito no
+     * roza la flecha, sobre todo en mapas angostos como la vista previa de Aspecto del mapa.
+     */
+    private fun DrawScope.youBox(marker: ImageBitmap?, focus: Rect?) {
+        if (!youShown) return youBox.setEmpty()
+        val pad = 4 * unit
+        if (marker != null) {
+            val side = if (focus == null) minOf(size.width, size.height) else minOf(size.width * focus.width, size.height * focus.height)
+            val w = markerWidthDp(side / unit) * unit
+            val h = w * marker.height / marker.width
+            youBox.set(you[0] - w * 0.55f - pad, you[1] - h * 0.6f - pad, you[0] + w * 0.55f + pad, you[1] + h * 0.58f + pad)
+        } else {
+            val r = ARROW_DISC_DP * unit + pad
+            youBox.set(you[0] - r, you[1] - r * squash, you[0] + r, you[1] + r * squash)
         }
     }
 
