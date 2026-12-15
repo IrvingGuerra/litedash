@@ -193,7 +193,10 @@ internal fun MusicRepository.openAndReturn(verify: Boolean) {
         },
     )
     trace("radio sin control: se abre ${play.pkg}${if (over) " y se regresa" else if (!radioReturn) " y se queda" else ""}")
-    play.verifyOpen = verify
+    // Sin regreso la persona se queda en la radio (quizá eligiendo estación): lo que se oiga a los [RADIO_VERIFY_MS] no
+    // dice si la receta sirve. Esa prueba no cuenta y la calibración sigue la próxima vez (09-A1 de la auditoría 1.12.1).
+    if (verify && !radioReturn) fmCalibration.abort()
+    play.verifyOpen = verify && radioReturn
     mainHandler.removeCallbacks(radioCheck)
     mainHandler.postDelayed(radioCheck, RADIO_VERIFY_MS)
 }
