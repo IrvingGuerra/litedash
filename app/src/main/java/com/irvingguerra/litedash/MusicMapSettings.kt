@@ -3,6 +3,7 @@ package com.irvingguerra.litedash
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -355,7 +356,13 @@ internal fun AllowNotificationsButton(d: Dependencies, wanted: Boolean) {
         granted = d.music.hasPermission()
         onPauseOrDispose {}
     }
-    if (wanted && !granted) Button(stringResource(R.string.map_allow_notifications), { d.music.requestPermission() }, primary = true)
+    val context = LocalContext.current
+    if (wanted && !granted) Button(stringResource(R.string.map_allow_notifications), { openNotificationAccess(context, d) }, primary = true)
+}
+
+/** El acceso a avisos de Android; donde la pantalla no trae esa pantalla, sus Ajustes para buscarlo (05-A4). */
+internal fun openNotificationAccess(context: Context, d: Dependencies) {
+    if (!d.music.requestPermission()) openSystemScreen(context, Intent(Settings.ACTION_SETTINGS))
 }
 
 /** Las apps instaladas que abren una dirección ("geo:") o son de mapas. Consulta a Android: fuera del hilo principal. */

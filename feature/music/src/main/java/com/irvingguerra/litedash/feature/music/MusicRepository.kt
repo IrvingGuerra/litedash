@@ -436,9 +436,12 @@ class MusicRepository(internal val context: Context) {
                 ?.contains(component.flattenToString()) == true
         }
 
-    fun requestPermission() {
+    /** Abre la pantalla de Android del acceso a avisos; falso si esta pantalla no la trae (o no deja abrirla). */
+    fun requestPermission(): Boolean {
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }.onFailure { trace("no se abrió el permiso de avisos (${it.javaClass.simpleName})") }
+        return runCatching { context.startActivity(intent) }
+            .onFailure { trace("no se abrió el permiso de avisos (${it.javaClass.simpleName})") }
+            .isSuccess
     }
 
     // La lista de Android no trae AVRCP, avisos ni la propia: se reparte la completa ([sessions]).

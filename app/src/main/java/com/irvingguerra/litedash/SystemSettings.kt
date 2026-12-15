@@ -223,7 +223,7 @@ private fun Permissions(d: Dependencies, revision: Int) {
     val notifications = remember(revision) { d.music.hasPermission() }
     val (location, askLocation) = rememberGpsPermission(d, revision)
     // El acceso a notificaciones no está en la información de la app: se da y se quita en su propia pantalla de Android.
-    ModuleRow(Icons.bell, stringResource(R.string.module_notifications), notifications, { d.music.requestPermission() })
+    ModuleRow(Icons.bell, stringResource(R.string.module_notifications), notifications, { openNotificationAccess(context, d) })
     ModuleRow(Icons.location, stringResource(R.string.module_location), location, { on ->
         if (on) askLocation() else openAppSettings(context)
     })
