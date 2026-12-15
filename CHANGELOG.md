@@ -4,6 +4,21 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.13.2] - 2026-12-14
+
+### Cambiado
+- **Llantas del Jeep Renegade:** el interruptor «Mi adaptador llega a la red de carrocería» pasó del Taller a Llantas →
+  Sensores, junto a «Auto (OBD)», que es donde se usa. Sale solo en los autos que lo necesitan.
+- **Pitido del límite:** opciones más claras: «El pitido sale por» y «Callar los pitidos repetidos tras» con «Sigue
+  pitando».
+- **Brillo:** la ayuda de «En todas las apps» ahora va debajo de su selector.
+
+### Arreglado
+- **Widgets de otras apps:** la lista ve al momento las apps que prenden o apagan sus widgets, sin reiniciar LiteDash.
+- **Sin conexión:** al abrir «Ver sus estados» desde un pedido de mapa, el buscador llega siempre con lo buscado.
+- **Actualizar:** si la versión no trae su suma de comprobación, ya no baja el APK de balde.
+- Pequeñas mejoras de fluidez al girar el auto con la plataforma y al pedir la canción en pantallas NWD.
+
 ## [1.13.1] - 2026-12-14
 
 ### Cambiado

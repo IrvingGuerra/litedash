@@ -3,6 +3,21 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.13.2] - 2026-12-14
+
+### Changed
+- **Jeep Renegade tires:** the "My adapter reaches the body network" switch moved from the Workshop to Tires → Sensors,
+  next to "Car (OBD)", where it's used. It only shows up on cars that need it.
+- **Speed limit beep:** clearer options: "Beep plays through" and "Silence repeated beeps after" with "Keep beeping".
+- **Brightness:** the "In all apps" help now sits below its selector.
+
+### Fixed
+- **Widgets from other apps:** the list sees right away apps that turn their widgets on or off, without restarting
+  LiteDash.
+- **Offline:** opening "See its states" from a map request always fills the search with what you were looking for.
+- **Update:** if a version comes without its checksum, the APK is no longer downloaded for nothing.
+- Small smoothness improvements when spinning the car on its platform and when asking for the song on NWD head units.
+
 ## [1.13.1] - 2026-12-14
 
 ### Changed
