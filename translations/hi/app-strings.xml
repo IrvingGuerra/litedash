@@ -787,7 +787,7 @@
     <string name="host_widget_change">विजेट बदलें</string>
     <string name="host_widget_place">%1$s का विजेट जोड़ने के लिए टैप करें</string>
     <string name="host_widget_missing">इस विजेट का ऐप इंस्टॉल नहीं है</string>
-    <string name="host_widget_max">आपके पास पहले से दूसरे ऐप्स के 6 विजेट हैं: नया जोड़ने के लिए एक हटाएँ</string>
+    <string name="host_widget_max">आपके पास पहले से दूसरे ऐप्स के %1$d विजेट हैं: नया जोड़ने के लिए एक हटाएँ</string>
     <string name="tire_good">ठीक</string>
     <string name="tire_low">कम</string>
     <string name="tire_leak">लीक</string>

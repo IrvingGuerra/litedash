@@ -782,7 +782,7 @@
     <string name="host_widget_change">Ganti widget</string>
     <string name="host_widget_place">Ketuk untuk menambahkan widget %1$s</string>
     <string name="host_widget_missing">Aplikasi widget ini tidak terpasang</string>
-    <string name="host_widget_max">Anda sudah punya 6 widget dari aplikasi lain: hapus satu untuk menambah yang lain</string>
+    <string name="host_widget_max">Anda sudah punya %1$d widget dari aplikasi lain: hapus satu untuk menambah yang lain</string>
     <string name="tire_good">Baik</string>
     <string name="tire_low">Rendah</string>
     <string name="tire_leak">Bocor</string>

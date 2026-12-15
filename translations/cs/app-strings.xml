@@ -806,7 +806,7 @@
     <string name="host_widget_change">Změnit widget</string>
     <string name="host_widget_place">Klepnutím přidáš widget aplikace %1$s</string>
     <string name="host_widget_missing">Aplikace tohoto widgetu není nainstalovaná</string>
-    <string name="host_widget_max">Už máš 6 widgetů z jiných aplikací: odeber jeden a přidej další</string>
+    <string name="host_widget_max">Už máš %1$d widgetů z jiných aplikací: odeber jeden a přidej další</string>
     <string name="tire_good">V pořádku</string>
     <string name="tire_low">Nízký</string>
     <string name="tire_leak">Únik</string>

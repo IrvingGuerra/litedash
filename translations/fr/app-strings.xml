@@ -786,7 +786,7 @@
     <string name="host_widget_change">Changer de widget</string>
     <string name="host_widget_place">Appuyez pour ajouter le widget de %1$s</string>
     <string name="host_widget_missing">L\'appli de ce widget n\'est pas installée</string>
-    <string name="host_widget_max">Vous avez déjà 6 widgets d\'autres applis : retirez-en un pour en ajouter un autre</string>
+    <string name="host_widget_max">Vous avez déjà %1$d widgets d\'autres applis : retirez-en un pour en ajouter un autre</string>
     <string name="tire_good">Bon</string>
     <string name="tire_low">Basse</string>
     <string name="tire_leak">Fuite</string>

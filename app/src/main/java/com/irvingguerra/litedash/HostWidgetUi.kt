@@ -137,7 +137,7 @@ internal fun HostWidgetOptions(tile: Tile, onPickWidget: () -> Unit) {
         }
         Button(stringResource(R.string.host_widget_change), onPickWidget)
     }
-    HostWidgets.notice?.let { Label(stringResource(it), Typography.small, c.danger, maxLines = 2) }
+    HostWidgets.notice?.let { Label(noticeText(it), Typography.small, c.danger, maxLines = 2) }
 }
 
 /**
@@ -171,7 +171,7 @@ private fun PendingHostWidget(d: Dependencies, p: Tile, onPick: () -> Unit) {
             text?.let { Label(it, Typography.small.copy(textAlign = TextAlign.Center), c.textMuted, maxLines = if (roomy) 3 else 2) }
             // Sin su app: otro widget en su lugar (o quitarlo con la ✕ al acomodar).
             if (shown != null && !installed) Button(stringResource(R.string.host_widget_change), onPick)
-            HostWidgets.notice?.takeIf { installed }?.let { Label(stringResource(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
+            HostWidgets.notice?.takeIf { installed }?.let { Label(noticeText(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
         }
     }    }
 }
@@ -190,7 +190,8 @@ fun PickWidgetPanel(d: Dependencies, tileId: String?, cell: DpSize, close: () ->
     val c = LocalColors.current
     val grid = d.dashboard.grid
     var apps by remember { mutableStateOf<List<HostWidgets.AppChoices>?>(null) }
-    LaunchedEffect(cell, grid) { apps = withContext(Dispatchers.IO) { HostWidgets.choices(cell, grid) } }
+    // Se rehace si llega un aviso de apps mientras está abierta (instalada, quitada o con una parte prendida).
+    LaunchedEffect(cell, grid, HostWidgets.packages.intValue) { apps = withContext(Dispatchers.IO) { HostWidgets.choices(cell, grid) } }
     var query by remember { mutableStateOf("") }
     val previews = remember { mutableStateMapOf<ComponentName, Bitmap?>() }
     // Al ponerse el widget (también al volver de su configuración) se cierra.
@@ -203,7 +204,7 @@ fun PickWidgetPanel(d: Dependencies, tileId: String?, cell: DpSize, close: () ->
     PanelScaffold(stringResource(R.string.pick_widget), close, header = { PanelSearch(query) { query = it } }) {
         HostWidgets.notice?.let { notice ->
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Label(stringResource(notice), Typography.body, c.danger, modifier = Modifier.weight(1f))
+                Label(noticeText(notice), Typography.body, c.danger, modifier = Modifier.weight(1f))
                 val again = HostWidgets.lastTry
                 if (notice == R.string.host_widget_denied && again != null) Button(stringResource(R.string.retry), {
                     context.findActivity()?.let { HostWidgets.start(it, d, again.first, again.second, cell) }
@@ -289,3 +290,8 @@ internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is ContextWrapper -> baseContext.findActivity()
     else -> null
 }
+
+/** El aviso de [HostWidgets.notice]; el del tope lleva el número desde el código (si cambia, ningún idioma miente). */
+@Composable
+private fun noticeText(res: Int): String =
+    if (res == R.string.host_widget_max) stringResource(res, HostWidgets.MAX) else stringResource(res)

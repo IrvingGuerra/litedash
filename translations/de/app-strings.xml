@@ -790,7 +790,7 @@
     <string name="host_widget_change">Widget ändern</string>
     <string name="host_widget_place">Tippe, um das Widget von %1$s hinzuzufügen</string>
     <string name="host_widget_missing">Die App dieses Widgets ist nicht installiert</string>
-    <string name="host_widget_max">Du hast schon 6 Widgets anderer Apps: entferne eins, um ein neues hinzuzufügen</string>
+    <string name="host_widget_max">Du hast schon %1$d Widgets anderer Apps: entferne eins, um ein neues hinzuzufügen</string>
     <string name="tire_good">Gut</string>
     <string name="tire_low">Niedrig</string>
     <string name="tire_leak">Leck</string>

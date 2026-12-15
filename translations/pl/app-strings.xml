@@ -806,7 +806,7 @@
     <string name="host_widget_change">Zmień widżet</string>
     <string name="host_widget_place">Dotknij, aby dodać widżet aplikacji %1$s</string>
     <string name="host_widget_missing">Aplikacja tego widżetu nie jest zainstalowana</string>
-    <string name="host_widget_max">Masz już 6 widżetów z innych aplikacji: usuń jeden, aby dodać kolejny</string>
+    <string name="host_widget_max">Masz już %1$d widżetów z innych aplikacji: usuń jeden, aby dodać kolejny</string>
     <string name="tire_good">Dobrze</string>
     <string name="tire_low">Niskie</string>
     <string name="tire_leak">Wyciek</string>

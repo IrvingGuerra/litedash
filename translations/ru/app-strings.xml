@@ -806,7 +806,7 @@
     <string name="host_widget_change">Сменить виджет</string>
     <string name="host_widget_place">Нажми, чтобы добавить виджет %1$s</string>
     <string name="host_widget_missing">Приложение этого виджета не установлено</string>
-    <string name="host_widget_max">У тебя уже 6 виджетов других приложений: убери один, чтобы добавить новый</string>
+    <string name="host_widget_max">У тебя уже %1$d виджетов других приложений: убери один, чтобы добавить новый</string>
     <string name="tire_good">Норма</string>
     <string name="tire_low">Низкое</string>
     <string name="tire_leak">Утечка</string>

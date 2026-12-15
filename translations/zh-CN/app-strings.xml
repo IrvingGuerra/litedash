@@ -782,7 +782,7 @@
     <string name="host_widget_change">更换小部件</string>
     <string name="host_widget_place">点按以添加 %1$s 的小组件</string>
     <string name="host_widget_missing">此小组件所属的应用未安装</string>
-    <string name="host_widget_max">你已有 6 个其他应用的小组件：移除一个才能添加新的</string>
+    <string name="host_widget_max">你已有 %1$d 个其他应用的小组件：移除一个才能添加新的</string>
     <string name="tire_good">良好</string>
     <string name="tire_low">偏低</string>
     <string name="tire_leak">漏气</string>

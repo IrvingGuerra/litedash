@@ -142,7 +142,7 @@ object HostWidgets {
 
     /**
      * Desde el primer widget de otra app en el inicio (nunca antes) hasta que ya no queda ninguno ([unwatchPackages]):
-     * avisos de apps instaladas, actualizadas o quitadas. Sin vistas el anfitrión no escucha y Android no avisaría que
+     * avisos de apps instaladas, actualizadas, quitadas o que prenden o apagan una parte suya. Sin vistas el anfitrión no escucha y Android no avisaría que
      * volvió la app de un lugar pendiente.
      */
     fun watchPackages() {
@@ -151,12 +151,16 @@ object HostWidgets {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
+            // Una app que prende o apaga una parte suya (algunas activan su widget hasta abrirlas): la lista lo ve sin reiniciar.
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 packages.intValue++
                 retryMissing()
+                // Prender o apagar partes pasa seguido en algunas apps: no rehace las vistas (parpadearían).
+                if (intent.action == Intent.ACTION_PACKAGE_CHANGED) return
                 val pkg = intent.data?.schemeSpecificPart ?: return
                 val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
                 if (removed) appRemoved(pkg)

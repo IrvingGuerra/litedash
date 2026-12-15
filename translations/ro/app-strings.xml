@@ -798,7 +798,7 @@
     <string name="host_widget_change">Schimbă widgetul</string>
     <string name="host_widget_place">Atinge pentru a adăuga widgetul %1$s</string>
     <string name="host_widget_missing">Aplicația acestui widget nu este instalată</string>
-    <string name="host_widget_max">Ai deja 6 widgeturi din alte aplicații: elimină unul ca să adaugi altul</string>
+    <string name="host_widget_max">Ai deja %1$d widgeturi din alte aplicații: elimină unul ca să adaugi altul</string>
     <string name="tire_good">Bine</string>
     <string name="tire_low">Scăzută</string>
     <string name="tire_leak">Pierdere</string>

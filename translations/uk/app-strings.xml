@@ -806,7 +806,7 @@
     <string name="host_widget_change">Змінити віджет</string>
     <string name="host_widget_place">Натисніть, щоб додати віджет %1$s</string>
     <string name="host_widget_missing">Застосунок цього віджета не встановлено</string>
-    <string name="host_widget_max">У вас уже 6 віджетів інших застосунків: приберіть один, щоб додати інший</string>
+    <string name="host_widget_max">У вас уже %1$d віджетів інших застосунків: приберіть один, щоб додати інший</string>
     <string name="tire_good">Норма</string>
     <string name="tire_low">Низький</string>
     <string name="tire_leak">Витік</string>

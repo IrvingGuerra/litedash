@@ -790,7 +790,7 @@
     <string name="host_widget_change">Byt widget</string>
     <string name="host_widget_place">Tryck för att lägga till widgeten från %1$s</string>
     <string name="host_widget_missing">Appen för den här widgeten är inte installerad</string>
-    <string name="host_widget_max">Du har redan 6 widgetar från andra appar: ta bort en för att lägga till en annan</string>
+    <string name="host_widget_max">Du har redan %1$d widgetar från andra appar: ta bort en för att lägga till en annan</string>
     <string name="tire_good">Bra</string>
     <string name="tire_low">Lågt</string>
     <string name="tire_leak">Läcka</string>

@@ -782,7 +782,7 @@
     <string name="host_widget_change">Đổi tiện ích</string>
     <string name="host_widget_place">Nhấn để thêm tiện ích của %1$s</string>
     <string name="host_widget_missing">Ứng dụng của tiện ích này chưa được cài đặt</string>
-    <string name="host_widget_max">Bạn đã có 6 tiện ích từ ứng dụng khác: hãy bỏ một cái để thêm cái mới</string>
+    <string name="host_widget_max">Bạn đã có %1$d tiện ích từ ứng dụng khác: hãy bỏ một cái để thêm cái mới</string>
     <string name="tire_good">Tốt</string>
     <string name="tire_low">Thấp</string>
     <string name="tire_leak">Rò rỉ</string>

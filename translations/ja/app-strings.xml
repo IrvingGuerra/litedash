@@ -782,7 +782,7 @@
     <string name="host_widget_change">ウィジェットを変更</string>
     <string name="host_widget_place">タップして %1$s のウィジェットを追加</string>
     <string name="host_widget_missing">このウィジェットのアプリがインストールされていません</string>
-    <string name="host_widget_max">他のアプリのウィジェットはすでに 6 個あります。追加するには 1 つ外してください</string>
+    <string name="host_widget_max">他のアプリのウィジェットはすでに %1$d 個あります。追加するには 1 つ外してください</string>
     <string name="tire_good">良好</string>
     <string name="tire_low">低い</string>
     <string name="tire_leak">空気漏れ</string>

@@ -976,7 +976,7 @@
     <string name="host_widget_none">None of your apps has widgets</string>
     <string name="host_widget_place">Tap to add the %1$s widget</string>
     <string name="host_widget_missing">This widget\'s app isn\'t installed</string>
-    <string name="host_widget_max">You already have 6 widgets from other apps: remove one to add another</string>
+    <string name="host_widget_max">You already have %1$d widgets from other apps: remove one to add another</string>
     <string name="host_widget_no_match">No widgets match your search</string>
     <string name="host_widget_settings">Widget settings</string>
     <string name="host_widget_change">Change widget</string>
