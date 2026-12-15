@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Arreglado
+- **Modo estacionado:** ya no sale mientras manejas. Cuenta solo el tiempo con el auto quieto (un semáforo o ir lento un
+  momento no basta) y se quita solo al avanzar.
+
 ## [1.14.3] - 2026-12-16
 
 ### Cambiado

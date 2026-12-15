@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.CardLook
@@ -665,16 +666,26 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // leen dentro del efecto (no al armar la pantalla): tocar no vuelve a armar el inicio.
     var touched by remember { mutableIntStateOf(0) }
     var parked by remember { mutableStateOf(false) }
+    // ¿El inicio usaba el GPS al salir el modo estacionado? Entonces sigue escuchándose, para quitarlo al avanzar.
+    var parkedGps by remember { mutableStateOf(false) }
+    val motion = remember { CarMotion() }
+    // Con otra app encima no cuenta: ahí el GPS se suelta y no se sabe si va andando. Al volver empieza de cero.
+    var onScreen by remember { mutableStateOf(false) }
+    LifecycleStartEffect(Unit) {
+        onScreen = true
+        onStopOrDispose { onScreen = false }
+    }
     LaunchedEffect(Unit) {
-        snapshotFlow { listOf(touched, d.wheel.presses, panel, editing, expanded, carLayer.open, tiresLayer.open, d.prefs.parkedMode, Driving.session) }
+        snapshotFlow { listOf(onScreen, touched, d.wheel.presses, panel, editing, expanded, carLayer.open, tiresLayer.open, d.prefs.parkedMode, Driving.session) }
             .collectLatest {
                 parked = false
                 // Con la guía no: manejar minutos sin tocar la pantalla es lo normal.
-                if (!d.prefs.parkedMode || panel != null || editing || expanded != null || carLayer.open || tiresLayer.open || Driving.session != null) return@collectLatest
-                delay(PARK_AFTER_MS)
-                // Manejando no: espera a que se detenga (velocidad del OBD o del GPS, la que haya).
-                snapshotFlow { (d.bus.value(Signal.SPEED) ?: 0f) > MOVING_KMH }.first { !it }
-                parked = true
+                if (!onScreen || !d.prefs.parkedMode || panel != null || editing || expanded != null || carLayer.open || tiresLayer.open || Driving.session != null) return@collectLatest
+                // Manejando no (velocidad del OBD o del GPS, la que haya): solo tras un rato quieto, y al avanzar se quita.
+                snapshotFlow { d.bus.value(Signal.SPEED) }.watchParked(motion, wait = { delay(PARK_AFTER_MS) }) {
+                    if (it) parkedGps = d.trip.inUse
+                    parked = it
+                }
             }
     }
     // «Volver al inicio si no tocas la pantalla» (2B67D7): con «Nunca» no corre nada. Los mismos toques y botones del
@@ -1204,7 +1215,11 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             }
         }
 
-        if (parked) FitShort { Parked(d, onWake = { parked = false; touched++ }) }
+        if (parked) {
+            // Los widgets tapados sueltan el GPS; si lo usaban, lo sostiene esto (no gasta más que el inicio a la vista).
+            if (parkedGps) KeepTripRunning(d.trip)
+            FitShort { Parked(d, onWake = { parked = false; touched++ }) }
+        }
 
         // Animación de entrada con tu imagen, una vez por cada vez que se abre LiteDash (no al cambiar de idioma).
         var intro by rememberSaveable { mutableStateOf(!MainActivity.takeRestarted() && d.prefs.logoIntro && d.prefs.welcomeSeen) }
@@ -1265,7 +1280,7 @@ private fun Modifier.hiddenWhen(hidden: () -> Boolean) = drawWithContent { if (!
 
 /**
  * Estacionado: reloj grande, saludo, clima y lo que suena (o tu imagen, si la elegiste) sobre fondo oscuro.
- * Sale tras [PARK_AFTER_MS] sin tocar el inicio (y sin ir en movimiento); un toque lo quita.
+ * Sale tras [PARK_AFTER_MS] sin tocar el inicio y con el auto quieto todo ese rato; un toque o avanzar lo quita.
  */
 @Composable
 private fun Parked(d: Dependencies, onWake: () -> Unit) {
@@ -1321,9 +1336,6 @@ private const val BAR_FADE_MS = 180
 
 /** Lo más ancho de los avisos que flotan encima del tablero. */
 private val PROMPTS_MAX_WIDTH = 720.dp
-
-/** Más rápido que esto, va manejando (el modo estacionado espera). */
-private const val MOVING_KMH = 8f
 
 /** Tus apps favoritas de la barra ([dockFavorites]), al día con lo que cambie. */
 @Composable

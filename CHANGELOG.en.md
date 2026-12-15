@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Parked mode:** it no longer shows up while you're driving. It only counts time with the car still (a traffic light or
+  a slow moment isn't enough) and goes away by itself when you drive off.
+
 ## [1.14.3] - 2026-12-16
 
 ### Changed
