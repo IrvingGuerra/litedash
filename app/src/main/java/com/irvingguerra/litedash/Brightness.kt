@@ -113,7 +113,6 @@ fun BrightnessSettings(prefs: Preferences, revision: Int) {
     Level(Icons.moon, stringResource(R.string.brightness_night), prefs.nightBrightness) { prefs.nightBrightness = it }
     // Se vuelve a revisar al regresar de la pantalla del permiso.
     val canWrite = remember(revision, prefs.brightnessAllApps) { Settings.System.canWrite(context) }
-    Label(stringResource(R.string.brightness_all_apps_help), Typography.small, c.textMuted)
     Segmented(
         listOf(false to stringResource(R.string.brightness_only_litedash), true to stringResource(R.string.brightness_all_apps)),
         prefs.brightnessAllApps,
@@ -122,6 +121,8 @@ fun BrightnessSettings(prefs: Preferences, revision: Int) {
             if (all && !Settings.System.canWrite(context)) requestWriteSettings(context)
         },
     )
+    // Como en el resto de Ajustes: la ayuda va debajo de su selector.
+    Label(stringResource(R.string.brightness_all_apps_help), Typography.small, c.textMuted)
     if (prefs.brightnessAllApps && !canWrite) {
         Label(stringResource(R.string.brightness_permission), Typography.small, c.danger)
     }
