@@ -421,6 +421,8 @@ private fun GetMapCard(packs: MapPacks, lat: Double, lon: Double, cellLat: Long?
     val region = remember(regions, cellLat, cellLon) { regions.firstOrNull { it.contains(lat, lon) } }
     // Si tu país aún no se carga, se pide (fuera del dibujo); al llegar cambia [MapPacks.regions].
     LaunchedEffect(cellLat, cellLon, region == null) { if (region == null) packs.regionAt(lat, lon) }
+    // Como al salir de Ajustes → Sin conexión: al irse la tarjeta deja de esperar la red para seguir sola (11-A4).
+    DisposableEffect(packs) { onDispose { packs.stopWaitingForNetwork() } }
     // Con poco alto (entre la vuelta y la llegada) va más junta y sin ícono; si aun así no cabe, se desplaza.
     Column(
         modifier.clip(RoundedCornerShape(Radius.card)).background(c.surface.copy(alpha = CARD_ALPHA))
