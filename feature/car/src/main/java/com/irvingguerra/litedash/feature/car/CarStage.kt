@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -32,7 +33,7 @@ class CarStage(
     private val thickness: Float,
 ) {
     /** La cara de arriba del disco con el auto en [car]: a la altura de donde pisan las ruedas. */
-    fun top(car: Rect): Rect {
+    private fun top(car: Rect): Rect {
         val cx = car.left + ground[0] * car.width
         val cy = car.top + ground[1] * car.height
         val rx = ground[2] * car.width * REACH
@@ -40,8 +41,51 @@ class CarStage(
         return Rect(Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2))
     }
 
+    /** El contorno de la cara de arriba con el auto en [car] (para recortar lo que cae al piso). */
+    fun topPath(car: Rect): Path = partsFor(car).topPath
+
     /** La dibuja con el auto en [car]. */
     fun DrawScope.draw(car: Rect) {
+        val k = partsFor(car)
+        val top = k.top
+        val bottom = k.bottom
+        // La luz de abajo, de ancha y tenue a delgada. Solo la mitad de enfrente de la orilla de abajo: la de atrás
+        // asomaba por el canto en los lados y la base parecía dos círculos encimados. El recorte lleva sus límites
+        // propios: la base se sale por abajo del lienzo del auto.
+        val clip = k.glowClip
+        if (glow != null) clipRect(clip.left, clip.top, clip.right, clip.bottom) {
+            for (i in GLOW.indices) drawOval(glow.copy(alpha = GLOW[i].second), bottom.topLeft, bottom.size, style = k.glowStrokes[i])
+        }
+        // El canto como un cilindro: más claro al frente, oscuro hacia los lados.
+        drawRect(k.wall, k.wallRect.topLeft, k.wallRect.size)
+        drawOval(k.wall, bottom.topLeft, bottom.size)
+        if (glow != null) clipRect(clip.left, clip.top, clip.right, clip.bottom) { drawOval(glow, bottom.topLeft, bottom.size, style = k.glowEdge) }
+        drawOval(k.face, top.topLeft, top.size)
+        // Un filo claro en la orilla de arriba, como el canto pulido de las de agencia.
+        drawOval(rim, top.topLeft, top.size, style = k.rimStroke)
+    }
+
+    /**
+     * Lo que sale de [car] y no cambia mientras el auto no se mueva: en el giro es el mismo en todos los cuadros y se
+     * reusa en vez de crearlo en cada uno.
+     */
+    private class Parts(
+        val car: Rect,
+        val top: Rect,
+        val bottom: Rect,
+        val wallRect: Rect,
+        val glowClip: Rect,
+        val wall: Brush,
+        val face: Brush,
+        val glowStrokes: List<Stroke>,
+        val glowEdge: Stroke,
+        val rimStroke: Stroke,
+        val topPath: Path,
+    )
+
+    @Volatile private var parts: Parts? = null
+
+    private fun partsFor(car: Rect): Parts = parts?.takeIf { it.car == car } ?: run {
         val top = top(car)
         val rx = top.width / 2
         val cx = top.center.x
@@ -49,21 +93,19 @@ class CarStage(
         val t = top.height / 2 * thickness
         // Las líneas (luz y filo) van con el tamaño del disco, no con su grosor.
         val line = top.height / 2 * LINE
-        val bottom = top.translate(0f, t)
-        // La luz de abajo, de ancha y tenue a delgada. Solo la mitad de enfrente de la orilla de abajo: la de atrás
-        // asomaba por el canto en los lados y la base parecía dos círculos encimados. El recorte lleva sus límites
-        // propios: la base se sale por abajo del lienzo del auto.
-        if (glow != null) clipRect(cx - rx * 2, cy + t, cx + rx * 2, cy + t + top.height) {
-            for ((width, alpha) in GLOW) drawOval(glow.copy(alpha = alpha), bottom.topLeft, bottom.size, style = Stroke(line * width))
-        }
-        // El canto como un cilindro: más claro al frente, oscuro hacia los lados.
-        val wall = Brush.horizontalGradient(listOf(side, sideLight, side), cx - rx, cx + rx)
-        drawRect(wall, Offset(cx - rx, cy), Size(rx * 2, t))
-        drawOval(wall, bottom.topLeft, bottom.size)
-        if (glow != null) clipRect(cx - rx * 2, cy + t, cx + rx * 2, cy + t + top.height) { drawOval(glow, bottom.topLeft, bottom.size, style = Stroke(line * 0.15f)) }
-        drawOval(Brush.radialGradient(listOf(topCenter, topEdge), top.center, rx), top.topLeft, top.size)
-        // Un filo claro en la orilla de arriba, como el canto pulido de las de agencia.
-        drawOval(rim, top.topLeft, top.size, style = Stroke(line * 0.12f))
+        Parts(
+            car = car,
+            top = top,
+            bottom = top.translate(0f, t),
+            wallRect = Rect(Offset(cx - rx, cy), Size(rx * 2, t)),
+            glowClip = Rect(cx - rx * 2, cy + t, cx + rx * 2, cy + t + top.height),
+            wall = Brush.horizontalGradient(listOf(side, sideLight, side), cx - rx, cx + rx),
+            face = Brush.radialGradient(listOf(topCenter, topEdge), top.center, rx),
+            glowStrokes = GLOW.map { Stroke(line * it.first) },
+            glowEdge = Stroke(line * 0.15f),
+            rimStroke = Stroke(line * 0.12f),
+            topPath = Path().apply { addOval(top) },
+        ).also { parts = it }
     }
 
     private companion object {
