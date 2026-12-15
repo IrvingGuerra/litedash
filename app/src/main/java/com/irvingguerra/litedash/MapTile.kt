@@ -1031,7 +1031,9 @@ private fun OfflineSection(d: Dependencies) {
     val noState = packs.installed.isEmpty() && outside
     var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
     // Desde un pedido de mapa («Ver sus estados»): por estado, con lo buscado ya escrito.
-    LaunchedEffect(pendingPackQuery) { if (pendingPackQuery.isNotEmpty()) picked = false }
+    // Con el valor de la llave, no el global: el buscador de abajo lo vacía en su propio efecto.
+    val pending = pendingPackQuery
+    LaunchedEffect(pending) { if (pending.isNotEmpty()) picked = false }
     val byZone = pendingPackQuery.isEmpty() && (picked ?: noState)
     Segmented(
         listOf(false to stringResource(R.string.map_offline_by_state), true to stringResource(R.string.map_offline_by_zone)),
