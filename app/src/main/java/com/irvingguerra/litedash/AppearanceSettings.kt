@@ -268,7 +268,6 @@ private fun halves(a: Color, b: Color) = Brush.linearGradient(0f to a, 0.5f to a
 @Composable
 private fun ThemeBrightnessSettings(prefs: Preferences, revision: Int) {
     val c = LocalColors.current
-    val context = LocalContext.current
     SettingsCard(stringResource(R.string.theme)) {
         Segmented(
             ThemeOptions.map { (mode, text) -> mode to stringResource(text) },
@@ -280,12 +279,9 @@ private fun ThemeBrightnessSettings(prefs: Preferences, revision: Int) {
     SettingsCard(stringResource(R.string.brightness), stringResource(R.string.brightness_help).takeIf { prefs.brightnessBySun }) {
         BrightnessSettings(prefs, revision)
     }
-    // Sin título: el interruptor ya dice qué es.
-    SettingsCard {
-        SwitchRow(stringResource(R.string.keep_screen_on), prefs.keepScreenOn, { prefs.keepScreenOn = it }, stringResource(R.string.keep_screen_on_help))
-    }
+    // «¿Cuándo es de noche?» va pegada a Brillo: su ayuda la menciona.
     if (prefs.theme != ThemeMode.SUN && !prefs.brightnessBySun) {
-        return SettingsCard(stringResource(R.string.night_source)) {
+        SettingsCard(stringResource(R.string.night_source)) {
             // Con las luces aprendidas (o elegidas) que se note que siguen ahí y cómo volver a usarlas.
             if (prefs.lightsKey != null || prefs.nightSource == NightSource.LIGHTS) {
                 Label(stringResource(R.string.night_source_lights_unused), Typography.small, c.textMuted)
@@ -294,7 +290,18 @@ private fun ThemeBrightnessSettings(prefs: Preferences, revision: Int) {
                 Label(stringResource(R.string.night_source_unused), Typography.small, c.textMuted)
             }
         }
+    } else NightSourceCard(prefs)
+    // Sin título: el interruptor ya dice qué es.
+    SettingsCard {
+        SwitchRow(stringResource(R.string.keep_screen_on), prefs.keepScreenOn, { prefs.keepScreenOn = it }, stringResource(R.string.keep_screen_on_help))
     }
+}
+
+/** «¿Cuándo es de noche?»: de dónde salen la noche del tema y la del brillo. */
+@Composable
+private fun NightSourceCard(prefs: Preferences) {
+    val c = LocalColors.current
+    val context = LocalContext.current
     SettingsCard(stringResource(R.string.night_source), stringResource(R.string.night_source_help)) {
         val hasSensor = remember { context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_LIGHT) != null }
         val options = listOfNotNull(
