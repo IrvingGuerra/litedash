@@ -227,9 +227,10 @@
     <string name="speed_beep">Beep when you go over</string>
     <string name="speed_beep_help">One beep when the sign turns red, and another every 5 seconds if you go %1$s faster still.</string>
     <string name="speed_beep_test">Test the beep</string>
-    <string name="speed_beep_path">The beep sounds like</string>
+    <string name="speed_beep_path">Beep plays through</string>
     <string name="speed_beep_path_help">If you can\'t hear it over the factory radio, try Navigation.</string>
-    <string name="speed_beep_quiet">Stop beeping after</string>
+    <string name="speed_beep_quiet">Silence repeated beeps after</string>
+    <string name="speed_beep_keep">Keep beeping</string>
     <string name="speed_limit_sign">Speed limit: %1$s</string>
     <string name="road_alerts_title">Road alerts</string>
     <string name="road_alerts_help">While guiding, warns about what is ahead on your route from your downloaded maps.</string>

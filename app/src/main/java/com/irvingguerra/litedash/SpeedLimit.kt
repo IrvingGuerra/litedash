@@ -474,7 +474,7 @@ internal fun GuideSettings(d: Dependencies) {
                     com.irvingguerra.litedash.core.ui.Label(stringResource(R.string.speed_beep_path_help), com.irvingguerra.litedash.core.ui.Typography.small, muted)
                     com.irvingguerra.litedash.core.ui.Label(stringResource(R.string.speed_beep_quiet), com.irvingguerra.litedash.core.ui.Typography.label, muted)
                     val quiets = listOf(
-                        BeepQuiet.NEVER to stringResource(R.string.speed_alert_off),
+                        BeepQuiet.NEVER to stringResource(R.string.speed_beep_keep),
                         BeepQuiet.S30 to stringResource(R.string.ago_seconds, 30),
                         BeepQuiet.S60 to stringResource(R.string.ago_minutes, 1),
                     )

@@ -227,9 +227,10 @@
     <string name="speed_beep">Bip la depășire</string>
     <string name="speed_beep_help">Un bip când indicatorul devine roșu și încă unul la fiecare 5 secunde dacă mergi încă cu %1$s mai repede.</string>
     <string name="speed_beep_test">Testează bipul</string>
-    <string name="speed_beep_path">Bipul sună ca</string>
+    <string name="speed_beep_path">Bipul se aude prin</string>
     <string name="speed_beep_path_help">Dacă nu-l auzi peste radioul original, încearcă Navigație.</string>
-    <string name="speed_beep_quiet">Oprește bipul după</string>
+    <string name="speed_beep_quiet">Oprește bipurile repetate după</string>
+    <string name="speed_beep_keep">Continuă să bipăie</string>
     <string name="speed_limit_sign">Limită de viteză: %1$s</string>
     <string name="road_alerts_title">Alerte pe drum</string>
     <string name="road_alerts_help">În timpul navigării, te avertizează despre ce urmează pe traseu, din hărțile descărcate.</string>

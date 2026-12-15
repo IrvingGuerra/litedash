@@ -225,9 +225,10 @@
     <string name="speed_beep">Piepen beim Überschreiten</string>
     <string name="speed_beep_help">Ein Piepton, wenn das Schild rot wird, und alle 5 Sekunden ein weiterer, wenn du noch %1$s schneller fährst.</string>
     <string name="speed_beep_test">Piepton testen</string>
-    <string name="speed_beep_path">Der Piepton klingt wie</string>
+    <string name="speed_beep_path">Der Piepton kommt über</string>
     <string name="speed_beep_path_help">Wenn du ihn über das Werksradio nicht hörst, probier Navigation.</string>
-    <string name="speed_beep_quiet">Piepen beenden nach</string>
+    <string name="speed_beep_quiet">Wiederholte Pieptöne stummschalten nach</string>
+    <string name="speed_beep_keep">Weiter piepen</string>
     <string name="speed_limit_sign">Tempolimit: %1$s</string>
     <string name="road_alerts_title">Hinweise unterwegs</string>
     <string name="road_alerts_help">Warnt beim Navigieren vor dem, was auf deiner Route kommt, laut deinen heruntergeladenen Karten.</string>

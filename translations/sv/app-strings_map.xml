@@ -225,9 +225,10 @@
     <string name="speed_beep">Pip vid överskridande</string>
     <string name="speed_beep_help">Ett pip när skylten blir röd och ett till var 5:e sekund om du kör ytterligare %1$s fortare.</string>
     <string name="speed_beep_test">Testa pipet</string>
-    <string name="speed_beep_path">Pipet låter som</string>
+    <string name="speed_beep_path">Pipet spelas via</string>
     <string name="speed_beep_path_help">Hörs det inte över fabriksradion, prova Navigering.</string>
-    <string name="speed_beep_quiet">Sluta pipa efter</string>
+    <string name="speed_beep_quiet">Tysta upprepade pip efter</string>
+    <string name="speed_beep_keep">Fortsätt pipa</string>
     <string name="speed_limit_sign">Hastighetsgräns: %1$s</string>
     <string name="road_alerts_title">Varningar på vägen</string>
     <string name="road_alerts_help">Varnar under navigering för det som väntar på rutten, utifrån dina nedladdade kartor.</string>

@@ -223,9 +223,10 @@
     <string name="speed_beep">超速时提示音</string>
     <string name="speed_beep_help">标志变红时响一次；如果再超出%1$s，每5秒响一次。</string>
     <string name="speed_beep_test">测试提示音</string>
-    <string name="speed_beep_path">提示音播放方式</string>
+    <string name="speed_beep_path">提示音播放途径</string>
     <string name="speed_beep_path_help">如果原车收音机开着时听不到，请试试“导航”。</string>
-    <string name="speed_beep_quiet">持续超速多久后停止提示</string>
+    <string name="speed_beep_quiet">多久后停止重复提示音</string>
+    <string name="speed_beep_keep">继续提示</string>
     <string name="speed_limit_sign">限速：%1$s</string>
     <string name="road_alerts_title">道路提醒</string>
     <string name="road_alerts_help">导航时根据已下载的地图，提醒路线前方的情况。</string>

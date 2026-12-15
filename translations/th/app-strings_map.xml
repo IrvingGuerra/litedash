@@ -223,9 +223,10 @@
     <string name="speed_beep">ส่งเสียงเมื่อเกินกำหนด</string>
     <string name="speed_beep_help">ส่งเสียงหนึ่งครั้งเมื่อป้ายเป็นสีแดง และทุก 5 วินาทีหากคุณขับเร็วขึ้นอีก %1$s</string>
     <string name="speed_beep_test">ทดสอบเสียงบี๊บ</string>
-    <string name="speed_beep_path">เสียงบี๊บดังแบบ</string>
+    <string name="speed_beep_path">เสียงบี๊บเล่นผ่าน</string>
     <string name="speed_beep_path_help">ถ้าไม่ได้ยินขณะเปิดวิทยุติดรถ ให้ลองเลือกการนำทาง</string>
-    <string name="speed_beep_quiet">หยุดส่งเสียงหลังจาก</string>
+    <string name="speed_beep_quiet">ปิดเสียงบี๊บซ้ำหลังจาก</string>
+    <string name="speed_beep_keep">บี๊บต่อไป</string>
     <string name="speed_limit_sign">จำกัดความเร็ว: %1$s</string>
     <string name="road_alerts_title">การแจ้งเตือนบนถนน</string>
     <string name="road_alerts_help">ระหว่างนำทาง จะเตือนสิ่งที่อยู่ข้างหน้าบนเส้นทางจากแผนที่ที่ดาวน์โหลดไว้</string>

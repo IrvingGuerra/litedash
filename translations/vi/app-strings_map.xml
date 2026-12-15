@@ -223,9 +223,10 @@
     <string name="speed_beep">Kêu bíp khi vượt</string>
     <string name="speed_beep_help">Một tiếng bíp khi biển báo chuyển đỏ, và thêm mỗi 5 giây nếu bạn chạy nhanh thêm %1$s nữa.</string>
     <string name="speed_beep_test">Thử tiếng bíp</string>
-    <string name="speed_beep_path">Tiếng bíp phát như</string>
+    <string name="speed_beep_path">Tiếng bíp phát qua</string>
     <string name="speed_beep_path_help">Nếu không nghe thấy khi bật radio zin, hãy thử Dẫn đường.</string>
-    <string name="speed_beep_quiet">Ngừng bíp sau</string>
+    <string name="speed_beep_quiet">Tắt tiếng bíp lặp lại sau</string>
+    <string name="speed_beep_keep">Tiếp tục kêu bíp</string>
     <string name="speed_limit_sign">Giới hạn tốc độ: %1$s</string>
     <string name="road_alerts_title">Cảnh báo trên đường</string>
     <string name="road_alerts_help">Khi dẫn đường, cảnh báo những gì phía trước trên lộ trình của bạn từ bản đồ đã tải.</string>

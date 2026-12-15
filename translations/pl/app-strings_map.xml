@@ -229,9 +229,10 @@
     <string name="speed_beep">Sygnał po przekroczeniu</string>
     <string name="speed_beep_help">Jeden sygnał, gdy znak zmieni kolor na czerwony, i kolejny co 5 sekund, jeśli jedziesz jeszcze o %1$s szybciej.</string>
     <string name="speed_beep_test">Sprawdź sygnał</string>
-    <string name="speed_beep_path">Sygnał brzmi jak</string>
+    <string name="speed_beep_path">Sygnał odtwarzany przez</string>
     <string name="speed_beep_path_help">Jeśli nie słychać go przy fabrycznym radiu, wybierz Nawigację.</string>
-    <string name="speed_beep_quiet">Przestań sygnalizować po</string>
+    <string name="speed_beep_quiet">Wycisz powtarzane sygnały po</string>
+    <string name="speed_beep_keep">Pikaj dalej</string>
     <string name="speed_limit_sign">Ograniczenie prędkości: %1$s</string>
     <string name="road_alerts_title">Ostrzeżenia na trasie</string>
     <string name="road_alerts_help">Podczas nawigacji ostrzega o tym, co czeka na trasie, na podstawie pobranych map.</string>

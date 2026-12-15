@@ -228,9 +228,10 @@
     <string name="speed_beep">Apitar ao ultrapassar</string>
     <string name="speed_beep_help">Um apito quando a placa fica vermelha e outro a cada 5 segundos se você for ainda %1$s mais rápido.</string>
     <string name="speed_beep_test">Testar o bipe</string>
-    <string name="speed_beep_path">O bipe soa como</string>
+    <string name="speed_beep_path">O bipe sai por</string>
     <string name="speed_beep_path_help">Se não ouvir com o rádio original, tente Navegação.</string>
-    <string name="speed_beep_quiet">Parar de apitar após</string>
+    <string name="speed_beep_quiet">Silenciar bipes repetidos após</string>
+    <string name="speed_beep_keep">Continuar apitando</string>
     <string name="speed_limit_sign">Limite de velocidade: %1$s</string>
     <string name="road_alerts_title">Avisos na estrada</string>
     <string name="road_alerts_help">Durante a navegação, avisa o que vem pela frente na sua rota, a partir dos mapas baixados.</string>

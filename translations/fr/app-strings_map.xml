@@ -228,9 +228,10 @@
     <string name="speed_beep">Bip en cas de dépassement</string>
     <string name="speed_beep_help">Un bip quand le panneau devient rouge, puis un autre toutes les 5 secondes si vous roulez encore %1$s plus vite.</string>
     <string name="speed_beep_test">Tester le bip</string>
-    <string name="speed_beep_path">Le bip sonne comme</string>
+    <string name="speed_beep_path">Le bip passe par</string>
     <string name="speed_beep_path_help">Si tu ne l\'entends pas avec la radio d\'origine, essaie Navigation.</string>
-    <string name="speed_beep_quiet">Arrêter de biper après</string>
+    <string name="speed_beep_quiet">Couper les bips répétés après</string>
+    <string name="speed_beep_keep">Continuer à biper</string>
     <string name="speed_limit_sign">Limitation de vitesse : %1$s</string>
     <string name="road_alerts_title">Alertes sur la route</string>
     <string name="road_alerts_help">Pendant le guidage, prévient de ce qui arrive sur votre itinéraire d\'après vos cartes téléchargées.</string>
