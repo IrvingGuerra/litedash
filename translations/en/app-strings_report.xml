@@ -31,4 +31,5 @@
     <string name="report_code">Report code: %1$s</string>
     <string name="report_error">Couldn\'t send. Check your connection.</string>
     <string name="report_wait">Wait a minute before sending another.</string>
+    <string name="report_can_listen">While you write, shift into reverse, turn the lights on and off and open a door: LiteDash notes what your screen sends.</string>
 </resources>

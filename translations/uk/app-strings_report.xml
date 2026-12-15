@@ -29,4 +29,5 @@
     <string name="report_code">Код звіту: %1$s</string>
     <string name="report_error">Не вдалося надіслати. Перевірте з’єднання.</string>
     <string name="report_wait">Зачекайте хвилину перед надсиланням наступного звіту.</string>
+    <string name="report_can_listen">Поки пишете, увімкніть задню передачу, увімкніть і вимкніть фари та відчиніть двері: LiteDash запише, що надсилає екран.</string>
 </resources>

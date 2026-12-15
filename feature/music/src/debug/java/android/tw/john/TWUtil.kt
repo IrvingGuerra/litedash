@@ -35,6 +35,9 @@ class TWUtil(type: Int) {
                 send(1025, 2, frequency)
                 send(1028, 0, 0, "LiteDash FM $frequency")
             }
+            // Lo del auto (diagnóstico CAN del reporte): faros de día y 22 °C afuera.
+            what == 0x204 && a1 == 255 -> send(0x204, 0, 0)
+            what == 0x508 && a1 == 255 -> send(0x508, 0, 0, byteArrayOf(0, 22))
             what == 0x9E00 -> {
                 on = a1 == 0x0A
                 send(769, if (on) 1 else 0, 0)

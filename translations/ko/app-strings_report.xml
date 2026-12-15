@@ -29,4 +29,5 @@
     <string name="report_code">보고 코드: %1$s</string>
     <string name="report_error">보내지 못했어요. 연결을 확인하세요.</string>
     <string name="report_wait">1분 후에 다시 보내 주세요.</string>
+    <string name="report_can_listen">작성하는 동안 후진 기어를 넣고, 라이트를 켜고 끄고, 문을 하나 열어 주세요. LiteDash가 화면이 보내는 내용을 기록합니다.</string>
 </resources>

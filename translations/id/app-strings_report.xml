@@ -29,4 +29,5 @@
     <string name="report_code">Kode laporan: %1$s</string>
     <string name="report_error">Gagal mengirim. Periksa koneksi Anda.</string>
     <string name="report_wait">Tunggu satu menit sebelum mengirim lagi.</string>
+    <string name="report_can_listen">Sambil menulis, masukkan gigi mundur, nyalakan dan matikan lampu, lalu buka satu pintu: LiteDash mencatat apa yang dikirim layar.</string>
 </resources>

@@ -29,4 +29,5 @@
     <string name="report_code">Κωδικός αναφοράς: %1$s</string>
     <string name="report_error">Η αποστολή απέτυχε. Ελέγξτε τη σύνδεσή σας.</string>
     <string name="report_wait">Περιμένετε ένα λεπτό πριν στείλετε άλλη.</string>
+    <string name="report_can_listen">Όσο γράφεις, βάλε όπισθεν, άναψε και σβήσε τα φώτα και άνοιξε μια πόρτα: το LiteDash καταγράφει ό,τι στέλνει η οθόνη.</string>
 </resources>

@@ -29,4 +29,5 @@
     <string name="report_code">Код отчёта: %1$s</string>
     <string name="report_error">Не удалось отправить. Проверь подключение.</string>
     <string name="report_wait">Подожди минуту перед следующим отчётом.</string>
+    <string name="report_can_listen">Пока пишете, включите заднюю передачу, включите и выключите фары и откройте дверь: LiteDash запишет, что передаёт экран.</string>
 </resources>

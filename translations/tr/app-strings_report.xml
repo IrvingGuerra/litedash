@@ -29,4 +29,5 @@
     <string name="report_code">Rapor kodu: %1$s</string>
     <string name="report_error">Gönderilemedi. Bağlantınızı kontrol edin.</string>
     <string name="report_wait">Bir tane daha göndermeden önce bir dakika bekleyin.</string>
+    <string name="report_can_listen">Yazarken geri vitese tak, farları açıp kapat ve bir kapı aç: LiteDash ekranın gönderdiklerini not eder.</string>
 </resources>

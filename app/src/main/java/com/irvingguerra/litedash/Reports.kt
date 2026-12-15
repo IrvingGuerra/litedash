@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +97,9 @@ private enum class ReportModule(val key: String, val title: Int, val details: Li
     UPDATES("updates", R.string.tab_updates),
     OTHER("other", R.string.reminder_other),
     ;
+
+    /** «Día y noche / faros»: en TopWay se escucha lo que manda el MCU (faros, reversa, puertas…) mientras se escribe la nota. */
+    val listensToCar get() = this == LIGHTS
 
     val problems get() = when {
         audio -> AUDIO_PROBLEMS
@@ -247,6 +251,7 @@ internal fun SendReport(d: Dependencies, openMaps: (String) -> Unit) {
                 // Si lo que pide ya existe, se dice aquí mismo (con su botón para bajarlo) antes de mandar el pedido.
                 if (problem == ReportProblem.WANT_MAP) MapRequestFound(note, openMaps)
                 if (m.audio) Label(stringResource(R.string.report_play_first), Typography.small, c.textMuted)
+                if (m.listensToCar && TopWayCanProbe.available) ListenToCar()
                 val chosen = problem
                 val sending = state == ReportState.Sending
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -272,6 +277,17 @@ internal fun SendReport(d: Dependencies, openMaps: (String) -> Unit) {
             }
         }
     }
+}
+
+/** Mientras está a la vista, escucha el CAN de TopWay ([TopWayCanProbe]) y pide mover las cosas del auto. */
+@Composable
+private fun ListenToCar() {
+    val context = LocalContext.current.applicationContext
+    DisposableEffect(Unit) {
+        TopWayCanProbe.start(context)
+        onDispose { TopWayCanProbe.stop() }
+    }
+    Label(stringResource(R.string.report_can_listen), Typography.small, LocalColors.current.textMuted)
 }
 
 /** Lo que eligió el usuario. */
@@ -448,6 +464,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         append(details)
         SystemSource.describe(context)?.let { append("\n").append(it) }
         CarBusProbe.describe(context)?.let { append("\n").append(it) }
+        TopWayCanProbe.describe()?.let { append("\n").append(it) }
         // Apps de fábrica sin receptor ni servicio: lo que dejan ver, para aprender a hablarles.
         for (pkg in silent) append("\nSin control $pkg:").append(AppProbe.describe(context, pkg).ifEmpty { " nada legible" })
     }

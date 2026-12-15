@@ -29,4 +29,5 @@
     <string name="report_code">รหัสรายงาน: %1$s</string>
     <string name="report_error">ส่งไม่ได้ ตรวจการเชื่อมต่อ</string>
     <string name="report_wait">รอสักหนึ่งนาทีก่อนส่งอีกครั้ง</string>
+    <string name="report_can_listen">ระหว่างพิมพ์ ให้เข้าเกียร์ถอย เปิดปิดไฟ และเปิดประตูหนึ่งบาน: LiteDash จะบันทึกสิ่งที่หน้าจอส่งมา</string>
 </resources>

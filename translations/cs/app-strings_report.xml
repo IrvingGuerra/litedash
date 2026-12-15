@@ -29,4 +29,5 @@
     <string name="report_code">Kód hlášení: %1$s</string>
     <string name="report_error">Odeslání selhalo. Zkontroluj připojení.</string>
     <string name="report_wait">Před dalším odesláním chvíli počkej.</string>
+    <string name="report_can_listen">Během psaní zařaď zpátečku, zapni a vypni světla a otevři dveře: LiteDash zaznamená, co obrazovka posílá.</string>
 </resources>

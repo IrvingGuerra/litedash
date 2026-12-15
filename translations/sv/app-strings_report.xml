@@ -29,4 +29,5 @@
     <string name="report_code">Rapportkod: %1$s</string>
     <string name="report_error">Kunde inte skicka. Kolla anslutningen.</string>
     <string name="report_wait">Vänta en minut innan du skickar en till.</string>
+    <string name="report_can_listen">Medan du skriver: lägg i backen, tänd och släck lyktorna och öppna en dörr. LiteDash noterar vad skärmen skickar.</string>
 </resources>

@@ -30,4 +30,5 @@
     <string name="report_code">Código del reporte: %1$s</string>
     <string name="report_error">No se pudo enviar. Revisa tu conexión.</string>
     <string name="report_wait">Espera un minuto antes de mandar otro.</string>
+    <string name="report_can_listen">Mientras escribes, mete reversa, prende y apaga las luces y abre una puerta: LiteDash anota lo que manda tu pantalla.</string>
 </resources>
