@@ -212,6 +212,7 @@
     <string name="guide_view_car">Vue voiture</string>
     <string name="guide_roundabout">Au rond-point, prenez la sortie %1$d</string>
     <string name="guide_roundabout_onto">Au rond-point, prenez la sortie %1$d vers %2$s</string>
+    <string name="guide_roundabout_enter">Entrez dans le rond-point</string>
     <string name="map_you">Votre position</string>
     <string name="map_you_arrow">Flèche</string>
     <string name="map_you_car">Votre voiture</string>

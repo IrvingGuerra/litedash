@@ -209,6 +209,7 @@
     <string name="guide_view_car">Araç görünümü</string>
     <string name="guide_roundabout">Dönel kavşakta %1$d. çıkışı kullanın</string>
     <string name="guide_roundabout_onto">Dönel kavşakta %1$d. çıkıştan %2$s yönüne çıkın</string>
+    <string name="guide_roundabout_enter">Dönel kavşağa girin</string>
     <string name="map_you">Konumunuz</string>
     <string name="map_you_arrow">Ok</string>
     <string name="map_you_car">Arabanız</string>

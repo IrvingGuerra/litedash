@@ -209,6 +209,7 @@
     <string name="guide_view_car">Bilvy</string>
     <string name="guide_roundabout">Ta avfart %1$d i rondellen</string>
     <string name="guide_roundabout_onto">Ta avfart %1$d i rondellen mot %2$s</string>
+    <string name="guide_roundabout_enter">Kör in i rondellen</string>
     <string name="map_you">Din position</string>
     <string name="map_you_arrow">Pil</string>
     <string name="map_you_car">Din bil</string>

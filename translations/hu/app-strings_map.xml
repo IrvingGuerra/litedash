@@ -209,6 +209,7 @@
     <string name="guide_view_car">Autó nézet</string>
     <string name="guide_roundabout">A körforgalomban hajts ki a(z) %1$d. kijáraton</string>
     <string name="guide_roundabout_onto">A körforgalomban hajts ki a(z) %1$d. kijáraton, erre: %2$s</string>
+    <string name="guide_roundabout_enter">Hajts be a körforgalomba</string>
     <string name="map_you">A pozíciód</string>
     <string name="map_you_arrow">Nyíl</string>
     <string name="map_you_car">Az autód</string>

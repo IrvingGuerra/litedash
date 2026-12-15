@@ -207,6 +207,7 @@
     <string name="guide_view_car">มุมมองรถ</string>
     <string name="guide_roundabout">ที่วงเวียน ใช้ทางออกที่ %1$d</string>
     <string name="guide_roundabout_onto">ที่วงเวียน ใช้ทางออกที่ %1$d ไปยัง %2$s</string>
+    <string name="guide_roundabout_enter">เข้าสู่วงเวียน</string>
     <string name="map_you">ตำแหน่งของคุณ</string>
     <string name="map_you_arrow">ลูกศร</string>
     <string name="map_you_car">รถของคุณ</string>

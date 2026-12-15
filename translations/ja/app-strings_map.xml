@@ -207,6 +207,7 @@
     <string name="guide_view_car">車ビュー</string>
     <string name="guide_roundabout">ロータリーで %1$d 番目の出口へ</string>
     <string name="guide_roundabout_onto">ロータリーで %1$d 番目の出口から %2$s へ</string>
+    <string name="guide_roundabout_enter">ロータリーに入ります</string>
     <string name="map_you">現在地の表示</string>
     <string name="map_you_arrow">矢印</string>
     <string name="map_you_car">あなたの車</string>

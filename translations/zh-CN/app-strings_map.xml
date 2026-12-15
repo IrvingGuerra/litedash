@@ -207,6 +207,7 @@
     <string name="guide_view_car">车辆视图</string>
     <string name="guide_roundabout">在环岛走第 %1$d 个出口</string>
     <string name="guide_roundabout_onto">在环岛走第 %1$d 个出口，驶入 %2$s</string>
+    <string name="guide_roundabout_enter">驶入环岛</string>
     <string name="map_you">你的位置</string>
     <string name="map_you_arrow">箭头</string>
     <string name="map_you_car">你的车</string>

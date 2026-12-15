@@ -723,12 +723,18 @@ internal fun ManeuverArrow(m: Maneuver, side: Dp, color: Color, modifier: Modifi
             drawCircle(color, r, center, style = Stroke(w * 0.08f))
             path.moveTo(w * 0.5f, w * 0.95f)
             path.lineTo(w * 0.5f, center.y + r)
-            val a = Math.toRadians(m.angle.coerceIn(-150f, 150f).toDouble())
-            val out = Offset((sin(a)).toFloat(), (-cos(a)).toFloat())
-            path.moveTo(center.x + out.x * r, center.y + out.y * r)
-            tip = Offset(center.x + out.x * (r + w * 0.22f), center.y + out.y * (r + w * 0.22f))
-            path.lineTo(tip.x, tip.y)
-            dir = m.angle.coerceIn(-150f, 150f)
+            if (m.exit == Maneuver.EXIT_INSIDE) {
+                // El destino está en la glorieta: la flecha entra al anillo y no sale de él.
+                tip = Offset(w * 0.5f, center.y + r)
+                dir = 0f
+            } else {
+                val a = Math.toRadians(m.angle.coerceIn(-150f, 150f).toDouble())
+                val out = Offset((sin(a)).toFloat(), (-cos(a)).toFloat())
+                path.moveTo(center.x + out.x * r, center.y + out.y * r)
+                tip = Offset(center.x + out.x * (r + w * 0.22f), center.y + out.y * (r + w * 0.22f))
+                path.lineTo(tip.x, tip.y)
+                dir = m.angle.coerceIn(-150f, 150f)
+            }
         } else if (m.type == ManeuverType.UTURN) {
             // Sube, da la vuelta y baja del otro lado (a la izquierda en México; al revés si gira a la derecha).
             val side = if (m.angle >= 0) 1f else -1f
@@ -775,7 +781,9 @@ internal fun maneuverText(res: Resources, m: Maneuver, session: DriveSession): S
     val ontoId: Int
     when (m.type) {
         ManeuverType.UTURN -> return res.getString(R.string.guide_uturn)
-        ManeuverType.ROUNDABOUT -> if (m.exit > 0) {
+        ManeuverType.ROUNDABOUT -> if (m.exit == Maneuver.EXIT_INSIDE) {
+            return res.getString(R.string.guide_roundabout_enter)
+        } else if (m.exit > 0) {
             return if (road.isEmpty()) res.getString(R.string.guide_roundabout, m.exit) else res.getString(R.string.guide_roundabout_onto, m.exit, road)
         } else {
             // Sin el número de salida: lo que se gira al salir.

@@ -209,6 +209,7 @@
     <string name="guide_view_car">Car view</string>
     <string name="guide_roundabout">At the roundabout, take exit %1$d</string>
     <string name="guide_roundabout_onto">At the roundabout, toward %2$s: exit %1$d</string>
+    <string name="guide_roundabout_enter">Enter the roundabout</string>
     <string name="map_you">Your position</string>
     <string name="map_you_arrow">Arrow</string>
     <string name="map_you_car">Your car</string>

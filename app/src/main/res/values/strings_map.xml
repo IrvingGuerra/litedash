@@ -211,6 +211,7 @@
     <string name="guide_view_car">Vista del auto</string>
     <string name="guide_roundabout">En la glorieta, toma la salida %1$d</string>
     <string name="guide_roundabout_onto">En la glorieta, hacia %2$s: salida %1$d</string>
+    <string name="guide_roundabout_enter">Entra a la glorieta</string>
     <string name="map_you">Tu posición</string>
     <string name="map_you_arrow">Flecha</string>
     <string name="map_you_car">Tu auto</string>

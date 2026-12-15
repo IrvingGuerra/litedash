@@ -213,6 +213,7 @@
     <string name="guide_view_car">Вигляд з авто</string>
     <string name="guide_roundabout">На кільці з’їзд %1$d</string>
     <string name="guide_roundabout_onto">На кільці з’їзд %1$d у напрямку %2$s</string>
+    <string name="guide_roundabout_enter">Заїжджайте на кільце</string>
     <string name="map_you">Ваше положення</string>
     <string name="map_you_arrow">Стрілка</string>
     <string name="map_you_car">Ваше авто</string>

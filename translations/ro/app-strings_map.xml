@@ -211,6 +211,7 @@
     <string name="guide_view_car">Vedere mașină</string>
     <string name="guide_roundabout">La sensul giratoriu, ia ieșirea %1$d</string>
     <string name="guide_roundabout_onto">La sensul giratoriu, ia ieșirea %1$d spre %2$s</string>
+    <string name="guide_roundabout_enter">Intră în sensul giratoriu</string>
     <string name="map_you">Poziția ta</string>
     <string name="map_you_arrow">Săgeată</string>
     <string name="map_you_car">Mașina ta</string>

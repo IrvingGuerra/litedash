@@ -138,6 +138,20 @@ class RoundaboutTest {
     }
 
     @Test
+    fun aDestinationInsideTheRingIsAnnouncedOnEntering() {
+        // Auditoría 1.12.1 (11-A1): el destino está en la glorieta (una tienda en el anillo). Antes no se decía nada
+        // entre la salida y «Llegaste»; ahora se avisa al entrar, en el cruce del sur, y nada más dentro.
+        val from = armMid(4)
+        val dest = ringMid(1, 2)
+        val r = Router(graph(flagged = true)).route(from[0], from[1], dest[0], dest[1]).getOrThrow()
+        val m = turns(r).single()
+        assertEquals(ManeuverType.ROUNDABOUT, m.type)
+        assertEquals(Maneuver.EXIT_INSIDE, m.exit)
+        assertEquals(vertices[0][0], r.points[2 * m.point])
+        assertEquals(vertices[0][1], r.points[2 * m.point + 1])
+    }
+
+    @Test
     fun readsWideProfiles() {
         // Auditoría 1.12.1 (11-A3): índice de perfil de 4 bytes (estados con más de 65 535 perfiles).
         val g = graph(flagged = true, wide = true)

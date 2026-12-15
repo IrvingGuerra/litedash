@@ -209,6 +209,7 @@
     <string name="guide_view_car">Autoansicht</string>
     <string name="guide_roundabout">Im Kreisverkehr die %1$d. Ausfahrt nehmen</string>
     <string name="guide_roundabout_onto">Im Kreisverkehr die %1$d. Ausfahrt nehmen auf %2$s</string>
+    <string name="guide_roundabout_enter">In den Kreisverkehr einfahren</string>
     <string name="map_you">Deine Position</string>
     <string name="map_you_arrow">Pfeil</string>
     <string name="map_you_car">Dein Auto</string>

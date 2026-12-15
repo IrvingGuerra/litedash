@@ -213,6 +213,7 @@
     <string name="guide_view_car">Widok auta</string>
     <string name="guide_roundabout">Na rondzie zjedź %1$d. zjazdem</string>
     <string name="guide_roundabout_onto">Na rondzie zjedź %1$d. zjazdem w %2$s</string>
+    <string name="guide_roundabout_enter">Wjedź na rondo</string>
     <string name="map_you">Twoja pozycja</string>
     <string name="map_you_arrow">Strzałka</string>
     <string name="map_you_car">Twoje auto</string>

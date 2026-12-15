@@ -213,6 +213,7 @@
     <string name="guide_view_car">Zobrazení auta</string>
     <string name="guide_roundabout">Na kruhovém objezdu vyjeď %1$d. výjezdem</string>
     <string name="guide_roundabout_onto">Na kruhovém objezdu vyjeď %1$d. výjezdem na %2$s</string>
+    <string name="guide_roundabout_enter">Vjeď na kruhový objezd</string>
     <string name="map_you">Tvoje poloha</string>
     <string name="map_you_arrow">Šipka</string>
     <string name="map_you_car">Tvoje auto</string>

@@ -209,6 +209,7 @@
     <string name="guide_view_car">कार दृश्य</string>
     <string name="guide_roundabout">गोलचक्कर पर निकास %1$d लें</string>
     <string name="guide_roundabout_onto">गोलचक्कर पर निकास %1$d लेकर %2$s पर जाएँ</string>
+    <string name="guide_roundabout_enter">गोलचक्कर में प्रवेश करें</string>
     <string name="map_you">आपकी पोज़िशन</string>
     <string name="map_you_arrow">तीर</string>
     <string name="map_you_car">आपकी कार</string>

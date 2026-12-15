@@ -209,6 +209,7 @@
     <string name="guide_view_car">Autoweergave</string>
     <string name="guide_roundabout">Neem op de rotonde afslag %1$d</string>
     <string name="guide_roundabout_onto">Neem op de rotonde afslag %1$d naar %2$s</string>
+    <string name="guide_roundabout_enter">Rij de rotonde op</string>
     <string name="map_you">Je positie</string>
     <string name="map_you_arrow">Pijl</string>
     <string name="map_you_car">Je auto</string>

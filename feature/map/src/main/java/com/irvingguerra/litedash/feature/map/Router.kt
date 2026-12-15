@@ -559,8 +559,13 @@ class Router internal constructor(
             // Una glorieta: una sola indicación al entrar («toma la salida N») y nada dentro ni al salir (#125).
             if (graph.roundabout(s.edge)) {
                 if (graph.roundabout(segs[k - 1].edge)) continue
-                // Si la ruta termina dentro del anillo no hay salida que contar: sin indicación (como hasta ahora).
-                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) } ?: continue
+                // Si la ruta termina dentro del anillo (el destino está en la glorieta) no hay salida que contar: se avisa
+                // al entrar con «Entra a la glorieta» y lo de dentro se salta solo (auditoría 1.12.1, 11-A1).
+                val exitK = (k + 1 until segs.size).firstOrNull { !graph.roundabout(segs[it].edge) }
+                if (exitK == null) {
+                    out += Maneuver(ManeuverType.ROUNDABOUT, 0f, "", s.start, atM[s.start], Maneuver.EXIT_INSIDE)
+                    continue
+                }
                 val exit = (k + 1..exitK).count { exitsAt(segs[it].via) }
                 val turn = turnBetween(points, s.start, segs[exitK].start)
                 out += Maneuver(ManeuverType.ROUNDABOUT, turn, graph.name(segs[exitK].edge), s.start, atM[s.start], exit)
@@ -974,9 +979,15 @@ enum class ManeuverType { DEPART, STRAIGHT, SLIGHT_LEFT, LEFT, SHARP_LEFT, SLIGH
 /**
  * Una vuelta de la ruta: su tipo, cuánto se gira ([angle], grados, + a la derecha, para dibujar la flecha), la calle a la
  * que se entra ([road], "" sin nombre), en qué punto de la ruta está y a cuántos metros de la salida. En una glorieta
- * ([ManeuverType.ROUNDABOUT]), [exit] = qué salida se toma (1 = la primera; 0 = no se sabe).
+ * ([ManeuverType.ROUNDABOUT]), [exit] = qué salida se toma (1 = la primera; 0 = no se sabe; [EXIT_INSIDE] = la ruta
+ * termina dentro de la glorieta).
  */
-class Maneuver(val type: ManeuverType, val angle: Float, val road: String, val point: Int, val atM: Double, val exit: Int = 0)
+class Maneuver(val type: ManeuverType, val angle: Float, val road: String, val point: Int, val atM: Double, val exit: Int = 0) {
+    companion object {
+        /** [exit] de una glorieta donde está el destino: no se sale de ella. */
+        const val EXIT_INSIDE = -1
+    }
+}
 
 /** Metros entre los puntos [i] y [j] de [points] (pares lat, lon en millonésimas), en plano (tramos cortos). */
 internal fun flatMeters(points: IntArray, i: Int, j: Int): Double {

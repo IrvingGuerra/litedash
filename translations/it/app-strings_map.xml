@@ -210,6 +210,7 @@
     <string name="guide_view_car">Vista auto</string>
     <string name="guide_roundabout">Alla rotonda, prendi l\'uscita %1$d</string>
     <string name="guide_roundabout_onto">Alla rotonda, prendi l\'uscita %1$d verso %2$s</string>
+    <string name="guide_roundabout_enter">Entra nella rotonda</string>
     <string name="map_you">La tua posizione</string>
     <string name="map_you_arrow">Freccia</string>
     <string name="map_you_car">La tua auto</string>

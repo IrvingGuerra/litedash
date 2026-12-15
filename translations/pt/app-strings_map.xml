@@ -212,6 +212,7 @@
     <string name="guide_view_car">Vista do carro</string>
     <string name="guide_roundabout">Na rotatória, pegue a saída %1$d</string>
     <string name="guide_roundabout_onto">Na rotatória, pegue a saída %1$d para %2$s</string>
+    <string name="guide_roundabout_enter">Entre na rotatória</string>
     <string name="map_you">Sua posição</string>
     <string name="map_you_arrow">Seta</string>
     <string name="map_you_car">Seu carro</string>

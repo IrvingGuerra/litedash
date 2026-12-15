@@ -207,6 +207,7 @@
     <string name="guide_view_car">Tampilan mobil</string>
     <string name="guide_roundabout">Di bundaran, ambil jalan keluar ke-%1$d</string>
     <string name="guide_roundabout_onto">Di bundaran, ambil jalan keluar ke-%1$d menuju %2$s</string>
+    <string name="guide_roundabout_enter">Masuk ke bundaran</string>
     <string name="map_you">Posisi Anda</string>
     <string name="map_you_arrow">Panah</string>
     <string name="map_you_car">Mobil Anda</string>
