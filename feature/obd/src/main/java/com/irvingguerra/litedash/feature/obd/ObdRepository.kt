@@ -645,7 +645,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      */
     suspend fun report(): EngineReport? {
         val running = reading?.takeIf { it.isActive }
-            ?: scope.async { readReport().also { if (it != null) lastReport = it } }.also { reading = it }
+            ?: scope.async { readReport().also { if (it != null) { lastReport = it; noteVin(it.vin) } } }.also { reading = it }
         return running.await()
     }
     private var reading: Deferred<EngineReport?>? = null
@@ -685,6 +685,19 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     var bodyNetwork by mutableStateOf(prefs.getBoolean(KEY_BODY_NETWORK, false))
         private set
 
+    /**
+     * B8: ya se vio un VIN de auto con las llantas en otra red (se guarda: el VIN de cada conexión se olvida). Con esto,
+     * Ajustes → Llantas muestra el interruptor aunque en esta conexión aún no se haya leído el VIN.
+     */
+    var bodyNetworkCarSeen by mutableStateOf(prefs.getBoolean(KEY_BODY_NETWORK_CAR, false))
+        private set
+
+    private fun noteVin(vin: String?) {
+        if (bodyNetworkCarSeen || !bodyNetworkCar(vin)) return
+        bodyNetworkCarSeen = true
+        prefs.edit().putBoolean(KEY_BODY_NETWORK_CAR, true).apply()
+    }
+
     fun useBodyNetwork(on: Boolean) {
         if (on == bodyNetwork) return
         bodyNetwork = on
@@ -715,7 +728,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         tireSearchGate(s.searches, now - s.lastSearch)?.let { return it }
         s.searches++
         s.lastSearch = now
-        val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it }
+        val vin = (s.vin ?: lastReport?.vin ?: withElm("VIN", s.elm) { optional("VIN", it) { it.vin() } })?.also { s.vin = it; noteVin(it) }
         val recipes = ordered(vin, bodyNetwork, wide)
         // En 29 bits y sin receta para este auto: no la da, y ya no se busca más en esta conexión (prender la red
         // de carrocería reinicia la cuenta). Sin VIN todavía no se sabe qué auto es: cuenta como búsqueda fallida.
@@ -1011,6 +1024,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         private const val VOLTAGE_PID = 0x42
         private const val KEY_TIRE_PROFILE = "tire_profile"
         private const val KEY_BODY_NETWORK = "body_network"
+        private const val KEY_BODY_NETWORK_CAR = "body_network_car"
         private const val MAX_EVENTS = 12
         /** Una presión de llanta creíble (kPa): con eso se guarda la receta. */
         private val CREDIBLE_KPA = 100f..450f

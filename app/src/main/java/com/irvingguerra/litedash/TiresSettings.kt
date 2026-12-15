@@ -174,8 +174,28 @@ private fun SourceCard(d: Dependencies) {
         problem?.let { Label(it, Typography.small, c.danger) }
         if (source == TpmsSource.USB) Label(stringResource(R.string.tires_usb_help), Typography.small, c.textMuted)
         if (source == TpmsSource.BLE) Label(stringResource(R.string.tires_ble_help), Typography.small, c.textMuted)
-        if (source == TpmsSource.OBD) Label(stringResource(R.string.tires_obd_help), Typography.small, c.textMuted)
+        if (source == TpmsSource.OBD) {
+            Label(stringResource(R.string.tires_obd_help), Typography.small, c.textMuted)
+            BodyNetworkSwitch(d)
+        }
     }
+}
+
+/**
+ * D#93 / B8: solo en autos con las llantas en la red de carrocería (Jeep Renegade): la persona dice si su adaptador llega.
+ * Un ELM327 común no cambia de red y la pregunta saldría por la red del motor: por eso viene apagado. Sale junto a la
+ * fuente «Auto (OBD)», que es donde se ve el error si no llega; también si ya estaba prendido, para poder apagarlo.
+ */
+@Composable
+private fun BodyNetworkSwitch(d: Dependencies) {
+    val obd = d.obdIfCreated() ?: return
+    if (!obd.bodyNetworkCarSeen && !obd.bodyNetwork) return
+    SwitchRow(
+        stringResource(R.string.obd_body_network),
+        obd.bodyNetwork,
+        obd::useBodyNetwork,
+        stringResource(R.string.obd_body_network_help),
+    )
 }
 
 /** Lo que salió mal, en el idioma de la app (null si nada). Por el auto, por qué no conecta el escáner. */

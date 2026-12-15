@@ -76,7 +76,6 @@ import com.irvingguerra.litedash.feature.obd.ObdRepository
 import com.irvingguerra.litedash.feature.obd.ObdState
 import com.irvingguerra.litedash.feature.obd.ObdTarget
 import com.irvingguerra.litedash.feature.obd.ScanProblem
-import com.irvingguerra.litedash.feature.obd.bodyNetworkCar
 import com.irvingguerra.litedash.feature.obd.describe
 import com.irvingguerra.litedash.feature.obd.engineAlert
 import com.irvingguerra.litedash.feature.obd.zoneOf
@@ -162,7 +161,6 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
         tab == ADAPTER_TAB -> {
             Connection(d, permitted) { permitted = it }
             alerts()
-            BodyNetworkCard(obd)
             FuelCard(d.prefs)
             AccelTimerCard(d)
             TripsCard(d)
@@ -184,23 +182,6 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
         }
         tab == 2 -> LiveSensors(d)
         else -> LiveCharts(d)
-    }
-}
-
-/**
- * D#93: solo en autos con las llantas en la red de carrocería (Jeep Renegade): la persona dice si su adaptador llega. Un
- * ELM327 común no cambia de red y la pregunta saldría por la red del motor: por eso viene apagado.
- */
-@Composable
-private fun BodyNetworkCard(obd: ObdRepository) {
-    if (!bodyNetworkCar(obd.lastReport?.vin)) return
-    SettingsCard {
-        SwitchRow(
-            stringResource(R.string.obd_body_network),
-            obd.bodyNetwork,
-            obd::useBodyNetwork,
-            stringResource(R.string.obd_body_network_help),
-        )
     }
 }
 
