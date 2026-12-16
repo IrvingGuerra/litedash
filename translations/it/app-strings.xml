@@ -626,6 +626,16 @@
     <string name="obd_body_network">Il mio adattatore raggiunge la rete carrozzeria</string>
     <string name="obd_body_network_help">Per leggere i sensori delle gomme di fabbrica della tua auto. Solo con adattatori che cambiano rete, come vLinker MC o OBDLink MX: un ELM327 comune non ci arriva.</string>
     <string name="fuel_volume_help">Una stima dalla percentuale che dà la tua auto e dalla capacità del serbatoio. Senza capacità, resta in percentuale.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Ore motore</string>
+    <string name="engine_hours_count">Conta le ore motore</string>
+    <string name="engine_hours_help">Somma il tempo in cui il motore è acceso mentre l\'adattatore è collegato.</string>
+    <string name="engine_hours_since">Dal %1$s</string>
+    <string name="engine_service_every">Tagliando ogni</string>
+    <string name="engine_service_left">Prossimo tagliando tra %1$s</string>
+    <string name="engine_service_due">Tagliando del motore da fare</string>
+    <string name="engine_service_done">Tagliando fatto</string>
+    <string name="engine_service_done_question">Segnare il tagliando come fatto? Le ore fino al prossimo ripartono da zero.</string>
     <string name="top_car_data">Barra in alto</string>
     <string name="top_car_data_help">Fino a %1$d dati dell’auto accanto all’ora. Toccali per aprire l’Officina.</string>
     <string name="alert_hot">Motore surriscaldato (%1$s). Accosta in sicurezza e spegnilo.</string>

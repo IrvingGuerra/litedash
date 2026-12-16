@@ -631,6 +631,16 @@
     <string name="obd_body_network">Adaptorul meu ajunge la rețeaua de caroserie</string>
     <string name="obd_body_network_help">Pentru a citi senzorii de anvelope din fabrică ai mașinii. Doar cu adaptoare care schimbă rețeaua, ca vLinker MC sau OBDLink MX: un ELM327 obișnuit nu ajunge.</string>
     <string name="fuel_volume_help">O estimare din procentul dat de mașină și capacitatea rezervorului. Fără capacitate, rămâne în procente.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Ore de motor</string>
+    <string name="engine_hours_count">Numără orele de motor</string>
+    <string name="engine_hours_help">Adună timpul în care motorul merge cât timp adaptorul e conectat.</string>
+    <string name="engine_hours_since">Din %1$s</string>
+    <string name="engine_service_every">Revizie la fiecare</string>
+    <string name="engine_service_left">Următoarea revizie în %1$s</string>
+    <string name="engine_service_due">E timpul pentru revizia motorului</string>
+    <string name="engine_service_done">Revizie făcută</string>
+    <string name="engine_service_done_question">Marchezi revizia ca făcută? Orele până la următoarea pornesc de la zero.</string>
     <string name="top_car_data">Bara de sus</string>
     <string name="top_car_data_help">Până la %1$d date ale mașinii lângă oră. Atinge-le pentru a deschide Atelierul.</string>
     <string name="alert_hot">Motorul se supraîncălzește (%1$s). Oprește în siguranță și oprește motorul.</string>

@@ -621,6 +621,16 @@
     <string name="obd_body_network">Bộ chuyển đổi của tôi kết nối được mạng thân xe</string>
     <string name="obd_body_network_help">Để đọc cảm biến lốp nguyên bản của xe. Chỉ với bộ chuyển đổi đổi được mạng, như vLinker MC hoặc OBDLink MX: ELM327 thông thường không làm được.</string>
     <string name="fuel_volume_help">Ước tính từ phần trăm xe báo và dung tích bình. Nếu chưa nhập dung tích, vẫn hiển thị phần trăm.</string>
+    <string name="unit_hours">giờ</string>
+    <string name="engine_hours">Giờ máy</string>
+    <string name="engine_hours_count">Đếm giờ máy</string>
+    <string name="engine_hours_help">Cộng dồn thời gian động cơ chạy khi bộ chuyển đổi được kết nối.</string>
+    <string name="engine_hours_since">Từ %1$s</string>
+    <string name="engine_service_every">Bảo dưỡng mỗi</string>
+    <string name="engine_service_left">Bảo dưỡng tiếp theo sau %1$s</string>
+    <string name="engine_service_due">Đến hạn bảo dưỡng động cơ</string>
+    <string name="engine_service_done">Đã bảo dưỡng</string>
+    <string name="engine_service_done_question">Đánh dấu đã bảo dưỡng? Số giờ đến lần tiếp theo sẽ tính lại từ đầu.</string>
     <string name="top_car_data">Thanh trên cùng</string>
     <string name="top_car_data_help">Tối đa %1$d thông số xe cạnh đồng hồ. Chạm để mở Xưởng.</string>
     <string name="alert_hot">Động cơ quá nóng (%1$s). Hãy tấp vào nơi an toàn và tắt máy.</string>

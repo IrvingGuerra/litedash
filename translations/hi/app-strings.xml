@@ -623,6 +623,16 @@
     <string name="obd_body_network">मेरा एडैप्टर बॉडी नेटवर्क तक पहुँचता है</string>
     <string name="obd_body_network_help">आपकी कार के फ़ैक्टरी टायर सेंसर पढ़ने के लिए। सिर्फ़ नेटवर्क बदलने वाले एडैप्टर के साथ, जैसे vLinker MC या OBDLink MX: आम ELM327 वहाँ तक नहीं पहुँचता।</string>
     <string name="fuel_volume_help">आपकी कार के बताए प्रतिशत और टैंक के आकार से एक अनुमान। आकार के बिना यह प्रतिशत में ही रहता है।</string>
+    <string name="unit_hours">घं.</string>
+    <string name="engine_hours">इंजन घंटे</string>
+    <string name="engine_hours_count">इंजन घंटे गिनें</string>
+    <string name="engine_hours_help">अडैप्टर जुड़ा रहने तक इंजन चलने का समय जोड़ता है।</string>
+    <string name="engine_hours_since">%1$s से</string>
+    <string name="engine_service_every">सर्विस हर</string>
+    <string name="engine_service_left">अगली सर्विस %1$s में</string>
+    <string name="engine_service_due">इंजन की सर्विस का समय</string>
+    <string name="engine_service_done">सर्विस हो गई</string>
+    <string name="engine_service_done_question">सर्विस को हो गई मानें? अगली सर्विस तक के घंटे फिर से शुरू होंगे।</string>
     <string name="top_car_data">ऊपर की पट्टी</string>
     <string name="top_car_data_help">समय के पास कार की %1$d तक जानकारी। वर्कशॉप खोलने के लिए उन्हें छुएँ।</string>
     <string name="alert_hot">इंजन ज़्यादा गरम (%1$s)। सुरक्षित जगह रुकें और बंद करें।</string>

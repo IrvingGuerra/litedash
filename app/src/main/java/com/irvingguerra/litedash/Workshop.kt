@@ -165,6 +165,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             TopCarDataCard(d.prefs)
             AccelTimerCard(d)
             TripsCard(d)
+            EngineHoursCard(d)
         }
         // Salud sin adaptador: la misma pantalla en gris (sin lo leído antes).
         tab == 0 -> if (connected) {

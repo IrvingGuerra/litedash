@@ -636,6 +636,16 @@
     <string name="obd_body_network">Мой адаптер достаёт до сети кузова</string>
     <string name="obd_body_network_help">Чтобы читать заводские датчики шин автомобиля. Только с адаптерами, которые переключают сеть, например vLinker MC или OBDLink MX: обычный ELM327 туда не достаёт.</string>
     <string name="fuel_volume_help">Оценка по проценту, который сообщает автомобиль, и объёму бака. Без объёма остаётся в процентах.</string>
+    <string name="unit_hours">ч</string>
+    <string name="engine_hours">Моточасы</string>
+    <string name="engine_hours_count">Считать моточасы</string>
+    <string name="engine_hours_help">Суммирует время работы двигателя, пока адаптер подключён.</string>
+    <string name="engine_hours_since">С %1$s</string>
+    <string name="engine_service_every">ТО каждые</string>
+    <string name="engine_service_left">Следующее ТО через %1$s</string>
+    <string name="engine_service_due">Пора на ТО двигателя</string>
+    <string name="engine_service_done">ТО сделано</string>
+    <string name="engine_service_done_question">Отметить ТО как сделанное? Часы до следующего начнутся заново.</string>
     <string name="top_car_data">Верхняя панель</string>
     <string name="top_car_data_help">До %1$d показателей автомобиля рядом со временем. Нажмите, чтобы открыть Мастерскую.</string>
     <string name="alert_hot">Двигатель перегревается (%1$s). Безопасно остановись и заглуши его.</string>

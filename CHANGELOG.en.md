@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.5] - 2026-12-16
+
+### Added
+- **Engine hours:** counts how long the engine has been running while the OBD scanner is connected and, if you want,
+  reminds you on the home screen every 100, 150, 200 or 250 hours for a service ("Remind me later" or "Done"). It is
+  in Workshop → Adapter and trips → Engine hours; off by default.
+
 ## [1.14.4] - 2026-12-16
 
 ### Added

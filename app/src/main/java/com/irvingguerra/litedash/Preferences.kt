@@ -119,6 +119,8 @@ internal object PrefKeys {
     const val FUEL_SHOW = "fuel_show"
     const val FUEL_TANK_L = "fuel_tank_l"
     const val TOP_CAR_DATA = "top_car_data"
+    const val ENGINE_HOURS = "engine_hours"
+    const val ENGINE_SERVICE_H = "engine_service_h"
     const val BAR_POSITION = "bar_position"
     const val BAR_SIZE = "bar_size"
     const val BAR_VOLUME = "bar_volume"
@@ -892,6 +894,12 @@ class Preferences(context: Context) {
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
     var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /** Horómetro del Taller: cuenta las horas con el motor encendido (apagado de fábrica). */
+    var engineHours by bool(PrefKeys.ENGINE_HOURS, false)
+
+    /** Aviso de servicio cada tantas horas de motor ([ENGINE_SERVICE_HOURS]); 0 = sin aviso. */
+    var engineServiceH by int(PrefKeys.ENGINE_SERVICE_H, 0)
 
     /**
      * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Adaptador y viajes): señales de los

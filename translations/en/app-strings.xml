@@ -642,6 +642,16 @@
     <string name="obd_body_network">My adapter reaches the body network</string>
     <string name="obd_body_network_help">To read your car\'s factory tire sensors. Only with adapters that switch networks, like vLinker MC or OBDLink MX: a regular ELM327 can\'t.</string>
     <string name="fuel_volume_help">An estimate from the percentage your car reports and the tank size. Without a size, it stays in percent.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Engine hours</string>
+    <string name="engine_hours_count">Count engine hours</string>
+    <string name="engine_hours_help">Adds up the time the engine runs while the scanner is connected.</string>
+    <string name="engine_hours_since">Since %1$s</string>
+    <string name="engine_service_every">Service every</string>
+    <string name="engine_service_left">Next service in %1$s</string>
+    <string name="engine_service_due">Engine service due</string>
+    <string name="engine_service_done">Service done</string>
+    <string name="engine_service_done_question">Mark the service as done? The hours to the next one start over.</string>
     <string name="top_car_data">Top bar</string>
     <string name="top_car_data_help">Up to %1$d car readings next to the time. Tap them to open the Workshop.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>

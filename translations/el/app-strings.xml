@@ -626,6 +626,16 @@
     <string name="obd_body_network">Ο αντάπτοράς μου φτάνει στο δίκτυο αμαξώματος</string>
     <string name="obd_body_network_help">Για να διαβάζονται οι εργοστασιακοί αισθητήρες ελαστικών του αυτοκινήτου σας. Μόνο με αντάπτορες που αλλάζουν δίκτυο, όπως vLinker MC ή OBDLink MX: ένας κοινός ELM327 δεν φτάνει.</string>
     <string name="fuel_volume_help">Εκτίμηση από το ποσοστό που δίνει το αυτοκίνητο και τη χωρητικότητα του ρεζερβουάρ. Χωρίς χωρητικότητα, μένει σε ποσοστό.</string>
+    <string name="unit_hours">ώ.</string>
+    <string name="engine_hours">Ώρες κινητήρα</string>
+    <string name="engine_hours_count">Μέτρηση ωρών κινητήρα</string>
+    <string name="engine_hours_help">Αθροίζει τον χρόνο που λειτουργεί ο κινητήρας όσο ο αντάπτορας είναι συνδεδεμένος.</string>
+    <string name="engine_hours_since">Από %1$s</string>
+    <string name="engine_service_every">Σέρβις κάθε</string>
+    <string name="engine_service_left">Επόμενο σέρβις σε %1$s</string>
+    <string name="engine_service_due">Ώρα για σέρβις κινητήρα</string>
+    <string name="engine_service_done">Έγινε σέρβις</string>
+    <string name="engine_service_done_question">Να σημειωθεί ότι έγινε το σέρβις; Οι ώρες ως το επόμενο ξεκινούν από την αρχή.</string>
     <string name="top_car_data">Πάνω μπάρα</string>
     <string name="top_car_data_help">Έως %1$d ενδείξεις του αυτοκινήτου δίπλα στην ώρα. Πατήστε τις για να ανοίξει το Συνεργείο.</string>
     <string name="alert_hot">Υπερθέρμανση κινητήρα (%1$s). Σταματήστε με ασφάλεια και σβήστε τον.</string>

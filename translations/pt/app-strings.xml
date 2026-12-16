@@ -628,6 +628,16 @@
     <string name="obd_body_network">Meu adaptador alcança a rede da carroceria</string>
     <string name="obd_body_network_help">Para ler os sensores de pneu de fábrica do carro. Só com adaptadores que trocam de rede, como vLinker MC ou OBDLink MX: um ELM327 comum não alcança.</string>
     <string name="fuel_volume_help">Uma estimativa a partir da porcentagem que o carro informa e do tamanho do tanque. Sem tamanho, continua em porcentagem.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Horímetro</string>
+    <string name="engine_hours_count">Contar horas do motor</string>
+    <string name="engine_hours_help">Soma o tempo em que o motor funciona com o adaptador conectado.</string>
+    <string name="engine_hours_since">Desde %1$s</string>
+    <string name="engine_service_every">Revisão a cada</string>
+    <string name="engine_service_left">Próxima revisão em %1$s</string>
+    <string name="engine_service_due">Hora da revisão do motor</string>
+    <string name="engine_service_done">Revisão feita</string>
+    <string name="engine_service_done_question">Marcar a revisão como feita? As horas até a próxima recomeçam do zero.</string>
     <string name="top_car_data">Barra superior</string>
     <string name="top_car_data_help">Até %1$d dados do carro ao lado da hora. Toque neles para abrir a Oficina.</string>
     <string name="alert_hot">Motor muito quente (%1$s). Encoste com cuidado e desligue-o.</string>

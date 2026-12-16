@@ -636,6 +636,16 @@
     <string name="obd_body_network">Mój adapter sięga do sieci nadwozia</string>
     <string name="obd_body_network_help">Do odczytu fabrycznych czujników opon auta. Tylko z adapterami, które przełączają sieć, jak vLinker MC czy OBDLink MX: zwykły ELM327 tam nie sięga.</string>
     <string name="fuel_volume_help">Szacunek na podstawie procentu podawanego przez auto i pojemności zbiornika. Bez pojemności zostaje w procentach.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Motogodziny</string>
+    <string name="engine_hours_count">Licz motogodziny</string>
+    <string name="engine_hours_help">Sumuje czas pracy silnika, gdy adapter jest podłączony.</string>
+    <string name="engine_hours_since">Od %1$s</string>
+    <string name="engine_service_every">Przegląd co</string>
+    <string name="engine_service_left">Następny przegląd za %1$s</string>
+    <string name="engine_service_due">Czas na przegląd silnika</string>
+    <string name="engine_service_done">Przegląd zrobiony</string>
+    <string name="engine_service_done_question">Oznaczyć przegląd jako zrobiony? Godziny do następnego liczą się od nowa.</string>
     <string name="top_car_data">Górny pasek</string>
     <string name="top_car_data_help">Do %1$d danych auta obok godziny. Dotknij, aby otworzyć Warsztat.</string>
     <string name="alert_hot">Silnik się przegrzewa (%1$s). Zatrzymaj się bezpiecznie i wyłącz go.</string>

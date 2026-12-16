@@ -621,6 +621,16 @@
     <string name="obd_body_network">我的适配器能连到车身网络</string>
     <string name="obd_body_network_help">用于读取车辆原厂胎压传感器。仅支持可切换网络的适配器，如 vLinker MC 或 OBDLink MX：普通 ELM327 连不到。</string>
     <string name="fuel_volume_help">根据车辆报告的百分比和油箱容量估算。未填写容量时仍显示百分比。</string>
+    <string name="unit_hours">小时</string>
+    <string name="engine_hours">发动机运行时间</string>
+    <string name="engine_hours_count">记录发动机运行时间</string>
+    <string name="engine_hours_help">在适配器连接时累计发动机运转的时间。</string>
+    <string name="engine_hours_since">自 %1$s 起</string>
+    <string name="engine_service_every">保养间隔</string>
+    <string name="engine_service_left">距下次保养还有 %1$s</string>
+    <string name="engine_service_due">发动机该保养了</string>
+    <string name="engine_service_done">已保养</string>
+    <string name="engine_service_done_question">将保养标记为已完成？距下次保养的时间将重新开始计算。</string>
     <string name="top_car_data">顶部栏</string>
     <string name="top_car_data_help">在时间旁显示最多 %1$d 项车辆数据。点按可打开检修。</string>
     <string name="alert_hot">发动机过热（%1$s）。请安全靠边停车并熄火。</string>

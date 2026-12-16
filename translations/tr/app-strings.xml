@@ -626,6 +626,16 @@
     <string name="obd_body_network">Adaptörüm gövde ağına erişebiliyor</string>
     <string name="obd_body_network_help">Aracın fabrika lastik sensörlerini okumak için. Yalnızca ağ değiştirebilen adaptörlerle, örneğin vLinker MC veya OBDLink MX: sıradan bir ELM327 erişemez.</string>
     <string name="fuel_volume_help">Aracın bildirdiği yüzde ve depo hacminden bir tahmin. Hacim girilmezse yüzde olarak kalır.</string>
+    <string name="unit_hours">sa</string>
+    <string name="engine_hours">Motor saati</string>
+    <string name="engine_hours_count">Motor saatini say</string>
+    <string name="engine_hours_help">Adaptör bağlıyken motorun çalıştığı süreyi toplar.</string>
+    <string name="engine_hours_since">%1$s tarihinden beri</string>
+    <string name="engine_service_every">Servis aralığı</string>
+    <string name="engine_service_left">Sonraki servise %1$s</string>
+    <string name="engine_service_due">Motor servisi zamanı</string>
+    <string name="engine_service_done">Servis yapıldı</string>
+    <string name="engine_service_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan saatler sıfırdan başlar.</string>
     <string name="top_car_data">Üst çubuk</string>
     <string name="top_car_data_help">Saatin yanında en fazla %1$d araç verisi. Atölyeyi açmak için dokunun.</string>
     <string name="alert_hot">Motor aşırı ısınıyor (%1$s). Güvenle kenara çekin ve motoru kapatın.</string>

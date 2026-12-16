@@ -621,6 +621,16 @@
     <string name="obd_body_network">アダプターがボディネットワークに届く</string>
     <string name="obd_body_network_help">車の純正タイヤセンサーを読み取るための設定です。vLinker MC や OBDLink MX のようにネットワークを切り替えられるアダプターのみ対応。一般的な ELM327 では届きません。</string>
     <string name="fuel_volume_help">車が示すパーセントとタンク容量から計算した目安です。容量が未入力ならパーセントのままです。</string>
+    <string name="unit_hours">時間</string>
+    <string name="engine_hours">エンジン稼働時間</string>
+    <string name="engine_hours_count">エンジン稼働時間を記録</string>
+    <string name="engine_hours_help">アダプタの接続中にエンジンが動いている時間を合計します。</string>
+    <string name="engine_hours_since">%1$s から</string>
+    <string name="engine_service_every">整備の間隔</string>
+    <string name="engine_service_left">次の整備まで %1$s</string>
+    <string name="engine_service_due">エンジンの整備時期です</string>
+    <string name="engine_service_done">整備済み</string>
+    <string name="engine_service_done_question">整備済みにしますか？次の整備までの時間が最初から数え直されます。</string>
     <string name="top_car_data">上部バー</string>
     <string name="top_car_data_help">時刻の横に車の情報を最大%1$d個表示。タップすると整備が開きます。</string>
     <string name="alert_hot">エンジンがオーバーヒートしています（%1$s）。安全な場所に停車し、エンジンを切ってください。</string>

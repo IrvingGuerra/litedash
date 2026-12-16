@@ -621,6 +621,16 @@
     <string name="obd_body_network">Adaptor saya menjangkau jaringan bodi</string>
     <string name="obd_body_network_help">Untuk membaca sensor ban bawaan pabrik mobil Anda. Hanya dengan adaptor yang bisa berpindah jaringan, seperti vLinker MC atau OBDLink MX: ELM327 biasa tidak bisa.</string>
     <string name="fuel_volume_help">Perkiraan dari persentase yang diberikan mobil dan ukuran tangki. Tanpa ukuran, tetap dalam persen.</string>
+    <string name="unit_hours">j</string>
+    <string name="engine_hours">Jam mesin</string>
+    <string name="engine_hours_count">Hitung jam mesin</string>
+    <string name="engine_hours_help">Menjumlahkan waktu mesin menyala selama adaptor terhubung.</string>
+    <string name="engine_hours_since">Sejak %1$s</string>
+    <string name="engine_service_every">Servis setiap</string>
+    <string name="engine_service_left">Servis berikutnya dalam %1$s</string>
+    <string name="engine_service_due">Waktunya servis mesin</string>
+    <string name="engine_service_done">Servis selesai</string>
+    <string name="engine_service_done_question">Tandai servis sudah selesai? Jam menuju servis berikutnya dimulai dari awal.</string>
     <string name="top_car_data">Bilah atas</string>
     <string name="top_car_data_help">Hingga %1$d data mobil di samping jam. Ketuk untuk membuka Bengkel.</string>
     <string name="alert_hot">Mesin terlalu panas (%1$s). Menepilah dengan aman dan matikan mesin.</string>

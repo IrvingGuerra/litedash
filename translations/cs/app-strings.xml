@@ -636,6 +636,16 @@
     <string name="obd_body_network">Můj adaptér dosáhne na síť karoserie</string>
     <string name="obd_body_network_help">Pro čtení továrních snímačů pneumatik tvého auta. Jen s adaptéry, které přepínají síť, jako vLinker MC nebo OBDLink MX: běžný ELM327 to nezvládne.</string>
     <string name="fuel_volume_help">Odhad podle procent, která hlásí auto, a objemu nádrže. Bez objemu zůstává v procentech.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Motohodiny</string>
+    <string name="engine_hours_count">Počítat motohodiny</string>
+    <string name="engine_hours_help">Sčítá dobu, kdy běží motor a je připojený adaptér.</string>
+    <string name="engine_hours_since">Od %1$s</string>
+    <string name="engine_service_every">Servis každých</string>
+    <string name="engine_service_left">Další servis za %1$s</string>
+    <string name="engine_service_due">Je čas na servis motoru</string>
+    <string name="engine_service_done">Servis hotový</string>
+    <string name="engine_service_done_question">Označit servis jako hotový? Hodiny do dalšího se začnou počítat znovu.</string>
     <string name="top_car_data">Horní lišta</string>
     <string name="top_car_data_help">Až %1$d údaje o autě vedle času. Klepnutím otevřete Dílnu.</string>
     <string name="alert_hot">Motor se přehřívá (%1$s). Bezpečně zastav a vypni ho.</string>

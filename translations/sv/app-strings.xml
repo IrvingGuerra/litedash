@@ -626,6 +626,16 @@
     <string name="obd_body_network">Min adapter når karossnätverket</string>
     <string name="obd_body_network_help">För att läsa bilens fabriksmonterade däcksensorer. Bara med adaptrar som byter nätverk, som vLinker MC eller OBDLink MX: en vanlig ELM327 klarar det inte.</string>
     <string name="fuel_volume_help">En uppskattning utifrån procenten bilen anger och tankens storlek. Utan storlek visas procent.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Motortimmar</string>
+    <string name="engine_hours_count">Räkna motortimmar</string>
+    <string name="engine_hours_help">Summerar tiden motorn går medan adaptern är ansluten.</string>
+    <string name="engine_hours_since">Sedan %1$s</string>
+    <string name="engine_service_every">Service var</string>
+    <string name="engine_service_left">Nästa service om %1$s</string>
+    <string name="engine_service_due">Dags för motorservice</string>
+    <string name="engine_service_done">Service klar</string>
+    <string name="engine_service_done_question">Markera servicen som klar? Timmarna till nästa börjar om.</string>
     <string name="top_car_data">Övre fältet</string>
     <string name="top_car_data_help">Upp till %1$d bilvärden bredvid klockan. Tryck på dem för att öppna Verkstaden.</string>
     <string name="alert_hot">Motorn överhettas (%1$s). Stanna på ett säkert ställe och stäng av den.</string>

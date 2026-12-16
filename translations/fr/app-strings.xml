@@ -622,6 +622,16 @@
     <string name="obd_body_network">Mon adaptateur atteint le réseau carrosserie</string>
     <string name="obd_body_network_help">Pour lire les capteurs de pneus d\'origine de votre voiture. Uniquement avec les adaptateurs qui changent de réseau, comme vLinker MC ou OBDLink MX : un ELM327 classique n\'y arrive pas.</string>
     <string name="fuel_volume_help">Une estimation à partir du pourcentage donné par ta voiture et de la taille du réservoir. Sans taille, ça reste en pourcentage.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Heures moteur</string>
+    <string name="engine_hours_count">Compter les heures moteur</string>
+    <string name="engine_hours_help">Additionne le temps de marche du moteur quand l\'adaptateur est connecté.</string>
+    <string name="engine_hours_since">Depuis le %1$s</string>
+    <string name="engine_service_every">Entretien toutes les</string>
+    <string name="engine_service_left">Prochain entretien dans %1$s</string>
+    <string name="engine_service_due">Entretien du moteur à faire</string>
+    <string name="engine_service_done">Entretien fait</string>
+    <string name="engine_service_done_question">Marquer l\'entretien comme fait ? Les heures jusqu\'au prochain repartent de zéro.</string>
     <string name="top_car_data">Barre du haut</string>
     <string name="top_car_data_help">Jusqu’à %1$d données de la voiture à côté de l’heure. Touchez-les pour ouvrir l’Atelier.</string>
     <string name="alert_hot">Moteur en surchauffe (%1$s). Garez-vous en sécurité et coupez-le.</string>

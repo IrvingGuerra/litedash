@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.5] - 2026-12-16
+
+### Agregado
+- **Horómetro:** cuenta las horas que el motor lleva encendido mientras el escáner OBD está conectado, y si quieres te
+  avisa en el inicio cada 100, 150, 200 o 250 horas para el servicio («Recordarme después» o «Hecho»). Está en
+  Taller → Adaptador y viajes → Horómetro; viene apagado.
+
 ## [1.14.4] - 2026-12-16
 
 ### Agregado

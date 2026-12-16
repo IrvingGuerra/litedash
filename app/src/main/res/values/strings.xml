@@ -665,6 +665,16 @@
     <string name="obd_body_network">Mi adaptador llega a la red de carrocería</string>
     <string name="obd_body_network_help">Para leer las llantas de fábrica de tu auto. Solo con adaptadores que cambian de red, como vLinker MC u OBDLink MX: un ELM327 común no llega.</string>
     <string name="fuel_volume_help">Un estimado con el porcentaje que da tu auto y el tamaño del tanque. Sin tamaño, sigue en porcentaje.</string>
+    <string name="unit_hours">h</string>
+    <string name="engine_hours">Horómetro</string>
+    <string name="engine_hours_count">Contar las horas del motor</string>
+    <string name="engine_hours_help">Suma el tiempo con el motor encendido mientras el escáner está conectado.</string>
+    <string name="engine_hours_since">Desde el %1$s</string>
+    <string name="engine_service_every">Servicio cada</string>
+    <string name="engine_service_left">Siguiente servicio en %1$s</string>
+    <string name="engine_service_due">Toca el servicio del motor</string>
+    <string name="engine_service_done">Servicio hecho</string>
+    <string name="engine_service_done_question">¿Marcar el servicio como hecho? Las horas para el siguiente empiezan de nuevo.</string>
     <string name="top_car_data">Barra de arriba</string>
     <string name="top_car_data_help">Hasta %1$d datos del auto junto a la hora. Tócalos para abrir el Taller.</string>
     <string name="alert_hot">Motor muy caliente (%1$s). Oríllate con cuidado y apágalo.</string>

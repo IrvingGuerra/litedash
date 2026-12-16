@@ -626,6 +626,16 @@
     <string name="obd_body_network">Az adapterem eléri a karosszéria-hálózatot</string>
     <string name="obd_body_network_help">Az autó gyári abroncsérzékelőinek olvasásához. Csak hálózatot váltó adapterekkel, mint a vLinker MC vagy az OBDLink MX: egy átlagos ELM327 nem éri el.</string>
     <string name="fuel_volume_help">Becslés az autó által jelzett százalékból és a tank méretéből. Méret nélkül százalékban marad.</string>
+    <string name="unit_hours">ó</string>
+    <string name="engine_hours">Üzemóra</string>
+    <string name="engine_hours_count">Üzemórák számlálása</string>
+    <string name="engine_hours_help">Összeadja, mennyi ideig jár a motor, amíg az adapter csatlakozik.</string>
+    <string name="engine_hours_since">%1$s óta</string>
+    <string name="engine_service_every">Szerviz minden</string>
+    <string name="engine_service_left">Következő szerviz: %1$s múlva</string>
+    <string name="engine_service_due">Esedékes a motorszerviz</string>
+    <string name="engine_service_done">Szerviz kész</string>
+    <string name="engine_service_done_question">Késznek jelölöd a szervizt? A következőig hátralévő órák elölről indulnak.</string>
     <string name="top_car_data">Felső sáv</string>
     <string name="top_car_data_help">Legfeljebb %1$d autóadat az idő mellett. Koppintson rájuk a Műhely megnyitásához.</string>
     <string name="alert_hot">A motor túlmelegszik (%1$s). Állj meg biztonságosan, és állítsd le.</string>
