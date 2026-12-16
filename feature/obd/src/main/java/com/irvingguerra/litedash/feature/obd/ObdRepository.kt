@@ -1001,12 +1001,12 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         scope.launch(Dispatchers.Main) { bus.clear(Source.OBD) }
     }
 
-    /** Los últimos fallos que no cortan (para el reporte). */
+    /** Los últimos fallos que no cortan (para el reporte), con los segundos desde el arranque de Android. */
     private val events = ArrayDeque<String>()
 
     private fun note(text: String) = synchronized(events) {
         if (events.size >= MAX_EVENTS) events.removeFirst()
-        events.addLast(text)
+        events.addLast("${SystemClock.elapsedRealtime() / 1000}s $text")
     }
 
     private fun looksLikeObd(name: String) = OBD_NAMES.containsMatchIn(name)
