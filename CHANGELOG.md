@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.3] - 2026-12-16
+
+### Cambiado
+- Los medidores de consumo dicen cuál es cuál («AHORA» o «VIAJE») junto a la unidad cuando son chicos.
+
 ## [1.14.2] - 2026-12-16
 
 ### Agregado

@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.3] - 2026-12-16
+
+### Changed
+- The fuel economy gauges say which is which ("NOW" or "TRIP") next to the unit when they are small.
+
 ## [1.14.2] - 2026-12-16
 
 ### Added
