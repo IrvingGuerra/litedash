@@ -249,8 +249,13 @@ fun SpecGaugeCard(spec: GaugeSpec, value: Float?, units: UnitChoice, look: Gauge
         warning = value != null && spec.warning(value),
         onClick = onClick,
         title = stringResource(spec.name),
+        // Los dos consumos se ven iguales: sin la etiqueta no sabrías cuál es cuál.
+        tagBeside = note == null && spec.signal in TAGGED_BESIDE,
     )
 }
+
+/** Medidores que siempre dicen su etiqueta, aunque sea junto a la unidad. */
+private val TAGGED_BESIDE = setOf(Signal.CONSUMPTION, Signal.TRIP_CONSUMPTION)
 
 /** El número como se lee en la tarjeta (sin unidad). */
 fun gaugeText(spec: GaugeSpec, value: Float, units: UnitChoice, locale: Locale): String =
