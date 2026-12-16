@@ -590,6 +590,8 @@
     <string name="gauge_voltage_tag">电瓶</string>
     <string name="gauge_consumption">油耗</string>
     <string name="gauge_consumption_tag">瞬时</string>
+    <string name="gauge_trip_consumption">行程油耗</string>
+    <string name="gauge_trip_consumption_tag">行程</string>
     <string name="gauge_boost">增压</string>
     <string name="gauge_boost_tag">增压</string>
     <string name="sensor_consumption">瞬时油耗</string>

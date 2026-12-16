@@ -634,6 +634,8 @@
     <string name="gauge_voltage_tag">BATERÍA</string>
     <string name="gauge_consumption">Consumo</string>
     <string name="gauge_consumption_tag">AHORA</string>
+    <string name="gauge_trip_consumption">Consumo del viaje</string>
+    <string name="gauge_trip_consumption_tag">VIAJE</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Consumo instantáneo</string>

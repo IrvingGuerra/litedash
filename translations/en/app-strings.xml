@@ -611,6 +611,8 @@
     <string name="gauge_voltage_tag">BATTERY</string>
     <string name="gauge_consumption">Fuel economy</string>
     <string name="gauge_consumption_tag">NOW</string>
+    <string name="gauge_trip_consumption">Trip economy</string>
+    <string name="gauge_trip_consumption_tag">TRIP</string>
     <string name="gauge_boost">Boost</string>
     <string name="gauge_boost_tag">BOOST</string>
     <string name="sensor_consumption">Instant fuel economy</string>

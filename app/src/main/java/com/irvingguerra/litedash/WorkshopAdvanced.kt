@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -56,6 +57,7 @@ import com.irvingguerra.litedash.feature.obd.AccelTimer
 import com.irvingguerra.litedash.feature.obd.DerivedSignals
 import com.irvingguerra.litedash.feature.obd.ObdState
 import com.irvingguerra.litedash.feature.obd.Pids
+import com.irvingguerra.litedash.feature.obd.TripAverage
 import com.irvingguerra.litedash.feature.obd.TripRecorder
 import com.irvingguerra.litedash.feature.obd.TripStore
 import com.irvingguerra.litedash.feature.obd.TripSummary
@@ -309,6 +311,44 @@ private fun TripRow(t: TripSummary, dates: DateFormat, units: UnitChoice, locale
         }
         Label(extras.joinToString(" · "), Typography.small, c.textMuted, maxLines = 2)
     }
+}
+
+/** El consumo del viaje en curso: vive con el proceso (cambiar de página o quitar el medidor no lo reinicia). */
+private val tripAverage = TripAverage()
+
+/**
+ * El medidor "Consumo del viaje": solo mientras alguien lo muestra y el OBD está conectado (sin depender de
+ * "Registrar viajes"). Pide la velocidad y el gasto (o el MAF), junta una lectura por segundo y publica el
+ * promedio; con el auto apagado no junta nada (el reinicio tras 30 min lo decide [TripAverage]).
+ */
+@Composable
+fun TripAverageEffect(d: Dependencies) {
+    val shown by remember { derivedStateOf { Signal.TRIP_CONSUMPTION in d.bus.wanted } }
+    if (!shown) return
+    val obd = d.obdIfCreated()?.takeIf { d.obdModule }
+    if (obd?.state != ObdState.ON) return
+    val fuel = if (obd.canRead(Signal.FUEL_RATE)) Signal.FUEL_RATE else Signal.MAF
+    // Se sigue pidiendo con el auto apagado: soltar y volver a pedir haría que el lector dudara si está apagado.
+    DisposableEffect(fuel) {
+        d.bus.want(Signal.SPEED)
+        d.bus.want(fuel)
+        onDispose {
+            d.bus.unwant(Signal.SPEED)
+            d.bus.unwant(fuel)
+        }
+    }
+    LaunchedEffect(obd) {
+        d.bus.publish(Signal.TRIP_CONSUMPTION, tripAverage.kmPerLiter(), Source.OBD)
+        while (true) {
+            delay(1_000)
+            if (!obd.carSilent) {
+                tripAverage.add(SystemClock.elapsedRealtime(), d.bus.value(Signal.SPEED), d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE))
+            }
+            d.bus.publish(Signal.TRIP_CONSUMPTION, tripAverage.kmPerLiter(), Source.OBD)
+        }
+    }
+    // Al dejar de mostrarse o desconectarse, nadie más lo publica: que no quede un valor viejo en el bus.
+    DisposableEffect(Unit) { onDispose { d.bus.publish(Signal.TRIP_CONSUMPTION, null, Source.OBD) } }
 }
 
 /** Sube cuando se guarda un viaje, para que la lista se vuelva a leer. */

@@ -107,6 +107,42 @@ class TripRecorder(private val start: Long) {
     }
 }
 
+/** Con el motor apagado al menos esto, el viaje que sigue empieza de cero. */
+private const val TRIP_RESET_MS = 30 * 60_000L
+
+/**
+ * El consumo promedio del viaje en curso (para el medidor "Consumo del viaje"): integra km y litros como
+ * [TripRecorder], sin depender de "Registrar viajes". Si pasan [TRIP_RESET_MS] desde la última lectura con
+ * el motor andando (el auto estuvo apagado), empieza de cero; un hueco más corto solo no se cuenta.
+ */
+class TripAverage {
+    private var lastSample = -1L
+    private var lastRunning = -1L
+    private var km = 0f
+    private var liters = 0f
+
+    fun add(nowMs: Long, speedKmh: Float?, maf: Float?, fuelRate: Float?) {
+        val litersPerHour = fuelRate?.takeIf { it >= 0f } ?: maf?.takeIf { it >= 0f }?.let { it * 3600f * LITERS_PER_GRAM_AIR }
+        // El reloj vuelve a cero si la pantalla se reinició: también es un viaje nuevo.
+        if (lastRunning >= 0 && (nowMs - lastRunning >= TRIP_RESET_MS || nowMs < lastSample)) {
+            km = 0f
+            liters = 0f
+            lastSample = -1L
+            lastRunning = -1L
+        }
+        val dt = if (lastSample >= 0) nowMs - lastSample else -1L
+        lastSample = nowMs
+        if ((litersPerHour ?: 0f) > 0f || (speedKmh ?: 0f) > 0f) lastRunning = nowMs
+        if (dt !in 0..MAX_GAP_MS) return
+        val h = dt / 3_600_000f
+        speedKmh?.takeIf { it >= 0f }?.let { km += it * h }
+        litersPerHour?.let { liters += it * h }
+    }
+
+    /** km/L del viaje; null mientras sea tan poco que saldría un número sin sentido. */
+    fun kmPerLiter(): Float? = if (liters >= MIN_LITERS && km >= MIN_KM) km / liters else null
+}
+
 /**
  * Los viajes guardados, en un CSV chico dentro de la app (los últimos [KEEP]). Todo pasa
  * en [Dispatchers.IO]: leer y escribir el archivo no debe trabar la pantalla.

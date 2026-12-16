@@ -605,6 +605,8 @@
     <string name="gauge_voltage_tag">АКБ</string>
     <string name="gauge_consumption">Витрата пального</string>
     <string name="gauge_consumption_tag">ЗАРАЗ</string>
+    <string name="gauge_trip_consumption">Витрата за поїздку</string>
+    <string name="gauge_trip_consumption_tag">ПОЇЗДКА</string>
     <string name="gauge_boost">Наддув</string>
     <string name="gauge_boost_tag">НАДДУВ</string>
     <string name="sensor_consumption">Миттєва витрата пального</string>

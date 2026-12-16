@@ -605,6 +605,8 @@
     <string name="gauge_voltage_tag">BATERIE</string>
     <string name="gauge_consumption">Spotřeba</string>
     <string name="gauge_consumption_tag">TEĎ</string>
+    <string name="gauge_trip_consumption">Spotřeba na cestě</string>
+    <string name="gauge_trip_consumption_tag">CESTA</string>
     <string name="gauge_boost">Plnicí tlak</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Okamžitá spotřeba</string>

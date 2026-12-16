@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">AKÜ</string>
     <string name="gauge_consumption">Yakıt tüketimi</string>
     <string name="gauge_consumption_tag">ŞİMDİ</string>
+    <string name="gauge_trip_consumption">Yolculuk tüketimi</string>
+    <string name="gauge_trip_consumption_tag">YOLCULUK</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Anlık yakıt tüketimi</string>

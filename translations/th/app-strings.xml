@@ -587,6 +587,8 @@
     <string name="gauge_voltage_tag">แบตเตอรี่</string>
     <string name="gauge_consumption">อัตราสิ้นเปลือง</string>
     <string name="gauge_consumption_tag">ตอนนี้</string>
+    <string name="gauge_trip_consumption">อัตราสิ้นเปลืองทริป</string>
+    <string name="gauge_trip_consumption_tag">ทริป</string>
     <string name="gauge_boost">บูสต์</string>
     <string name="gauge_boost_tag">บูสต์</string>
     <string name="sensor_consumption">อัตราสิ้นเปลืองขณะนี้</string>

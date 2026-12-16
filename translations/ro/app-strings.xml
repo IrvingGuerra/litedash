@@ -600,6 +600,8 @@
     <string name="gauge_voltage_tag">BATERIE</string>
     <string name="gauge_consumption">Consum</string>
     <string name="gauge_consumption_tag">ACUM</string>
+    <string name="gauge_trip_consumption">Consum pe cursă</string>
+    <string name="gauge_trip_consumption_tag">CURSĂ</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Consum instantaneu</string>

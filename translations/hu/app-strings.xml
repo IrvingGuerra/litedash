@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">AKKU</string>
     <string name="gauge_consumption">Fogyasztás</string>
     <string name="gauge_consumption_tag">MOST</string>
+    <string name="gauge_trip_consumption">Út fogyasztása</string>
+    <string name="gauge_trip_consumption_tag">ÚT</string>
     <string name="gauge_boost">Turbó</string>
     <string name="gauge_boost_tag">TURBÓ</string>
     <string name="sensor_consumption">Pillanatnyi fogyasztás</string>

@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">BATTERIE</string>
     <string name="gauge_consumption">Verbrauch</string>
     <string name="gauge_consumption_tag">JETZT</string>
+    <string name="gauge_trip_consumption">Fahrtverbrauch</string>
+    <string name="gauge_trip_consumption_tag">FAHRT</string>
     <string name="gauge_boost">Ladedruck</string>
     <string name="gauge_boost_tag">BOOST</string>
     <string name="sensor_consumption">Momentanverbrauch</string>

@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">BATTERI</string>
     <string name="gauge_consumption">Förbrukning</string>
     <string name="gauge_consumption_tag">NU</string>
+    <string name="gauge_trip_consumption">Resans förbrukning</string>
+    <string name="gauge_trip_consumption_tag">RESA</string>
     <string name="gauge_boost">Laddtryck</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Momentan förbrukning</string>

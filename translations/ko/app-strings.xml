@@ -590,6 +590,8 @@
     <string name="gauge_voltage_tag">배터리</string>
     <string name="gauge_consumption">연비</string>
     <string name="gauge_consumption_tag">현재</string>
+    <string name="gauge_trip_consumption">구간 연비</string>
+    <string name="gauge_trip_consumption_tag">구간</string>
     <string name="gauge_boost">부스트</string>
     <string name="gauge_boost_tag">부스트</string>
     <string name="sensor_consumption">순간 연비</string>

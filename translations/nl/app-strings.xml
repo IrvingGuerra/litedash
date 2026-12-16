@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">ACCU</string>
     <string name="gauge_consumption">Verbruik</string>
     <string name="gauge_consumption_tag">NU</string>
+    <string name="gauge_trip_consumption">Ritverbruik</string>
+    <string name="gauge_trip_consumption_tag">RIT</string>
     <string name="gauge_boost">Turbodruk</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Momentaan verbruik</string>

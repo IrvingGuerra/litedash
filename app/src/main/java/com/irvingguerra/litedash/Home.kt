@@ -713,7 +713,10 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // los avisos del motor y de las llantas (si no, abrir Ajustes cortaría el viaje y "Entendido" se olvidaría).
     val engineAlert = remember { EngineAlertState() }
     val tiresAlert = remember { TiresAlertState() }
-    if (d.prefs.welcomeSeen) TripRecorderEffect(d)
+    if (d.prefs.welcomeSeen) {
+        TripRecorderEffect(d)
+        TripAverageEffect(d)
+    }
 
     BackHandler(enabled = (panel != null || editing || expanded != null || carLayer.open || tiresLayer.open) && d.prefs.welcomeSeen) {
         when {

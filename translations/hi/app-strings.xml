@@ -592,6 +592,8 @@
     <string name="gauge_voltage_tag">बैटरी</string>
     <string name="gauge_consumption">माइलेज</string>
     <string name="gauge_consumption_tag">अभी</string>
+    <string name="gauge_trip_consumption">यात्रा माइलेज</string>
+    <string name="gauge_trip_consumption_tag">यात्रा</string>
     <string name="gauge_boost">बूस्ट</string>
     <string name="gauge_boost_tag">बूस्ट</string>
     <string name="sensor_consumption">अभी का माइलेज</string>

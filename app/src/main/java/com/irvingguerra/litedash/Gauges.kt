@@ -12,6 +12,7 @@ import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.car.CarStill
 import com.irvingguerra.litedash.feature.obd.CHARGING_MAX_V
 import com.irvingguerra.litedash.feature.obd.HOT_COOLANT_C
+import com.irvingguerra.litedash.feature.obd.ObdRepository
 import com.irvingguerra.litedash.feature.obd.ObdState
 import com.irvingguerra.litedash.feature.obd.RESTING_MIN_V
 import java.util.Locale
@@ -170,6 +171,12 @@ val GaugeSpecs = listOf(
         // 0–70 mpg de 10 en 10.
         min = 0f, max = 30f, imperial = ImperialScale(70f / MPG_PER_KML, 7),
     ),
+    // El promedio del viaje en curso: igual que el instantáneo (unidades, marcas y rango).
+    GaugeSpec(
+        Signal.TRIP_CONSUMPTION, R.string.gauge_trip_consumption, R.string.gauge_trip_consumption_tag, Icons.drop, ticks = 6,
+        shown = { v, u -> if (u.miles) v * MPG_PER_KML else v }, unit = { if (it.miles) R.string.unit_mpg else R.string.unit_kml }, decimals = 1,
+        min = 0f, max = 30f, imperial = ImperialScale(70f / MPG_PER_KML, 7),
+    ),
     GaugeSpec(
         Signal.BOOST, R.string.gauge_boost, R.string.gauge_boost_tag, Icons.turbo, ticks = 8,
         // El turbo se habla en psi (también en México): −15…25 psi para que la escala vaya de 5 en 5.
@@ -196,6 +203,9 @@ val GaugeSpecs = listOf(
 
 fun gaugeOf(signal: String) = GaugeSpecs.firstOrNull { it.signal == signal }
 
+/** ¿Este auto da lo que hace falta para el medidor? El consumo del viaje sale de lo mismo que el instantáneo. */
+fun ObdRepository.canShow(signal: String) = canRead(if (signal == Signal.TRIP_CONSUMPTION) Signal.CONSUMPTION else signal)
+
 /**
  * Pieza "Medidor": un dato del auto por OBD (el que guarda [signal]). Vacía invita a
  * elegir; sin adaptador lleva al Taller; si el auto no da ese dato, lo dice.
@@ -211,7 +221,7 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
         val note = stringResource(if (obd?.state == ObdState.CONNECTING) R.string.obd_connecting_short else R.string.gauge_no_obd)
         return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onWorkshop, note = note)
     }
-    if (!obd.canRead(spec.signal)) return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onPick, note = stringResource(R.string.gauge_no_data))
+    if (!obd.canShow(spec.signal)) return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onPick, note = stringResource(R.string.gauge_no_data))
     val value = d.bus.watch(spec.signal)
     // Un toque cambia qué dato muestra.
     SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onPick)

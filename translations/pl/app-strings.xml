@@ -605,6 +605,8 @@
     <string name="gauge_voltage_tag">AKUMULATOR</string>
     <string name="gauge_consumption">Spalanie</string>
     <string name="gauge_consumption_tag">TERAZ</string>
+    <string name="gauge_trip_consumption">Spalanie w trasie</string>
+    <string name="gauge_trip_consumption_tag">TRASA</string>
     <string name="gauge_boost">Doładowanie</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Chwilowe spalanie</string>

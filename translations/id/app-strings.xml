@@ -590,6 +590,8 @@
     <string name="gauge_voltage_tag">AKI</string>
     <string name="gauge_consumption">Konsumsi BBM</string>
     <string name="gauge_consumption_tag">SAAT INI</string>
+    <string name="gauge_trip_consumption">Konsumsi perjalanan</string>
+    <string name="gauge_trip_consumption_tag">PERJALANAN</string>
     <string name="gauge_boost">Boost</string>
     <string name="gauge_boost_tag">BOOST</string>
     <string name="sensor_consumption">Konsumsi BBM sesaat</string>

@@ -595,6 +595,8 @@
     <string name="gauge_voltage_tag">ΜΠΑΤΑΡΙΑ</string>
     <string name="gauge_consumption">Κατανάλωση</string>
     <string name="gauge_consumption_tag">ΤΩΡΑ</string>
+    <string name="gauge_trip_consumption">Κατανάλωση διαδρομής</string>
+    <string name="gauge_trip_consumption_tag">ΔΙΑΔΡΟΜΗ</string>
     <string name="gauge_boost">Υπερπλήρωση</string>
     <string name="gauge_boost_tag">BOOST</string>
     <string name="sensor_consumption">Στιγμιαία κατανάλωση</string>

@@ -590,6 +590,8 @@
     <string name="gauge_voltage_tag">ẮC QUY</string>
     <string name="gauge_consumption">Mức tiêu hao</string>
     <string name="gauge_consumption_tag">HIỆN TẠI</string>
+    <string name="gauge_trip_consumption">Tiêu hao chuyến đi</string>
+    <string name="gauge_trip_consumption_tag">CHUYẾN ĐI</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
     <string name="sensor_consumption">Mức tiêu hao tức thời</string>

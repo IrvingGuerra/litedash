@@ -590,6 +590,8 @@
     <string name="gauge_voltage_tag">バッテリー</string>
     <string name="gauge_consumption">燃費</string>
     <string name="gauge_consumption_tag">現在</string>
+    <string name="gauge_trip_consumption">区間燃費</string>
+    <string name="gauge_trip_consumption_tag">区間</string>
     <string name="gauge_boost">ブースト</string>
     <string name="gauge_boost_tag">ブースト</string>
     <string name="sensor_consumption">瞬間燃費</string>
