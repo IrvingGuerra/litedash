@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.2] - 2026-12-16
+
+### Agregado
+- **Consumo del viaje:** medidor nuevo con tu rendimiento promedio (km/L o mpg) desde que prendiste el auto, junto
+  al consumo del momento. Empieza de cero cuando el auto estuvo apagado media hora. Necesita el escáner OBD; se agrega
+  como cualquier medidor (Acomodar inicio → Agregar → Medidor).
+
+### Cambiado
+- El reporte del escáner OBD dice cuándo pasó cada falla, para encontrar por qué se desconecta.
+
 ## [1.14.1] - 2026-12-15
 
 ### Agregado

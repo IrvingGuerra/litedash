@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.2] - 2026-12-16
+
+### Added
+- **Trip economy:** a new gauge with your average economy (km/L or mpg) since you started the car, next to the
+  instant one. It starts over when the car has been off for half an hour. Needs the OBD scanner; add it like any gauge
+  (Arrange home → Add → Gauge).
+
+### Changed
+- The OBD scanner report says when each failure happened, to find out why it disconnects.
+
 ## [1.14.1] - 2026-12-15
 
 ### Added
