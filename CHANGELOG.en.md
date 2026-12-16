@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.1] - 2026-12-15
+
+### Added
+- **More useful reports:** a problem report now says how much free memory the head unit has, how much LiteDash uses and
+  the app's last crash. It tells us whether Android closed LiteDash (or your music app) for lack of memory, or whether
+  something failed.
+
 ## [1.14.0] - 2026-12-15
 
 ### Added

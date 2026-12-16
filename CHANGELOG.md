@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.1] - 2026-12-15
+
+### Agregado
+- **Reportes más útiles:** el reporte de un problema ahora dice cuánta memoria le queda libre a la pantalla, cuánta usa
+  LiteDash y el último cierre de la app. Sirve para saber si Android cerró LiteDash (o tu app de música) por falta de
+  memoria, o si algo falló.
+
 ## [1.14.0] - 2026-12-15
 
 ### Agregado
