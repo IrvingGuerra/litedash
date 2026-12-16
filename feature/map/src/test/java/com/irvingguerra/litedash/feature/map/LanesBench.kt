@@ -49,6 +49,8 @@ class LanesBench {
         val rnd = java.util.Random(3)
         var turns = 0
         var withLanes = 0
+        // Con lugares o rutas pedidos no se sortean rutas (en un estado grande casi ninguna cabe en 30 km).
+        if (System.getenv("PROBE_FIND") != null || System.getenv("PROBE_ROUTES") != null) return
         var fromMap = 0
         var signs = 0
         var routes = 0

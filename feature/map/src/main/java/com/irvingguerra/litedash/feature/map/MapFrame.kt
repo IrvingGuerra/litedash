@@ -64,7 +64,7 @@ private const val LANE_LINE = 0.07f
 private const val LANE_DASH = 1.6f
 private const val LANE_GAP = 2.8f
 private const val LANE_NIGHT = 0xCCFFFFFF.toInt()
-private const val LANE_DAY = 0xCC5F6670.toInt()
+private const val LANE_DAY = 0xE6FFFFFF.toInt()
 
 /** A lo más tantos nombres de calles a la vez (más, es ruido). */
 private const val MAX_LABELS = 14
@@ -200,6 +200,9 @@ internal class MapFrame : ScreenPoint {
     private var lanePoint = 0
     private val laneDash = android.graphics.Path()
     private val laneEdge = android.graphics.Path()
+    /** Las rayas ya rellenas y pasadas a la pantalla (como la franja: Android ≤ 8.1 no dibuja trazos grandes). */
+    private val laneFill = android.graphics.Path()
+    private val laneScratch = android.graphics.Path()
     private val lanePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         style = android.graphics.Paint.Style.STROKE
     }
@@ -220,7 +223,8 @@ internal class MapFrame : ScreenPoint {
         if (world == null || world.size < 4) return
         val count = world.size / 2
         // Lo que se sale de la vista por este margen (el grosor de la línea o de la franja) ya no se traza.
-        routeMargin = if (routeWide > 0f) routeWide else 12 * unit
+        // Con carriles las rayas llegan varios carriles a los lados: si el tramo se recortara antes, desaparecerían de golpe.
+        routeMargin = if (routeWide <= 0f) 12 * unit else if (laneLayout != null) routeWide * LANE_WIDTH * (MAX_LANES + 1) else routeWide
         if (done <= 0f) {
             traceRun(world, n, 1, count - 1, planeX(world, n, 0), planeY(world, n, 0), routeAhead)
             outlineRibbon()
@@ -283,6 +287,7 @@ internal class MapFrame : ScreenPoint {
     private fun traceLanes() {
         laneDash.rewind()
         laneEdge.rewind()
+        laneFill.rewind()
         if (laneN == 0 || routeWide <= 0f) return
         val w = routeWide * LANE_WIDTH
         for (r in -MAX_LANES..MAX_LANES + 1) {
@@ -311,6 +316,23 @@ internal class MapFrame : ScreenPoint {
                 before = kind
             }
         }
+        // Del plano a la pantalla como relleno (igual que la franja): un trazo con perspectiva más grande que la textura
+        // de la GPU no se dibuja en Android ≤ 8.1.
+        if (laneEffectFor != routeWide) {
+            laneEffectFor = routeWide
+            laneEffect = android.graphics.DashPathEffect(floatArrayOf(routeWide * LANE_DASH, routeWide * LANE_GAP), 0f)
+        }
+        lanePaint.style = android.graphics.Paint.Style.STROKE
+        lanePaint.strokeWidth = routeWide * LANE_LINE
+        lanePaint.pathEffect = laneEffect
+        if (!laneDash.isEmpty) lanePaint.getFillPath(laneDash, laneFill)
+        lanePaint.pathEffect = null
+        if (!laneEdge.isEmpty) {
+            laneScratch.rewind()
+            lanePaint.getFillPath(laneEdge, laneScratch)
+            laneFill.addPath(laneScratch)
+        }
+        laneFill.transform(matrix)
     }
 
     /** Une los tramos de lo que falta en un trazo: los que siguen al anterior van de corrido. */
@@ -559,20 +581,10 @@ internal class MapFrame : ScreenPoint {
                 canvas.nativeCanvas.drawPath(ribbon, routePaint)
             }
             // Los carriles, pintados en el plano (con la perspectiva del mapa): rayas punteadas y orillas lisas.
-            if (routeWide > 0f && (!laneDash.isEmpty || !laneEdge.isEmpty)) {
-                canvas.save()
-                canvas.nativeCanvas.concat(matrix)
-                if (laneEffectFor != routeWide) {
-                    laneEffectFor = routeWide
-                    laneEffect = android.graphics.DashPathEffect(floatArrayOf(routeWide * LANE_DASH, routeWide * LANE_GAP), 0f)
-                }
-                lanePaint.strokeWidth = routeWide * LANE_LINE
+            if (routeWide > 0f && !laneFill.isEmpty) {
+                lanePaint.style = android.graphics.Paint.Style.FILL
                 lanePaint.color = if (dark) LANE_NIGHT else LANE_DAY
-                lanePaint.pathEffect = laneEffect
-                canvas.nativeCanvas.drawPath(laneDash, lanePaint)
-                lanePaint.pathEffect = null
-                canvas.nativeCanvas.drawPath(laneEdge, lanePaint)
-                canvas.restore()
+                canvas.nativeCanvas.drawPath(laneFill, lanePaint)
             }
         }
         fade?.let { drawRect(it) }

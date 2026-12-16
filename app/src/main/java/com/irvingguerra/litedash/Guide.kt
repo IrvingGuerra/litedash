@@ -207,7 +207,7 @@ internal fun GuideView(
         // celular de pie), va a todo lo ancho y tu flecha y los botones debajo.
         val turnMax = if (size == GuideSize.MEDIUM) maxWidth / 2 - ARROW_CLEARANCE - gap else maxWidth - side - gap * 3
         TurnCard(
-            d, session, compact, then = big,
+            d, session, compact, then = big, room = turnRoom(maxHeight, with(density) { bottomH.toDp() }, gap, compact, big),
             modifier = Modifier.align(Alignment.TopStart).padding(gap)
                 .then(if (stacked) Modifier.fillMaxWidth() else Modifier.widthIn(max = minOf(TURN_MAX_WIDTH, turnMax)))
                 .onSizeChanged { topH = it.height + with(density) { gap.roundToPx() } },
@@ -532,7 +532,10 @@ internal fun guideResources(): Resources {
  * [compact] = más chica (poco alto).
  */
 @Composable
-private fun TurnCard(d: Dependencies, session: DriveSession, compact: Boolean, then: Boolean, modifier: Modifier, backdrop: Boolean = false) {
+private fun TurnCard(
+    d: Dependencies, session: DriveSession, compact: Boolean, then: Boolean, modifier: Modifier, backdrop: Boolean = false,
+    room: Dp = Dp.Infinity,
+) {
     val c = LocalColors.current
     val s = session.state
     val status = guideStatus(session)
@@ -554,12 +557,13 @@ private fun TurnCard(d: Dependencies, session: DriveSession, compact: Boolean, t
                 ArrowBox(m, arrow)
                 Column(Modifier.padding(start = if (compact) 12.dp else 14.dp)) {
                     Label(distanceLabel(s.toNextM / 1000, d.prefs.units.miles), Typography.clock.copy(fontSize = if (backdrop) 22.sp else if (compact) 26.sp else 30.sp), maxLines = 1)
-                    m.sign?.takeIf { d.prefs.guideLanes }?.let { ExitSignRow(it, compact || backdrop) }
+                    // Carriles y letrero solo si caben sin taparse con la llegada ([room]); primero los carriles.
+                    val laneH = if (backdrop) 22.dp else if (compact) 26.dp else 32.dp
+                    val lanes = m.lanes?.takeIf { d.prefs.guideLanes && s.toNextM <= LANES_SHOW_M && room >= laneH + 6.dp }
+                    val signRoom = room - (if (lanes != null) laneH + 6.dp else 0.dp)
+                    m.sign?.takeIf { d.prefs.guideLanes && signRoom >= SIGN_ROW_HEIGHT }?.let { ExitSignRow(it, compact || backdrop) }
                     Label(maneuverText(m, session), if (backdrop) Typography.small else Typography.body, maxLines = if (compact && !backdrop) 1 else 2)
-                    val lanes = m.lanes
-                    if (lanes != null && d.prefs.guideLanes && s.toNextM <= LANES_SHOW_M) {
-                        LaneRow(lanes, if (backdrop) 22.dp else if (compact) 26.dp else 32.dp, Modifier.padding(top = 6.dp))
-                    }
+                    if (lanes != null) LaneRow(lanes, laneH, Modifier.padding(top = 6.dp))
                     val next = s.then?.let { session.route.maneuvers[it] }
                     if (then && next != null && next.type != ManeuverType.ARRIVE) {
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -654,7 +658,7 @@ internal fun GuideCards(d: Dependencies, session: DriveSession, modifier: Modifi
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                TurnCard(d, session, compact = true, then = false, modifier = Modifier.weight(1f, fill = false), backdrop = true)
+                TurnCard(d, session, compact = true, then = false, modifier = Modifier.weight(1f, fill = false), backdrop = true, room = 0.dp)
                 IconButton(Icons.close, endGuide, size = ROUND_SMALL, background = c.danger, color = Color.White, label = stringResource(R.string.guide_end))
             }
             return@BoxWithConstraints
@@ -666,6 +670,7 @@ internal fun GuideCards(d: Dependencies, session: DriveSession, modifier: Modifi
         var turnH by remember { mutableIntStateOf(0) }
         TurnCard(
             d, session, compact, then = !compact, backdrop = true,
+            room = turnRoom(maxHeight, with(density) { arrivalH.toDp() }, gap, compact, !compact),
             modifier = Modifier.align(Alignment.TopStart).padding(gap).widthIn(max = TURN_MAX_WIDTH)
                 .onSizeChanged { turnH = it.height + with(density) { gap.roundToPx() } },
         )
@@ -729,6 +734,19 @@ private fun ArrowBox(m: Maneuver, side: Dp, radius: Dp = Radius.inner) {
         else ManeuverArrow(m, side * 0.7f, c.onPrimary)
     }
 }
+
+/**
+ * Cuánto alto le sobra a la tarjeta de la vuelta para los carriles y el letrero: el hueco ([height]) menos la llegada
+ * ([bottom]), los márgenes y lo que ya ocupa la tarjeta sin ellos (flecha o tres renglones, y «Luego» si va [then]).
+ */
+internal fun turnRoom(height: Dp, bottom: Dp, gap: Dp, compact: Boolean, then: Boolean): Dp =
+    height - bottom - gap * 3 - (if (compact) TURN_BASE_COMPACT else TURN_BASE) - (if (then) THEN_ROW_HEIGHT else 0.dp)
+
+/** Alto de la tarjeta de la vuelta sin carriles ni letrero, y lo que suman «Luego» y el letrero. */
+private val TURN_BASE_COMPACT = 80.dp
+private val TURN_BASE = 100.dp
+private val THEN_ROW_HEIGHT = 24.dp
+private val SIGN_ROW_HEIGHT = 30.dp
 
 /** Desde cuántos metros antes de la vuelta se ven los carriles. */
 internal const val LANES_SHOW_M = 800.0

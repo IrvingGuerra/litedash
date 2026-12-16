@@ -244,6 +244,14 @@
     <string name="voice_guide">Voice guidance</string>
     <string name="voice_guide_help">Says the turns, the arrival and the road alerts with your screen\'s voice, lowering the music while it talks.</string>
     <string name="voice_guide_on">Speak while guiding</string>
+    <string name="guide_lanes">Lanes</string>
+    <string name="guide_lanes_help">Before each turn, shows which lane to use and the exit signs. It comes from your downloaded maps and the online route; where the map has no arrows, it is worked out from the turn.</string>
+    <string name="guide_lanes_on">Show the lanes</string>
+    <string name="guide_exit_number">Exit %1$s</string>
+    <string name="guide_lanes_keep_right">use the right lane</string>
+    <string name="guide_lanes_keep_left">use the left lane</string>
+    <string name="guide_lanes_keep_right_n">use the right %1$d lanes</string>
+    <string name="guide_lanes_keep_left_n">use the left %1$d lanes</string>
     <string name="voice_guide_no_engine">Your screen has no text-to-speech engine installed, so guidance can\'t speak. Install one (for example, Speech Services by Google) and pick it in Android.</string>
     <string name="voice_guide_engine_settings">Android voice settings</string>
     <string name="voice_guide_test">Test the voice</string>

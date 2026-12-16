@@ -609,12 +609,16 @@ class Router internal constructor(
 
     /** Cuántos carriles tiene el tramo de la ruta [s] en el sentido en que se maneja; sin dato, los de su clase ([CLASS_LANES]). */
     private fun lanesOf(s: Seg): Int =
-        graph.laneCount(s.edge, s.forward).takeIf { it in 1..MAX_LANES } ?: CLASS_LANES.getOrElse(graph.roadClass(s.edge)) { 1 }
+        graph.laneCount(s.edge, s.forward).let { n ->
+            // Más de los que caben en la fila: mejor nada que pintar de menos.
+            if (n > MAX_LANES) 0 else n.takeIf { it >= 1 } ?: CLASS_LANES.getOrElse(graph.roadClass(s.edge)) { 1 }
+        }
 
     /** Los carriles al llegar por [before] a una vuelta [type]: con las flechas del mapa o deducidos (ver [LaneGuide.of]). */
     private fun laneGuide(type: ManeuverType, before: Seg): LaneGuide? {
         val arrows = LaneTurn.parse(graph.laneTurns(before.edge, before.forward))
-        return LaneGuide.of(type, arrows, LaneSource.MAP, lanesOf(before), leftHand || graph.leftHand)
+        // Todos sirven: la fila no dice nada (igual que con la ruta en línea).
+        return LaneGuide.of(type, arrows, LaneSource.MAP, lanesOf(before), leftHand || graph.leftHand)?.takeUnless { it.all }
     }
 
     /**
@@ -625,7 +629,8 @@ class Router internal constructor(
     private fun signOf(s: Seg): ExitSign? {
         if (graph.roadClass(s.edge) !in SIGN_CLASSES) return null
         val exit = graph.exitAt(s.via).split('\u001f')
-        val number = exit[0].trim()
+        // El número es de la salida que se toma: solo al entrar a la rampa, no al seguir por la autopista en ese cruce.
+        val number = if (graph.roadClass(s.edge) in LINK_CLASSES) exit[0].trim() else ""
         val (ref, to) = graph.destination(s.edge)
         val sign = ExitSign(number, ref.trim(), to.ifEmpty { exit.getOrElse(1) { "" } }.trim())
         return sign.takeUnless { it.empty }
@@ -698,6 +703,9 @@ class Router internal constructor(
 
         /** Clases con letrero de salida: autopista, troncal y las salidas (`*_link`). */
         private val SIGN_CLASSES = setOf(0, 1, 8, 9, 10, 11, 12)
+
+        /** Las salidas y entradas (`*_link`): solo ahí el letrero lleva el número de la salida. */
+        private val LINK_CLASSES = 8..12
 
         /** km/h por clase (el orden de CLASSES en armar_mapa.py), para calles de México sin velocidad marcada. */
         private val CLASS_KMH = intArrayOf(95, 75, 55, 45, 38, 32, 25, 12, 55, 45, 35, 30, 28, 25, 12)

@@ -19,9 +19,9 @@ object LaneTurn {
     fun of(word: String): Int = when (word.trim().lowercase().replace(' ', '_')) {
         "sharp_left" -> SHARP_LEFT
         "left" -> LEFT
-        "slight_left", "merge_to_right" -> SLIGHT_LEFT
+        "slight_left" -> SLIGHT_LEFT
         "through", "straight" -> THROUGH
-        "slight_right", "merge_to_left" -> SLIGHT_RIGHT
+        "slight_right" -> SLIGHT_RIGHT
         "right" -> RIGHT
         "sharp_right" -> SHARP_RIGHT
         "reverse", "uturn" -> REVERSE
