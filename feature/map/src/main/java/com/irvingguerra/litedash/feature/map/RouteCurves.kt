@@ -113,8 +113,8 @@ internal fun Route.rounded(): Route {
     val turns = maneuvers.map { m ->
         val s = along[m.point.coerceIn(0, n - 1)]
         while (k < count - 1 && abs(source[k + 1] - s) <= abs(source[k] - s)) k++
-        Maneuver(m.type, m.angle, m.road, k, meters[k], m.exit)
+        m.at(k, meters[k])
     }
     val scale = if (distanceM > 0) meters[count - 1] / distanceM else 1.0
-    return Route(curved, meters[count - 1], this.seconds, mainRoad, turns, meters, seconds, online, walkM, walkRest, limits.scaled(scale), alerts.map { it.copy(atM = it.atM * scale) })
+    return Route(curved, meters[count - 1], this.seconds, mainRoad, turns, meters, seconds, online, walkM, walkRest, limits.scaled(scale), alerts.map { it.copy(atM = it.atM * scale) }, lanes.scaled(scale))
 }

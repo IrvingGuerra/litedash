@@ -1152,7 +1152,7 @@ class MapPacks private constructor(private val app: Context) {
                     return@synchronized regionById(pack.id)?.takeIf { it.routes != null }?.let { RoutePlan.NeedsRoutes(it) }
                         ?: RoutePlan.Failed(RouteError.NO_PATH)
                 }
-                router = Router(g)
+                router = Router(g).also { it.leftHand = leftHandRegion(pack.id) }
                 routerId = pack.id
             }
             router!!.route(fromLat, fromLon, toLat, toLon, headingDeg).fold(

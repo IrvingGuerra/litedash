@@ -54,6 +54,8 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
     private val oEdgeProfile: Int
     private val oProfiles: Int
     private val profileWide: Boolean
+    /** ¿El mapa dice que ahí se maneja por la izquierda? (Cabecera del LDM1; los mapas que no lo marcan dan false.) */
+    val leftHand: Boolean
 
     init {
         val ldm1 = buf.get(3) == '1'.code.toByte()
@@ -72,14 +74,74 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
         oEdgeProfile = if (pFits) oe else 0
         oProfiles = if (pFits) op else 0
         profileWide = wide
+        leftHand = ldm1 && buf.get(85).toInt() == 1
     }
 
     /** ¿El tramo [e] es parte de una glorieta (`junction=roundabout` de OSM)? Siempre false en un mapa LDM0. */
     fun roundabout(e: Int): Boolean {
-        if (profileCount == 0 || e < 0 || e >= edgeCount) return false
+        val p = profileOf(e)
+        return p >= 0 && buf.get(oProfiles + PROFILE * p).toInt() and P_ROUNDABOUT != 0
+    }
+
+    /** El perfil del tramo [e] (1 … [profileCount] − 1) o -1 si no tiene (calle sin datos extra, o mapa LDM0). */
+    private fun profileOf(e: Int): Int {
+        if (profileCount == 0 || e < 0 || e >= edgeCount) return -1
         val p = if (profileWide) buf.getInt(oEdgeProfile + 4 * e) else buf.getShort(oEdgeProfile + 2 * e).toInt() and 0xFFFF
-        if (p <= 0 || p >= profileCount) return false
-        return buf.get(oProfiles + PROFILE * p).toInt() and P_ROUNDABOUT != 0
+        return if (p <= 0 || p >= profileCount) -1 else p
+    }
+
+    /**
+     * Cuántos carriles tiene el tramo [e] al recorrerlo en el sentido de su forma ([forward]) o al revés; 0 = el mapa no
+     * dice. Una calle de doble sentido que solo dice el total se reparte a la mitad (hacia arriba).
+     */
+    fun laneCount(e: Int, forward: Boolean): Int {
+        val p = profileOf(e)
+        if (p < 0) return 0
+        val at = oProfiles + PROFILE * p
+        val total = buf.get(at + 2).toInt() and 0xFF
+        val fwd = buf.get(at + 3).toInt() and 0xFF
+        val bwd = buf.get(at + 4).toInt() and 0xFF
+        val mine = if (forward) fwd else bwd
+        return when {
+            mine > 0 -> mine
+            fwd > 0 || bwd > 0 -> 0
+            else -> (total + 1) / 2
+        }
+    }
+
+    /** Las flechas por carril (`turn:lanes`) del tramo [e] en ese sentido ("" = no dice). */
+    fun laneTurns(e: Int, forward: Boolean): String {
+        val p = profileOf(e)
+        if (p < 0) return ""
+        return text(buf.getInt(oProfiles + PROFILE * p + if (forward) 8 else 12))
+    }
+
+    /** El letrero del tramo [e]: la carretera a la que lleva (`destination:ref`) y a dónde (`destination`). */
+    fun destination(e: Int): Pair<String, String> {
+        val p = profileOf(e)
+        if (p < 0) return "" to ""
+        val at = oProfiles + PROFILE * p
+        return text(buf.getInt(at + 24)) to text(buf.getInt(at + 20))
+    }
+
+    /** El texto de la salida de autopista del cruce [v] (`motorway_junction`): número, a dónde y nombre, separados por \u001f. */
+    fun exitAt(v: Int): String {
+        if (markCount == 0 || v < 0) return ""
+        var out = ""
+        var lo = 0
+        var hi = markCount
+        val key = v.toLong()
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (markDest(mid) < key) lo = mid + 1 else hi = mid
+        }
+        var i = lo
+        while (i < markCount && markDest(i) == key) {
+            val at = oMarks + MARK * i
+            if (buf.get(at + 6).toInt() and 0x3F == MARK_EXIT) out = text(buf.getInt(at + 8))
+            i++
+        }
+        return out
     }
 
     /** ¿Trae marcas del camino? */
@@ -434,6 +496,7 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
         /** Un renglón de perfil (banderas, capa, carriles… y cinco textos) y su bandera de glorieta. */
         private const val PROFILE = 28
         private const val P_ROUNDABOUT = 1
+        private const val MARK_EXIT = 7
         private const val CELL = 0.01
         internal const val M_PER_DEG = 111_195.0
         private const val SNAP_MAX_M = 2_000.0

@@ -347,12 +347,46 @@ internal fun parseOsrm(json: String): Route? {
             road = if (type == ManeuverType.ARRIVE) "" else name
             exit = 0
         }
-        maneuvers += Maneuver(type, angle, road, point, atM[point], exit)
+        val ramp = kind == "off ramp" || kind == "on ramp" || kind == "fork"
+        maneuvers += Maneuver(
+            type, angle, road, point, atM[point], exit,
+            lanes = if (type == ManeuverType.ROUNDABOUT) null else osrmLanes(step),
+            sign = if (ramp) osrmSign(step) else null,
+        )
     }
     val main = byName.maxByOrNull { it.value }?.key.orEmpty()
     // Lo que el servidor movió el destino para llegar a una calle (lo que queda a pie).
     val walk = o.optJSONArray("waypoints")?.let { it.optJSONObject(it.length() - 1) }?.optDouble("distance")?.takeUnless { it.isNaN() } ?: 0.0
     return Route(points, distance, duration, main, maneuvers, atM, atS, online = true).walking(walk, moved = false)
+}
+
+/**
+ * Los carriles de la vuelta del paso [step] de OSRM (`intersections[0].lanes`: flechas y si sirve cada uno, de izquierda a
+ * derecha); null si no trae, hay menos de 2 o sirven todos.
+ */
+internal fun osrmLanes(step: JSONObject): LaneGuide? {
+    val lanes = step.optJSONArray("intersections")?.optJSONObject(0)?.optJSONArray("lanes") ?: return null
+    val n = lanes.length()
+    if (n < 2 || n > MAX_LANES) return null
+    val arrows = IntArray(n)
+    var good = 0
+    for (i in 0 until n) {
+        val lane = lanes.optJSONObject(i) ?: return null
+        val words = lane.optJSONArray("indications")
+        if (words != null) for (w in 0 until words.length()) arrows[i] = arrows[i] or LaneTurn.of(words.optString(w))
+        if (lane.optBoolean("valid")) good = good or (1 shl i)
+    }
+    if (good == 0) return null
+    return LaneGuide(arrows, good, LaneSource.ONLINE).takeUnless { it.all }
+}
+
+/** El letrero de una salida de OSRM: `exits` («12») y `destinations` («MEX 57D: Querétaro» o solo «Querétaro»). */
+internal fun osrmSign(step: JSONObject): ExitSign? {
+    val number = step.optString("exits").substringBefore(';').trim()
+    val dest = step.optString("destinations")
+    val ref = if (':' in dest) dest.substringBefore(':').trim() else ""
+    val to = dest.substringAfter(':').trim()
+    return ExitSign(number, ref, to).takeUnless { it.empty }
 }
 
 /** Entre dos puntos seguidos de la ruta en línea, al menos esto (m); los de las vueltas se quedan siempre. */

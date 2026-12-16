@@ -25,7 +25,13 @@ internal object LdmWriter {
      * (0–65535 desde su vértice [Edge.a]) o, con [edge] = false, en el vértice original [target]; [type] (5 = radar),
      * [sense] (0 cualquiera, 1 ida, 2 vuelta) y [value] (km/h de un radar).
      */
-    data class Mark(val target: Int, val edge: Boolean, val pos: Int, val type: Int, val sense: Int = 0, val value: Int = 0)
+    data class Mark(val target: Int, val edge: Boolean, val pos: Int, val type: Int, val sense: Int = 0, val value: Int = 0, val text: String? = null)
+
+    /** Carriles de un tramo (como el perfil de armar_mapa.py): total, ida, vuelta, flechas de ida y vuelta, letrero. */
+    data class Lanes(
+        val total: Int = 0, val fwd: Int = 0, val bwd: Int = 0, val turnF: String? = null, val turnB: String? = null,
+        val dest: String? = null, val destRef: String? = null,
+    )
 
     fun cellOf(lat: Int, lon: Int): Int =
         ((lat / 1e6 + 90) / 0.01).toInt() * 65536 + ((lon / 1e6 + 180) / 0.01).toInt()
@@ -52,9 +58,9 @@ internal object LdmWriter {
      */
     fun write(
         file: File, vertices: List<IntArray>, edges: List<Edge>, turns: List<Turn>, roundabouts: Set<Int> = emptySet(),
-        marks: List<Mark> = emptyList(), wideProfiles: Boolean = false,
+        marks: List<Mark> = emptyList(), wideProfiles: Boolean = false, lanes: Map<Int, Lanes> = emptyMap(), leftHand: Boolean = false,
     ): IntArray {
-        val ldm1 = roundabouts.isNotEmpty() || marks.isNotEmpty()
+        val ldm1 = roundabouts.isNotEmpty() || marks.isNotEmpty() || lanes.isNotEmpty()
         val base = if (ldm1) 128 else 64
         val order = vertices.indices.sortedWith(
             compareBy<Int>({ cellOf(vertices[it][0], vertices[it][1]) }, { vertices[it][0] }, { vertices[it][1] }),
@@ -80,6 +86,10 @@ internal object LdmWriter {
             }
             edgeRows += longArrayOf(lengthDm(e, vertices), e.cls.toLong(), e.maxKmh.toLong(), nm.toLong(), off.toLong())
         }
+
+        fun sid(t: String?): Int = if (t == null) -1 else nameId.getOrPut(t) { names += t; names.size - 1 }
+        val laneRows = lanes.entries.sortedBy { it.key }.map { (e, l) -> e to intArrayOf(sid(l.turnF), sid(l.turnB), sid(l.destRef), sid(l.dest)) }
+        val markText = marks.map { sid(it.text) }
 
         // Medias aristas por vértice nuevo (target, arista con bit 31, permisos).
         val out = Array(vertices.size) { ArrayList<IntArray>() }
@@ -145,8 +155,9 @@ internal object LdmWriter {
         var oProfiles = 0
         if (ldm1) {
             oEdgeProfile = base + body.size()
+            val laneRow = laneRows.mapIndexed { i, (e, _) -> e to i + 2 }.toMap()
             for (e in edges.indices) {
-                val p = if (e in roundabouts) 1 else 0
+                val p = laneRow[e] ?: if (e in roundabouts) 1 else 0
                 if (wideProfiles) body.u32(p) else body.u16(p)
             }
             oProfiles = base + body.size()
@@ -155,13 +166,19 @@ internal object LdmWriter {
                 repeat(7) { body.u8(0) }
                 repeat(5) { body.u32(-1) }
             }
+            // Un renglón por tramo con carriles: banderas, capa, total, ida, vuelta, ancho, relleno y los 5 textos.
+            for ((e, t) in laneRows) {
+                val l = lanes.getValue(e)
+                body.u8(if (e in roundabouts) 1 else 0); body.u8(0); body.u8(l.total); body.u8(l.fwd); body.u8(l.bwd); body.u8(0); body.u16(0)
+                body.u32(t[0]); body.u32(t[1]); body.u32(-1); body.u32(t[3]); body.u32(t[2])
+            }
         }
 
         // marcas (LDM1): ordenadas por destino (el tramo con el bit 31, sin signo), sin texto
         val oMarks = base + body.size()
-        val rows = marks.map { m -> (if (m.edge) (m.target.toLong() or 0x80000000L) else index[m.target].toLong()) to m }.sortedBy { it.first }
-        for ((dest, m) in rows) {
-            body.u32(dest.toInt()); body.u16(m.pos); body.u8(m.type or (m.sense shl 6)); body.u8(m.value); body.u32(-1)
+        val rows = marks.mapIndexed { i, m -> Triple(if (m.edge) (m.target.toLong() or 0x80000000L) else index[m.target].toLong(), m, markText[i]) }.sortedBy { it.first }
+        for ((dest, m, t) in rows) {
+            body.u32(dest.toInt()); body.u16(m.pos); body.u8(m.type or (m.sense shl 6)); body.u8(m.value); body.u32(t)
         }
 
         val head = Le()
@@ -171,10 +188,10 @@ internal object LdmWriter {
         for (o in sec) head.u32(o)
         if (ldm1) {
             head.u32(0) // fecha de OSM
-            head.u32(2) // perfiles
+            head.u32(2 + laneRows.size) // perfiles
             head.u32(marks.size) // marcas
             head.u32(oEdgeProfile); head.u32(oProfiles); head.u32(oMarks)
-            head.u8(if (wideProfiles) 4 else 2); head.u8(0) // ancho del índice de perfil; 0 = se maneja por la derecha
+            head.u8(if (wideProfiles) 4 else 2); head.u8(if (leftHand) 1 else 0) // ancho del índice de perfil; 1 = por la izquierda
         }
         while (head.size() < base) head.u8(0)
         file.writeBytes(head.toByteArray() + body.toByteArray())
