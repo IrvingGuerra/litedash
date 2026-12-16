@@ -123,8 +123,7 @@ class TripAverage {
 
     fun add(nowMs: Long, speedKmh: Float?, maf: Float?, fuelRate: Float?) {
         val litersPerHour = fuelRate?.takeIf { it >= 0f } ?: maf?.takeIf { it >= 0f }?.let { it * 3600f * LITERS_PER_GRAM_AIR }
-        // El reloj vuelve a cero si la pantalla se reinició: también es un viaje nuevo.
-        if (lastRunning >= 0 && (nowMs - lastRunning >= TRIP_RESET_MS || nowMs < lastSample)) {
+        if (lastRunning >= 0 && nowMs - lastRunning >= TRIP_RESET_MS) {
             km = 0f
             liters = 0f
             lastSample = -1L

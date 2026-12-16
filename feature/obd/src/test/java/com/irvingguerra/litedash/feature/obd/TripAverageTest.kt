@@ -66,15 +66,4 @@ class TripAverageTest {
         val km = t.kmPerLiter()!! * (2f / 3f)
         assertEquals(20f, km, 0.1f)
     }
-
-    @Test
-    fun empiezaDeCeroSiLaPantallaSeReinicio() {
-        val t = TripAverage()
-        var now = 10_000_000L
-        repeat(600) { t.add(now, 60f, null, 6f); now += 1_000 }
-        assertNotNull(t.kmPerLiter())
-        // Tras reiniciar la pantalla, el reloj desde el arranque vuelve a empezar.
-        t.add(5_000L, 60f, null, 6f)
-        assertNull(t.kmPerLiter())
-    }
 }

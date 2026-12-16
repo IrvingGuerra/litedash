@@ -53,6 +53,7 @@ import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.Source
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.obd.AccelState
+import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.obd.AccelTimer
 import com.irvingguerra.litedash.feature.obd.DerivedSignals
 import com.irvingguerra.litedash.feature.obd.ObdState
@@ -317,14 +318,17 @@ private fun TripRow(t: TripSummary, dates: DateFormat, units: UnitChoice, locale
 private val tripAverage = TripAverage()
 
 /**
- * El medidor "Consumo del viaje": solo mientras alguien lo muestra y el OBD está conectado (sin depender de
- * "Registrar viajes"). Pide la velocidad y el gasto (o el MAF), junta una lectura por segundo y publica el
- * promedio; con el auto apagado no junta nada (el reinicio tras 30 min lo decide [TripAverage]).
+ * El medidor "Consumo del viaje": mientras haya uno en cualquier página (no solo en la que se ve: si no, el viaje
+ * dejaría de contar en otra página o en Ajustes) y el OBD esté conectado, sin depender de "Registrar viajes". Pide
+ * la velocidad y el gasto (o el MAF), junta una lectura por segundo y publica el promedio; con el auto apagado no
+ * junta nada (el reinicio tras 30 min lo decide [TripAverage]).
  */
 @Composable
 fun TripAverageEffect(d: Dependencies) {
-    val shown by remember { derivedStateOf { Signal.TRIP_CONSUMPTION in d.bus.wanted } }
-    if (!shown) return
+    val placed by remember {
+        derivedStateOf { d.dashboard.allTiles.any { it.type == TileTypes.GAUGE && signalOf(it.data) == Signal.TRIP_CONSUMPTION } }
+    }
+    if (!placed) return
     val obd = d.obdIfCreated()?.takeIf { d.obdModule }
     if (obd?.state != ObdState.ON) return
     val fuel = if (obd.canRead(Signal.FUEL_RATE)) Signal.FUEL_RATE else Signal.MAF
