@@ -621,6 +621,8 @@
     <string name="obd_body_network">내 어댑터가 차체 네트워크에 연결됨</string>
     <string name="obd_body_network_help">차량의 순정 타이어 센서를 읽기 위한 설정입니다. vLinker MC나 OBDLink MX처럼 네트워크를 전환하는 어댑터에서만 됩니다. 일반 ELM327로는 안 됩니다.</string>
     <string name="fuel_volume_help">차량이 알려 주는 퍼센트와 탱크 용량으로 계산한 추정치입니다. 용량이 없으면 퍼센트로 표시됩니다.</string>
+    <string name="top_car_data">상단 바</string>
+    <string name="top_car_data_help">시간 옆에 차량 정보를 최대 %1$d개 표시합니다. 누르면 정비소가 열립니다.</string>
     <string name="alert_hot">엔진 과열(%1$s). 안전한 곳에 세우고 시동을 끄세요.</string>
     <string name="alert_not_charging">배터리가 충전되지 않아요(엔진 작동 중 %1$s). 발전기나 벨트를 점검하세요.</string>
     <string name="alert_overcharging">전압이 너무 높아요(%1$s). 발전기를 점검하세요: 배터리가 손상될 수 있어요.</string>

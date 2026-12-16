@@ -621,6 +621,8 @@
     <string name="obd_body_network">Adaptor saya menjangkau jaringan bodi</string>
     <string name="obd_body_network_help">Untuk membaca sensor ban bawaan pabrik mobil Anda. Hanya dengan adaptor yang bisa berpindah jaringan, seperti vLinker MC atau OBDLink MX: ELM327 biasa tidak bisa.</string>
     <string name="fuel_volume_help">Perkiraan dari persentase yang diberikan mobil dan ukuran tangki. Tanpa ukuran, tetap dalam persen.</string>
+    <string name="top_car_data">Bilah atas</string>
+    <string name="top_car_data_help">Hingga %1$d data mobil di samping jam. Ketuk untuk membuka Bengkel.</string>
     <string name="alert_hot">Mesin terlalu panas (%1$s). Menepilah dengan aman dan matikan mesin.</string>
     <string name="alert_not_charging">Aki tidak mengisi (%1$s dengan mesin menyala). Periksa alternator atau sabuk.</string>
     <string name="alert_overcharging">Tegangan terlalu tinggi (%1$s). Periksa alternator: bisa merusak aki.</string>

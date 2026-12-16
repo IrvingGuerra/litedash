@@ -946,7 +946,10 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             // Si ya se ve un reloj en el tablero, la barra de arriba no repite la hora.
                             val showTime = d.dashboard.shown.none { it.type == TileTypes.CLOCK }
-                            val barHidden = !editing && !showTime
+                            // Los datos del auto de arriba la mantienen aunque haya reloj (sin el módulo OBD o sin
+                            // adaptador guardado no hay qué mostrar: la barra no aparta lugar vacío).
+                            val carData = d.prefs.topCarData.isNotEmpty() && d.obdAuto
+                            val barHidden = !editing && !showTime && !carData
                             TopBar(
                                 editing = editing,
                                 showTime = showTime,
@@ -959,6 +962,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 onFinish = { editing = false },
                                 pages = d.dashboard,
                                 guide = guidePill,
+                                carData = if (carData) ({ TopCarData(d) { panel = Panel.Workshop } }) else null,
                             )
                             // Sin barra abajo (va al costado o está oculta) el tablero lleva su propio aire inferior
                             // (en pantallas sin barra de gestos las piezas quedaban pegadas al borde).
@@ -1370,10 +1374,12 @@ private fun TopBar(
     pages: DashboardState,
     /** La pastilla de la guía, en lugar de la fecha (null = la fecha). */
     guide: (@Composable () -> Unit)?,
+    /** Los datos del auto, antes del clima (null = ninguno). Con la hora en una pieza la barra lleva solo esto. */
+    carData: (@Composable () -> Unit)?,
 ) {
     val c = LocalColors.current
     // Sin nada que mostrar (la hora ya está en una pieza), la barra no aparta espacio: el tablero sube.
-    if (!editing && !showTime) return Spacer(Modifier.height(TOP_BAR_HIDDEN))
+    if (!editing && !showTime && carData == null) return Spacer(Modifier.height(TOP_BAR_HIDDEN))
     Row(
         Modifier.fillMaxWidth().height(topBarHeight()).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1418,11 +1424,19 @@ private fun TopBar(
             val clock = rememberClock()
             // Con nombre: el saludo primero y la fecha después, más tenue.
             val hello = greeting(driverName)
+            // Con peso: se mide después de lo de la derecha (clima, íconos y hora), que nunca se corta.
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (hello != null) Label(hello, Typography.subtitle, maxLines = 1)
-                if (guide != null) Box(Modifier.weight(1f, fill = false)) { guide() }
-                else Label(clock.date, Typography.body, c.textMuted, maxLines = 1)
+                // El saludo y la fecha ceden su lugar a los datos del auto (que van pegados a lo de la derecha).
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (!showTime) return@Row
+                    if (hello != null) Label(hello, Typography.subtitle, maxLines = 1)
+                    if (guide != null) Box(Modifier.weight(1f, fill = false)) { guide() }
+                    else Label(clock.date, Typography.body, c.textMuted, maxLines = 1)
+                }
+                carData?.invoke()
             }
+            // Con la hora en una pieza, el reloj ya trae lo demás: aquí solo van los datos del auto.
+            if (!showTime) return@Row
             WeatherChip(weather)
             StatusIcons()
             Label(clock.full, Typography.subtitle, maxLines = 1)

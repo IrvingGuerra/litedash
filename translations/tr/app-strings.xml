@@ -626,6 +626,8 @@
     <string name="obd_body_network">Adaptörüm gövde ağına erişebiliyor</string>
     <string name="obd_body_network_help">Aracın fabrika lastik sensörlerini okumak için. Yalnızca ağ değiştirebilen adaptörlerle, örneğin vLinker MC veya OBDLink MX: sıradan bir ELM327 erişemez.</string>
     <string name="fuel_volume_help">Aracın bildirdiği yüzde ve depo hacminden bir tahmin. Hacim girilmezse yüzde olarak kalır.</string>
+    <string name="top_car_data">Üst çubuk</string>
+    <string name="top_car_data_help">Saatin yanında en fazla %1$d araç verisi. Atölyeyi açmak için dokunun.</string>
     <string name="alert_hot">Motor aşırı ısınıyor (%1$s). Güvenle kenara çekin ve motoru kapatın.</string>
     <string name="alert_not_charging">Akü şarj olmuyor (motor çalışırken %1$s). Alternatörü veya kayışı kontrol edin.</string>
     <string name="alert_overcharging">Voltaj çok yüksek (%1$s). Alternatörü kontrol edin: aküye zarar verebilir.</string>

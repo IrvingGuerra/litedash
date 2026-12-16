@@ -162,6 +162,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             Connection(d, permitted) { permitted = it }
             alerts()
             FuelCard(d.prefs)
+            TopCarDataCard(d.prefs)
             AccelTimerCard(d)
             TripsCard(d)
         }

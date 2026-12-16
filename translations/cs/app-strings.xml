@@ -636,6 +636,8 @@
     <string name="obd_body_network">Můj adaptér dosáhne na síť karoserie</string>
     <string name="obd_body_network_help">Pro čtení továrních snímačů pneumatik tvého auta. Jen s adaptéry, které přepínají síť, jako vLinker MC nebo OBDLink MX: běžný ELM327 to nezvládne.</string>
     <string name="fuel_volume_help">Odhad podle procent, která hlásí auto, a objemu nádrže. Bez objemu zůstává v procentech.</string>
+    <string name="top_car_data">Horní lišta</string>
+    <string name="top_car_data_help">Až %1$d údaje o autě vedle času. Klepnutím otevřete Dílnu.</string>
     <string name="alert_hot">Motor se přehřívá (%1$s). Bezpečně zastav a vypni ho.</string>
     <string name="alert_not_charging">Baterie se nenabíjí (%1$s při běžícím motoru). Zkontroluj alternátor nebo řemen.</string>
     <string name="alert_overcharging">Příliš vysoké napětí (%1$s). Zkontroluj alternátor: může poškodit baterii.</string>

@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.4] - 2026-12-16
+
+### Agregado
+- **Datos del auto en la barra de arriba:** hasta tres datos del escáner OBD (temperatura del motor, batería, consumo
+  del viaje…) junto a la hora. Tócalos para abrir el Taller. Se eligen en Taller → Adaptador y viajes → Barra de
+  arriba; vienen apagados.
+
 ## [1.14.3] - 2026-12-16
 
 ### Cambiado

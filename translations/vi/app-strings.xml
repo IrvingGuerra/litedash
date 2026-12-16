@@ -621,6 +621,8 @@
     <string name="obd_body_network">Bộ chuyển đổi của tôi kết nối được mạng thân xe</string>
     <string name="obd_body_network_help">Để đọc cảm biến lốp nguyên bản của xe. Chỉ với bộ chuyển đổi đổi được mạng, như vLinker MC hoặc OBDLink MX: ELM327 thông thường không làm được.</string>
     <string name="fuel_volume_help">Ước tính từ phần trăm xe báo và dung tích bình. Nếu chưa nhập dung tích, vẫn hiển thị phần trăm.</string>
+    <string name="top_car_data">Thanh trên cùng</string>
+    <string name="top_car_data_help">Tối đa %1$d thông số xe cạnh đồng hồ. Chạm để mở Xưởng.</string>
     <string name="alert_hot">Động cơ quá nóng (%1$s). Hãy tấp vào nơi an toàn và tắt máy.</string>
     <string name="alert_not_charging">Ắc quy không sạc (%1$s khi máy đang chạy). Kiểm tra máy phát hoặc dây curoa.</string>
     <string name="alert_overcharging">Điện áp quá cao (%1$s). Kiểm tra máy phát: có thể làm hỏng ắc quy.</string>

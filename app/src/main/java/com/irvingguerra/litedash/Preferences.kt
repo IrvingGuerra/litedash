@@ -118,6 +118,7 @@ internal object PrefKeys {
     const val ENGINE_ALERTS = "engine_alerts"
     const val FUEL_SHOW = "fuel_show"
     const val FUEL_TANK_L = "fuel_tank_l"
+    const val TOP_CAR_DATA = "top_car_data"
     const val BAR_POSITION = "bar_position"
     const val BAR_SIZE = "bar_size"
     const val BAR_VOLUME = "bar_volume"
@@ -891,6 +892,16 @@ class Preferences(context: Context) {
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
     var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /**
+     * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Adaptador y viajes): señales de los
+     * medidores, en su orden, hasta [TOP_CAR_DATA_MAX]. Vacía (de fábrica) = ninguno.
+     */
+    var topCarData by mapped(
+        PrefKeys.TOP_CAR_DATA,
+        { stored -> stored.orEmpty().split(',').filter { gaugeOf(it) != null }.distinct().take(TOP_CAR_DATA_MAX) },
+        { it.joinToString(",").ifEmpty { null } },
+    )
 
     /** Las unidades que se ven ahora (estado de Compose: cambia al elegir otras, cambiar el idioma o el tanque). */
     val units: UnitChoice

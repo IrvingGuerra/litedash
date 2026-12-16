@@ -626,6 +626,8 @@
     <string name="obd_body_network">Min adapter når karossnätverket</string>
     <string name="obd_body_network_help">För att läsa bilens fabriksmonterade däcksensorer. Bara med adaptrar som byter nätverk, som vLinker MC eller OBDLink MX: en vanlig ELM327 klarar det inte.</string>
     <string name="fuel_volume_help">En uppskattning utifrån procenten bilen anger och tankens storlek. Utan storlek visas procent.</string>
+    <string name="top_car_data">Övre fältet</string>
+    <string name="top_car_data_help">Upp till %1$d bilvärden bredvid klockan. Tryck på dem för att öppna Verkstaden.</string>
     <string name="alert_hot">Motorn överhettas (%1$s). Stanna på ett säkert ställe och stäng av den.</string>
     <string name="alert_not_charging">Batteriet laddas inte (%1$s med motorn igång). Kontrollera generatorn eller remmen.</string>
     <string name="alert_overcharging">För hög spänning (%1$s). Kontrollera generatorn: den kan skada batteriet.</string>

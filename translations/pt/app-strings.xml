@@ -628,6 +628,8 @@
     <string name="obd_body_network">Meu adaptador alcança a rede da carroceria</string>
     <string name="obd_body_network_help">Para ler os sensores de pneu de fábrica do carro. Só com adaptadores que trocam de rede, como vLinker MC ou OBDLink MX: um ELM327 comum não alcança.</string>
     <string name="fuel_volume_help">Uma estimativa a partir da porcentagem que o carro informa e do tamanho do tanque. Sem tamanho, continua em porcentagem.</string>
+    <string name="top_car_data">Barra superior</string>
+    <string name="top_car_data_help">Até %1$d dados do carro ao lado da hora. Toque neles para abrir a Oficina.</string>
     <string name="alert_hot">Motor muito quente (%1$s). Encoste com cuidado e desligue-o.</string>
     <string name="alert_not_charging">A bateria não está carregando (%1$s com o motor ligado). Verifique o alternador ou a correia.</string>
     <string name="alert_overcharging">Tensão muito alta (%1$s). Verifique o alternador: pode danificar a bateria.</string>

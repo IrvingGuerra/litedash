@@ -618,6 +618,8 @@
     <string name="obd_body_network">อะแดปเตอร์ของฉันเข้าถึงเครือข่ายตัวถังได้</string>
     <string name="obd_body_network_help">สำหรับอ่านเซ็นเซอร์ยางจากโรงงานของรถ ใช้ได้เฉพาะอะแดปเตอร์ที่สลับเครือข่ายได้ เช่น vLinker MC หรือ OBDLink MX: ELM327 ทั่วไปเข้าถึงไม่ได้</string>
     <string name="fuel_volume_help">ค่าประมาณจากเปอร์เซ็นต์ที่รถแจ้งและขนาดถัง หากไม่ระบุขนาด จะแสดงเป็นเปอร์เซ็นต์ต่อไป</string>
+    <string name="top_car_data">แถบด้านบน</string>
+    <string name="top_car_data_help">ข้อมูลรถได้สูงสุด %1$d รายการข้างเวลา แตะเพื่อเปิดอู่</string>
     <string name="alert_hot">เครื่องยนต์ร้อนจัด (%1$s) จอดข้างทางอย่างปลอดภัยแล้วดับเครื่อง</string>
     <string name="alert_not_charging">แบตเตอรี่ไม่ชาร์จ (%1$s ขณะเครื่องติด) ตรวจไดชาร์จหรือสายพาน</string>
     <string name="alert_overcharging">แรงดันไฟสูงเกินไป (%1$s) ตรวจไดชาร์จ: อาจทำให้แบตเตอรี่เสียหาย</string>

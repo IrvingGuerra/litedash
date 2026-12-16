@@ -626,6 +626,8 @@
     <string name="obd_body_network">Mijn adapter bereikt het carrosserienetwerk</string>
     <string name="obd_body_network_help">Om de fabrieksbandensensoren van je auto uit te lezen. Alleen met adapters die van netwerk wisselen, zoals vLinker MC of OBDLink MX: een gewone ELM327 kan dat niet.</string>
     <string name="fuel_volume_help">Een schatting op basis van het percentage dat je auto geeft en de tankinhoud. Zonder inhoud blijft het in procenten.</string>
+    <string name="top_car_data">Bovenste balk</string>
+    <string name="top_car_data_help">Tot %1$d autogegevens naast de tijd. Tik erop om de Werkplaats te openen.</string>
     <string name="alert_hot">Motor oververhit (%1$s). Stop op een veilige plek en zet hem uit.</string>
     <string name="alert_not_charging">De accu laadt niet (%1$s met draaiende motor). Controleer de dynamo of de riem.</string>
     <string name="alert_overcharging">Spanning te hoog (%1$s). Controleer de dynamo: het kan de accu beschadigen.</string>

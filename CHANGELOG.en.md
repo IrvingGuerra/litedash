@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.4] - 2026-12-16
+
+### Added
+- **Car readings in the top bar:** up to three readings from the OBD scanner (engine temp, battery, trip economy…)
+  next to the time. Tap them to open the Workshop. Pick them in Workshop → Adapter and trips → Top bar; off by default.
+
 ## [1.14.3] - 2026-12-16
 
 ### Changed
