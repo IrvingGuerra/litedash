@@ -243,6 +243,14 @@
     <string name="voice_guide">Guida vocale</string>
     <string name="voice_guide_help">Annuncia le svolte, l\'arrivo e gli avvisi lungo la strada con la voce del tuo schermo, abbassando la musica mentre parla.</string>
     <string name="voice_guide_on">Parla durante la guida</string>
+    <string name="guide_lanes">Corsie</string>
+    <string name="guide_lanes_help">Prima di ogni svolta mostra quale corsia usare e i cartelli delle uscite. I dati arrivano dalle tue mappe scaricate e dal percorso online; dove la mappa non ha frecce, si deducono dalla svolta.</string>
+    <string name="guide_lanes_on">Mostra le corsie</string>
+    <string name="guide_exit_number">Uscita %1$s</string>
+    <string name="guide_lanes_keep_right">usa la corsia di destra</string>
+    <string name="guide_lanes_keep_left">usa la corsia di sinistra</string>
+    <string name="guide_lanes_keep_right_n">usa le %1$d corsie di destra</string>
+    <string name="guide_lanes_keep_left_n">usa le %1$d corsie di sinistra</string>
     <string name="voice_guide_no_engine">Sul tuo schermo non è installato alcun motore di sintesi vocale, quindi la guida non può parlare. Installane uno (ad esempio Speech Services by Google) e sceglilo in Android.</string>
     <string name="voice_guide_engine_settings">Impostazioni vocali di Android</string>
     <string name="voice_guide_test">Prova la voce</string>

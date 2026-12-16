@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Resources
 import android.content.ContextWrapper
 import android.content.Intent
 import android.media.AudioAttributes
@@ -19,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
+import com.irvingguerra.litedash.feature.map.LaneGuide
+import com.irvingguerra.litedash.feature.map.LaneSource
 import com.irvingguerra.litedash.feature.map.AlertKind
 import com.irvingguerra.litedash.feature.map.GuidanceState
 import com.irvingguerra.litedash.feature.map.RoadAlert
@@ -141,8 +144,14 @@ internal fun VoiceGuide(d: Dependencies, session: DriveSession) {
             val speed = d.trip.position?.takeIf { it.hasSpeed() }?.speed
             val line = when (val cue = cues.next(route, s, speed, alert) ?: return@collect) {
                 is VoiceCue.Turn -> s.takeIf { !it.arrived && !it.offRoute && it.next in route.maneuvers.indices }
-                    ?.let { maneuverText(res, route.maneuvers[it.next], session) }
-                    ?.let { t -> cue.distanceM?.let { "${spokenDistance(context, it, d.prefs.units.miles, locale)}, $t" } ?: t }
+                    ?.let { route.maneuvers[it.next] }
+                    ?.let { m ->
+                        val t = maneuverText(res, m, session)
+                        // De lejos, el carril (solo con flechas de verdad: del mapa o de la ruta en línea).
+                        val lane = cue.distanceM?.takeIf { d.prefs.guideLanes }?.let { laneHint(res, m.lanes) }
+                        val said = if (lane != null) "$t, $lane" else t
+                        cue.distanceM?.let { "${spokenDistance(context, it, d.prefs.units.miles, locale)}, $said" } ?: said
+                    }
                 VoiceCue.Arrive -> arrivedText(res, session)
                 is VoiceCue.Alert -> res.getString(voiceAlertText(cue.alert.kind))
             } ?: return@collect
@@ -150,6 +159,20 @@ internal fun VoiceGuide(d: Dependencies, session: DriveSession) {
             if (inSplitScreen(context)) return@collect
             voice.say(line)
         }
+    }
+}
+
+/**
+ * Qué carril decir (L-D1: solo con datos reales, no deducidos): «usa los N carriles de la derecha/izquierda» si los que
+ * sirven están juntos a un lado y no son todos; null si no hay nada que decir.
+ */
+internal fun laneHint(res: Resources, lanes: LaneGuide?): String? {
+    if (lanes == null || lanes.source == LaneSource.GUESS || lanes.all) return null
+    val n = lanes.goodCount
+    return when (lanes.side) {
+        1 -> if (n == 1) res.getString(R.string.guide_lanes_keep_right) else res.getString(R.string.guide_lanes_keep_right_n, n)
+        -1 -> if (n == 1) res.getString(R.string.guide_lanes_keep_left) else res.getString(R.string.guide_lanes_keep_left_n, n)
+        else -> null
     }
 }
 

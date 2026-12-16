@@ -246,6 +246,14 @@
     <string name="voice_guide">Голосові підказки</string>
     <string name="voice_guide_help">Голосом вашого пристрою озвучує повороти, прибуття та попередження на дорозі, притишуючи музику під час мовлення.</string>
     <string name="voice_guide_on">Говорити під час ведення</string>
+    <string name="guide_lanes">Смуги</string>
+    <string name="guide_lanes_help">Перед кожним поворотом показує, якою смугою їхати, і покажчики з’їздів. Дані беруться із завантажених карт та онлайн-маршруту; де на карті немає стрілок, смуга визначається за поворотом.</string>
+    <string name="guide_lanes_on">Показувати смуги</string>
+    <string name="guide_exit_number">З’їзд %1$s</string>
+    <string name="guide_lanes_keep_right">тримайтеся правої смуги</string>
+    <string name="guide_lanes_keep_left">тримайтеся лівої смуги</string>
+    <string name="guide_lanes_keep_right_n">тримайтеся правих смуг (%1$d)</string>
+    <string name="guide_lanes_keep_left_n">тримайтеся лівих смуг (%1$d)</string>
     <string name="voice_guide_no_engine">На вашому пристрої не встановлено синтезатор мовлення, тому навігація не може озвучувати підказки. Установіть його (наприклад, Speech Services by Google) і виберіть у налаштуваннях Android.</string>
     <string name="voice_guide_engine_settings">Налаштування синтезу мовлення Android</string>
     <string name="voice_guide_test">Перевірити голос</string>

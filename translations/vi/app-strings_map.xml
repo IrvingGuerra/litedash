@@ -240,6 +240,14 @@
     <string name="voice_guide">Hướng dẫn bằng giọng nói</string>
     <string name="voice_guide_help">Đọc các ngã rẽ, lúc đến nơi và cảnh báo trên đường bằng giọng của màn hình, đồng thời giảm nhạc khi đang nói.</string>
     <string name="voice_guide_on">Nói khi dẫn đường</string>
+    <string name="guide_lanes">Làn đường</string>
+    <string name="guide_lanes_help">Trước mỗi ngã rẽ, cho biết nên đi làn nào và biển báo lối ra. Dữ liệu lấy từ bản đồ đã tải về và lộ trình trực tuyến; nơi bản đồ không có mũi tên thì suy ra từ hướng rẽ.</string>
+    <string name="guide_lanes_on">Hiện làn đường</string>
+    <string name="guide_exit_number">Lối ra %1$s</string>
+    <string name="guide_lanes_keep_right">đi làn bên phải</string>
+    <string name="guide_lanes_keep_left">đi làn bên trái</string>
+    <string name="guide_lanes_keep_right_n">đi %1$d làn bên phải</string>
+    <string name="guide_lanes_keep_left_n">đi %1$d làn bên trái</string>
     <string name="voice_guide_no_engine">Màn hình của bạn chưa cài công cụ chuyển văn bản thành giọng nói nên dẫn đường không thể nói. Hãy cài một công cụ (ví dụ Speech Services by Google) và chọn nó trong Android.</string>
     <string name="voice_guide_engine_settings">Cài đặt giọng nói Android</string>
     <string name="voice_guide_test">Thử giọng nói</string>

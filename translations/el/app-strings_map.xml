@@ -242,6 +242,14 @@
     <string name="voice_guide">Φωνητική καθοδήγηση</string>
     <string name="voice_guide_help">Λέει τις στροφές, την άφιξη και τις ειδοποιήσεις του δρόμου με τη φωνή της οθόνης σου, χαμηλώνοντας τη μουσική όσο μιλάει.</string>
     <string name="voice_guide_on">Ομιλία κατά την πλοήγηση</string>
+    <string name="guide_lanes">Λωρίδες</string>
+    <string name="guide_lanes_help">Πριν από κάθε στροφή δείχνει ποια λωρίδα να πάρεις και τις πινακίδες των εξόδων. Προέρχεται από τους χάρτες που κατέβασες και από τη διαδρομή στο διαδίκτυο· όπου ο χάρτης δεν έχει βέλη, βγαίνει από τη στροφή.</string>
+    <string name="guide_lanes_on">Εμφάνιση λωρίδων</string>
+    <string name="guide_exit_number">Έξοδος %1$s</string>
+    <string name="guide_lanes_keep_right">πάρε τη δεξιά λωρίδα</string>
+    <string name="guide_lanes_keep_left">πάρε την αριστερή λωρίδα</string>
+    <string name="guide_lanes_keep_right_n">πάρε τις %1$d δεξιές λωρίδες</string>
+    <string name="guide_lanes_keep_left_n">πάρε τις %1$d αριστερές λωρίδες</string>
     <string name="voice_guide_no_engine">Η οθόνη σου δεν έχει εγκατεστημένη μηχανή μετατροπής κειμένου σε ομιλία, οπότε η πλοήγηση δεν μπορεί να μιλήσει. Εγκατάστησε μία (για παράδειγμα, Speech Services by Google) και επίλεξέ την στο Android.</string>
     <string name="voice_guide_engine_settings">Ρυθμίσεις φωνής του Android</string>
     <string name="voice_guide_test">Δοκιμή φωνής</string>

@@ -246,6 +246,14 @@
     <string name="voice_guide">Голосовые подсказки</string>
     <string name="voice_guide_help">Голосом вашего экрана сообщает о поворотах, прибытии и предупреждениях на дороге, приглушая музыку, пока говорит.</string>
     <string name="voice_guide_on">Говорить при ведении</string>
+    <string name="guide_lanes">Полосы</string>
+    <string name="guide_lanes_help">Перед каждым поворотом показывает, в какой полосе ехать, и указатели съездов. Данные берутся из скачанных карт и онлайн-маршрута; где на карте нет стрелок, полоса определяется по повороту.</string>
+    <string name="guide_lanes_on">Показывать полосы</string>
+    <string name="guide_exit_number">Съезд %1$s</string>
+    <string name="guide_lanes_keep_right">держитесь правой полосы</string>
+    <string name="guide_lanes_keep_left">держитесь левой полосы</string>
+    <string name="guide_lanes_keep_right_n">держитесь правых полос (%1$d)</string>
+    <string name="guide_lanes_keep_left_n">держитесь левых полос (%1$d)</string>
     <string name="voice_guide_no_engine">На вашем экране не установлен синтезатор речи, поэтому ведение не может говорить. Установите его (например, Speech Services by Google) и выберите в Android.</string>
     <string name="voice_guide_engine_settings">Настройки голоса Android</string>
     <string name="voice_guide_test">Проверить голос</string>

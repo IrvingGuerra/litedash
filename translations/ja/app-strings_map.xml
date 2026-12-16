@@ -240,6 +240,14 @@
     <string name="voice_guide">音声案内</string>
     <string name="voice_guide_help">画面の音声で曲がり角、到着、道路の注意を読み上げ、話している間は音楽の音量を下げます。</string>
     <string name="voice_guide_on">案内中に読み上げる</string>
+    <string name="guide_lanes">車線</string>
+    <string name="guide_lanes_help">曲がる前に、どの車線を走ればよいかと出口の標識を表示します。ダウンロードした地図とオンラインのルートから取得し、地図に矢印がない場所では曲がる方向から推測します。</string>
+    <string name="guide_lanes_on">車線を表示</string>
+    <string name="guide_exit_number">出口 %1$s</string>
+    <string name="guide_lanes_keep_right">右側の車線を走行してください</string>
+    <string name="guide_lanes_keep_left">左側の車線を走行してください</string>
+    <string name="guide_lanes_keep_right_n">右側の%1$d車線を走行してください</string>
+    <string name="guide_lanes_keep_left_n">左側の%1$d車線を走行してください</string>
     <string name="voice_guide_no_engine">画面に音声読み上げエンジンが入っていないため、案内を読み上げられません。エンジン（例：Speech Services by Google）をインストールし、Android で選択してください。</string>
     <string name="voice_guide_engine_settings">Android の音声設定</string>
     <string name="voice_guide_test">音声を試す</string>

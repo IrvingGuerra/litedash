@@ -90,6 +90,7 @@ internal object PrefKeys {
     const val ALERT_CAMERAS = "alert_cameras"
     const val ALERT_TOLLS = "alert_tolls"
     const val VOICE_GUIDE = "voice_guide"
+    const val GUIDE_LANES = "guide_lanes"
     const val MUSIC_APP = "music_app"
     const val DRIVER_NAME = "driver_name"
     const val HOME_ADDRESS = "home_address"
@@ -706,6 +707,9 @@ class Preferences(context: Context) {
 
     /** La guía dice las vueltas, la llegada y los avisos con la voz de la pantalla (de fábrica sí). */
     var voiceGuide by bool(PrefKeys.VOICE_GUIDE, true)
+
+    /** La guía muestra los carriles (cuáles sirven para la vuelta, en la tarjeta y en la vista Auto); de fábrica sí. */
+    var guideLanes by bool(PrefKeys.GUIDE_LANES, true)
 
     /** El aspecto del mapa de LiteDash ([com.irvingguerra.litedash.feature.map.MapLook.encode]); null = el de fábrica. */
     var mapLook by string(PrefKeys.MAP_LOOK)

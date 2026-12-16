@@ -242,6 +242,14 @@
     <string name="voice_guide">आवाज़ से मार्गदर्शन</string>
     <string name="voice_guide_help">तुम्हारी स्क्रीन की आवाज़ में मोड़, पहुँचना और रास्ते की चेतावनियाँ बताता है, और बोलते समय संगीत धीमा कर देता है।</string>
     <string name="voice_guide_on">नेविगेशन के दौरान बोलें</string>
+    <string name="guide_lanes">लेन</string>
+    <string name="guide_lanes_help">हर मोड़ से पहले दिखाता है कि किस लेन में चलना है और निकास के बोर्ड। यह तुम्हारे डाउनलोड किए मैप और ऑनलाइन रास्ते से आता है; जहाँ मैप में तीर नहीं होते, वहाँ मोड़ से अंदाज़ा लगाया जाता है।</string>
+    <string name="guide_lanes_on">लेन दिखाएँ</string>
+    <string name="guide_exit_number">निकास %1$s</string>
+    <string name="guide_lanes_keep_right">दाईं लेन में रहो</string>
+    <string name="guide_lanes_keep_left">बाईं लेन में रहो</string>
+    <string name="guide_lanes_keep_right_n">दाईं ओर की %1$d लेन में से कोई लो</string>
+    <string name="guide_lanes_keep_left_n">बाईं ओर की %1$d लेन में से कोई लो</string>
     <string name="voice_guide_no_engine">तुम्हारी स्क्रीन पर कोई टेक्स्ट-टू-स्पीच इंजन इंस्टॉल नहीं है, इसलिए नेविगेशन बोल नहीं सकता। कोई एक इंस्टॉल करो (जैसे Speech Services by Google) और उसे Android में चुनो।</string>
     <string name="voice_guide_engine_settings">Android की आवाज़ सेटिंग्स</string>
     <string name="voice_guide_test">आवाज़ जाँचें</string>

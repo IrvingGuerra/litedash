@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -75,6 +76,11 @@ import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.map.GuidanceState
+import com.irvingguerra.litedash.feature.map.ExitSign
+import com.irvingguerra.litedash.feature.map.LaneGuide
+import com.irvingguerra.litedash.feature.map.LaneLayout
+import com.irvingguerra.litedash.feature.map.LANE_NEAR_M
+import com.irvingguerra.litedash.feature.map.LaneTurn
 import com.irvingguerra.litedash.feature.map.Maneuver
 import com.irvingguerra.litedash.feature.map.ManeuverType
 import com.irvingguerra.litedash.feature.map.MapCamera
@@ -389,11 +395,22 @@ private fun CarView(d: Dependencies, session: DriveSession, modifier: Modifier, 
             }
         } else if (position != null) {
             val onRoute = s != null && !s.offRoute
+            // Los carriles en el camino (L3): en cada punto cuántos y en cuál vas; cerca de la vuelta, en el que sirve.
+            val route = session.route
+            val next = s?.next ?: -1
+            val near = s != null && s.toNextM <= LANE_NEAR_M
+            val lanes = remember(route, next, near, d.prefs.guideLanes) {
+                if (!d.prefs.guideLanes || !route.lanes.known) null
+                else {
+                    val m = route.maneuvers.getOrNull(next)
+                    LaneLayout(route.lanes, route.atM, m?.atM ?: 0.0, m?.lanes?.takeIf { near })
+                }
+            }
             MapCanvas(
                 store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
                 youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera,
                 navigating = true, interactive = false, marker = marker, active = active,
-                route = session.route.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, routeWidth = carDp.dp,
+                route = session.route.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, routeWidth = carDp.dp, lanes = lanes,
                 focus = guideFocus(0, bottomPx, constraints.maxHeight),
             )
         }
@@ -537,7 +554,12 @@ private fun TurnCard(d: Dependencies, session: DriveSession, compact: Boolean, t
                 ArrowBox(m, arrow)
                 Column(Modifier.padding(start = if (compact) 12.dp else 14.dp)) {
                     Label(distanceLabel(s.toNextM / 1000, d.prefs.units.miles), Typography.clock.copy(fontSize = if (backdrop) 22.sp else if (compact) 26.sp else 30.sp), maxLines = 1)
+                    m.sign?.takeIf { d.prefs.guideLanes }?.let { ExitSignRow(it, compact || backdrop) }
                     Label(maneuverText(m, session), if (backdrop) Typography.small else Typography.body, maxLines = if (compact && !backdrop) 1 else 2)
+                    val lanes = m.lanes
+                    if (lanes != null && d.prefs.guideLanes && s.toNextM <= LANES_SHOW_M) {
+                        LaneRow(lanes, if (backdrop) 22.dp else if (compact) 26.dp else 32.dp, Modifier.padding(top = 6.dp))
+                    }
                     val next = s.then?.let { session.route.maneuvers[it] }
                     if (then && next != null && next.type != ManeuverType.ARRIVE) {
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -707,6 +729,97 @@ private fun ArrowBox(m: Maneuver, side: Dp, radius: Dp = Radius.inner) {
         else ManeuverArrow(m, side * 0.7f, c.onPrimary)
     }
 }
+
+/** Desde cuántos metros antes de la vuelta se ven los carriles. */
+internal const val LANES_SHOW_M = 800.0
+
+/**
+ * La fila de carriles (como Tesla): una flecha por carril, de izquierda a derecha, con rayas finas entre ellos; los que
+ * sirven para la vuelta en el color del texto y los demás tenues. [height] = alto de la fila.
+ */
+@Composable
+internal fun LaneRow(lanes: LaneGuide, height: Dp, modifier: Modifier = Modifier) {
+    val c = LocalColors.current
+    val on = c.text
+    val off = c.textMuted.copy(alpha = 0.45f)
+    val divider = c.textMuted.copy(alpha = 0.3f)
+    Canvas(modifier.size(height * LANE_CELL * lanes.count, height)) {
+        val cell = size.width / lanes.count
+        for (i in 0 until lanes.count) {
+            if (i > 0) drawLine(divider, Offset(cell * i, size.height * 0.1f), Offset(cell * i, size.height * 0.9f), size.height * 0.04f)
+            val good = lanes.isGood(i)
+            drawLaneArrow(lanes.arrows[i], Offset(cell * i + cell / 2, 0f), size.height, if (good) on else off)
+        }
+    }
+}
+
+/** Ancho de cada carril de [LaneRow], en altos de la fila. */
+private const val LANE_CELL = 0.9f
+
+/** Los grados (desde derecho, + a la derecha) de cada flecha de [LaneTurn], en el orden de sus bits. */
+private val LANE_ANGLES = floatArrayOf(-135f, -90f, -45f, 0f, 45f, 90f, 135f)
+
+/**
+ * Una flecha de carril con todas sus puntas ([mask], 0 = derecho): un tallo que sube desde abajo de [top] (centro
+ * arriba) y una rama por cada flecha; en U, una curva que regresa.
+ */
+private fun DrawScope.drawLaneArrow(mask: Int, top: Offset, h: Float, color: Color) {
+    val m = if (mask == 0) LaneTurn.THROUGH else mask
+    val stroke = Stroke(h * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val base = Offset(top.x, h * 0.92f)
+    val joint = Offset(top.x, h * 0.5f)
+    val len = h * 0.34f
+    val head = h * 0.13f
+    drawLine(color, base, joint, stroke.width, StrokeCap.Round)
+    for (bit in LANE_ANGLES.indices) {
+        if (m and (1 shl bit) == 0) continue
+        val a = LANE_ANGLES[bit]
+        val r = Math.toRadians(a.toDouble())
+        val tip = Offset(joint.x + (len * sin(r)).toFloat(), joint.y - (len * cos(r)).toFloat())
+        drawLine(color, joint, tip, stroke.width, StrokeCap.Round)
+        rotate(a, tip) {
+            drawPath(Path().apply {
+                moveTo(tip.x, tip.y - head)
+                lineTo(tip.x + head * 0.85f, tip.y + head * 0.35f)
+                lineTo(tip.x - head * 0.85f, tip.y + head * 0.35f)
+                close()
+            }, color)
+        }
+    }
+    if (m and LaneTurn.REVERSE != 0) {
+        val w = h * 0.18f
+        val p = Path().apply {
+            moveTo(joint.x, joint.y)
+            cubicTo(joint.x, joint.y - h * 0.35f, joint.x - w * 2, joint.y - h * 0.35f, joint.x - w * 2, joint.y)
+            lineTo(joint.x - w * 2, joint.y + h * 0.12f)
+        }
+        drawPath(p, color, style = stroke)
+    }
+}
+
+/**
+ * El letrero de una salida (como los verdes de las autopistas): «Salida 12», la carretera y a dónde lleva (varios
+ * destinos de OSM vienen con «;»).
+ */
+@Composable
+internal fun ExitSignRow(sign: ExitSign, small: Boolean) {
+    val text = listOfNotNull(
+        sign.number.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.guide_exit_number, it) },
+        sign.ref.takeIf { it.isNotEmpty() },
+        sign.to.split(';').map { it.trim() }.filter { it.isNotEmpty() }.take(SIGN_PLACES).joinToString(" · ").takeIf { it.isNotEmpty() },
+    ).joinToString("  ")
+    Label(
+        text, (if (small) Typography.small else Typography.body).copy(fontWeight = FontWeight.SemiBold), Color.White, maxLines = 1,
+        modifier = Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(Radius.small)).background(EXIT_GREEN)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
+/** El verde de los letreros de autopista. */
+private val EXIT_GREEN = Color(0xFF0B6B3A)
+
+/** Cuántos lugares del letrero se muestran (OSM puede traer cinco). */
+private const val SIGN_PLACES = 2
 
 /** La flecha de una vuelta: sube derecho y dobla hacia donde se gira (en U, regresa). */
 @Composable

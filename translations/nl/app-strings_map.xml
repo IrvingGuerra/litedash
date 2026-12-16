@@ -242,6 +242,14 @@
     <string name="voice_guide">Gesproken begeleiding</string>
     <string name="voice_guide_help">Spreekt de afslagen, de aankomst en de meldingen onderweg uit met de stem van je scherm en zet de muziek zachter terwijl hij praat.</string>
     <string name="voice_guide_on">Spreken tijdens navigatie</string>
+    <string name="guide_lanes">Rijstroken</string>
+    <string name="guide_lanes_help">Laat voor elke afslag zien welke rijstrook je moet nemen en de borden van de afritten. Het komt uit je gedownloade kaarten en de online route; waar de kaart geen pijlen heeft, wordt het afgeleid uit de afslag.</string>
+    <string name="guide_lanes_on">Rijstroken tonen</string>
+    <string name="guide_exit_number">Afrit %1$s</string>
+    <string name="guide_lanes_keep_right">gebruik de rechterrijstrook</string>
+    <string name="guide_lanes_keep_left">gebruik de linkerrijstrook</string>
+    <string name="guide_lanes_keep_right_n">gebruik de rechter %1$d rijstroken</string>
+    <string name="guide_lanes_keep_left_n">gebruik de linker %1$d rijstroken</string>
     <string name="voice_guide_no_engine">Op je scherm is geen tekst-naar-spraakengine geïnstalleerd, dus de navigatie kan niet spreken. Installeer er een (bijvoorbeeld Speech Services by Google) en kies hem in Android.</string>
     <string name="voice_guide_engine_settings">Spraakinstellingen van Android</string>
     <string name="voice_guide_test">Stem testen</string>

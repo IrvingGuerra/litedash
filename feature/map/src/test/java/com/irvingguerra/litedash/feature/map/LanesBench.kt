@@ -24,11 +24,27 @@ class LanesBench {
                 println("  ${m.atM.toInt()} m ${m.type} ${m.road} ${row ?: ""}$sign")
             }
         }
+        System.getenv("PROBE_FIND")?.let { q ->
+            val idx = SearchIndex.open(File(path.removeSuffix(".ldm") + ".srch"))!!
+            idx.search(q, null, null, 3).forEach { println("LUGAR ${it.name} ${it.lat} ${it.lon}") }
+        }
         System.getenv("PROBE_ROUTES")?.split(";")?.forEach { q ->
             val (a, b, c, d) = q.split(",").map { it.trim().toDouble() }
             val r = router.route(a, b, c, d).getOrNull() ?: return@forEach println("SIN RUTA $q")
             println("RUTA $q ${r.distanceM.toInt()} m")
             show(r)
+            // Para el GPS simulado: un punto cada ~12 m con su rumbo y los carriles de ahí.
+            System.getenv("PROBE_TRACE")?.let { out ->
+                val sb = StringBuilder()
+                var next = 0.0
+                for (i in 0 until r.points.size / 2 - 1) {
+                    val m = r.atM[i]
+                    if (m < next) continue
+                    next = m + 12
+                    sb.append("${r.points[2 * i] / 1e6} ${r.points[2 * i + 1] / 1e6} ${m.toInt()} ${r.lanes.at(m)}\n")
+                }
+                File(out).writeText(sb.toString())
+            }
         }
         val rnd = java.util.Random(3)
         var turns = 0

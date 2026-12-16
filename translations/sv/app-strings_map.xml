@@ -242,6 +242,14 @@
     <string name="voice_guide">Röstvägledning</string>
     <string name="voice_guide_help">Säger svängarna, ankomsten och varningarna längs vägen med skärmens röst och sänker musiken medan den pratar.</string>
     <string name="voice_guide_on">Prata under vägledning</string>
+    <string name="guide_lanes">Körfält</string>
+    <string name="guide_lanes_help">Visar före varje sväng vilket körfält du ska ligga i och skyltarna för avfarterna. Det kommer från dina nedladdade kartor och rutten online; där kartan saknar pilar räknas det ut från svängen.</string>
+    <string name="guide_lanes_on">Visa körfälten</string>
+    <string name="guide_exit_number">Avfart %1$s</string>
+    <string name="guide_lanes_keep_right">håll dig i höger körfält</string>
+    <string name="guide_lanes_keep_left">håll dig i vänster körfält</string>
+    <string name="guide_lanes_keep_right_n">använd de %1$d högra körfälten</string>
+    <string name="guide_lanes_keep_left_n">använd de %1$d vänstra körfälten</string>
     <string name="voice_guide_no_engine">Din skärm har ingen text-till-tal-motor installerad, så vägledningen kan inte prata. Installera en (till exempel Speech Services by Google) och välj den i Android.</string>
     <string name="voice_guide_engine_settings">Androids röstinställningar</string>
     <string name="voice_guide_test">Testa rösten</string>

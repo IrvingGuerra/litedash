@@ -242,6 +242,14 @@
     <string name="voice_guide">Sesli yönlendirme</string>
     <string name="voice_guide_help">Dönüşleri, varışı ve yol uyarılarını ekranının sesiyle söyler, konuşurken müziğin sesini kısar.</string>
     <string name="voice_guide_on">Yönlendirirken konuş</string>
+    <string name="guide_lanes">Şeritler</string>
+    <string name="guide_lanes_help">Her dönüşten önce hangi şeritte gitmen gerektiğini ve çıkış tabelalarını gösterir. İndirdiğin haritalardan ve çevrimiçi rotadan gelir; haritada ok olmayan yerlerde dönüşe göre tahmin edilir.</string>
+    <string name="guide_lanes_on">Şeritleri göster</string>
+    <string name="guide_exit_number">Çıkış %1$s</string>
+    <string name="guide_lanes_keep_right">sağ şeridi kullan</string>
+    <string name="guide_lanes_keep_left">sol şeridi kullan</string>
+    <string name="guide_lanes_keep_right_n">sağdaki %1$d şeritten birini kullan</string>
+    <string name="guide_lanes_keep_left_n">soldaki %1$d şeritten birini kullan</string>
     <string name="voice_guide_no_engine">Ekranında yüklü bir metin okuma motoru yok, bu yüzden yönlendirme konuşamıyor. Bir tane yükle (örneğin Speech Services by Google) ve Android\'de seç.</string>
     <string name="voice_guide_engine_settings">Android ses ayarları</string>
     <string name="voice_guide_test">Sesi dene</string>

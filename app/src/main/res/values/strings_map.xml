@@ -244,6 +244,14 @@
     <string name="voice_guide">Guía por voz</string>
     <string name="voice_guide_help">Dice las vueltas, la llegada y los avisos del camino con la voz de tu pantalla, bajando la música mientras habla.</string>
     <string name="voice_guide_on">Hablar al guiar</string>
+    <string name="guide_lanes">Carriles</string>
+    <string name="guide_lanes_help">Antes de cada vuelta muestra en qué carril ir y los letreros de las salidas. Sale de tus mapas bajados y de la ruta en línea; donde el mapa no trae flechas, se deduce por la vuelta.</string>
+    <string name="guide_lanes_on">Mostrar los carriles</string>
+    <string name="guide_exit_number">Salida %1$s</string>
+    <string name="guide_lanes_keep_right">usa el carril de la derecha</string>
+    <string name="guide_lanes_keep_left">usa el carril de la izquierda</string>
+    <string name="guide_lanes_keep_right_n">usa los %1$d carriles de la derecha</string>
+    <string name="guide_lanes_keep_left_n">usa los %1$d carriles de la izquierda</string>
     <string name="voice_guide_no_engine">Tu pantalla no tiene un motor de voz instalado, así que la guía no puede hablar. Instala uno (por ejemplo, Servicios de voz de Google) y elígelo en Android.</string>
     <string name="voice_guide_engine_settings">Voz de Android</string>
     <string name="voice_guide_test">Probar la voz</string>

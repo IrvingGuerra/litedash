@@ -242,6 +242,14 @@
     <string name="voice_guide">Sprachansagen</string>
     <string name="voice_guide_help">Sagt Abbiegungen, Ankunft und Hinweise unterwegs mit der Stimme deines Bildschirms an und senkt dabei die Musik.</string>
     <string name="voice_guide_on">Beim Navigieren sprechen</string>
+    <string name="guide_lanes">Fahrspuren</string>
+    <string name="guide_lanes_help">Zeigt vor jeder Abbiegung, welche Spur du nehmen sollst, und die Ausfahrtsschilder. Die Daten kommen aus deinen heruntergeladenen Karten und der Online-Route; wo die Karte keine Pfeile hat, wird es aus der Abbiegung abgeleitet.</string>
+    <string name="guide_lanes_on">Fahrspuren anzeigen</string>
+    <string name="guide_exit_number">Ausfahrt %1$s</string>
+    <string name="guide_lanes_keep_right">nutze die rechte Spur</string>
+    <string name="guide_lanes_keep_left">nutze die linke Spur</string>
+    <string name="guide_lanes_keep_right_n">nutze die rechten %1$d Spuren</string>
+    <string name="guide_lanes_keep_left_n">nutze die linken %1$d Spuren</string>
     <string name="voice_guide_no_engine">Auf deinem Bildschirm ist keine Sprachausgabe installiert, daher kann die Navigation nicht sprechen. Installiere eine (zum Beispiel Speech Services by Google) und wähle sie in Android aus.</string>
     <string name="voice_guide_engine_settings">Android-Spracheinstellungen</string>
     <string name="voice_guide_test">Stimme testen</string>

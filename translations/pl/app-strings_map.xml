@@ -246,6 +246,14 @@
     <string name="voice_guide">Wskazówki głosowe</string>
     <string name="voice_guide_help">Głosem twojego ekranu podaje skręty, dojazd i ostrzeżenia na drodze, ściszając muzykę, gdy mówi.</string>
     <string name="voice_guide_on">Mów podczas nawigacji</string>
+    <string name="guide_lanes">Pasy ruchu</string>
+    <string name="guide_lanes_help">Przed każdym skrętem pokazuje, którym pasem jechać, oraz tablice zjazdów. Dane pochodzą z twoich pobranych map i trasy online; gdzie mapa nie ma strzałek, pas jest wyznaczany na podstawie skrętu.</string>
+    <string name="guide_lanes_on">Pokazuj pasy ruchu</string>
+    <string name="guide_exit_number">Zjazd %1$s</string>
+    <string name="guide_lanes_keep_right">jedź prawym pasem</string>
+    <string name="guide_lanes_keep_left">jedź lewym pasem</string>
+    <string name="guide_lanes_keep_right_n">jedź jednym z %1$d prawych pasów</string>
+    <string name="guide_lanes_keep_left_n">jedź jednym z %1$d lewych pasów</string>
     <string name="voice_guide_no_engine">Na twoim ekranie nie ma zainstalowanego mechanizmu zamiany tekstu na mowę, więc nawigacja nie może mówić. Zainstaluj go (na przykład Speech Services by Google) i wybierz w Androidzie.</string>
     <string name="voice_guide_engine_settings">Ustawienia głosu Androida</string>
     <string name="voice_guide_test">Sprawdź głos</string>

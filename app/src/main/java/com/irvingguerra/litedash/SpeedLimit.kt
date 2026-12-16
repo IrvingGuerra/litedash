@@ -514,5 +514,8 @@ internal fun GuideSettings(d: Dependencies) {
             })
         }
     }
+    SettingsCard(stringResource(R.string.guide_lanes), stringResource(R.string.guide_lanes_help)) {
+        com.irvingguerra.litedash.core.ui.SwitchRow(stringResource(R.string.guide_lanes_on), d.prefs.guideLanes, { d.prefs.guideLanes = it })
+    }
     RoadAlertSettings(d)
 }

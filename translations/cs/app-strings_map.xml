@@ -246,6 +246,14 @@
     <string name="voice_guide">Hlasová navigace</string>
     <string name="voice_guide_help">Hlasem tvé obrazovky ohlásí odbočky, příjezd a upozornění na cestě a během mluvení ztlumí hudbu.</string>
     <string name="voice_guide_on">Mluvit při navigaci</string>
+    <string name="guide_lanes">Jízdní pruhy</string>
+    <string name="guide_lanes_help">Před každou odbočkou ukáže, kterým pruhem jet, a značky výjezdů. Bere to ze stažených map a z online trasy; kde mapa šipky nemá, odvodí to z odbočky.</string>
+    <string name="guide_lanes_on">Zobrazit jízdní pruhy</string>
+    <string name="guide_exit_number">Výjezd %1$s</string>
+    <string name="guide_lanes_keep_right">jeď pravým pruhem</string>
+    <string name="guide_lanes_keep_left">jeď levým pruhem</string>
+    <string name="guide_lanes_keep_right_n">jeď jedním z %1$d pravých pruhů</string>
+    <string name="guide_lanes_keep_left_n">jeď jedním z %1$d levých pruhů</string>
     <string name="voice_guide_no_engine">Tvá obrazovka nemá nainstalovaný převod textu na řeč, takže navigace nemůže mluvit. Nainstaluj si ho (například Speech Services by Google) a vyber ho v Androidu.</string>
     <string name="voice_guide_engine_settings">Nastavení hlasu v Androidu</string>
     <string name="voice_guide_test">Vyzkoušet hlas</string>

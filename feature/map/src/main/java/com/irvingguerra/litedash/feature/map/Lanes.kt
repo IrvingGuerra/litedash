@@ -164,3 +164,28 @@ private val LEFT_HAND = setOf(
 
 /** ¿En la región [id] («gb-london», «mx-colima») se maneja por la izquierda? */
 fun leftHandRegion(id: String): Boolean = id.substringBefore('-').lowercase() in LEFT_HAND
+
+/**
+ * Cómo van los carriles bajo tu auto en la vista Auto (L-D2): en cada punto de la ruta, cuántos hay y en cuál vas. Vas en
+ * el de en medio (con un número par, el de la derecha de los dos de en medio); en los últimos [LANE_NEAR_M] antes de la
+ * vuelta ([guide] dado por quien la crea), en el que sirve más cercano a ese. [atM] = metros de cada punto de la ruta.
+ */
+class LaneLayout(private val lanes: RouteLanes, private val atM: DoubleArray, private val turnM: Double, private val guide: LaneGuide?) {
+    private val goodLane = guide?.let { g ->
+        val mid = g.count / 2
+        (0 until g.count).filter { g.isGood(it) }.minByOrNull { kotlin.math.abs(it - mid) }
+    }
+
+    /** Del punto [point]: cuántos carriles (bits 8+) y en cuál vas (bits 0–7); 0 = menos de 2, sin rayas. */
+    fun pack(point: Int): Int {
+        if (atM.isEmpty()) return 0
+        val m = atM[point.coerceIn(0, atM.size - 1)]
+        val count = lanes.at(m)
+        if (count < 2) return 0
+        val lane = if (goodLane != null && guide!!.count == count && m <= turnM) goodLane else count / 2
+        return (count shl 8) or lane
+    }
+}
+
+/** Metros antes de la vuelta en los que tu auto ya va en el carril que sirve. */
+const val LANE_NEAR_M = 300.0

@@ -244,6 +244,14 @@
     <string name="voice_guide">Ghidare vocală</string>
     <string name="voice_guide_help">Anunță virajele, sosirea și avertizările de pe drum cu vocea ecranului tău, dând muzica mai încet cât timp vorbește.</string>
     <string name="voice_guide_on">Vorbește în timpul ghidării</string>
+    <string name="guide_lanes">Benzi</string>
+    <string name="guide_lanes_help">Înainte de fiecare viraj îți arată pe ce bandă să mergi și panourile ieșirilor. Datele vin din hărțile descărcate și din traseul online; unde harta nu are săgeți, banda se deduce din viraj.</string>
+    <string name="guide_lanes_on">Arată benzile</string>
+    <string name="guide_exit_number">Ieșirea %1$s</string>
+    <string name="guide_lanes_keep_right">folosește banda din dreapta</string>
+    <string name="guide_lanes_keep_left">folosește banda din stânga</string>
+    <string name="guide_lanes_keep_right_n">folosește cele %1$d benzi din dreapta</string>
+    <string name="guide_lanes_keep_left_n">folosește cele %1$d benzi din stânga</string>
     <string name="voice_guide_no_engine">Ecranul tău nu are instalat niciun motor de transformare a textului în vorbire, așa că ghidarea nu poate vorbi. Instalează unul (de exemplu Speech Services by Google) și alege-l în Android.</string>
     <string name="voice_guide_engine_settings">Setările de voce Android</string>
     <string name="voice_guide_test">Testează vocea</string>

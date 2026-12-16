@@ -585,6 +585,7 @@ fun MapCanvas(
      * null = una línea del mismo grosor en toda la pantalla.
      */
     routeWidth: Dp? = null,
+    lanes: LaneLayout? = null,
     /** Lo que va debajo de tu flecha (p. ej. la calle de viaje); si abajo no cabe, va arriba. null = nada. */
     underArrow: (@Composable () -> Unit)? = null,
     /** De dónde salen las marcas del camino que se dibujan (los radares); null = ninguna. */
@@ -903,6 +904,7 @@ fun MapCanvas(
                         routeWorld, routeDone,
                         routeWidth?.let { it.toPx() * ts * n.toFloat() / (tilePx(density) * 2f.pow(driveZoom)) } ?: 0f,
                         routeArrows = canFlow,
+                        lanes = lanes,
                         marks = marks,
                         crossings = crossings,
                     )

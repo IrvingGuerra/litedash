@@ -240,6 +240,14 @@
     <string name="voice_guide">นำทางด้วยเสียง</string>
     <string name="voice_guide_help">บอกจุดเลี้ยว การถึงปลายทาง และการแจ้งเตือนบนถนนด้วยเสียงของหน้าจอ พร้อมลดเสียงเพลงขณะพูด</string>
     <string name="voice_guide_on">พูดระหว่างนำทาง</string>
+    <string name="guide_lanes">ช่องจราจร</string>
+    <string name="guide_lanes_help">ก่อนเลี้ยวแต่ละครั้ง จะแสดงว่าควรใช้ช่องจราจรไหนและป้ายทางออก ข้อมูลมาจากแผนที่ที่ดาวน์โหลดไว้และเส้นทางออนไลน์ ถ้าแผนที่ไม่มีลูกศร จะคาดเดาจากทิศทางการเลี้ยว</string>
+    <string name="guide_lanes_on">แสดงช่องจราจร</string>
+    <string name="guide_exit_number">ทางออก %1$s</string>
+    <string name="guide_lanes_keep_right">ใช้ช่องขวา</string>
+    <string name="guide_lanes_keep_left">ใช้ช่องซ้าย</string>
+    <string name="guide_lanes_keep_right_n">ใช้ %1$d ช่องทางขวา</string>
+    <string name="guide_lanes_keep_left_n">ใช้ %1$d ช่องทางซ้าย</string>
     <string name="voice_guide_no_engine">หน้าจอของคุณยังไม่ได้ติดตั้งเครื่องมือแปลงข้อความเป็นเสียง การนำทางจึงพูดไม่ได้ ติดตั้งสักตัว (เช่น Speech Services by Google) แล้วเลือกใน Android</string>
     <string name="voice_guide_engine_settings">การตั้งค่าเสียงของ Android</string>
     <string name="voice_guide_test">ทดสอบเสียงพูด</string>

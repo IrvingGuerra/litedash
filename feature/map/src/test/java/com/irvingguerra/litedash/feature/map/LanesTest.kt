@@ -160,6 +160,23 @@ class LanesTest {
         assertNull(osrmLanes(JSONObject("""{"intersections":[{"lanes":[{"indications":["straight"],"valid":true},{"indications":["straight"],"valid":true}]}]}""")))
     }
 
+    @Test
+    fun carSitsInTheMiddleLaneAndMovesToTheGoodOneNearTheTurn() {
+        val lanes = RouteLanes.of(doubleArrayOf(0.0, 500.0), intArrayOf(4, 3))
+        val atM = doubleArrayOf(0.0, 200.0, 499.0, 600.0)
+        // Lejos: 4 carriles → el derecho de los dos de en medio (2); luego 3 → el de en medio (1).
+        val far = LaneLayout(lanes, atM, 499.0, null)
+        assertEquals((4 shl 8) or 2, far.pack(1))
+        assertEquals((3 shl 8) or 1, far.pack(3))
+        // Cerca de una vuelta a la derecha con 4 carriles: hasta la vuelta, en el de la derecha; después, igual que antes.
+        val right = LaneGuide.of(ManeuverType.RIGHT, null, LaneSource.GUESS, 4, false)
+        val near = LaneLayout(lanes, atM, 499.0, right)
+        assertEquals((4 shl 8) or 3, near.pack(2))
+        assertEquals((3 shl 8) or 1, near.pack(3))
+        // Un solo carril o sin datos: sin rayas.
+        assertEquals(0, LaneLayout(RouteLanes.NONE, atM, 0.0, null).pack(0))
+    }
+
     private companion object {
         const val LAT0 = 19_432_600
         const val LON0 = -99_133_200

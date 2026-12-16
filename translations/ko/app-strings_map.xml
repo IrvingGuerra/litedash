@@ -240,6 +240,14 @@
     <string name="voice_guide">음성 안내</string>
     <string name="voice_guide_help">화면의 음성으로 회전, 도착, 도로 알림을 알려 주며 말하는 동안 음악 소리를 줄입니다.</string>
     <string name="voice_guide_on">안내 중 음성 사용</string>
+    <string name="guide_lanes">차로</string>
+    <string name="guide_lanes_help">회전하기 전마다 어느 차로로 가야 하는지와 출구 표지판을 보여 줍니다. 다운로드한 지도와 온라인 경로에서 가져오며, 지도에 화살표가 없는 곳은 회전 방향으로 추정합니다.</string>
+    <string name="guide_lanes_on">차로 표시</string>
+    <string name="guide_exit_number">출구 %1$s</string>
+    <string name="guide_lanes_keep_right">오른쪽 차로를 이용하세요</string>
+    <string name="guide_lanes_keep_left">왼쪽 차로를 이용하세요</string>
+    <string name="guide_lanes_keep_right_n">오른쪽 %1$d개 차로를 이용하세요</string>
+    <string name="guide_lanes_keep_left_n">왼쪽 %1$d개 차로를 이용하세요</string>
     <string name="voice_guide_no_engine">화면에 텍스트 음성 변환 엔진이 설치되어 있지 않아 안내 음성을 낼 수 없습니다. 엔진(예: Speech Services by Google)을 설치하고 Android에서 선택하세요.</string>
     <string name="voice_guide_engine_settings">Android 음성 설정</string>
     <string name="voice_guide_test">음성 테스트</string>
