@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.0] - 2026-12-15
+
+### Added
+- **Lanes:** before each turn the guide tells you which lane to use. The card shows one arrow per lane (the ones that
+  work are highlighted) and, on highways, the green exit sign ("Exit 12 · Toluca"). In the Car view the lane lines are
+  painted on the road and your car moves to the right lane in the last 300 m. With arrows from the map or the online
+  route, the voice says it too ("use the right 2 lanes"). It comes from your downloaded maps (where the map has no
+  arrows, it is worked out from the turn) and from the online route. Turn it off in Settings → Apps → Navigation →
+  Guide → Lanes.
+
 ## [1.13.4] - 2026-12-15
 
 ### Added

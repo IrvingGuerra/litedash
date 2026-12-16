@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.0] - 2026-12-15
+
+### Agregado
+- **Carriles:** antes de cada vuelta la guía te dice en qué carril ir. La tarjeta muestra una flecha por carril (los que
+  sirven, resaltados) y, en autopista, el letrero verde de la salida («Salida 12 · Toluca»). En la vista Auto se pintan
+  las rayas de los carriles en la calle y tu auto se pasa al carril bueno en los últimos 300 m. Con flechas del mapa o
+  de la ruta en línea, la voz también lo dice («usa los 2 carriles de la derecha»). Sale de los mapas bajados (donde el
+  mapa no trae flechas, se deduce de la vuelta) y de la ruta en línea. Se apaga en Ajustes → Apps → Navegación → Guía →
+  Carriles.
+
 ## [1.13.4] - 2026-12-15
 
 ### Agregado
