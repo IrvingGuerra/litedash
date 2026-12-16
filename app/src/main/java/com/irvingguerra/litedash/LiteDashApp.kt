@@ -132,6 +132,8 @@ class LiteDashApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Primero: guarda el último cierre por error para el reporte.
+        AppHealth.install(this)
         HostWidgets.init(this)
         // Los autos instalados se leen en otro hilo mientras Android arma la pantalla.
         CarRepository.prefetch(this)
@@ -160,6 +162,7 @@ class LiteDashApp : Application() {
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        AppHealth.trimmed(level)
         if (!dependenciesLazy.isInitialized()) return
         // Al frente y con poca memoria: las teselas que ya nadie usa se sueltan (lo demás sigue en uso).
         if (level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {

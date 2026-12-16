@@ -452,7 +452,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine(MainActivity.windowInfo)
         appendLine(layout)
         appendLine(BootLaunch.describe(context))
-        appendLine("Memoria: ${memoryBytes(context) / (1024 * 1024)} MB")
+        appendLine(AppHealth.describe(context))
         appendLine("CPU: ${Build.SUPPORTED_ABIS.joinToString()}")
         appendLine("Pantalla dividida: ${if (SplitScreen.supported()) "sí" else "no"}")
         appendLine(volumeInfo(context))
