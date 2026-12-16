@@ -194,7 +194,8 @@ class SpeedLimitUiTest {
                 }
             }
         }
-        delay(50)
+        // Hasta que la primera pitada empezó de verdad (con la máquina cargada, un delay fijo no alcanzaba).
+        withTimeout(2_000) { while (playing == 0) delay(5) }
         readings.value = 1 // llega otra lectura a media pitada
         delay(50)
         readings.value = 2
