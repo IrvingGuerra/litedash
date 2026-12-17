@@ -995,4 +995,7 @@
     <string name="door_rear_left">belakang kiri</string>
     <string name="door_rear_right">belakang kanan</string>
     <string name="door_trunk">bagasi</string>
+    <string name="drawer_columns">Kolom laci aplikasi</string>
+    <string name="drawer_columns_help">Berapa aplikasi di setiap baris laci.</string>
+    <string name="drawer_columns_auto">Otomatis</string>
 </resources>

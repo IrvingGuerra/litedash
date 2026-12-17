@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">sol arka</string>
     <string name="door_rear_right">sağ arka</string>
     <string name="door_trunk">bagaj</string>
+    <string name="drawer_columns">Uygulama çekmecesi sütunları</string>
+    <string name="drawer_columns_help">Çekmecenin her satırında kaç uygulama olacağı.</string>
+    <string name="drawer_columns_auto">Otomatik</string>
 </resources>

@@ -95,6 +95,15 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
         // También vale para el cajón de apps: por eso va aquí, aunque la barra esté oculta.
         NotificationBadgesSetting(d)
     }
+    // Del cajón, no de la barra: también va con la barra oculta.
+    section(stringResource(R.string.drawer_columns)) {
+        Segmented(
+            DRAWER_COLUMN_CHOICES.map { n -> n to if (n == 0) stringResource(R.string.drawer_columns_auto) else n.toString() },
+            prefs.drawerColumns,
+            { prefs.drawerColumns = it },
+        )
+        Label(stringResource(R.string.drawer_columns_help), Typography.small, c.textMuted)
+    }
     // En la pestaña, oculta solo quedan los interruptores; en el panel se está acomodando y la barra se ve: va todo.
     if (prefs.barHidden && inTab) return
     // Ajustes ya va siempre.
@@ -212,3 +221,6 @@ private fun Favorites(d: Dependencies, apps: List<App>) {
         d.prefs.dock = favorites.map { it.key } + app.key
     }
 }
+
+/** Lo que se ofrece en «Columnas del cajón»: 0 = automático (como siempre), luego 4 a 8. */
+internal val DRAWER_COLUMN_CHOICES = listOf(0, 4, 5, 6, 7, 8)

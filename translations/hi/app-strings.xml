@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">पीछे बायाँ</string>
     <string name="door_rear_right">पीछे दायाँ</string>
     <string name="door_trunk">डिक्की</string>
+    <string name="drawer_columns">ऐप ड्रॉअर के कॉलम</string>
+    <string name="drawer_columns_help">ड्रॉअर की हर पंक्ति में कितने ऐप हों।</string>
+    <string name="drawer_columns_auto">अपने-आप</string>
 </resources>

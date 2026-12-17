@@ -995,4 +995,7 @@
     <string name="door_rear_left">左后</string>
     <string name="door_rear_right">右后</string>
     <string name="door_trunk">后备箱</string>
+    <string name="drawer_columns">应用抽屉列数</string>
+    <string name="drawer_columns_help">抽屉中每行显示多少个应用。</string>
+    <string name="drawer_columns_auto">自动</string>
 </resources>

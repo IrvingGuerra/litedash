@@ -87,6 +87,7 @@ import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.snapshot
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.map.rememberSteadyHeading
 import com.irvingguerra.litedash.feature.map.IndexState
 import com.irvingguerra.litedash.feature.map.MapCamera
 import com.irvingguerra.litedash.feature.map.MapCanvas
@@ -594,7 +595,7 @@ internal fun MapBackdrop(d: Dependencies, focus: Rect?, covered: Boolean, guide:
             store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
             if (guiding) youBearing(d, session, s) else d.trip.bearing, kmh, look, Modifier.fillMaxSize(), camera, navigating,
             active = !LocalHomeCovered.current && !covered, focus = view, interactive = false,
-            navigation = guiding, turnAhead = onRoute && turnAhead(session.route, s),
+            navigation = guiding, steadyHeading = !onRoute, turnAhead = onRoute && turnAhead(session.route, s),
             route = session?.route?.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, marker = marker,
             roadMarks = rememberMapCameras(d), crossStreets = rememberCrossStreets(look),
             // De viaje y sin guía, la calle donde vas bajo tu flecha (guiando, la guía ya dice la calle).
@@ -900,8 +901,10 @@ private fun MapCompass(d: Dependencies, look: MapLook, modifier: Modifier, size:
         heading -> look.copy(tilted = true)
         else -> look.copy(orientation = MapOrientation.HEADING)
     }
+    // La aguja con el mismo rumbo quieto con el que gira el mapa.
+    val bearing = rememberSteadyHeading(d.trip.bearing)
     CompassButton(
-        if (heading) -(d.trip.bearing ?: 0f) else 0f, northUp = !heading,
+        if (heading) -(bearing ?: 0f) else 0f, northUp = !heading,
         onClick = { applyMapLook(d, next) },
         modifier = modifier, size = size, background = background, tilted = look.tilted,
         label = stringResource(

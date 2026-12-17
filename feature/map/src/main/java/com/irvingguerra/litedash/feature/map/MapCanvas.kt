@@ -560,6 +560,8 @@ fun MapCanvas(
     ringKm: Float? = null,
     active: Boolean = true,
     onTap: (() -> Unit)? = null,
+    /** Girar con el rumbo quieto ([rememberSteadyHeading]); false si ya viene quieto (el de la ruta). */
+    steadyHeading: Boolean = true,
     /** La cámara de navegación (solo la guía): inclinada, rumbo arriba y con el zoom de la velocidad ([MapCamera.following]). */
     navigation: Boolean = false,
     /** Navegando, la siguiente vuelta está cerca: se acerca un poco y se aplana algo. */
@@ -670,7 +672,9 @@ fun MapCanvas(
     }
     val dark = look.dark(c.dark)
     val accent = c.accent
-    val glide = rememberGlide(lat, lon, bearing, active, creeping = kmh != null && kmh < CREEP_KMH)
+    // Si el mapa gira, con el rumbo quieto (banda muerta); al norte fijo la flecha sigue al GPS tal cual, igual que la
+    // calle en la que vas.
+    val glide = rememberGlide(lat, lon, rememberSteadyHeading(bearing, steadyHeading && !northUp), active, creeping = kmh != null && kmh < CREEP_KMH)
     // Con tu auto en vez de la flecha, siempre gira el mapa: el auto va de espaldas hacia arriba y no se gira.
     val headingUp = look.orientation == MapOrientation.HEADING || youMarker != null || tilted3d
     // «Automático»: al norte detenido y hacia donde vas de viaje (mirando un lugar o con zoom fijo, al norte); gira despacio.
@@ -1095,6 +1099,18 @@ private fun rememberGlide(lat: Double, lon: Double, bearing: Float?, active: Boo
         }
     }
     return glide
+}
+
+/**
+ * El rumbo para girar una vista (el mapa o la aguja de la brújula) sin que tiemble yendo derecho ([steadyHeading]).
+ * No anima nada: solo se queda con el que se ve mientras el nuevo no se aleje lo bastante. [steady] = false lo deja
+ * pasar tal cual (p. ej. sobre la ruta, cuyo rumbo ya viene quieto).
+ */
+@Composable
+fun rememberSteadyHeading(fresh: Float?, steady: Boolean = true): Float? {
+    val hold = remember { HeadingHold() }
+    val held = steadyHeading(hold, fresh)
+    return if (steady) held else fresh
 }
 
 /** La posición a [t] (0–1) del camino de [from] a [to], en [out]; el rumbo gira por el lado corto. */

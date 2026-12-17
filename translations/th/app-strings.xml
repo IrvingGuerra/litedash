@@ -995,4 +995,7 @@
     <string name="door_rear_left">หลังซ้าย</string>
     <string name="door_rear_right">หลังขวา</string>
     <string name="door_trunk">ท้ายรถ</string>
+    <string name="drawer_columns">จำนวนคอลัมน์ของลิ้นชักแอป</string>
+    <string name="drawer_columns_help">จำนวนแอปในแต่ละแถวของลิ้นชัก</string>
+    <string name="drawer_columns_auto">อัตโนมัติ</string>
 </resources>

@@ -1022,4 +1022,7 @@
     <string name="door_rear_left">задні ліві</string>
     <string name="door_rear_right">задні праві</string>
     <string name="door_trunk">багажник</string>
+    <string name="drawer_columns">Стовпці списку застосунків</string>
+    <string name="drawer_columns_help">Скільки застосунків у кожному ряду списку.</string>
+    <string name="drawer_columns_auto">Авто</string>
 </resources>

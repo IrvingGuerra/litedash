@@ -1013,4 +1013,7 @@
     <string name="door_rear_left">spate stânga</string>
     <string name="door_rear_right">spate dreapta</string>
     <string name="door_trunk">portbagaj</string>
+    <string name="drawer_columns">Coloanele sertarului de aplicații</string>
+    <string name="drawer_columns_help">Câte aplicații sunt pe fiecare rând al sertarului.</string>
+    <string name="drawer_columns_auto">Automat</string>
 </resources>

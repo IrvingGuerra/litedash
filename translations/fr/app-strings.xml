@@ -1006,4 +1006,7 @@
     <string name="door_rear_left">arrière gauche</string>
     <string name="door_rear_right">arrière droite</string>
     <string name="door_trunk">coffre</string>
+    <string name="drawer_columns">Colonnes du tiroir d’applis</string>
+    <string name="drawer_columns_help">Combien d’applis par ligne dans le tiroir.</string>
+    <string name="drawer_columns_auto">Automatique</string>
 </resources>

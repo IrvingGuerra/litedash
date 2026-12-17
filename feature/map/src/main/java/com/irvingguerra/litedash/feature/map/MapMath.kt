@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.atan
 import kotlin.math.ceil
@@ -54,6 +55,39 @@ internal fun tileLat(y: Double, z: Int): Double = Math.toDegrees(atan(sinh(PI * 
 
 /** Cuánto hay que girar de [from] a [to] grados por el lado corto (−180 a 180). */
 internal fun shortTurn(from: Float, to: Float): Float = ((to - from) % 360f + 540f) % 360f - 180f
+
+/**
+ * El rumbo con el que gira la vista, con banda muerta: un cambio de menos de [HEADING_DEADBAND_DEG] contra el que ya se
+ * ve se ignora (yendo derecho el GPS baila unos grados y el mapa temblaba). Al rebasarla ya va girando: mientras el
+ * rumbo siga hacia el mismo lado se sigue lectura por lectura (una curva larga gira seguido, sin tirones); si se
+ * regresa, vuelve a esperar la banda. Sin rumbo nuevo, sin rumbo; el primero entra directo. Guarda lo visto en [hold].
+ */
+fun steadyHeading(hold: HeadingHold, fresh: Float?): Float? {
+    val shown = hold.shown
+    when {
+        fresh == null || fresh.isNaN() -> { hold.shown = null; hold.turn = 0 }
+        shown == null -> { hold.shown = fresh; hold.turn = 0 }
+        else -> {
+            val d = shortTurn(shown, fresh)
+            val side = if (d > 0f) 1 else if (d < 0f) -1 else 0
+            when {
+                hold.turn != 0 && side == hold.turn -> hold.shown = fresh
+                abs(d) >= HEADING_DEADBAND_DEG -> { hold.shown = fresh; hold.turn = side }
+                else -> hold.turn = 0
+            }
+        }
+    }
+    return hold.shown
+}
+
+/** Lo que [steadyHeading] recuerda: el rumbo que se ve y hacia dónde iba girando (-1, 0 = quieto, 1). */
+class HeadingHold {
+    var shown: Float? = null
+    var turn = 0
+}
+
+/** Grados que el rumbo puede bailar sin que la vista gire ([steadyHeading]). */
+const val HEADING_DEADBAND_DEG = 4f
 
 /** Distancia en km sobre la Tierra (haversine). */
 fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

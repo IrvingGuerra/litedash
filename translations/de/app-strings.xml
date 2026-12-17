@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">hinten links</string>
     <string name="door_rear_right">hinten rechts</string>
     <string name="door_trunk">Kofferraum</string>
+    <string name="drawer_columns">Spalten der App-Übersicht</string>
+    <string name="drawer_columns_help">Wie viele Apps in jeder Reihe der App-Übersicht stehen.</string>
+    <string name="drawer_columns_auto">Automatisch</string>
 </resources>

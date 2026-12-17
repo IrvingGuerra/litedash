@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">linksachter</string>
     <string name="door_rear_right">rechtsachter</string>
     <string name="door_trunk">kofferbak</string>
+    <string name="drawer_columns">Kolommen van de app-lade</string>
+    <string name="drawer_columns_help">Hoeveel apps er in elke rij van de lade staan.</string>
+    <string name="drawer_columns_auto">Automatisch</string>
 </resources>

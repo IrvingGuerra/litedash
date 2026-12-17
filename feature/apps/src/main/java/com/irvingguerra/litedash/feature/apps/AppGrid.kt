@@ -41,6 +41,9 @@ import java.util.Locale
 
 private val ICON_SIZE = 56.dp
 
+/** Lo más angosta que se hace una casilla en automático. */
+private val MIN_CELL = 112.dp
+
 /**
  * Lista compartida de apps; mientras la pantalla se ve, se actualiza sola al instalar o quitar
  * apps. Null mientras carga la primera vez.
@@ -71,6 +74,8 @@ fun AppGrid(
     onLongPress: ((App) -> Unit)? = null,
     marked: Set<String> = emptySet(),
     badged: ((pkg: String) -> Boolean)? = null,
+    /** Columnas fijas; 0 = las que quepan (de [MIN_CELL] en adelante). */
+    columns: Int = 0,
 ) {
     val filter = remember(query) { normalize(query.trim()) }
     // Los nombres se normalizan una vez por lista, no en cada tecla.
@@ -78,7 +83,7 @@ fun AppGrid(
     val list = remember(apps, names, filter) { if (filter.isEmpty()) apps else apps.filterIndexed { i, _ -> filter in names[i] } }
     val c = LocalColors.current
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(112.dp),
+        columns = if (columns > 0) GridCells.Fixed(columns) else GridCells.Adaptive(MIN_CELL),
         modifier = modifier,
         contentPadding = PaddingValues(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

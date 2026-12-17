@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.11] - 2026-12-17
+
+### Added
+- **App drawer columns** (Settings → Home & look → Bar): choose how many apps go in each row, from 4 to 8, or leave it
+  on Auto (as before).
+
+### Fixed
+- **The map no longer wobbles when driving straight.** Small changes in the GPS heading (a few degrees) no longer turn
+  the map, the Auto view or the compass; it still turns in curves.
+
 ## [1.14.10] - 2026-12-17
 
 ### Added

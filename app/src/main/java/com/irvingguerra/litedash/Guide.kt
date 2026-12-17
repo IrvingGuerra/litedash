@@ -75,6 +75,7 @@ import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
+import com.irvingguerra.litedash.feature.map.rememberSteadyHeading
 import com.irvingguerra.litedash.feature.map.GuidanceState
 import com.irvingguerra.litedash.feature.map.ExitSign
 import com.irvingguerra.litedash.feature.map.LaneGuide
@@ -241,9 +242,11 @@ internal fun GuideView(
             val youCar = MapLook.parse(d.prefs.mapLook.orEmpty()).car && d.cars.pkg(d.prefs.carModel) != null
             if (big && !carView && !session.overview && !youCar) {
                 val heading = !d.prefs.guideMapNorth
+                // La aguja con el mismo rumbo quieto con el que gira el mapa.
                 val s = session.state
+                val bearing = rememberSteadyHeading(youBearing(d, session, s), steady = s == null || s.offRoute)
                 CompassButton(
-                    if (heading) -(((if (s != null && !s.offRoute) s.heading else null) ?: d.trip.bearing) ?: 0f) else 0f,
+                    if (heading) -(bearing ?: 0f) else 0f,
                     northUp = !heading, onClick = { d.prefs.guideMapNorth = !d.prefs.guideMapNorth }, size = round,
                     background = c.surface.copy(alpha = CARD_ALPHA),
                 )
@@ -319,7 +322,7 @@ private fun ArrowView(
         val marker = if (look.car) rememberRearMarker(d, d.cars.pkg(d.prefs.carModel)) else null
         MapCanvas(
             store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
-            youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera,
+            youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
             fixedZoom = fit?.whole, interactive = interactive && !session.overview, navigation = true,
             active = active, onTap = onTap,
             turnAhead = onRoute && turnAhead(session.route, s),
@@ -408,7 +411,7 @@ private fun CarView(d: Dependencies, session: DriveSession, modifier: Modifier, 
             }
             MapCanvas(
                 store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
-                youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera,
+                youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
                 navigating = true, interactive = false, marker = marker, active = active,
                 route = session.route.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, routeWidth = carDp.dp, lanes = lanes,
                 focus = guideFocus(0, bottomPx, constraints.maxHeight),

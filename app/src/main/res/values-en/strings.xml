@@ -534,6 +534,9 @@
     <string name="bar_title">App bar</string>
     <string name="notification_badges">Notification badges</string>
     <string name="notification_badges_help">A dot on the icon of apps with notifications.</string>
+    <string name="drawer_columns">App drawer columns</string>
+    <string name="drawer_columns_help">How many apps go in each row of the drawer.</string>
+    <string name="drawer_columns_auto">Auto</string>
     <string name="bar_hide">Hide the app bar</string>
     <string name="bar_hide_help">Tap any free spot on the home screen (or its edge) to see it for a few seconds; Settings is there.</string>
     <string name="hide_status_bar">Hide the Android bar (the top one)</string>

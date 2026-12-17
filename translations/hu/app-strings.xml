@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">bal hátsó</string>
     <string name="door_rear_right">jobb hátsó</string>
     <string name="door_trunk">csomagtartó</string>
+    <string name="drawer_columns">Alkalmazásfiók oszlopai</string>
+    <string name="drawer_columns_help">Hány alkalmazás legyen a fiók egy sorában.</string>
+    <string name="drawer_columns_auto">Automatikus</string>
 </resources>

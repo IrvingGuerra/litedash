@@ -1006,4 +1006,7 @@
     <string name="door_rear_left">traseira esq.</string>
     <string name="door_rear_right">traseira dir.</string>
     <string name="door_trunk">porta-malas</string>
+    <string name="drawer_columns">Colunas da gaveta de apps</string>
+    <string name="drawer_columns_help">Quantos apps ficam em cada linha da gaveta.</string>
+    <string name="drawer_columns_auto">Automático</string>
 </resources>

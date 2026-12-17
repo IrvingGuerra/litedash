@@ -1022,4 +1022,7 @@
     <string name="door_rear_left">zadní levé</string>
     <string name="door_rear_right">zadní pravé</string>
     <string name="door_trunk">kufr</string>
+    <string name="drawer_columns">Sloupce v seznamu aplikací</string>
+    <string name="drawer_columns_help">Kolik aplikací bude v každém řádku seznamu.</string>
+    <string name="drawer_columns_auto">Automaticky</string>
 </resources>

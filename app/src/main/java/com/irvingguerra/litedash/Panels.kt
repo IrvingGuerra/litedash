@@ -191,6 +191,7 @@ fun DrawerPanel(d: Dependencies, loaded: List<App>?, close: () -> Unit) {
             onLongPress = { selected = it },
             marked = setOfNotNull(selected?.key),
             badged = badgedApps(d.prefs),
+            columns = d.prefs.drawerColumns,
             modifier = Modifier.weight(1f).padding(top = 8.dp),
         )
     }

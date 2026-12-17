@@ -543,6 +543,9 @@
     <string name="bar_title">Barra de apps</string>
     <string name="notification_badges">Insignias de notificaciones</string>
     <string name="notification_badges_help">Un punto en el icono de las apps con notificaciones.</string>
+    <string name="drawer_columns">Columnas del cajón</string>
+    <string name="drawer_columns_help">Cuántas apps van en cada fila del cajón.</string>
+    <string name="drawer_columns_auto">Automático</string>
     <string name="bar_hide">Ocultar la barra de apps</string>
     <string name="bar_hide_help">Toca un espacio libre del inicio (o su orilla) para verla unos segundos; ahí está Ajustes.</string>
     <string name="hide_status_bar">Ocultar la barra de Android (la de arriba)</string>

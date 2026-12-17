@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">posteriore sx</string>
     <string name="door_rear_right">posteriore dx</string>
     <string name="door_trunk">bagagliaio</string>
+    <string name="drawer_columns">Colonne del cassetto app</string>
+    <string name="drawer_columns_help">Quante app ci sono in ogni riga del cassetto.</string>
+    <string name="drawer_columns_auto">Automatico</string>
 </resources>

@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.11] - 2026-12-17
+
+### Nuevo
+- **Columnas del cajón de apps** (Ajustes → Inicio y apariencia → Barra): elige cuántas apps van en cada fila, de 4 a 8,
+  o déjalo en Automático (como siempre).
+
+### Arreglado
+- **El mapa ya no tiembla yendo derecho.** Los cambios chicos del rumbo del GPS (unos grados) ya no giran el mapa, la
+  vista Auto ni la brújula; en las curvas gira igual.
+
 ## [1.14.10] - 2026-12-17
 
 ### Nuevo

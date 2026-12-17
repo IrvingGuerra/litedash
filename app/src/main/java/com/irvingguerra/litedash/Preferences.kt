@@ -124,6 +124,7 @@ internal object PrefKeys {
     const val ENGINE_SERVICE_H = "engine_service_h"
     const val BAR_POSITION = "bar_position"
     const val BAR_SIZE = "bar_size"
+    const val DRAWER_COLUMNS = "drawer_columns"
     const val BAR_VOLUME = "bar_volume"
     const val BAR_CLOCK = "bar_clock"
     const val BAR_APPS = "bar_apps"
@@ -751,6 +752,8 @@ class Preferences(context: Context) {
     /** Dónde va la barra de tus apps: a un lado, abajo o según la pantalla. */
     var barPosition by mapped(PrefKeys.BAR_POSITION, BarPosition::fromStored) { it.stored }
     var barSize by mapped(PrefKeys.BAR_SIZE, BarSize::fromStored) { it.stored }
+    /** Columnas del cajón de apps: 0 = automático (las que quepan), si no 4–8 ([DRAWER_COLUMN_CHOICES]). */
+    var drawerColumns by int(PrefKeys.DRAWER_COLUMNS, 0)
     var barStyle by mapped(PrefKeys.BAR_STYLE, BarStyle::fromStored) { it.stored }
 
     /** La barra de LiteDash oculta: solo se ve al acomodar el inicio (de ahí se entra a Ajustes). */

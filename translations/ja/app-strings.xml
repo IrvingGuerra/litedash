@@ -995,4 +995,7 @@
     <string name="door_rear_left">後左</string>
     <string name="door_rear_right">後右</string>
     <string name="door_trunk">トランク</string>
+    <string name="drawer_columns">アプリ一覧の列数</string>
+    <string name="drawer_columns_help">アプリ一覧の1行に並べるアプリの数。</string>
+    <string name="drawer_columns_auto">自動</string>
 </resources>

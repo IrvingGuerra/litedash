@@ -1004,4 +1004,7 @@
     <string name="door_rear_left">πίσω αριστερή</string>
     <string name="door_rear_right">πίσω δεξιά</string>
     <string name="door_trunk">πορτμπαγκάζ</string>
+    <string name="drawer_columns">Στήλες εφαρμογών</string>
+    <string name="drawer_columns_help">Πόσες εφαρμογές μπαίνουν σε κάθε σειρά της λίστας εφαρμογών.</string>
+    <string name="drawer_columns_auto">Αυτόματα</string>
 </resources>
