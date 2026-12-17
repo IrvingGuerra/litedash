@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.12] - 2026-12-17
+
+### Cambiado
+- El reporte y el conteo anónimo de pantallas dicen si tu pantalla deja abrir apps en ventana libre de Android (una
+  palabra, nada tuyo), para saber en cuántas se podría mostrar otra app dentro del inicio. La política de privacidad lo
+  explica.
+
 ## [1.14.11] - 2026-12-17
 
 ### Nuevo

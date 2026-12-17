@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.12] - 2026-12-17
+
+### Changed
+- The report and the anonymous screen count now say whether your screen can open apps in Android's free-form window
+  (one word, nothing about you), to learn on how many screens another app could be shown inside the home. The privacy
+  policy explains it.
+
 ## [1.14.11] - 2026-12-17
 
 ### Added

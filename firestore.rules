@@ -7,7 +7,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /screens/{id} {
       allow create, update: if id.matches('^[0-9a-f]{32}$')
-        && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'language', 'screen', 'since', 'seen', 'radio', 'bluetooth', 'ble', 'btRecipe', 'fmRecipe', 'appWidgets'])
+        && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'language', 'screen', 'since', 'seen', 'radio', 'bluetooth', 'ble', 'btRecipe', 'fmRecipe', 'appWidgets', 'freeform'])
         && request.resource.data.version is int && request.resource.data.version < 1000000000
         && request.resource.data.channel in ['play', 'github']
         && request.resource.data.android is int && request.resource.data.android < 1000
@@ -23,6 +23,8 @@ service cloud.firestore {
         && (!('fmRecipe' in request.resource.data) || (request.resource.data.fmRecipe is string && request.resource.data.fmRecipe.size() <= 32))
         // Si la pantalla trae el servicio de widgets de Android; desde la 1.12, opcional.
         && (!('appWidgets' in request.resource.data) || request.resource.data.appWidgets is bool)
+        // Si la pantalla deja abrir apps en ventana libre ('old', 'feature', 'on', 'off', 'unknown'); desde la 1.14.12, opcional.
+        && (!('freeform' in request.resource.data) || request.resource.data.freeform in ['old', 'feature', 'on', 'off', 'unknown'])
         && request.resource.data.seen == request.time;
     }
     match /reports/{id} {
