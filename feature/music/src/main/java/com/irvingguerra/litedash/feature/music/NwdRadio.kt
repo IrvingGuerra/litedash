@@ -248,7 +248,10 @@ internal class NwdRadio(
 
         /** Lo que oye el MCU: true = la radio (fuente 4), false = otra, null = la pantalla no anota la fuente. */
         internal fun radioHeard(context: Context): Boolean? =
-            runCatching { Settings.System.getInt(context.contentResolver, SOURCE) }.getOrNull()?.let { it == SOURCE_RADIO }
+            isRadio(runCatching { Settings.System.getInt(context.contentResolver, SOURCE) }.getOrNull())
+
+        /** De la fuente anotada (`mcu_current_source`): 4 = la radio; null = la pantalla no la anota. */
+        internal fun isRadio(source: Int?): Boolean? = source?.let { it == SOURCE_RADIO }
 
         /**
          * Le devuelve el audio a la radio como el play ([takeAudio]) con el perfil sin abrir: la fuente al kernel y, solo si

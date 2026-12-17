@@ -12,4 +12,13 @@ class NwdRadioTest {
         assertEquals("", NwdRadio.decodePs("zz"))
         assertEquals("", NwdRadio.decodePs("0000000000000000"))
     }
+
+    /** #134, reporte 43BF29: solo la fuente 4 es la radio (se le devuelve si el pitido se la quitó); sin fuente, nada. */
+    @org.junit.Test
+    fun report43BF29_issue134_onlySource4IsTheRadio() {
+        org.junit.Assert.assertEquals(true, NwdRadio.isRadio(4))
+        org.junit.Assert.assertEquals(false, NwdRadio.isRadio(0))
+        org.junit.Assert.assertEquals(false, NwdRadio.isRadio(8))
+        org.junit.Assert.assertNull(NwdRadio.isRadio(null))
+    }
 }
