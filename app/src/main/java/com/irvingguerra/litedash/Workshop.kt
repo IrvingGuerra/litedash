@@ -162,10 +162,11 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             Connection(d, permitted) { permitted = it }
             alerts()
             FuelCard(d.prefs)
-            TopCarDataCard(d.prefs)
             AccelTimerCard(d)
             TripsCard(d)
             EngineHoursCard(d)
+            // Debajo del horómetro: al prenderlo, su botón aparece justo aquí, a la vista.
+            TopCarDataCard(d.prefs)
         }
         // Salud sin adaptador: la misma pantalla en gris (sin lo leído antes).
         tab == 0 -> if (connected) {

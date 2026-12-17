@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.7] - 2026-12-16
+
+### Changed
+- In Workshop → Adapter and trips, "Top bar" now sits below Engine hours: when you turn it on, its button is right there.
+
 ## [1.14.6] - 2026-12-16
 
 ### Added
