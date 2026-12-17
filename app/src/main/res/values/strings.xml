@@ -799,6 +799,8 @@
     <string name="radio_fm_app_help">La app de radio FM que trae tu pantalla: LiteDash la controla desde el widget Radio (play, siguiente, anterior y abrirla).</string>
     <string name="radio_return">Regresar a LiteDash al abrirla</string>
     <string name="radio_return_help">Si tu radio solo suena al abrirla, LiteDash la abre y regresa al inicio. Apágalo si tu app te pide elegir estación.</string>
+    <string name="play_on_acc">Música al encender</string>
+    <string name="play_on_acc_help">Al prender el auto, si no suena nada, LiteDash le da play a tu música. La radio y el Bluetooth de fábrica no: esos se reanudan solos.</string>
     <string name="radio_internet_help">Estaciones de tu zona por GPS y de todo el mundo, con favoritas. Necesita internet; si no tienes, usa la radio de tu pantalla.</string>
     <string name="tab_health">Salud</string>
     <string name="tab_adapter_trips">Adaptador y viajes</string>

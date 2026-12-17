@@ -49,6 +49,7 @@ import com.irvingguerra.litedash.feature.player.PlayerBrowser
 import com.irvingguerra.litedash.feature.player.PlayerSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -103,8 +104,23 @@ fun MusicModeSettings(d: Dependencies) {
         }
         MusicMode.APP -> SettingsCard(stringResource(R.string.music_app_title)) { MusicSettings(d) }
     }
+    PlayOnAccCard(d)
     // El ecualizador del amplificador vale para todo lo que suena: en cualquier método (solo pantallas NWD).
     EqualizerCard(d)
+}
+
+/** «Música al encender»: comparte el receptor de encendido con «Abrir LiteDash al encender» ([BootLaunch.wanted]). */
+@Composable
+private fun PlayOnAccCard(d: Dependencies) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    SettingsCard {
+        SwitchRow(stringResource(R.string.play_on_acc), d.music.playOnAcc, { on ->
+            d.music.playOnAcc = on
+            // Cambia un componente en el PackageManager: fuera del hilo principal y uno a la vez.
+            scope.launch(Dispatchers.IO) { BootLaunch.syncLock.withLock { BootLaunch.sync(context, BootLaunch.wanted(context)) } }
+        }, stringResource(R.string.play_on_acc_help))
+    }
 }
 
 /**

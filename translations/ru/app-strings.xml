@@ -763,6 +763,8 @@
     <string name="radio_fm_app_help">FM-радио, встроенное в экран: LiteDash управляет им из виджета «Радио» (воспроизведение, следующая, предыдущая и открытие).</string>
     <string name="radio_return">Возвращаться в LiteDash после открытия</string>
     <string name="radio_return_help">Если радио играет только после открытия, LiteDash открывает его и возвращается на главный экран. Выключите, если в приложении нужно выбрать станцию.</string>
+    <string name="play_on_acc">Музыка при запуске</string>
+    <string name="play_on_acc_help">Когда вы заводите машину и ничего не играет, LiteDash включает вашу музыку. Кроме радио и Bluetooth экрана: они продолжают сами.</string>
     <string name="radio_internet_help">Станции рядом по GPS и со всего мира, с избранным. Нужен интернет; без него используй радио экрана.</string>
     <string name="tab_health">Состояние</string>
     <string name="health_title">Состояние машины</string>

@@ -755,6 +755,8 @@
     <string name="radio_fm_app_help">O app de rádio FM que vem na sua tela: o LiteDash o controla pelo widget Rádio (play, próxima, anterior e abrir).</string>
     <string name="radio_return">Voltar ao LiteDash depois de abrir</string>
     <string name="radio_return_help">Se o seu rádio só toca ao ser aberto, o LiteDash abre-o e volta ao ecrã inicial. Desligue se a sua app pede para escolher uma estação.</string>
+    <string name="play_on_acc">Música ao ligar</string>
+    <string name="play_on_acc_help">Ao ligar o carro, se nada estiver a tocar, o LiteDash dá play na sua música. Não o rádio nem o Bluetooth do ecrã: esses voltam sozinhos.</string>
     <string name="radio_internet_help">Estações da sua região pelo GPS e do mundo todo, com favoritas. Precisa de internet; sem ela, use o rádio da sua tela.</string>
     <string name="tab_health">Saúde</string>
     <string name="health_title">Saúde do carro</string>

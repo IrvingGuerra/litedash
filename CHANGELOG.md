@@ -4,6 +4,18 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.10] - 2026-12-17
+
+### Nuevo
+- **Música al encender** (Ajustes → Apps → Música, apagada de fábrica): al prender el auto, si no suena nada, LiteDash le
+  da play a tu música unos segundos después. La radio y el Bluetooth de fábrica no se tocan: esos se reanudan solos.
+
+### Arreglado
+- **El OBD por Bluetooth ya no se queda en «Conectando» para siempre.** Si el adaptador no contesta en 20 s, LiteDash
+  corta ese intento y vuelve a probar; y si al regresar a la pantalla un intento lleva colgado mucho rato, lo rehace.
+- El reporte de Música dice qué mandan Z-Link y NowaLink (sus avisos y notificaciones, sin los textos), para saber si la
+  canción de Android Auto o CarPlay se puede mostrar.
+
 ## [1.14.9] - 2026-12-17
 
 ### Arreglado

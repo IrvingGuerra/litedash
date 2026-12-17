@@ -745,6 +745,8 @@
     <string name="radio_fm_app_help">แอปวิทยุ FM ที่มากับหน้าจอ: LiteDash ควบคุมได้จากวิดเจ็ตวิทยุ (เล่น ถัดไป ก่อนหน้า และเปิดแอป)</string>
     <string name="radio_return">กลับไป LiteDash หลังเปิด</string>
     <string name="radio_return_help">ถ้าวิทยุของคุณเล่นเฉพาะตอนเปิดแอป LiteDash จะเปิดแล้วกลับไปหน้าหลัก ปิดตัวเลือกนี้ถ้าแอปให้คุณเลือกสถานีเอง</string>
+    <string name="play_on_acc">เพลงเมื่อสตาร์ท</string>
+    <string name="play_on_acc_help">เมื่อสตาร์ทรถแล้วไม่มีอะไรเล่น LiteDash จะเล่นเพลงของคุณ ยกเว้นวิทยุและ Bluetooth ของหน้าจอ ซึ่งจะเล่นต่อเอง</string>
     <string name="radio_internet_help">สถานีใกล้คุณตาม GPS และทั่วโลก พร้อมรายการโปรด ต้องใช้อินเทอร์เน็ต ถ้าไม่มีให้ใช้วิทยุของหน้าจอ</string>
     <string name="tab_health">สุขภาพ</string>
     <string name="health_title">สุขภาพรถ</string>

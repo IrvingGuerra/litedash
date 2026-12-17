@@ -748,6 +748,8 @@
     <string name="radio_fm_app_help">画面に付属の FM ラジオアプリ。LiteDash がラジオウィジェットから操作します（再生、次へ、前へ、アプリを開く）。</string>
     <string name="radio_return">開いた後に LiteDash に戻る</string>
     <string name="radio_return_help">ラジオが開いたときだけ鳴る場合、LiteDash はそれを開いてホーム画面に戻ります。アプリで局を選ぶ必要がある場合はオフにしてください。</string>
+    <string name="play_on_acc">起動時に音楽</string>
+    <string name="play_on_acc_help">車を始動して何も再生されていなければ、LiteDashが音楽を再生します。画面のラジオとBluetoothは除きます（自動で再開します）。</string>
     <string name="radio_internet_help">GPS で探した近くの局と世界中の局。お気に入りも使えます。インターネットが必要で、ない場合は画面のラジオを使ってください。</string>
     <string name="tab_health">診断</string>
     <string name="health_title">車の状態</string>

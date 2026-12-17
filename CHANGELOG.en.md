@@ -3,6 +3,19 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.10] - 2026-12-17
+
+### Added
+- **Music on start** (Settings → Apps → Music, off by default): when you start the car, if nothing is playing, LiteDash
+  presses play on your music a few seconds later. The screen's own radio and Bluetooth are left alone: they resume by themselves.
+
+### Fixed
+- **Bluetooth OBD no longer stays on "Connecting" forever.** If the adapter doesn't answer in 20 s, LiteDash drops that
+  attempt and tries again; and if an attempt has been stuck for a long time when you come back to the screen, it starts
+  over.
+- The Music report says what Z-Link and NowaLink send (their broadcasts and notifications, without the text), to tell
+  whether the Android Auto or CarPlay song can be shown.
+
 ## [1.14.9] - 2026-12-17
 
 ### Fixed

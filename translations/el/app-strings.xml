@@ -753,6 +753,8 @@
     <string name="radio_fm_app_help">Η εφαρμογή ραδιοφώνου FM της οθόνης σας: το LiteDash την ελέγχει από το widget Ραδιόφωνο (αναπαραγωγή, επόμενο, προηγούμενο και άνοιγμα).</string>
     <string name="radio_return">Επιστροφή στο LiteDash μετά το άνοιγμα</string>
     <string name="radio_return_help">Αν το ραδιόφωνο παίζει μόνο όταν ανοίγει, το LiteDash το ανοίγει και επιστρέφει στην αρχική οθόνη. Απενεργοποίησέ το αν η εφαρμογή σού ζητά να διαλέξεις σταθμό.</string>
+    <string name="play_on_acc">Μουσική στην εκκίνηση</string>
+    <string name="play_on_acc_help">Όταν βάζετε μπροστά το αυτοκίνητο και δεν παίζει τίποτα, το LiteDash ξεκινά τη μουσική σας. Όχι το ραδιόφωνο ή το Bluetooth της οθόνης: αυτά συνεχίζουν μόνα τους.</string>
     <string name="radio_internet_help">Σταθμοί κοντά σας μέσω GPS και από όλο τον κόσμο, με αγαπημένα. Απαιτεί internet· χωρίς αυτό, χρησιμοποιήστε το ραδιόφωνο της οθόνης σας.</string>
     <string name="tab_health">Υγεία</string>
     <string name="health_title">Υγεία αυτοκινήτου</string>

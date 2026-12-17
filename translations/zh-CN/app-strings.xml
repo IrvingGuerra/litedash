@@ -748,6 +748,8 @@
     <string name="radio_fm_app_help">屏幕自带的 FM 收音机应用：LiteDash 通过收音机小组件控制它（播放、下一台、上一台和打开）。</string>
     <string name="radio_return">打开后返回 LiteDash</string>
     <string name="radio_return_help">如果你的收音机只有打开后才会播放，LiteDash 会打开它并返回主屏幕。如果应用需要你选择电台，请关闭此项。</string>
+    <string name="play_on_acc">启动时播放音乐</string>
+    <string name="play_on_acc_help">启动汽车时如果没有任何声音，LiteDash 会播放您的音乐。屏幕自带的收音机和蓝牙除外：它们会自动恢复。</string>
     <string name="radio_internet_help">通过 GPS 获取附近和全球的电台，可收藏。需要网络；没有网络时请用屏幕自带收音机。</string>
     <string name="tab_health">车况</string>
     <string name="health_title">车辆健康</string>

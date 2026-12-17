@@ -72,7 +72,7 @@ internal fun MusicRepository.start() {
     if (avrcp != null) startAvrcp()
     // Son avisos de otras apps: el receptor debe aceptar avisos de fuera. Cualquier app podría mandar
     // un título falso; solo se muestra (sin sesión de por medio) y la sesión real siempre manda.
-    val filter = IntentFilter().apply { BroadcastMeta.ACTIONS.forEach(::addAction) }
+    val filter = IntentFilter().apply { (BroadcastMeta.ACTIONS + ProjectionClues.ACTIONS).forEach(::addAction) }
     ContextCompat.registerReceiver(context, broadcasts, filter, ContextCompat.RECEIVER_EXPORTED)
     // FYT: la música del celular por el módulo Bluetooth de com.syu.ms y lo que sus apps le avisan al launcher. La
     // primera vez el módulo se arma y se conecta en [MusicRepository.warmUp] (consulta al instalador); ya armado, aquí.

@@ -758,6 +758,8 @@
     <string name="radio_fm_app_help">Aplicația radio FM care vine cu ecranul: LiteDash o controlează din widgetul Radio (redare, următorul, anteriorul și deschidere).</string>
     <string name="radio_return">Revino la LiteDash după deschidere</string>
     <string name="radio_return_help">Dacă radioul cântă doar după ce îl deschizi, LiteDash îl deschide și revine la ecranul principal. Dezactivează dacă aplicația îți cere să alegi un post.</string>
+    <string name="play_on_acc">Muzică la pornire</string>
+    <string name="play_on_acc_help">Când pornești mașina și nu cântă nimic, LiteDash pornește muzica ta. Nu radioul sau Bluetooth-ul ecranului: acestea revin singure.</string>
     <string name="radio_internet_help">Posturi lângă tine prin GPS și din toată lumea, cu favorite. Necesită internet; fără el, folosește radioul ecranului.</string>
     <string name="tab_health">Sănătate</string>
     <string name="health_title">Sănătatea mașinii</string>

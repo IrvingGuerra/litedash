@@ -753,6 +753,8 @@
     <string name="radio_fm_app_help">Ünitenizle gelen FM radyo uygulaması: LiteDash onu Radyo widget’ından kontrol eder (oynat, sonraki, önceki ve açma).</string>
     <string name="radio_return">Açtıktan sonra LiteDash\'e dön</string>
     <string name="radio_return_help">Radyon yalnızca açıldığında çalıyorsa LiteDash onu açar ve ana ekrana döner. Uygulaman istasyon seçmeni istiyorsa bunu kapat.</string>
+    <string name="play_on_acc">Çalıştırınca müzik</string>
+    <string name="play_on_acc_help">Arabayı çalıştırdığınızda hiçbir şey çalmıyorsa LiteDash müziğinizi başlatır. Ekranın radyosu ve Bluetooth\'u hariç: onlar kendiliğinden devam eder.</string>
     <string name="radio_internet_help">GPS ile yakınınızdaki ve dünya çapındaki istasyonlar, favorilerle. İnternet gerektirir; yoksa ünitenizin radyosunu kullanın.</string>
     <string name="tab_health">Sağlık</string>
     <string name="health_title">Araba sağlığı</string>

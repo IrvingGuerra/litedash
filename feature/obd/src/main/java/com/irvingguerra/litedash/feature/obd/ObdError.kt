@@ -108,6 +108,10 @@ internal fun replugReconnects(error: ObdError?, cableAllowed: Boolean): Boolean 
  * pasarse solos: 2 (no se pudo registrar la búsqueda) y 3 (error interno). Los demás (ya buscando, sin
  * soporte) no se arreglan repitiendo.
  */
+/** Al volver a la vista: un intento por Bluetooth clásico colgado en «Conectando» (más de [ObdTiming.BT_STUCK_MS]) se rehace. */
+internal fun stuckConnecting(connecting: Boolean, startedAt: Long, now: Long): Boolean =
+    connecting && startedAt > 0 && now - startedAt > ObdTiming.BT_STUCK_MS
+
 internal fun retryScan(errorCode: Int, retried: Boolean): Boolean =
     !retried && (errorCode == ScanCallback.SCAN_FAILED_APPLICATION_REGISTRATION_FAILED || errorCode == ScanCallback.SCAN_FAILED_INTERNAL_ERROR)
 
@@ -136,6 +140,16 @@ internal object ObdTiming {
     /** Lo que se espera a que BLE quede listo (conectar, servicios y avisos). */
     const val BLE_OPEN_S = 15L
     const val WIFI_CONNECT_MS = 5_000
+    /**
+     * Tope del `connect()` de Bluetooth clásico: Android no le pone ninguno y, al volver del reposo, a veces no
+     * regresa nunca (el escáner se quedaba en «Conectando» hasta reiniciar). Pasado esto se cierra el socket.
+     */
+    const val BT_CONNECT_MS = 20_000L
+    /**
+     * Un intento por Bluetooth clásico que lleva más que esto en «Conectando» está colgado: [wake] lo rehace. Holgado: un
+     * intento sano puede probar tres formas de socket (cada una con su tope de [BT_CONNECT_MS]) y arrancar el ELM.
+     */
+    const val BT_STUCK_MS = 90_000L
     /** Cuánto dura una búsqueda de adaptadores Bluetooth LE. */
     const val SCAN_MS = 10_000L
     /** Espera antes de repetir una búsqueda BLE que la pila no pudo registrar. */

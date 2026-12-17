@@ -748,6 +748,8 @@
     <string name="radio_fm_app_help">Ứng dụng radio FM có sẵn trên màn hình: LiteDash điều khiển nó từ tiện ích Radio (phát, tiếp, trước và mở ứng dụng).</string>
     <string name="radio_return">Quay lại LiteDash sau khi mở</string>
     <string name="radio_return_help">Nếu radio chỉ phát khi được mở, LiteDash sẽ mở nó rồi quay về màn hình chính. Tắt đi nếu ứng dụng yêu cầu bạn chọn đài.</string>
+    <string name="play_on_acc">Nhạc khi khởi động</string>
+    <string name="play_on_acc_help">Khi bạn khởi động xe mà không có gì phát, LiteDash sẽ phát nhạc của bạn. Trừ radio và Bluetooth của màn hình: chúng tự phát lại.</string>
     <string name="radio_internet_help">Đài gần bạn theo GPS và trên toàn thế giới, kèm yêu thích. Cần internet; nếu không có, hãy dùng radio của màn hình.</string>
     <string name="tab_health">Sức khỏe</string>
     <string name="health_title">Sức khỏe xe</string>

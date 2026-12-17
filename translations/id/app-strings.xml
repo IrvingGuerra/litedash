@@ -748,6 +748,8 @@
     <string name="radio_fm_app_help">Aplikasi radio FM bawaan layar Anda: LiteDash mengendalikannya dari widget Radio (putar, berikutnya, sebelumnya, dan membukanya).</string>
     <string name="radio_return">Kembali ke LiteDash setelah dibuka</string>
     <string name="radio_return_help">Jika radiomu baru berbunyi saat dibuka, LiteDash membukanya lalu kembali ke layar utama. Matikan jika aplikasimu memintamu memilih stasiun.</string>
+    <string name="play_on_acc">Musik saat menyala</string>
+    <string name="play_on_acc_help">Saat mobil dinyalakan dan tidak ada yang diputar, LiteDash memutar musik Anda. Bukan radio atau Bluetooth layar: keduanya lanjut sendiri.</string>
     <string name="radio_internet_help">Stasiun di sekitar Anda lewat GPS dan dari seluruh dunia, dengan favorit. Perlu internet; tanpa itu, pakai radio layar Anda.</string>
     <string name="tab_health">Kesehatan</string>
     <string name="health_title">Kesehatan mobil</string>

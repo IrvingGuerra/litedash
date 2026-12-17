@@ -15,6 +15,8 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.irvingguerra.litedash.feature.music.playsOnAcc
+import kotlinx.coroutines.sync.Mutex
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -39,7 +41,9 @@ class BootReceiver : BroadcastReceiver() {
         // NWD avisa prendido Y apagado con la misma acción: solo cuenta el prendido.
         if (action == BootLaunch.NWD_MCU_STATE && !BootLaunch.nwdAccOn(intent.extras?.get(BootLaunch.NWD_MCU_EXTRA))) return
         val app = context.applicationContext
-        if (!BootLaunch.enabled(app)) return
+        val opens = BootLaunch.enabled(app)
+        val plays = playsOnAcc(app)
+        if (!opens && !plays) return
         val log = app.getSharedPreferences(BootLaunch.LOG, Context.MODE_PRIVATE)
         val up = SystemClock.elapsedRealtime()
         val boot = bootCount(app)
@@ -50,12 +54,22 @@ class BootReceiver : BroadcastReceiver() {
         log.edit { putLong(KEY_UPTIME, up).putInt(KEY_BOOT, boot) }
         val pending = goAsync()
         // Se espera a que el sistema termine de abrir su launcher, para quedar encima.
-        Handler(Looper.getMainLooper()).postDelayed({
+        val main = Handler(Looper.getMainLooper())
+        if (opens) main.postDelayed({
             // Desde Android 10, sin el permiso el sistema bloquea la apertura sin avisar: se anota.
             val ok = BootLaunch.allowed(app) && BootLaunch.open(app)
             log.edit { putString(KEY_ACTION, action).putLong(KEY_OPENED_AT, System.currentTimeMillis()).putBoolean(KEY_OK, ok) }
-            pending.finish()
         }, DELAY_MS)
+        // El aviso se suelta pronto: tenerlo abierto atrasaría a los receptores de fábrica que vienen después (su radio
+        // o su Bluetooth se reanudan solos y el play de abajo ya los ve sonando).
+        main.postDelayed({ pending.finish() }, DELAY_MS)
+        // «Música al encender»: cuando la pantalla ya terminó de arrancar sus cosas, play si nada suena. Una sola vez: el
+        // play ya despierta la app si hace falta, y una segunda vuelta prendía lo que la persona pausó en esos segundos.
+        if (plays) main.postDelayed({
+            // Una falla aquí no debe cerrar la app al prender el auto.
+            val played = runCatching { (app as? LiteDashApp)?.dependencies?.music?.playAfterAcc() == true }.getOrDefault(false)
+            log.edit { putLong(KEY_PLAYED_AT, System.currentTimeMillis()).putBoolean(KEY_PLAYED, played) }
+        }, PLAY_DELAY_MS)
     }
 
     companion object {
@@ -94,12 +108,16 @@ class BootReceiver : BroadcastReceiver() {
             else runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, NO_BOOT) }.getOrDefault(NO_BOOT)
 
         private const val DELAY_MS = 3_000L
+        /** Antes del play: la pantalla termina de arrancar y la radio de fábrica se reanuda sola (hay que verla sonar). */
+        private const val PLAY_DELAY_MS = 8_000L
         private const val DEBOUNCE_MS = 30_000L
         private const val KEY_UPTIME = "opened_uptime"
         private const val KEY_BOOT = "opened_boot"
         internal const val KEY_ACTION = "last_action"
         internal const val KEY_OPENED_AT = "opened_at"
         internal const val KEY_OK = "opened_ok"
+        internal const val KEY_PLAYED_AT = "played_at"
+        internal const val KEY_PLAYED = "played"
     }
 }
 
@@ -136,6 +154,12 @@ object BootLaunch {
     /** La opción "Abrir LiteDash al encender", leída del disco (el receptor y el arranque corren sin [Preferences]). */
     fun enabled(context: Context): Boolean =
         context.getSharedPreferences(PrefKeys.FILE, Context.MODE_PRIVATE).getBoolean(PrefKeys.OPEN_ON_BOOT, false)
+
+    /** El receptor de encendido hace falta con «Abrir al encender» o con «Música al encender». */
+    fun wanted(context: Context): Boolean = enabled(context) || playsOnAcc(context)
+
+    /** Uno a la vez al prender o apagar el receptor desde Ajustes (dos opciones lo comparten). */
+    val syncLock = Mutex()
 
     /** Desde Android 10, abrirse sola necesita "Mostrar sobre otras apps". */
     fun allowed(context: Context): Boolean =
@@ -208,6 +232,9 @@ object BootLaunch {
         val at = log.getLong(BootReceiver.KEY_OPENED_AT, 0L)
         // "hace" puede salir raro si el reloj de la pantalla se movió desde entonces (sin pila de reloj).
         val last = if (at == 0L) "nunca" else "${log.getString(BootReceiver.KEY_ACTION, "?")} hace ${(System.currentTimeMillis() - at) / 60_000} min, abrió=${if (log.getBoolean(BootReceiver.KEY_OK, false)) "sí" else "no"}"
-        append("Abrir al encender: ${if (enabled(context)) "sí" else "no"}; permiso=${if (allowed(context)) "sí" else "no"}; último=$last")
+        appendLine("Abrir al encender: ${if (enabled(context)) "sí" else "no"}; permiso=${if (allowed(context)) "sí" else "no"}; último=$last")
+        val playedAt = log.getLong(BootReceiver.KEY_PLAYED_AT, 0L)
+        val played = if (playedAt == 0L) "nunca" else "hace ${(System.currentTimeMillis() - playedAt) / 60_000} min, play=${if (log.getBoolean(BootReceiver.KEY_PLAYED, false)) "sí" else "no (ya sonaba)"}"
+        append("Música al encender: ${if (playsOnAcc(context)) "sí" else "no"}; último=$played")
     }
 }

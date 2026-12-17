@@ -39,6 +39,12 @@ internal const val KEY_RADIO_SCREEN_GUESSED = "radio_screen_guessed"
 /** La pieza Radio prefiere la de internet (true) o la FM de la pantalla. */
 private const val KEY_RADIO_INTERNET = "radio_internet"
 private const val KEY_RADIO_RETURN = "radio_return"
+/** «Música al encender» (apagada de fábrica). */
+private const val KEY_PLAY_ON_ACC = "play_on_acc"
+
+/** «Música al encender», leída del disco (el receptor de encendido corre sin el repositorio). */
+fun playsOnAcc(context: Context): Boolean =
+    context.getSharedPreferences(MUSIC_STORE, Context.MODE_PRIVATE).getBoolean(KEY_PLAY_ON_ACC, false)
 /** Tu app de música (método App). */
 private const val KEY_PREFERRED = "preferred_app"
 /** El método de música elegido ([MusicMode]). */
@@ -420,6 +426,40 @@ class MusicRepository(internal val context: Context) {
         }
     private var radioReturnState by mutableStateOf(store.getBoolean(KEY_RADIO_RETURN, true))
 
+    /**
+     * «Música al encender»: al prender el auto, si nada suena, play a tu música (lo que pondría el ▶ del widget Música).
+     * La radio no: la de fábrica la reanuda el sistema. Apagada de fábrica; el receptor de encendido la lee con [playsOnAcc].
+     */
+    var playOnAcc: Boolean
+        get() = playOnAccState
+        set(v) {
+            playOnAccState = v
+            store.edit().putBoolean(KEY_PLAY_ON_ACC, v).apply()
+        }
+    private var playOnAccState by mutableStateOf(store.getBoolean(KEY_PLAY_ON_ACC, false))
+
+    /** Lo llama el receptor de encendido unos segundos después de prender: play solo si no suena nada. Dice si dio play. */
+    fun playAfterAcc(): Boolean {
+        if (!playOnAcc) return false
+        // El Bluetooth o la FM de fábrica suenan por fuera de Android (sin sesión ni audio que ver): no se sabe si ya
+        // suenan, y se reanudan solos al prender. Se dejan en paz.
+        val chosen = target(this.music)
+        if (chosen != null && !isOwn(chosen) && chosen != avrcpPackage && sourceOf(chosen) != null) {
+            trace("al encender: la elegida es de fábrica ($chosen), no se toca")
+            return false
+        }
+        val music = music.playingNow()
+        val fm = radio.playingNow()
+        val audio = musicActive()
+        if (music || fm || audio) {
+            trace("al encender: ya suena (música=${yes(music)} radio=${yes(fm)} audio=${yes(audio)})")
+            return false
+        }
+        trace("al encender: play")
+        play(this.music)
+        return true
+    }
+
     /** Lo pone el app: ¿ese paquete es una app de proyección (Android Auto / CarPlay en la pantalla)? */
     var isProjection: ((String) -> Boolean)? = null
 
@@ -534,7 +574,10 @@ class MusicRepository(internal val context: Context) {
             val line = "aviso ${i.action} [${extras.keys.joinToString()}]"
             if (line != lastBroadcastLine) trace(line)
             lastBroadcastLine = line
-            hear(BroadcastMeta.parse(i.action ?: return, extras) ?: return)
+            val action = i.action ?: return
+            // Z-Link / NowaLink: solo para el reporte.
+            if (action in ProjectionClues.ACTIONS) return ProjectionClues.cast(action, extras)
+            hear(BroadcastMeta.parse(action, extras) ?: return)
         }
     }
 
@@ -1484,6 +1527,7 @@ class MusicRepository(internal val context: Context) {
                 preferredNow?.let { appendLine("Inicio de la elegida: ${describeLaunch(context, it, bluetooth = sourceOf(it) == SourceKind.BLUETOOTH)}") }
                 appendLine("Apps de música: ${browsers.joinToString().ifBlank { "ninguna" }}")
                 appendLine("Botón de play: ${buttons.joinToString().ifBlank { "ninguna" }}")
+                appendLine(ProjectionClues.describe())
                 if (!hasPermission()) appendLine("Sesiones: sin acceso a notificaciones")
                 else {
                     val list = sessions()

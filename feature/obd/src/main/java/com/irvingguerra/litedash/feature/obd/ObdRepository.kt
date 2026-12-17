@@ -163,6 +163,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     private var attempting: ObdTarget? = null
     /** Reintentos seguidos sin lograr conectar (se reinicia al conectar bien y en cada intento del usuario). */
     private var retries = 0
+    /** Cuándo empezó el intento en curso (para ver si se colgó). */
+    private var attemptAt = 0L
     /** En qué intento conectó la última vez (para saber en el reporte si los tiempos sirven). */
     private var connectedOnAttempt = 0
     /** Se mantiene conectado ([keep]) hasta que el usuario lo corte o apague el módulo ([disconnect]). */
@@ -368,6 +370,14 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      */
     fun wake() {
         val t = attempting ?: target
+        // Un connect() de Bluetooth clásico que se colgó (sobre todo al volver del reposo): se rehace.
+        if (t is ObdTarget.Bluetooth && kept && !flaky() &&
+            stuckConnecting(state == ObdState.CONNECTING, attemptAt, SystemClock.elapsedRealtime())
+        ) {
+            note("intento colgado en conectando: se rehace")
+            attempt(t)
+            return
+        }
         if (t == null || !kept || state != ObdState.ERROR) return
         if (errorKind?.retry != true) return
         // Con el Bluetooth inestable se respeta la pausa (volver a la vista no debe golpear la pila otra vez).
@@ -394,6 +404,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         drop()
         attempting = t
         state = ObdState.CONNECTING
+        attemptAt = SystemClock.elapsedRealtime()
         errorKind = null
         errorDetail = null
         // Por Bluetooth: al prender el de la pantalla (hay pantallas que tardan tras arrancar) conecta de inmediato.

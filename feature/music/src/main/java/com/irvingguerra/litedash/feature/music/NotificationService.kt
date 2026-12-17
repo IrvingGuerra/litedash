@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.irvingguerra.litedash.feature.music.NotificationBadges
+import com.irvingguerra.litedash.feature.music.ProjectionClues
 import com.irvingguerra.litedash.feature.music.NotificationListener
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,6 +52,8 @@ class ServicioMusica : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
         NotificationBadges.posted(sbn)
+        // Solo con la música en uso (su oyente puesto): con el módulo apagado no corre nada.
+        if (media != null) ProjectionClues.posted(sbn)
         for (l in wanted()) l.onPosted(sbn)
     }
 

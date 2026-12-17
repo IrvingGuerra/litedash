@@ -23,7 +23,10 @@ import java.net.Socket
 import java.util.UUID
 import java.net.SocketTimeoutException
 import java.util.concurrent.CancellationException
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -88,10 +91,22 @@ class BluetoothLink(
                 continue
             }
             socket = s
+            val timedOut = AtomicBoolean(false)
             try {
                 // Se canceló mientras se creaba: [close] aún no lo veía.
                 if (cancelled) throw CancellationException()
-                s.connect()
+                // connect() no tiene tope: si no regresa, se cierra el socket desde otro hilo y truena como un fallo normal.
+                val watchdog = CONNECT_WATCHDOG.schedule({
+                    timedOut.set(true)
+                    // En su propio hilo: si la pila está colgada y el cierre también se traba, los demás topes siguen.
+                    Thread({ closeQuietly(s) }, "obd-bt-close").apply { isDaemon = true }.start()
+                }, ObdTiming.BT_CONNECT_MS, TimeUnit.MILLISECONDS)
+                try {
+                    s.connect()
+                } finally {
+                    watchdog.cancel(false)
+                }
+                if (timedOut.get()) throw IOException("connect sin respuesta en ${ObdTiming.BT_CONNECT_MS / 1000} s")
                 used = kind
                 return
             } catch (x: CancellationException) {
@@ -103,6 +118,12 @@ class BluetoothLink(
                 socket = null
                 closeQuietly(s)
                 if (cancelled) throw CancellationException()
+                // Colgado = la pila no contesta: probar las otras formas sería esperar otros 20 s cada una.
+                if (timedOut.get()) throw ObdException(
+                    ObdError.ADAPTER_UNREACHABLE,
+                    "connect sin respuesta en ${ObdTiming.BT_CONNECT_MS / 1000} s ($kind)",
+                    x,
+                )
                 first = first ?: x
             }
         }
@@ -117,6 +138,13 @@ class BluetoothLink(
     override fun close() {
         cancelled = true
         socket?.close()
+    }
+
+    private companion object {
+        /** Un solo hilo para los topes de connect(): duerme casi siempre. */
+        val CONNECT_WATCHDOG: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "obd-bt-watchdog").apply { isDaemon = true }
+        }
     }
 
     /** Seguro, inseguro (varios clones solo aceptan ese) y, de último, el canal 1 sin buscar el servicio. */
