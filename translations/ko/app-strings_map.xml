@@ -233,7 +233,7 @@
     <string name="road_alert_stop">정지 표지판</string>
     <string name="road_alert_bump">과속방지턱</string>
     <string name="road_alert_camera">과속 단속 카메라</string>
-    <string name="road_alert_camera_help">경로가 없어도 지도에 단속 카메라가 표시됩니다. 일부 국가에서는 단속 카메라 알림이 허용되지 않습니다. 켜기 전에 확인하세요.</string>
+    <string name="road_alert_camera_help">단속 카메라는 지도에도 표시되며, 음성 안내가 켜져 있으면 경로가 없어도 알려 줍니다. 일부 국가에서는 단속 카메라 알림이 허용되지 않습니다. 켜기 전에 확인하세요.</string>
     <string name="road_alert_toll">요금소</string>
     <string name="road_alert_stop_word">정지</string>
     <string name="road_alert_toll_word">요금소</string>

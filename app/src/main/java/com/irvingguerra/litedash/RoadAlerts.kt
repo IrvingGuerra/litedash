@@ -39,9 +39,14 @@ import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.ROAD_SIGN_BLUE
 import com.irvingguerra.litedash.feature.map.RoadAlert
+import com.irvingguerra.litedash.feature.map.RoadMark
 import com.irvingguerra.litedash.feature.map.RoadMarkSource
 import com.irvingguerra.litedash.feature.map.cameraSign
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.roundToLong
 import kotlin.math.sin
 
 /** Desde cuántos metros antes se avisa de cada cosa (un radar o una caseta, con más tiempo para frenar o tener cambio). */
@@ -205,6 +210,58 @@ private fun DrawScope.tollBarrier(w: Float) {
         drawLine(SIGN_RED, Offset(x, w * 0.26f), Offset(x + w * 0.06f, w * 0.26f), w * 0.07f)
     }
 }
+
+/**
+ * Los radares que se avisan manejando SIN ruta (D#131): el más cercano de los que tienes adelante, en tu dirección y no en
+ * una calle de al lado, a lo más a [alertRangeM] y a no menos de [FREE_CAMERA_MIN_M]; cada uno una sola vez (se olvida al
+ * quedar a más de [FREE_CAMERA_FORGET_M]). Sin Android, para probarlo con JUnit.
+ */
+internal class FreeCameraWatch {
+    private val said = HashMap<Long, RoadMark>()
+
+    fun next(lat: Double, lon: Double, headingDeg: Float, cameras: List<RoadMark>): RoadMark? {
+        said.values.removeAll { metersTo(lat, lon, it) > FREE_CAMERA_FORGET_M }
+        var best: RoadMark? = null
+        var bestM = Double.MAX_VALUE
+        for (c in cameras) {
+            if (c.kind != AlertKind.CAMERA || key(c) in said) continue
+            val m = metersTo(lat, lon, c)
+            if (m > alertRangeM(AlertKind.CAMERA) || m < FREE_CAMERA_MIN_M || m >= bestM) continue
+            val off = angleBetween(bearingTo(lat, lon, c), headingDeg)
+            if (off > FREE_CAMERA_CONE_DEG || m * sin(Math.toRadians(off)) > FREE_CAMERA_SIDE_M) continue
+            best = c
+            bestM = m
+        }
+        best?.let { said[key(it)] = it }
+        return best
+    }
+
+    private fun key(c: RoadMark): Long = ((c.lat * 1e5).roundToLong() shl 32) xor ((c.lon * 1e5).roundToLong() and 0xffffffffL)
+}
+
+private fun metersTo(lat: Double, lon: Double, c: RoadMark): Double = hypot(eastM(lat, lon, c), (c.lat - lat) * M_PER_DEG)
+
+private fun eastM(lat: Double, lon: Double, c: RoadMark) = (c.lon - lon) * M_PER_DEG * cos(Math.toRadians(lat))
+
+private fun bearingTo(lat: Double, lon: Double, c: RoadMark): Double =
+    (Math.toDegrees(atan2(eastM(lat, lon, c), (c.lat - lat) * M_PER_DEG)) + 360.0) % 360.0
+
+private fun angleBetween(a: Double, b: Float): Double {
+    val d = abs(a - b) % 360.0
+    return if (d > 180.0) 360.0 - d else d
+}
+
+private const val M_PER_DEG = 111_320.0
+
+/** Más cerca que esto ya no da tiempo: no se avisa. */
+internal const val FREE_CAMERA_MIN_M = 40.0
+
+/** Ya pasado y a más de esto, se olvida (de regreso por la misma calle se vuelve a avisar). */
+internal const val FREE_CAMERA_FORGET_M = 1_000.0
+
+/** Lo más que se aparta de tu rumbo (grados) y de tu línea (metros): más, es otra calle. */
+private const val FREE_CAMERA_CONE_DEG = 30.0
+private const val FREE_CAMERA_SIDE_M = 35.0
 
 /** Los radares de tus mapas bajados que van en el mapa (también sin ruta, D#92). */
 private val MAP_CAMERAS = setOf(AlertKind.CAMERA)

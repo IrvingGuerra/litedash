@@ -233,7 +233,7 @@
     <string name="road_alert_stop">一時停止</string>
     <string name="road_alert_bump">減速帯</string>
     <string name="road_alert_camera">速度取締機</string>
-    <string name="road_alert_camera_help">ルートがなくても地図に取締機が表示されます。一部の国では取締機の警告が禁止されています。オンにする前に確認してください。</string>
+    <string name="road_alert_camera_help">取締機は地図にも表示され、音声案内がオンならルートがなくても読み上げます。一部の国では取締機の警告が禁止されています。オンにする前に確認してください。</string>
     <string name="road_alert_toll">料金所</string>
     <string name="road_alert_stop_word">止まれ</string>
     <string name="road_alert_toll_word">料金所</string>

@@ -233,7 +233,7 @@
     <string name="road_alert_stop">Rambu stop</string>
     <string name="road_alert_bump">Polisi tidur</string>
     <string name="road_alert_camera">Kamera kecepatan</string>
-    <string name="road_alert_camera_help">Kamera juga tampil di peta, meski tanpa rute. Peringatan kamera kecepatan tidak diizinkan di beberapa negara: periksa sebelum menyalakannya.</string>
+    <string name="road_alert_camera_help">Kamera juga tampil di peta dan, dengan panduan suara menyala, diumumkan meski tanpa rute. Peringatan kamera kecepatan tidak diizinkan di beberapa negara: periksa sebelum menyalakannya.</string>
     <string name="road_alert_toll">Gerbang tol</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">TOL</string>

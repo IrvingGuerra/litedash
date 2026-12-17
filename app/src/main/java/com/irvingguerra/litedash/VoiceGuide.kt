@@ -21,6 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.irvingguerra.litedash.feature.map.LaneGuide
+import com.irvingguerra.litedash.feature.map.MapPacks
+import com.irvingguerra.litedash.feature.map.RoadMark
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.cos
 import com.irvingguerra.litedash.feature.map.LaneSource
 import com.irvingguerra.litedash.feature.map.AlertKind
 import com.irvingguerra.litedash.feature.map.GuidanceState
@@ -161,6 +167,75 @@ internal fun VoiceGuide(d: Dependencies, session: DriveSession) {
         }
     }
 }
+
+/**
+ * Sin ruta (D#131): con «Radares» y «Guía por voz» prendidos, dice «Radar de velocidad adelante» al acercarte a uno de tus
+ * mapas bajados ([FreeCameraWatch]). Solo escucha el GPS mientras alguien lo usa (no lo prende); guiando, calla (lo dice
+ * [VoiceGuide]). La voz se prende hasta el primer aviso. Busca los radares de alrededor solo al moverte [CAMERA_REFRESH_M].
+ */
+@Composable
+internal fun FreeCameraVoice(d: Dependencies) {
+    if (!d.prefs.voiceGuide || !d.prefs.alertCameras) return
+    val context = LocalContext.current
+    val locale = currentLocale()
+    val packs = remember(context) { MapPacks.get(context) }
+    val holder = remember(context, locale) { arrayOfNulls<Voice>(1) }
+    DisposableEffect(holder) { onDispose { holder[0]?.close() } }
+    val res = guideResources()
+    LaunchedEffect(packs, holder, res) {
+        val watch = FreeCameraWatch()
+        var near = emptyList<RoadMark>()
+        var at: DoubleArray? = null
+        var seen: Any? = null
+        var last = 0L
+        snapshotFlow { d.trip.position }.collect { p ->
+            p ?: return@collect
+            // Guiando habla la guía: esta voz se suelta (no dos motores a la vez) y se vuelve a crear al hacer falta.
+            if (Driving.session != null) {
+                holder[0]?.close()
+                holder[0] = null
+                return@collect
+            }
+            val now = SystemClock.elapsedRealtime()
+            if (now - last < CAMERA_LOOK_MS) return@collect
+            last = now
+            val speed = if (p.hasSpeed()) p.speed else null
+            val age = (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos) / 1_000_000
+            val heading = reliableHeading(d.trip.bearing, speed, age) ?: return@collect
+            val lat = p.latitude
+            val lon = p.longitude
+            val q = at
+            val installed = packs.installed
+            // Otra vez al moverte, o si bajaste o borraste un mapa (la lista cambia).
+            if (q == null || installed !== seen || abs(lat - q[0]) * M_PER_DEG > CAMERA_REFRESH_M ||
+                abs(lon - q[1]) * M_PER_DEG * cos(Math.toRadians(lat)) > CAMERA_REFRESH_M
+            ) {
+                at = doubleArrayOf(lat, lon)
+                seen = installed
+                // La caja va centrada adelante, en tu rumbo: con muchos radares el tope deja los que vienen.
+                val h = Math.toRadians(heading.toDouble())
+                val k = cos(Math.toRadians(lat)).coerceAtLeast(0.1)
+                val cLat = lat + CAMERA_AHEAD_M * cos(h) / M_PER_DEG
+                val cLon = lon + CAMERA_AHEAD_M * kotlin.math.sin(h) / (M_PER_DEG * k)
+                val dLat = CAMERA_BOX_M / M_PER_DEG
+                val dLon = dLat / k
+                near = if (installed.none { it.contains(lat, lon) }) emptyList()
+                else withContext(Dispatchers.IO) { packs.marksIn(cLat - dLat, cLat + dLat, cLon - dLon, cLon + dLon, CAMERAS, CAMERA_MAX) }
+            }
+            watch.next(lat, lon, heading, near) ?: return@collect
+            if (inSplitScreen(context)) return@collect
+            (holder[0] ?: Voice(context.applicationContext, locale).also { holder[0] = it }).say(res.getString(R.string.voice_alert_camera))
+        }
+    }
+}
+
+private val CAMERAS = setOf(AlertKind.CAMERA)
+private const val CAMERA_LOOK_MS = 1_000L
+private const val CAMERA_BOX_M = 1_500.0
+private const val CAMERA_REFRESH_M = 500.0
+private const val CAMERA_AHEAD_M = 500.0
+private const val CAMERA_MAX = 60
+private const val M_PER_DEG = 111_320.0
 
 /**
  * Qué carril decir (L-D1: solo con datos reales, no deducidos): «usa los N carriles de la derecha/izquierda» si los que

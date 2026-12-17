@@ -233,7 +233,7 @@
     <string name="road_alert_stop">Biển dừng</string>
     <string name="road_alert_bump">Gờ giảm tốc</string>
     <string name="road_alert_camera">Camera tốc độ</string>
-    <string name="road_alert_camera_help">Camera cũng hiện trên bản đồ, kể cả khi không có lộ trình. Một số quốc gia không cho phép cảnh báo camera tốc độ: hãy kiểm tra trước khi bật.</string>
+    <string name="road_alert_camera_help">Camera cũng hiện trên bản đồ và, khi bật hướng dẫn bằng giọng nói, được báo kể cả khi không có lộ trình. Một số quốc gia không cho phép cảnh báo camera tốc độ: hãy kiểm tra trước khi bật.</string>
     <string name="road_alert_toll">Trạm thu phí</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">THU PHÍ</string>

@@ -238,7 +238,7 @@
     <string name="road_alert_stop">Placas de pare</string>
     <string name="road_alert_bump">Lombadas</string>
     <string name="road_alert_camera">Radares</string>
-    <string name="road_alert_camera_help">Os radares também aparecem no mapa, mesmo sem rota. Em alguns países, avisos de radar não são permitidos: verifique antes de ativar.</string>
+    <string name="road_alert_camera_help">Os radares também aparecem no mapa e, com a orientação por voz ligada, são avisados mesmo sem rota. Em alguns países, avisos de radar não são permitidos: verifique antes de ativar.</string>
     <string name="road_alert_toll">Pedágios</string>
     <string name="road_alert_stop_word">PARE</string>
     <string name="road_alert_toll_word">PEDÁGIO</string>

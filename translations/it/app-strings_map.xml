@@ -236,7 +236,7 @@
     <string name="road_alert_stop">Segnali di stop</string>
     <string name="road_alert_bump">Dossi</string>
     <string name="road_alert_camera">Autovelox</string>
-    <string name="road_alert_camera_help">Gli autovelox compaiono anche sulla mappa, pure senza percorso. In alcuni paesi gli avvisi autovelox non sono consentiti: controlla prima di attivarli.</string>
+    <string name="road_alert_camera_help">Gli autovelox compaiono anche sulla mappa e, con la guida vocale attiva, vengono annunciati pure senza percorso. In alcuni paesi gli avvisi autovelox non sono consentiti: controlla prima di attivarli.</string>
     <string name="road_alert_toll">Caselli</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">CASELLO</string>

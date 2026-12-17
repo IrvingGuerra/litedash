@@ -237,7 +237,7 @@
     <string name="road_alert_stop">Altos</string>
     <string name="road_alert_bump">Topes</string>
     <string name="road_alert_camera">Radares de velocidad</string>
-    <string name="road_alert_camera_help">También se ven en el mapa, aunque no haya ruta. En algunos países avisar de radares no está permitido: revisa antes de prenderlo.</string>
+    <string name="road_alert_camera_help">También se ven en el mapa y, con la guía por voz prendida, se avisan aunque no haya ruta. En algunos países avisar de radares no está permitido: revisa antes de prenderlo.</string>
     <string name="road_alert_toll">Casetas de cobro</string>
     <string name="road_alert_stop_word">ALTO</string>
     <string name="road_alert_toll_word">CASETA</string>

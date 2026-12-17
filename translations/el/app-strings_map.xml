@@ -235,7 +235,7 @@
     <string name="road_alert_stop">Πινακίδες STOP</string>
     <string name="road_alert_bump">Σαμαράκια</string>
     <string name="road_alert_camera">Κάμερες ταχύτητας</string>
-    <string name="road_alert_camera_help">Οι κάμερες φαίνονται και στον χάρτη, ακόμη και χωρίς διαδρομή. Σε ορισμένες χώρες οι ειδοποιήσεις για κάμερες δεν επιτρέπονται: έλεγξε πριν το ενεργοποιήσεις.</string>
+    <string name="road_alert_camera_help">Οι κάμερες φαίνονται και στον χάρτη και, με τη φωνητική καθοδήγηση ενεργή, ανακοινώνονται ακόμη και χωρίς διαδρομή. Σε ορισμένες χώρες οι ειδοποιήσεις για κάμερες δεν επιτρέπονται: έλεγξε πριν το ενεργοποιήσεις.</string>
     <string name="road_alert_toll">Διόδια</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">ΔΙΟΔΙΑ</string>

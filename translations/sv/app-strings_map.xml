@@ -235,7 +235,7 @@
     <string name="road_alert_stop">Stoppskyltar</string>
     <string name="road_alert_bump">Farthinder</string>
     <string name="road_alert_camera">Fartkameror</string>
-    <string name="road_alert_camera_help">Fartkamerorna syns också på kartan, även utan rutt. Varningar för fartkameror är inte tillåtna i vissa länder: kontrollera innan du slår på det.</string>
+    <string name="road_alert_camera_help">Fartkamerorna syns också på kartan och, med röstvägledning på, meddelas även utan rutt. Varningar för fartkameror är inte tillåtna i vissa länder: kontrollera innan du slår på det.</string>
     <string name="road_alert_toll">Betalstationer</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">AVGIFT</string>

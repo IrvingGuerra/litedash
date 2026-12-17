@@ -239,7 +239,7 @@
     <string name="road_alert_stop">Знаки «Стоп»</string>
     <string name="road_alert_bump">Лежачі поліцейські</string>
     <string name="road_alert_camera">Камери контролю швидкості</string>
-    <string name="road_alert_camera_help">Камери видно й на мапі, навіть без маршруту. У деяких країнах попередження про камери заборонені: перевірте правила перед увімкненням.</string>
+    <string name="road_alert_camera_help">Камери видно й на мапі, а з увімкненими голосовими підказками про них повідомляється навіть без маршруту. У деяких країнах попередження про камери заборонені: перевірте правила перед увімкненням.</string>
     <string name="road_alert_toll">Пункти оплати</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">ОПЛАТА</string>

@@ -1208,6 +1208,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         session?.let { key(it) { GuideEngine(d, it) } }
         session?.let { key(it) { VoiceGuide(d, it) } }
         SpeedLimitEngine(d)
+        FreeCameraVoice(d)
 
         val big = bigTile
         if (carLayer.shown && panel == null && big != null) {

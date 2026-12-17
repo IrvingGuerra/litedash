@@ -235,7 +235,7 @@
     <string name="road_alert_stop">Stoppschilder</string>
     <string name="road_alert_bump">Bodenwellen</string>
     <string name="road_alert_camera">Blitzer</string>
-    <string name="road_alert_camera_help">Blitzer werden auch ohne Route auf der Karte angezeigt. Blitzerwarnungen sind in manchen Ländern verboten: Prüfe das vor dem Einschalten.</string>
+    <string name="road_alert_camera_help">Blitzer werden auch auf der Karte angezeigt und mit eingeschalteter Sprachführung auch ohne Route angesagt. Blitzerwarnungen sind in manchen Ländern verboten: Prüfe das vor dem Einschalten.</string>
     <string name="road_alert_toll">Mautstellen</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">MAUT</string>

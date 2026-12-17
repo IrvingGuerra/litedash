@@ -237,7 +237,7 @@
     <string name="road_alert_stop">Indicatoare STOP</string>
     <string name="road_alert_bump">Limitatoare de viteză</string>
     <string name="road_alert_camera">Radare</string>
-    <string name="road_alert_camera_help">Radarele apar și pe hartă, chiar fără traseu. În unele țări alertele de radar nu sunt permise: verifică înainte de a le activa.</string>
+    <string name="road_alert_camera_help">Radarele apar și pe hartă și, cu ghidarea vocală pornită, sunt anunțate chiar fără traseu. În unele țări alertele de radar nu sunt permise: verifică înainte de a le activa.</string>
     <string name="road_alert_toll">Puncte de taxare</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">TAXĂ</string>

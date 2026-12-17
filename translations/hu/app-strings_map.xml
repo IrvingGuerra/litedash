@@ -235,7 +235,7 @@
     <string name="road_alert_stop">STOP táblák</string>
     <string name="road_alert_bump">Fekvőrendőrök</string>
     <string name="road_alert_camera">Traffipaxok</string>
-    <string name="road_alert_camera_help">A traffipaxok útvonal nélkül is látszanak a térképen. Egyes országokban a traffipax-figyelmeztetés nem engedélyezett: bekapcsolás előtt nézz utána.</string>
+    <string name="road_alert_camera_help">A traffipaxok a térképen is látszanak, és bekapcsolt hangos navigációval útvonal nélkül is szólnak. Egyes országokban a traffipax-figyelmeztetés nem engedélyezett: bekapcsolás előtt nézz utána.</string>
     <string name="road_alert_toll">Fizetőkapuk</string>
     <string name="road_alert_stop_word">STOP</string>
     <string name="road_alert_toll_word">ÚTDÍJ</string>

@@ -233,7 +233,7 @@
     <string name="road_alert_stop">ป้ายหยุด</string>
     <string name="road_alert_bump">เนินชะลอความเร็ว</string>
     <string name="road_alert_camera">กล้องจับความเร็ว</string>
-    <string name="road_alert_camera_help">กล้องจะแสดงบนแผนที่ด้วยแม้ไม่มีเส้นทาง บางประเทศไม่อนุญาตให้เตือนกล้องจับความเร็ว: ตรวจสอบก่อนเปิดใช้</string>
+    <string name="road_alert_camera_help">กล้องแสดงบนแผนที่ด้วย และเมื่อเปิดเสียงนำทาง จะเตือนแม้ไม่มีเส้นทาง บางประเทศไม่อนุญาตให้เตือนกล้องจับความเร็ว: ตรวจสอบก่อนเปิดใช้</string>
     <string name="road_alert_toll">ด่านเก็บเงิน</string>
     <string name="road_alert_stop_word">หยุด</string>
     <string name="road_alert_toll_word">ด่าน</string>

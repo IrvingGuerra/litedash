@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.9] - 2026-12-17
+
+### Fixed
+- **Speed cameras are announced without a route too.** With "Speed cameras" and voice guidance on (Settings → Apps →
+  Navigation → Guidance), LiteDash says "Speed camera ahead" as you get near one from your downloaded maps even when
+  you aren't navigating; before, they only showed on the map. Once per camera, only the ones ahead of you, and while
+  the GPS is in use (for example, with a map on screen).
+
 ## [1.14.8] - 2026-12-16
 
 ### Fixed

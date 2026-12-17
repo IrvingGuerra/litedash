@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.9] - 2026-12-17
+
+### Arreglado
+- **Los radares también se avisan sin ruta.** Con «Radares» y la guía por voz prendidos (Ajustes → Apps → Navegación →
+  Guía), LiteDash dice «Radar de velocidad adelante» al acercarte a uno de tus mapas bajados aunque no vayas guiando;
+  antes solo se veían en el mapa. Avisa una vez por radar, solo de los que tienes adelante y mientras el GPS está en uso
+  (por ejemplo, con un mapa en pantalla).
+
 ## [1.14.8] - 2026-12-16
 
 ### Arreglado
