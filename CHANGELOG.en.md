@@ -3,6 +3,20 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.8] - 2026-12-16
+
+### Fixed
+- **Sun-based theme and brightness use where you really are.** On screens that don't keep a last location, LiteDash
+  worked out sunrise and sunset from a spot in Mexico, so in other countries the theme never switched on time (#133). It
+  now gets a location (the weather's or one quick reading) and remembers it.
+- **The speed-limit beep no longer silences the factory radio on NWD screens** (#134): if the radio was playing and the
+  screen took its sound away to beep, LiteDash gives it back.
+- **Smarter parked mode** (#132): it only shows up after the car has been still the whole time (not at a traffic light
+  after driving without touching the screen), only with the home screen in view, and it goes away by itself when the car
+  moves.
+- Problem reports now include the screen's volume before and after pressing + or − on NWD screens, to fix the volume
+  buttons that do nothing on some of them.
+
 ## [1.14.7] - 2026-12-16
 
 ### Changed

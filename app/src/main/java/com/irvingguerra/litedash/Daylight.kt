@@ -10,6 +10,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.location.Location
 import android.location.LocationManager
 import android.os.Handler
 import android.os.Looper
@@ -26,19 +27,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import java.util.Calendar
+import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.tan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Amanecer y atardecer de hoy con la ecuación de la NOAA (sin internet). Con la
- * última ubicación conocida si ya hay permiso; si no, la latitud media de México
- * y la longitud que corresponde a la zona horaria (de sobra para el tema).
+ * Amanecer y atardecer de hoy con la ecuación de la NOAA (sin internet), con la posición de [place].
  */
 object Daylight {
     private const val DEFAULT_LATITUDE = 20.0
@@ -60,21 +62,45 @@ object Daylight {
         return sunrise to sunset
     }
 
-    /** Con la última ubicación conocida; sin ella, la latitud media de México y la longitud de la zona horaria. */
-    fun place(context: Context): Pair<Double, Double> {
+    /**
+     * Dónde se calcula el sol: la última ubicación conocida del sistema; sin ella, la última buena que se guardó ([saved],
+     * de [keep]); y sin ninguna, la latitud media de México y la longitud de la zona horaria ([PlaceFrom.GUESS]). Hay
+     * pantallas donde el sistema nunca guarda una última conocida aunque haya GPS (#133: Suecia salía con el sol del
+     * Sahara y el tema nunca cambiaba). Lee la ubicación del sistema (binder).
+     */
+    fun place(context: Context, saved: String?): Place {
         val granted = context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (granted) {
             val manager = context.getSystemService(LocationManager::class.java)
             val last = manager?.newestLastKnown(runCatching { manager.getProviders(true) }.getOrDefault(emptyList()))
-            if (last != null) return last.latitude to last.longitude
+            if (last != null) return Place(last.latitude, last.longitude, PlaceFrom.SYSTEM)
         }
-        return DEFAULT_LATITUDE to TimeZone.getDefault().rawOffset / 3_600_000.0 * 15
+        parsePlace(saved)?.let { return it }
+        return Place(DEFAULT_LATITUDE, TimeZone.getDefault().rawOffset / 3_600_000.0 * 15, PlaceFrom.GUESS)
     }
 
-    /** Si es de noche ahora y en cuántos milisegundos cambia (amanecer o atardecer). */
-    fun state(context: Context, now: Calendar = Calendar.getInstance()): Pair<Boolean, Long> {
-        val (lat, lon) = place(context)
-        val (sunrise, sunset) = sunTimes(now, lat, lon)
+    /** "lat,lon" guardado por [keep]; null si no hay o no se entiende. */
+    internal fun parsePlace(saved: String?): Place? {
+        val parts = saved?.split(',')?.mapNotNull { it.trim().toDoubleOrNull() } ?: return null
+        if (parts.size != 2 || parts[0] !in -90.0..90.0 || parts[1] !in -180.0..180.0) return null
+        return Place(parts[0], parts[1], PlaceFrom.SAVED)
+    }
+
+    /**
+     * Guarda [location] para cuando el sistema no tenga una última conocida (la del clima o la de [locate]). Solo si se
+     * movió más de [PLACE_STEP] grados (unos 10 km): para el sol da lo mismo y así no se escribe a cada rato. En el
+     * hilo principal (es un ajuste que se ve).
+     */
+    fun keep(prefs: Preferences, location: Location) {
+        val old = parsePlace(prefs.sunPlace)
+        if (old != null && abs(old.latitude - location.latitude) < PLACE_STEP && abs(old.longitude - location.longitude) < PLACE_STEP) return
+        prefs.sunPlace = String.format(Locale.US, "%.3f,%.3f", location.latitude, location.longitude)
+    }
+
+    /** Si es de noche ahora, en cuántos milisegundos cambia (amanecer o atardecer) y con qué posición se calculó. */
+    fun state(context: Context, saved: String?, now: Calendar = Calendar.getInstance()): SunState {
+        val place = place(context, saved)
+        val (sunrise, sunset) = sunTimes(now, place.latitude, place.longitude)
         val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE) + now.get(Calendar.SECOND) / 60.0
         val night = minute < sunrise || minute >= sunset
         val next = when {
@@ -82,9 +108,41 @@ object Daylight {
             minute < sunset -> sunset - minute
             else -> 24 * 60 - minute + sunrise
         }
-        return night to (next * 60_000).toLong().coerceAtLeast(60_000)
+        return SunState(night, (next * 60_000).toLong().coerceAtLeast(60_000), place)
     }
+
+    /** Cuándo terminó la última lectura de [locate] (reloj de arranque); 0 = nunca en esta vida de la app. */
+    @Volatile private var located = 0L
+
+    /** ¿Toca pedir una ubicación? Nunca con la del sistema; sin ninguna cada 10 min, con la guardada cada hora. */
+    fun locateDue(from: PlaceFrom): Boolean {
+        if (from == PlaceFrom.SYSTEM) return false
+        val every = if (from == PlaceFrom.GUESS) LOCATE_GUESS_MS else LOCATE_SAVED_MS
+        return located == 0L || SystemClock.elapsedRealtime() - located >= every
+    }
+
+    /** UNA lectura y se guarda; se marca al terminar (con o sin posición): si se cancela a medias, se vuelve a pedir. */
+    suspend fun locate(context: Context, prefs: Preferences) {
+        val l = locateOnce(context)
+        located = SystemClock.elapsedRealtime()
+        if (l != null) keep(prefs, l)
+    }
+
+    private const val LOCATE_GUESS_MS = 10 * 60_000L
+    private const val LOCATE_SAVED_MS = 60 * 60_000L
+
+    /** Unos 10 km: menos que eso no mueve el amanecer ni un minuto que importe. */
+    private const val PLACE_STEP = 0.1
 }
+
+/** Una posición para el sol y de dónde salió. */
+data class Place(val latitude: Double, val longitude: Double, val from: PlaceFrom)
+
+/** La última conocida del sistema, la que guardó LiteDash ([Daylight.keep]) o ninguna (la de la zona horaria). */
+enum class PlaceFrom { SYSTEM, SAVED, GUESS }
+
+/** Si es de noche, cuándo cambia y con qué [place] se calculó. */
+data class SunState(val night: Boolean, val waitMs: Long, val place: Place)
 
 /**
  * Si es de noche según [source]; sin sensor de luz (o uno que no sirve), por la hora del
@@ -94,7 +152,7 @@ object Daylight {
 fun rememberIsNight(prefs: Preferences, needed: Boolean): Boolean {
     // Sin uso, ni el sol se calcula (ni se lee la ubicación).
     if (!needed) return false
-    val sun = rememberSunNight()
+    val sun = rememberSunNight(prefs)
     return when (prefs.nightSource) {
         NightSource.SUN -> sun
         NightSource.SENSOR -> rememberSensorNight(sun) ?: sun
@@ -187,27 +245,32 @@ class LightHysteresis(private var night: Boolean) {
 
 /**
  * Si es de noche; se vuelve a calcular justo al amanecer o al atardecer (no revisa cada rato), al
- * volver la app al frente (con la pantalla dormida la espera no avanza) y cuando el sistema corrige
- * la hora o la zona horaria ([rememberClockChanges]).
+ * volver la app al frente (con la pantalla dormida la espera no avanza), cuando el sistema corrige
+ * la hora o la zona horaria ([rememberClockChanges]) y cuando llega una posición nueva ([Preferences.sunPlace]). Si el
+ * sistema no tiene una última ubicación conocida, se pide UNA ([locateOnce]) al volver al frente, a lo más cada tanto (#133).
  */
 @Composable
-private fun rememberSunNight(): Boolean {
+private fun rememberSunNight(prefs: Preferences): Boolean {
     val context = LocalContext.current
     // El valor inicial se calcula una vez aquí mismo (una lectura corta de la última ubicación): si
     // esperara a otro hilo, el tema podría brincar de claro a oscuro al abrir.
-    val first = remember { Daylight.state(context) }
+    val firstSaved = remember { prefs.sunPlace }
+    val first = remember { Daylight.state(context, firstSaved) }
     val starts = rememberStarts()
     val clock = rememberClockChanges()
-    val night by produceState(first.first, starts, clock) {
-        // La primera vez ya se calculó; al volver al frente o al cambiar la hora, otra vez (fuera del hilo principal:
-        // lee la ubicación).
-        var (now, wait) = if (starts <= 1 && clock == 0) first else withContext(Dispatchers.IO) { Daylight.state(context) }
+    val saved = prefs.sunPlace
+    val night by produceState(first.night, starts, clock, saved) {
+        // La primera vez ya se calculó; al volver al frente, al cambiar la hora o con una posición nueva, otra vez (fuera
+        // del hilo principal: lee la ubicación).
+        var s = if (starts <= 1 && clock == 0 && saved == firstSaved) first
+        else withContext(Dispatchers.IO) { Daylight.state(context, saved) }
+        // Sin última conocida del sistema (#133): UNA lectura (la red primero), a lo más cada [Daylight.locateEvery]; al
+        // guardarla cambia [saved] y esto vuelve a empezar con la posición real.
+        if (Daylight.locateDue(s.place.from)) launch { Daylight.locate(context, prefs) }
         while (true) {
-            value = now
-            delay(wait + 30_000)
-            val s = withContext(Dispatchers.IO) { Daylight.state(context) }
-            now = s.first
-            wait = s.second
+            value = s.night
+            delay(s.waitMs + 30_000)
+            s = withContext(Dispatchers.IO) { Daylight.state(context, saved) }
         }
     }
     return night

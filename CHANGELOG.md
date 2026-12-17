@@ -4,6 +4,19 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.8] - 2026-12-16
+
+### Arreglado
+- **El tema y el brillo por el sol usan dónde estás de verdad.** En pantallas que no guardan una última ubicación,
+  LiteDash calculaba el amanecer y el atardecer con una posición de México y en otros países el tema nunca cambiaba a
+  tiempo (#133). Ahora pide una ubicación (la del clima o una lectura corta) y la recuerda.
+- **El pitido del límite ya no deja callada la radio de fábrica en pantallas NWD** (#134): si la radio sonaba y la
+  pantalla le quitó el sonido para pitar, LiteDash se lo devuelve.
+- **Modo estacionado más listo** (#132): solo sale si el auto estuvo quieto todo el rato (ya no en un semáforo tras
+  manejar sin tocar la pantalla), solo con el inicio a la vista, y se quita solo cuando el auto avanza.
+- El reporte de un problema dice el volumen de la pantalla antes y después de tocar + o − en pantallas NWD, para
+  arreglar los botones de volumen que no hacen nada en algunas.
+
 ## [1.14.7] - 2026-12-16
 
 ### Cambiado

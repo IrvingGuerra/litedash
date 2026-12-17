@@ -155,7 +155,7 @@ internal class NwdRadio(
     override fun takeAudio() {
         wake()
         source(SOURCE_RADIO)
-        if (tunerType != TYPE_MCU) send(Intent(APP_IN_OUT).forTuner().putExtra("extra_app_id", APP_RADIO).putExtra("extra_app_operation", 1).putExtra("extra_app_event", 0))
+        if (tunerType != TYPE_MCU) send(radioIn(tunerInstalled))
     }
 
     override fun releaseAudio() {
@@ -176,20 +176,14 @@ internal class NwdRadio(
     /** Sin la clave de la fuente del MCU (on = null), la NWD suena por Android: solo así se confirma un play. */
     override val confirmsByAudio get() = on == null
 
-    /** Pide la fuente al kernel (dirigido); sin kernel, los dos avisos sueltos de antes. */
-    private fun source(id: Int) {
-        if (kernel) return send(Intent(REQUEST_CHANGE_SOURCE).setPackage(KERNEL_PACKAGE).putExtra("extra_source_id", id.toByte()))
-        send(Intent(REQUEST_CHANGE_SOURCE).putExtra("extra_source_id", id.toByte()))
-        send(Intent(CHANGE_SOURCE).putExtra("extra_source_id", id.toByte()))
-    }
+    /** Pide la fuente al kernel ([requestSource]). */
+    private fun source(id: Int) = requestSource(kernel, id, ::send)
 
     /** Dirigido al sintonizador si está instalado (un aviso suelto puede no llegarle). */
-    private fun Intent.forTuner() = if (tunerInstalled) setPackage(SERVICE_PACKAGE) else this
+    private fun Intent.forTuner() = forTuner(tunerInstalled)
 
-    /** También a una app del sistema que aún no ha corrido ("detenida": sin la bandera no le llega). */
     private fun send(intent: Intent) {
-        runCatching { context.sendBroadcast(intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) }
-            .onFailure { trace("nwd aviso ${intent.action} falló") }
+        if (!broadcast(context, intent)) trace("nwd aviso ${intent.action} falló")
     }
 
     private data class Tuned(val band: Int, val frequency: Int, val name: String)
@@ -235,6 +229,36 @@ internal class NwdRadio(
         private const val APP_IN_OUT = "com.nwd.action.ACTION_APP_IN_OUT"
         private const val EXIT_RADIO = "com.nwd.android.ACTION_EXIT_ARM_FM_RAIDO"
 
+        /** Pide la fuente [id] al kernel (dirigido); sin kernel, los dos avisos sueltos de antes. */
+        private inline fun requestSource(kernel: Boolean, id: Int, send: (Intent) -> Unit) {
+            if (kernel) return send(Intent(REQUEST_CHANGE_SOURCE).setPackage(KERNEL_PACKAGE).putExtra("extra_source_id", id.toByte()))
+            send(Intent(REQUEST_CHANGE_SOURCE).putExtra("extra_source_id", id.toByte()))
+            send(Intent(CHANGE_SOURCE).putExtra("extra_source_id", id.toByte()))
+        }
+
+        private fun Intent.forTuner(installed: Boolean) = if (installed) setPackage(SERVICE_PACKAGE) else this
+
+        /** Al sintonizador: entra la radio. */
+        private fun radioIn(tunerInstalled: Boolean) =
+            Intent(APP_IN_OUT).forTuner(tunerInstalled).putExtra("extra_app_id", APP_RADIO).putExtra("extra_app_operation", 1).putExtra("extra_app_event", 0)
+
+        /** También a una app del sistema que aún no ha corrido ("detenida": sin la bandera no le llega). false si falló. */
+        private fun broadcast(context: Context, intent: Intent): Boolean =
+            runCatching { context.sendBroadcast(intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) }.isSuccess
+
+        /** Lo que oye el MCU: true = la radio (fuente 4), false = otra, null = la pantalla no anota la fuente. */
+        internal fun radioHeard(context: Context): Boolean? =
+            runCatching { Settings.System.getInt(context.contentResolver, SOURCE) }.getOrNull()?.let { it == SOURCE_RADIO }
+
+        /**
+         * Le devuelve el audio a la radio como el play ([takeAudio]) con el perfil sin abrir: la fuente al kernel y, solo si
+         * está el sintonizador, el aviso de que entra la radio (sin saber su tipo). Con el sistema: en otro hilo.
+         */
+        internal fun giveBack(context: Context) {
+            requestSource(context.hasPackage(KERNEL_PACKAGE), SOURCE_RADIO) { broadcast(context, it) }
+            if (context.hasPackage(SERVICE_PACKAGE)) broadcast(context, radioIn(true))
+        }
+
         /** El nombre RDS viene en hexadecimal (8 letras = 16 cifras); "" si no hay o no se entiende. */
         internal fun decodePs(hex: String?): String {
             val h = hex?.trim()?.takeIf { it.length >= 2 && it.length % 2 == 0 } ?: return ""
@@ -252,5 +276,22 @@ internal class NwdRadio(
                 "perfil=${yes(radio?.open == true)} conectado=${yes(radio?.connected == true)} tipo=${radio?.tunerType ?: "-"} " +
                 "avisos=${yes(radio?.notified == true)} estación=${radio?.station ?: "-"}"
         }
+    }
+}
+
+/**
+ * La radio de fábrica de las NWD frente a los sonidos cortos de LiteDash (el pitido del límite): el MCU le quita la fuente
+ * a la radio para que suene Android y no se la devuelve (#134, reporte 43BF29). [heard] antes del sonido y, si la radio
+ * sonaba, [giveBackIfTaken] después. Fuera de las NWD (sin la fuente anotada) no hace nada. Lee el sistema: en otro hilo.
+ */
+object NwdRadioSource {
+    /** ¿El MCU oye la radio ahora? false también si la pantalla no anota la fuente (no es NWD). */
+    fun heard(context: Context): Boolean = NwdRadio.radioHeard(context) == true
+
+    /** Si el MCU ya no oye la radio, se le devuelve como al dar play. true si se devolvió. */
+    fun giveBackIfTaken(context: Context): Boolean {
+        if (NwdRadio.radioHeard(context) != false) return false
+        NwdRadio.giveBack(context)
+        return true
     }
 }

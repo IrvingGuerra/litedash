@@ -35,6 +35,7 @@ internal object PrefKeys {
     const val FILE = "settings"
     const val THEME = "theme"
     const val NIGHT_SOURCE = "night_source"
+    const val SUN_PLACE = "sun_place"
     const val SCALE = "scale"
     const val CAR_NAME = "car_name"
     const val CAR_COLOR = "car_color_argb"
@@ -469,6 +470,9 @@ class Preferences(context: Context) {
     var theme by mapped(PrefKeys.THEME, { ThemeMode.fromStored(it) ?: ThemeMode.DARK }, { it.stored })
 
     var nightSource by mapped(PrefKeys.NIGHT_SOURCE, { NightSource.fromStored(it) ?: NightSource.SUN }, { it.stored })
+
+    /** La última posición buena para el amanecer y el atardecer ("lat,lon", [Daylight]); null = nunca hubo una. */
+    var sunPlace by string(PrefKeys.SUN_PLACE)
 
     var scale by float(PrefKeys.SCALE, 1f)
 

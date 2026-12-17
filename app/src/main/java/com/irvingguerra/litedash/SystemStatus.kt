@@ -96,6 +96,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Avisos del sistema para LiteDash: escucha solo mientras se ve (con otra app al frente, nada). */
@@ -476,7 +477,7 @@ object SystemVolume {
     private val injected = ArrayDeque<Long>()
     // Todo en un solo hilo y en orden: Instrumentation no se puede usar en el principal y la familia de la pantalla
     // se busca con varias consultas al sistema.
-    private val worker = Executors.newSingleThreadExecutor { Thread(it, "volume") }
+    private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, "volume") }
     @Volatile private var nwd: Boolean? = null
     @Volatile private var mode = "-"
     @Volatile private var last = "-"
@@ -484,10 +485,13 @@ object SystemVolume {
     /** Va por tecla: volumen fijo para Android o pantalla NWD. Bloquea la primera vez (busca la familia): no en el hilo principal. */
     fun byKey(context: Context): Boolean {
         val fixed = context.getSystemService(AudioManager::class.java).isVolumeFixed
-        val family = nwd ?: (FactoryAudio.family(context) == NWD_FAMILY).also { nwd = it }
+        val family = nwd(context)
         mode = if (fixed) "tecla (fijo)" else if (family) "tecla (nwd)" else "stream"
         return fixed || family
     }
+
+    /** ¿Pantalla NWD? Se busca una vez (varias consultas al sistema): no en el hilo principal. */
+    fun nwd(context: Context): Boolean = nwd ?: (FactoryAudio.family(context) == NWD_FAMILY).also { nwd = it }
 
     /** Pantalla NWD (ya buscada por [byKey]); false si aún no se sabe. */
     fun nwdNow(): Boolean = nwd == true
@@ -506,7 +510,13 @@ object SystemVolume {
             val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             val key = volumeKey(direction, byKey, before, after)
             val sign = when (direction) { AudioManager.ADJUST_RAISE -> "+"; AudioManager.ADJUST_LOWER -> "−"; else -> "silencio" }
-            last = "$sign $before→$after, tecla=${key?.let(::press) ?: "no"}"
+            val mcu = McuVolume.read(app)
+            val note = "$sign $before→$after, tecla=${key?.let(::press) ?: "no"}"
+            last = note
+            // El volumen real de las NWD es el del MCU: si la tecla no lo mueve, que el reporte lo diga (87765A).
+            if (mcu != null) worker.schedule({
+                last = "$note, mcu ${mcu.level}→${McuVolume.read(app)?.level ?: "?"} de ${mcu.max}"
+            }, MCU_CHECK_MS, TimeUnit.MILLISECONDS)
         }
     }
 
@@ -545,6 +555,8 @@ object SystemVolume {
     fun describe(): String = "Volumen: modo=$mode; último=$last"
 
     private const val NWD_FAMILY = "nwd"
+    /** Cuándo leer otra vez el volumen del MCU tras la tecla (el kernel lo anota con retraso). */
+    private const val MCU_CHECK_MS = 700L
     private const val NO_LEVEL = -1
     private const val INJECTED_KEPT = 8
 }

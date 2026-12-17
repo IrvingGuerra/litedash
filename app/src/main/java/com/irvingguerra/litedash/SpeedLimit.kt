@@ -37,9 +37,12 @@ import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.RoadHere
+import com.irvingguerra.litedash.feature.music.NwdRadioSource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
@@ -257,7 +260,7 @@ private fun SpeedBeep(d: Dependencies) {
                         // Con otra app encima el letrero ya no se pone al día: no se pita con una lectura vieja.
                         val awake = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || ScreenOffActivity.holdingGps
                         val quiet = BeepQuiet.of(d.prefs.speedBeepQuiet).ms
-                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) tone.value?.beep()
+                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) tone.value?.beepKeepingRadio(context)
                         if (!over) break
                         delay(1_000)
                     }
@@ -372,11 +375,33 @@ private fun navigationTrack(attributes: AudioAttributes): AudioTrack? = runCatch
  */
 internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCancellable) { block() }
 
+/**
+ * El pitido sin dejar callada la radio de fábrica de las NWD (#134, reporte 43BF29): su MCU le quita la fuente a la radio
+ * para que suene Android y no se la devuelve. Solo en la familia NWD: si oía la radio antes del pitido y después ya no, se
+ * le devuelve como al dar play (se revisa dos veces aparte, sin detener al que pita: el MCU tarda en cambiar).
+ */
+private suspend fun BeepSound.beepKeepingRadio(context: Context) {
+    val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
+    beep()
+    if (radio) radioGuard.launch {
+        for (wait in RADIO_CHECKS_MS) {
+            delay(wait)
+            if (NwdRadioSource.giveBackIfTaken(context)) return@launch
+        }
+    }
+}
+
+/** Donde corre la revisión de la fuente tras el pitido (unos segundos, en otro hilo). */
+private val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+/** Cuándo revisar si el MCU le devolvió la fuente a la radio tras el pitido (uno tras otro). */
+private val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
+
 /** «Probar el pitido» de Ajustes: un pitido igual al de verdad, por el camino elegido; se suelta al terminar. */
 private suspend fun testBeep(context: Context, path: BeepPath) {
     val sound = beepSound(context, path) ?: return
     try {
-        sound.beep()
+        sound.beepKeepingRadio(context)
         delay(BEEP_MS + 150L)
     } finally {
         sound.release()

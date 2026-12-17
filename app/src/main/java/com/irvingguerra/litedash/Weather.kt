@@ -6,19 +6,13 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
-import android.os.Build
-import android.os.CancellationSignal
 import android.os.SystemClock
-import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -27,7 +21,6 @@ import java.util.Calendar
 import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.coroutines.resume
 import com.irvingguerra.litedash.core.ui.Https
 import com.irvingguerra.litedash.core.ui.isRecent
 
@@ -262,6 +255,8 @@ class WeatherRepository(private val context: Context, private val prefs: Prefere
             failure = "sin ubicación"
             return false
         }
+        // El tema y el brillo por el sol usan la misma posición (#133: sin última conocida del sistema).
+        Daylight.keep(prefs, place)
         // Lo guardado es de otro lugar: no se muestra (se queda en disco hasta que llegue el de aquí).
         if (last != null && !last.isNear(place.latitude, place.longitude)) forecast = null
         val fresh = try {
@@ -295,41 +290,11 @@ class WeatherRepository(private val context: Context, private val prefs: Prefere
         if (known != null && known.isRecent()) return known
         val manager = context.getSystemService(LocationManager::class.java) ?: return known
         // La última conocida y qué proveedores están prendidos se leen del sistema (binder): fuera del hilo principal.
-        val (last, providers) = withContext(Dispatchers.IO) {
-            val last = manager.newestLastKnown(manager.getProviders(true))
-            // "fused" existe desde Android 12; el GPS solo con la ubicación precisa (con la aproximada no se puede).
-            val fused = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(LocationManager.FUSED_PROVIDER) else emptyList()
-            val gps = if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) listOf(LocationManager.GPS_PROVIDER) else emptyList()
-            last to (listOf(LocationManager.NETWORK_PROVIDER) + fused + gps).filter {
-                try {
-                    manager.isProviderEnabled(it)
-                } catch (e: IllegalArgumentException) {
-                    false
-                }
-            }
-        }
+        val (last, providers) = withContext(Dispatchers.IO) { manager.newestLastKnown(manager.getProviders(true)) to manager.cheapProviders(context) }
         if (last != null && last.isRecent()) return last
         // Uno tras otro hasta que alguno conteste (normalmente la red, al primer intento).
-        for (provider in providers) currentLocation(manager, provider)?.let { return it }
+        for (provider in providers) manager.readOnce(context, provider, LOCATE_TIMEOUT_MS)?.let { return it }
         return last ?: known
-    }
-
-    /** Una sola lectura de [provider] (o null si no llega en [LOCATION_TIMEOUT_MS]); el escucha se suelta siempre. */
-    @SuppressLint("MissingPermission")
-    private suspend fun currentLocation(manager: LocationManager, provider: String): Location? = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
-        suspendCancellableCoroutine { cont ->
-            val cancel = CancellationSignal()
-            cont.invokeOnCancellation { cancel.cancel() }
-            try {
-                // En Android 11+ es getCurrentLocation; antes, requestSingleUpdate con su propio plazo.
-                LocationManagerCompat.getCurrentLocation(manager, provider, cancel, ContextCompat.getMainExecutor(context)) { l ->
-                    if (cont.isActive) cont.resume(l?.takeUnless { it.latitude == 0.0 && it.longitude == 0.0 })
-                }
-            } catch (e: RuntimeException) {
-                // Proveedor que no existe o permiso quitado entre medio: como si no contestara.
-                if (cont.isActive) cont.resume(null)
-            }
-        }
     }
 
     private suspend fun fetch(lat: Double, lon: Double): Forecast = withContext(Dispatchers.IO) {
@@ -399,9 +364,6 @@ class WeatherRepository(private val context: Context, private val prefs: Prefere
 
         /** Una ubicación ya conocida sirve si tiene menos de esto; si no, se pide una al sistema (pudiste viajar). */
         private const val LOCATION_MAX_AGE_MS = 3 * 3_600_000L
-
-        /** Cuánto se espera una lectura de un proveedor antes de probar el siguiente. */
-        private const val LOCATION_TIMEOUT_MS = 15_000L
 
         /** Edad por el reloj de arranque (no el de la pantalla, que puede estar en 1970 o desfasado). */
         private fun Location.isRecent(): Boolean {

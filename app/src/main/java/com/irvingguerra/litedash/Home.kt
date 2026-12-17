@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.CardLook
@@ -665,16 +667,35 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // leen dentro del efecto (no al armar la pantalla): tocar no vuelve a armar el inicio.
     var touched by remember { mutableIntStateOf(0) }
     var parked by remember { mutableStateOf(false) }
+    // El inicio se ve (también con la pantalla dividida): con otra app encima no se cuenta y al volver empieza de cero.
+    var started by remember { mutableStateOf(false) }
+    LifecycleStartEffect(Unit) {
+        started = true
+        onStopOrDispose { started = false }
+    }
+    val parkedTimer = remember { ParkedTimer(PARK_AFTER_MS) }
     LaunchedEffect(Unit) {
-        snapshotFlow { listOf(touched, d.wheel.presses, panel, editing, expanded, carLayer.open, tiresLayer.open, d.prefs.parkedMode, Driving.session) }
+        snapshotFlow { listOf(started, touched, d.wheel.presses, panel, editing, expanded, carLayer.open, tiresLayer.open, d.prefs.parkedMode, Driving.session) }
             .collectLatest {
                 parked = false
                 // Con la guía no: manejar minutos sin tocar la pantalla es lo normal.
-                if (!d.prefs.parkedMode || panel != null || editing || expanded != null || carLayer.open || tiresLayer.open || Driving.session != null) return@collectLatest
-                delay(PARK_AFTER_MS)
-                // Manejando no: espera a que se detenga (velocidad del OBD o del GPS, la que haya).
-                snapshotFlow { (d.bus.value(Signal.SPEED) ?: 0f) > MOVING_KMH }.first { !it }
-                parked = true
+                if (!started || !d.prefs.parkedMode || panel != null || editing || expanded != null || carLayer.open || tiresLayer.open || Driving.session != null) return@collectLatest
+                parkedTimer.restart(SystemClock.elapsedRealtime())
+                // Solo tras un rato quieto sin interrupción y se quita al avanzar (#132), con la velocidad del OBD o del GPS.
+                // Se pide toda la cuenta: si no, el OBD dejaría de preguntarla y quedaría la última lectura.
+                d.bus.want(Signal.SPEED)
+                try {
+                    snapshotFlow { d.bus.value(Signal.SPEED) }.collectLatest { kmh ->
+                        parkedTimer.speed(kmh, SystemClock.elapsedRealtime())
+                        while (true) {
+                            val now = SystemClock.elapsedRealtime()
+                            parked = parkedTimer.parked(now)
+                            delay(parkedTimer.next(now) ?: break)
+                        }
+                    }
+                } finally {
+                    d.bus.unwant(Signal.SPEED)
+                }
             }
     }
     // «Volver al inicio si no tocas la pantalla» (2B67D7): con «Nunca» no corre nada. Los mismos toques y botones del
@@ -1210,7 +1231,10 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             }
         }
 
-        if (parked) FitShort { Parked(d, onWake = { parked = false; touched++ }) }
+        if (parked) {
+            KeepGpsWhileParked(d)
+            FitShort { Parked(d, onWake = { parked = false; touched++ }) }
+        }
 
         // Animación de entrada con tu imagen, una vez por cada vez que se abre LiteDash (no al cambiar de idioma).
         var intro by rememberSaveable { mutableStateOf(!MainActivity.takeRestarted() && d.prefs.logoIntro && d.prefs.welcomeSeen) }
@@ -1271,7 +1295,8 @@ private fun Modifier.hiddenWhen(hidden: () -> Boolean) = drawWithContent { if (!
 
 /**
  * Estacionado: reloj grande, saludo, clima y lo que suena (o tu imagen, si la elegiste) sobre fondo oscuro.
- * Sale tras [PARK_AFTER_MS] sin tocar el inicio (y sin ir en movimiento); un toque lo quita.
+ * Sale tras [PARK_AFTER_MS] sin tocar el inicio y con el auto quieto todo ese rato ([ParkedTimer]); un toque o avanzar
+ * lo quita.
  */
 @Composable
 private fun Parked(d: Dependencies, onWake: () -> Unit) {
@@ -1327,9 +1352,6 @@ private const val BAR_FADE_MS = 180
 
 /** Lo más ancho de los avisos que flotan encima del tablero. */
 private val PROMPTS_MAX_WIDTH = 720.dp
-
-/** Más rápido que esto, va manejando (el modo estacionado espera). */
-private const val MOVING_KMH = 8f
 
 /** Tus apps favoritas de la barra ([dockFavorites]), al día con lo que cambie. */
 @Composable
