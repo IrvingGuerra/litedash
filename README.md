@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <b>El launcher para pantallas Android de auto y moto: 2.4 MB con navegación sin conexión, escáner OBD2, presión de llantas, radio FM, música USB y Diseños de un toque.</b><br>
-  <i>The car launcher for Android head units: 2.4 MB with offline navigation, an OBD2 scanner, TPMS, FM radio, USB music and one-tap Designs.</i><br><br>
+  <b>El launcher para pantallas Android de auto y moto: 2.6 MB con navegación sin conexión, escáner OBD2, presión de llantas, radio FM, música USB y Diseños de un toque.</b><br>
+  <i>The car launcher for Android head units: 2.6 MB with offline navigation, an OBD2 scanner, TPMS, FM radio, USB music and one-tap Designs.</i><br><br>
   <b>Android 6.0+ · Gratis · Sin anuncios · GPL-3.0</b><br><br>
   <a href="https://litedash.dev/">Sitio</a> ·
   <a href="https://play.google.com/store/apps/details?id=com.irvingguerra.litedash">Google Play</a> ·
@@ -36,7 +36,7 @@
 ## Qué es
 
 LiteDash es la pantalla de inicio (launcher) para las pantallas Android de autos y motos
-(*head units*, las "chinas" de 7" a 11"), tablets y teléfonos. **En 2.4 MB trae navegación sin
+(*head units*, las "chinas" de 7" a 11"), tablets y teléfonos. **En 2.6 MB trae navegación sin
 conexión, escáner OBD2, presión de llantas, la radio FM de tu pantalla, reproductor USB,
 velocímetros y tu auto en 3D.** Todo es opcional y viene apagado, para que vuele hasta en una pantalla de 1 GB de RAM: lo
 apagado no gasta memoria, batería ni permisos. Tú acomodas tu inicio: deja presionado para mover,
@@ -65,7 +65,7 @@ agrandar o quitar widgets, o cámbialo todo de un toque con un Diseño.
 ## What it is (English)
 
 LiteDash is a home screen (launcher) for Android car and motorcycle head units, tablets and phones.
-**In 2.4 MB it packs offline turn-by-turn navigation (82 countries), an OBD2 scanner, TPMS tire pressure, your
+**In 2.6 MB it packs offline turn-by-turn navigation (82 countries), an OBD2 scanner, TPMS tire pressure, your
 unit's factory FM radio, its own USB music player, speedometers and your car in 3D.** One-tap Designs restyle the
 whole home screen (layout, colors, a day and a night photo), and you can save your own. Liquid-glass, frosted or
 plain cards, a different wallpaper per page, and your car on the map. Everything is optional and off by
