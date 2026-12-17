@@ -64,4 +64,15 @@
     <string name="option_phone_screen_view">Immagine</string>
     <string name="option_phone_screen_fit">Intera</string>
     <string name="option_phone_screen_fill">Riempi il widget</string>
+    <string name="tile_app_window">App in finestra</string>
+    <string name="tile_app_window_help">Waze, Maps o qualsiasi app, dal vivo dentro il widget. Lo schermo deve consentire le finestre a forma libera</string>
+    <string name="app_window_open">Tocca per aprire %1$s</string>
+    <string name="app_window_failed">%1$s non si è aperta in finestra. Tocca per riprovare</string>
+    <string name="app_window_outside">%1$s era già aperta. Chiudila in App recenti e tocca qui</string>
+    <string name="app_window_busy">In questa pagina c\'è già un\'app in finestra</string>
+    <string name="app_window_small">Ingrandisci il widget</string>
+    <string name="app_window_off_title">Le finestre a forma libera sono disattivate sul tuo schermo</string>
+    <string name="app_window_off_steps">In Opzioni sviluppatore attiva “Attiva finestre a forma libera” e riavvia lo schermo</string>
+    <string name="app_window_developer">Opzioni sviluppatore</string>
+    <string name="app_window_try">Prova comunque</string>
 </resources>

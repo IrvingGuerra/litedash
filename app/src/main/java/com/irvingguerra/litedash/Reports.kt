@@ -456,6 +456,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine("CPU: ${Build.SUPPORTED_ABIS.joinToString()}")
         appendLine("Pantalla dividida: ${if (SplitScreen.supported()) "sí" else "no"}")
         appendLine(FreeformSupport.describe(context))
+        AppWindow.describe()?.let(::appendLine)
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
         appendLine("Código de desarrollador: ${if (pro) "sí" else "no"}")

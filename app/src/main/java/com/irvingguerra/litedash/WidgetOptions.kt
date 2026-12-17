@@ -110,7 +110,7 @@ fun clockWeather(d: Dependencies, data: String): WeatherRepository? =
 /** Los tipos que se personalizan aquí (los demás tienen su propio panel: medidores, mapa, imagen, auto). */
 val WIDGET_OPTIONS = setOf(
     TileTypes.CLOCK, TileTypes.WEATHER, TileTypes.TRIP, TileTypes.TIRES, TileTypes.WORKSHOP, TileTypes.MUSIC,
-    TileTypes.RADIO, TileTypes.VOLUME, TileTypes.APP, TileTypes.PHONE, TileTypes.PHONE_SCREEN, TileTypes.HOST_WIDGET,
+    TileTypes.RADIO, TileTypes.VOLUME, TileTypes.APP, TileTypes.PHONE, TileTypes.PHONE_SCREEN, TileTypes.HOST_WIDGET, TileTypes.APP_WINDOW,
 )
 
 /**
@@ -269,6 +269,7 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.NAME, R.string.option_app_name)
             Button(stringResource(R.string.option_change_app), onPickApp)
         }
+        TileTypes.APP_WINDOW -> Button(stringResource(R.string.option_change_app), onPickApp)
         TileTypes.PHONE -> {
             // Una sola app de llamadas para toda la app ([Preferences.phoneApp]): el widget, la barra y el volante.
             val chosen = phoneChoice(d, apps)

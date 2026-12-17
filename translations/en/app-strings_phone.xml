@@ -66,4 +66,15 @@
     <string name="option_phone_screen_view">Picture</string>
     <string name="option_phone_screen_fit">Whole</string>
     <string name="option_phone_screen_fill">Fill the widget</string>
+    <string name="tile_app_window">App in a window</string>
+    <string name="tile_app_window_help">Waze, Maps or any app, live inside the widget. Your screen must allow freeform windows</string>
+    <string name="app_window_open">Tap to open %1$s</string>
+    <string name="app_window_failed">%1$s didn\'t open in a window. Tap to try again</string>
+    <string name="app_window_outside">%1$s was already open. Close it in Recents and tap here</string>
+    <string name="app_window_busy">This page already has an app in a window</string>
+    <string name="app_window_small">Make the widget bigger</string>
+    <string name="app_window_off_title">Freeform windows are off on your screen</string>
+    <string name="app_window_off_steps">In Developer options turn on “Enable freeform windows” and restart the screen</string>
+    <string name="app_window_developer">Developer options</string>
+    <string name="app_window_try">Try anyway</string>
 </resources>

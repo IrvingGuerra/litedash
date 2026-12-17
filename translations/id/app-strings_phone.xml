@@ -63,4 +63,15 @@
     <string name="option_phone_screen_view">Gambar</string>
     <string name="option_phone_screen_fit">Utuh</string>
     <string name="option_phone_screen_fill">Penuhi widget</string>
+    <string name="tile_app_window">Aplikasi di jendela</string>
+    <string name="tile_app_window_help">Waze, Maps, atau aplikasi apa pun, langsung di dalam widget. Layar Anda harus mengizinkan jendela bentuk bebas</string>
+    <string name="app_window_open">Ketuk untuk membuka %1$s</string>
+    <string name="app_window_failed">%1$s tidak terbuka di jendela. Ketuk untuk mencoba lagi</string>
+    <string name="app_window_outside">%1$s sudah terbuka. Tutup di Terbaru lalu ketuk di sini</string>
+    <string name="app_window_busy">Sudah ada aplikasi di jendela pada halaman ini</string>
+    <string name="app_window_small">Perbesar widget</string>
+    <string name="app_window_off_title">Jendela bentuk bebas nonaktif di layar Anda</string>
+    <string name="app_window_off_steps">Di Opsi developer, aktifkan “Aktifkan jendela bentuk bebas” lalu mulai ulang layar</string>
+    <string name="app_window_developer">Opsi developer</string>
+    <string name="app_window_try">Tetap coba</string>
 </resources>

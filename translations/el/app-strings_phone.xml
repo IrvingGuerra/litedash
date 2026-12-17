@@ -64,4 +64,15 @@
     <string name="option_phone_screen_view">Εικόνα</string>
     <string name="option_phone_screen_fit">Ολόκληρη</string>
     <string name="option_phone_screen_fill">Γέμισμα widget</string>
+    <string name="tile_app_window">Εφαρμογή σε παράθυρο</string>
+    <string name="tile_app_window_help">Waze, Χάρτες ή οποιαδήποτε εφαρμογή, ζωντανά μέσα στο widget. Η οθόνη σας πρέπει να επιτρέπει παράθυρα ελεύθερης μορφής</string>
+    <string name="app_window_open">Πατήστε για να ανοίξει το %1$s</string>
+    <string name="app_window_failed">Το %1$s δεν άνοιξε σε παράθυρο. Πατήστε για να δοκιμάσετε ξανά</string>
+    <string name="app_window_outside">Το %1$s ήταν ήδη ανοιχτό. Κλείστε το στις Πρόσφατες και πατήστε εδώ</string>
+    <string name="app_window_busy">Υπάρχει ήδη εφαρμογή σε παράθυρο σε αυτή τη σελίδα</string>
+    <string name="app_window_small">Μεγαλώστε το widget</string>
+    <string name="app_window_off_title">Τα παράθυρα ελεύθερης μορφής είναι απενεργοποιημένα στην οθόνη σας</string>
+    <string name="app_window_off_steps">Στις Επιλογές για προγραμματιστές ενεργοποιήστε την «Ενεργοποίηση παραθύρων ελεύθερης μορφής» και επανεκκινήστε την οθόνη</string>
+    <string name="app_window_developer">Επιλογές για προγραμματιστές</string>
+    <string name="app_window_try">Δοκιμή έτσι κι αλλιώς</string>
 </resources>

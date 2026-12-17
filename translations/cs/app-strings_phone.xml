@@ -66,4 +66,15 @@
     <string name="option_phone_screen_view">Obraz</string>
     <string name="option_phone_screen_fit">Celá</string>
     <string name="option_phone_screen_fill">Vyplnit widget</string>
+    <string name="tile_app_window">Aplikace v okně</string>
+    <string name="tile_app_window_help">Waze, Mapy nebo jakákoli aplikace, živě ve widgetu. Displej musí povolovat okna s volným tvarem</string>
+    <string name="app_window_open">Klepnutím otevřeš %1$s</string>
+    <string name="app_window_failed">%1$s se neotevřela v okně. Klepni a zkus to znovu</string>
+    <string name="app_window_outside">%1$s už byla otevřená. Zavři ji v Nedávných a klepni sem</string>
+    <string name="app_window_busy">Na této stránce už je aplikace v okně</string>
+    <string name="app_window_small">Zvětši widget</string>
+    <string name="app_window_off_title">Displej má okna s volným tvarem vypnutá</string>
+    <string name="app_window_off_steps">V Možnostech pro vývojáře zapni „Povolit okna s volným tvarem“ a restartuj displej</string>
+    <string name="app_window_developer">Možnosti pro vývojáře</string>
+    <string name="app_window_try">Přesto zkusit</string>
 </resources>

@@ -295,7 +295,7 @@ private fun ColumnScope.ScrollingColumns(minWidth: Dp, gap: Dp, content: @Compos
 private enum class AddGroup(val title: Int, val types: List<String>) {
     CAR(R.string.add_group_car, listOf(TileTypes.CAR, TileTypes.ROAD, TileTypes.IMAGE, TileTypes.SPEEDOMETER, TileTypes.GAUGE, TileTypes.TIRES, TileTypes.WORKSHOP, TileTypes.TRIP)),
     MEDIA(R.string.add_group_media, listOf(TileTypes.MUSIC, TileTypes.RADIO, TileTypes.VOLUME)),
-    ROAD(R.string.add_group_nav, listOf(TileTypes.MAP, TileTypes.PROJECTION, TileTypes.PHONE_SCREEN, TileTypes.PHONE)),
+    ROAD(R.string.add_group_nav, listOf(TileTypes.MAP, TileTypes.PROJECTION, TileTypes.PHONE_SCREEN, TileTypes.APP_WINDOW, TileTypes.PHONE)),
     INFO(R.string.add_group_info, listOf(TileTypes.CLOCK, TileTypes.WEATHER)),
     APPS(R.string.add_group_apps, listOf(TileTypes.APP, TileTypes.HOST_WIDGET)),
 }

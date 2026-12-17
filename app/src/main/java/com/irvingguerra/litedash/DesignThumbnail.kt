@@ -235,6 +235,12 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
             val w = min(h * 0.5f, inner.width * 0.8f)
             drawRoundRect(c.textMuted, Offset(inner.center.x - w / 2, inner.center.y - h / 2), Size(w, h), CornerRadius(w * 0.15f))
         }
+        TileTypes.APP_WINDOW -> {
+            // Una ventana: su franja de título y el cuerpo.
+            val bar = inner.height * 0.16f
+            drawRect(c.textMuted, inner.topLeft, Size(inner.width, bar))
+            drawRect(c.line, Offset(inner.left, inner.top + bar), Size(inner.width, inner.height - bar))
+        }
         else -> {
             // Lo demás (apps, teléfono…): su botón redondo y su nombre.
             val s = min(inner.width, inner.height) * 0.45f

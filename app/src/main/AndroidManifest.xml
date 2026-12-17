@@ -125,6 +125,11 @@
                 tools:node="remove" />
         </provider>
 
+        <!-- La tarea vacía con la que AppWindow numera las tareas (no se ve). Sin excludeFromRecents: en Android 10 no se crearía. -->
+        <activity
+            android:name=".AppWindowMarkActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- Apagar pantalla (botón de la barra): negro encima del inicio hasta que se toque. -->
         <activity
             android:name=".ScreenOffActivity"

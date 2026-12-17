@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -378,6 +379,10 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
+        TileTypes.APP_WINDOW -> AppWindowTile(
+            d, p.id, appKeyOf(p.data)?.let { if (loaded == null) appOfKey(it) else d.apps.find(apps, it) }, editing = actions.editing(),
+            onPick = { if (loaded != null) actions.onPanel(Panel.PickApp(p.id)) },
+        )
         TileTypes.WEATHER -> WeatherTile(d.weather, days = p.flag(WidgetFlags.DAYS), range = p.flag(WidgetFlags.RANGE))
         TileTypes.TRIP -> TripTile(d, time = p.flag(WidgetFlags.TIME), average = p.flag(WidgetFlags.AVERAGE), heading = p.flag(WidgetFlags.HEADING))
         TileTypes.SPEEDOMETER -> SpeedometerTile(d, remember(p.data) { GaugeLook.parse(p.data) })
@@ -459,6 +464,8 @@ fun showsTires(d: Dependencies, p: Tile): Boolean =
 fun offered(d: Dependencies, type: String) = when {
     type == TileTypes.MAP && d.dashboard.background == PageBackground.MAP -> false
     type == TileTypes.HOST_WIDGET -> HostWidgets.available
+    // Antes de Android 10 no hay cómo saber si la ventana quedó encima.
+    type == TileTypes.APP_WINDOW -> Build.VERSION.SDK_INT >= AppWindow.MIN_SDK
     else -> type == TileTypes.TIRES || moduleOff(d, type) == null
 }
 
@@ -1198,7 +1205,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(p.tileId, back = p) },
                         onPickWidget = { panel = Panel.PickWidget(p.tileId) },
-                        preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook) { TileContent(d, t, loaded, car, revision, actions) } },
+                        preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook, LocalWidgetPreview provides true) { TileContent(d, t, loaded, car, revision, actions) } },
                     )
                 }
             } }

@@ -64,4 +64,15 @@
     <string name="option_phone_screen_view">Beeld</string>
     <string name="option_phone_screen_fit">Heel</string>
     <string name="option_phone_screen_fill">Widget vullen</string>
+    <string name="tile_app_window">App in venster</string>
+    <string name="tile_app_window_help">Waze, Maps of elke andere app, live in de widget. Je scherm moet vensters met vrije vorm toestaan</string>
+    <string name="app_window_open">Tik om %1$s te openen</string>
+    <string name="app_window_failed">%1$s opende niet in een venster. Tik om het opnieuw te proberen</string>
+    <string name="app_window_outside">%1$s was al open. Sluit de app in Recent en tik hier</string>
+    <string name="app_window_busy">Deze pagina heeft al een app in een venster</string>
+    <string name="app_window_small">Maak de widget groter</string>
+    <string name="app_window_off_title">Vensters met vrije vorm staan uit op je scherm</string>
+    <string name="app_window_off_steps">Zet in Ontwikkelaarsopties “Vensters met vrije vorm inschakelen” aan en start het scherm opnieuw op</string>
+    <string name="app_window_developer">Ontwikkelaarsopties</string>
+    <string name="app_window_try">Toch proberen</string>
 </resources>

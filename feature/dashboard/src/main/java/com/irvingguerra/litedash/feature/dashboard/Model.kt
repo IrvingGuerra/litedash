@@ -211,6 +211,8 @@ object TileTypes {
     const val PHONE = "phone"
     /** Lo que proyecta LiteDash Connect desde el celular, solo para ver (PROTOCOLO_LINK §5n). */
     const val PHONE_SCREEN = "phoneScreen"
+    /** Otra app viva en una ventana libre de Android acomodada sobre el widget; su app va en `data` como en [APP]. */
+    const val APP_WINDOW = "appWindow"
     const val WEATHER = "weather"
     const val TRIP = "trip"
     const val SPEEDOMETER = "speedometer"

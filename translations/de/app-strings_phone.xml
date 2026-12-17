@@ -64,4 +64,15 @@
     <string name="option_phone_screen_view">Bild</string>
     <string name="option_phone_screen_fit">Ganz</string>
     <string name="option_phone_screen_fill">Widget füllen</string>
+    <string name="tile_app_window">App im Fenster</string>
+    <string name="tile_app_window_help">Waze, Maps oder jede andere App, live im Widget. Dein Display muss Freiform-Fenster erlauben</string>
+    <string name="app_window_open">Tippe, um %1$s zu öffnen</string>
+    <string name="app_window_failed">%1$s wurde nicht im Fenster geöffnet. Tippe für einen neuen Versuch</string>
+    <string name="app_window_outside">%1$s war schon offen. Schließe die App unter „Letzte Apps“ und tippe hier</string>
+    <string name="app_window_busy">Auf dieser Seite ist schon eine App im Fenster</string>
+    <string name="app_window_small">Mach das Widget größer</string>
+    <string name="app_window_off_title">Freiform-Fenster sind auf deinem Display aus</string>
+    <string name="app_window_off_steps">Schalte in den Entwickleroptionen „Freiform-Fenster aktivieren“ ein und starte das Display neu</string>
+    <string name="app_window_developer">Entwickleroptionen</string>
+    <string name="app_window_try">Trotzdem versuchen</string>
 </resources>

@@ -63,4 +63,15 @@
     <string name="option_phone_screen_view">画像</string>
     <string name="option_phone_screen_fit">全体</string>
     <string name="option_phone_screen_fill">ウィジェットに合わせる</string>
+    <string name="tile_app_window">ウィンドウでアプリ</string>
+    <string name="tile_app_window_help">Waze やマップなど好きなアプリを、ウィジェットの中でそのまま表示。画面がフリーフォーム ウィンドウに対応している必要があります</string>
+    <string name="app_window_open">タップして %1$s を開く</string>
+    <string name="app_window_failed">%1$s をウィンドウで開けませんでした。タップしてもう一度</string>
+    <string name="app_window_outside">%1$s はすでに開いていました。履歴画面で閉じてからここをタップしてください</string>
+    <string name="app_window_busy">このページにはすでにウィンドウのアプリがあります</string>
+    <string name="app_window_small">ウィジェットを大きくしてください</string>
+    <string name="app_window_off_title">この画面ではフリーフォーム ウィンドウがオフです</string>
+    <string name="app_window_off_steps">開発者向けオプションで「フリーフォーム ウィンドウを有効にする」をオンにして、画面を再起動してください</string>
+    <string name="app_window_developer">開発者向けオプション</string>
+    <string name="app_window_try">それでも試す</string>
 </resources>

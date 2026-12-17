@@ -114,7 +114,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) homePressed.intValue++
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            homePressed.intValue++
+            AppWindow.homePressed()
+        }
         if (intent.action == Intent.ACTION_VIEW) PlaceRequests.fromGeo(intent.data)
     }
 
@@ -174,6 +177,13 @@ class MainActivity : ComponentActivity() {
         inFront = false
     }
 
+    // Android 10+: con una app en ventana encima ([AppWindow]) LiteDash sigue a la vista y reanudado, pero ya no es el de arriba.
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        topResumed = isTopResumedActivity
+        AppWindow.onTop(isTopResumedActivity)
+    }
+
     companion object {
         /** Cuántas [MainActivity] se ven ahora (onStart/onStop; solo en el hilo principal). */
         private var visibleWindows = 0
@@ -183,6 +193,10 @@ class MainActivity : ComponentActivity() {
 
         /** LiteDash está al frente (para no traerlo de nuevo si ya lo está). */
         @Volatile var inFront = false
+            private set
+
+        /** LiteDash es la actividad de arriba (Android 10+; antes no se sabe y queda en false). */
+        @Volatile var topResumed = false
             private set
 
         /** El tamaño de la ventana y lo que ocupan las barras del sistema, la última vez que se midió (para los reportes). */

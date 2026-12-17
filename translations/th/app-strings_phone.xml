@@ -63,4 +63,15 @@
     <string name="option_phone_screen_view">ภาพ</string>
     <string name="option_phone_screen_fit">เต็มภาพ</string>
     <string name="option_phone_screen_fill">เต็มวิดเจ็ต</string>
+    <string name="tile_app_window">แอปในหน้าต่าง</string>
+    <string name="tile_app_window_help">Waze, Maps หรือแอปใดก็ได้ แสดงสดในวิดเจ็ต หน้าจอของคุณต้องรองรับหน้าต่างรูปแบบอิสระ</string>
+    <string name="app_window_open">แตะเพื่อเปิด %1$s</string>
+    <string name="app_window_failed">%1$s ไม่ได้เปิดในหน้าต่าง แตะเพื่อลองอีกครั้ง</string>
+    <string name="app_window_outside">%1$s เปิดอยู่แล้ว ปิดในแอปล่าสุดแล้วแตะที่นี่</string>
+    <string name="app_window_busy">หน้านี้มีแอปในหน้าต่างอยู่แล้ว</string>
+    <string name="app_window_small">ขยายวิดเจ็ตให้ใหญ่ขึ้น</string>
+    <string name="app_window_off_title">หน้าจอของคุณปิดหน้าต่างรูปแบบอิสระไว้</string>
+    <string name="app_window_off_steps">ใน ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์ ให้เปิด “เปิดใช้หน้าต่างรูปแบบอิสระ” แล้วรีสตาร์ทหน้าจอ</string>
+    <string name="app_window_developer">ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์</string>
+    <string name="app_window_try">ลองอยู่ดี</string>
 </resources>

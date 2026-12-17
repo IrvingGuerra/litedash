@@ -63,4 +63,15 @@
     <string name="option_phone_screen_view">화면</string>
     <string name="option_phone_screen_fit">전체</string>
     <string name="option_phone_screen_fill">위젯 채우기</string>
+    <string name="tile_app_window">창 속 앱</string>
+    <string name="tile_app_window_help">Waze, 지도 등 어떤 앱이든 위젯 안에서 그대로 보여요. 화면이 자유 형식 창을 지원해야 해요</string>
+    <string name="app_window_open">탭하여 %1$s 열기</string>
+    <string name="app_window_failed">%1$s이(가) 창으로 열리지 않았어요. 탭하여 다시 시도하세요</string>
+    <string name="app_window_outside">%1$s이(가) 이미 열려 있었어요. 최근 앱에서 닫고 여기를 탭하세요</string>
+    <string name="app_window_busy">이 페이지에 이미 창 속 앱이 있어요</string>
+    <string name="app_window_small">위젯을 더 크게 하세요</string>
+    <string name="app_window_off_title">이 화면에서 자유 형식 창이 꺼져 있어요</string>
+    <string name="app_window_off_steps">개발자 옵션에서 “자유 형식 창 사용”을 켜고 화면을 다시 시작하세요</string>
+    <string name="app_window_developer">개발자 옵션</string>
+    <string name="app_window_try">그래도 시도</string>
 </resources>
