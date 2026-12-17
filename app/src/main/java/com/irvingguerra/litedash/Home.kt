@@ -949,7 +949,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             val showTime = d.dashboard.shown.none { it.type == TileTypes.CLOCK }
                             // Los datos del auto de arriba la mantienen aunque haya reloj (sin el módulo OBD o sin
                             // adaptador guardado no hay qué mostrar: la barra no aparta lugar vacío).
-                            val carData = d.prefs.topCarData.isNotEmpty() && d.obdAuto
+                            val carData = d.prefs.hasTopCarData() && d.obdAuto
                             val barHidden = !editing && !showTime && !carData
                             TopBar(
                                 editing = editing,

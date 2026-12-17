@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
@@ -32,10 +33,20 @@ import com.irvingguerra.litedash.feature.obd.ObdState
 /** Lo más que va en la barra de arriba: más no caben junto a la hora en una pantalla de pie. */
 const val TOP_CAR_DATA_MAX = 3
 
+/** En [Preferences.topCarData], las horas del horómetro (no es un medidor: las cuenta LiteDash, no el auto). */
+const val TOP_ENGINE_HOURS = "engine_hours"
+
+/** El orden de la barra: el de los medidores y al final el horómetro. */
+internal val TOP_CAR_DATA_ORDER = GaugeSpecs.map { it.signal } + TOP_ENGINE_HOURS
+
+/** ¿Hay algo que mostrar arriba? Las horas solo cuentan con el horómetro prendido. */
+fun Preferences.hasTopCarData() = topCarData.any { it != TOP_ENGINE_HOURS || engineHours }
+
 /**
  * Los datos del auto que eligió el usuario ([Preferences.topCarData]), en la barra de arriba: ícono, número y unidad.
  * Con el módulo OBD apagado no hay nada (ni se conecta); sin conexión van con «—»; conectado, el dato que el auto no
- * da no sale. Fuera de rango (motor caliente, batería baja) el número va en rojo. Un toque abre el Taller.
+ * da no sale. Fuera de rango (motor caliente, batería baja) el número va en rojo. Un toque abre el Taller. Las horas del
+ * horómetro salen siempre (las guarda LiteDash), en rojo si toca el servicio.
  */
 @Composable
 fun TopCarData(d: Dependencies, onClick: () -> Unit) {
@@ -44,8 +55,9 @@ fun TopCarData(d: Dependencies, onClick: () -> Unit) {
     val on = obd.state == ObdState.ON
     val units = d.prefs.units
     val locale = currentLocale()
+    val hours = d.prefs.engineHours
     // Los que el auto no da no salen; sin conexión, todos con «—».
-    val shown = signals.mapNotNull { gaugeOf(it) }.filter { !on || obd.canShow(it.signal) }
+    val shown = signals.filter { if (it == TOP_ENGINE_HOURS) hours else gaugeOf(it)?.let { spec -> !on || obd.canShow(spec.signal) } == true }
     if (shown.isEmpty()) return
     // Los que no caben (pantallas angostas) se quedan fuera, del último al primero, y NO se piden al auto: así el lector
     // no gasta preguntas en lo que no se ve. [fit] = cuántos se componen; [need] = el ancho que pidió el primero que no
@@ -54,7 +66,12 @@ fun TopCarData(d: Dependencies, onClick: () -> Unit) {
     var need by remember(shown) { mutableIntStateOf(0) }
     Layout(
         content = {
-            for (spec in shown.take(fit)) {
+            for (key in shown.take(fit)) {
+                val spec = gaugeOf(key)
+                if (spec == null) {
+                    EngineHoursDatum(d)
+                    continue
+                }
                 // Solo conectado se pide al bus: sin conexión no hay qué leer.
                 val value = if (on) d.bus.watch(spec.signal) else null
                 CarDatum(spec, value, units, locale)
@@ -92,18 +109,20 @@ fun TopCarData(d: Dependencies, onClick: () -> Unit) {
 /** Un dato: ícono, número y unidad; fuera de rango, en rojo. */
 @Composable
 private fun CarDatum(spec: GaugeSpec, value: Float?, units: UnitChoice, locale: java.util.Locale) {
-    val c = LocalColors.current
-    val hot = value != null && spec.warning(value)
     val unit = stringResource(spec.unit(units))
     // Los dos consumos se ven iguales: la etiqueta dice cuál es cuál.
     val tag = spec.tag?.takeIf { spec.signal in TAGGED_BESIDE }?.let { stringResource(it) }
+    TopDatum(spec.icon, value?.let { gaugeText(spec, it, units, locale) } ?: "—", if (tag != null) "$unit · $tag" else unit, value != null && spec.warning(value))
+}
+
+/** Lo que se ve de un dato en la barra; [hot] = en rojo. */
+@Composable
+internal fun TopDatum(icon: ImageVector, number: String, unit: String, hot: Boolean) {
+    val c = LocalColors.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(spec.icon, if (hot) c.danger else c.accent, 22.dp)
-        Label(
-            value?.let { gaugeText(spec, it, units, locale) } ?: "—", Typography.subtitle, if (hot) c.danger else c.text,
-            maxLines = 1, modifier = Modifier.padding(start = 6.dp),
-        )
-        Label(if (tag != null) "$unit · $tag" else unit, Typography.small, c.textMuted, maxLines = 1, modifier = Modifier.padding(start = 4.dp))
+        Icon(icon, if (hot) c.danger else c.accent, 22.dp)
+        Label(number, Typography.subtitle, if (hot) c.danger else c.text, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
+        Label(unit, Typography.small, c.textMuted, maxLines = 1, modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -115,20 +134,24 @@ private val DATUM_GAP = 16.dp
 @Composable
 internal fun TopCarDataCard(prefs: Preferences) {
     val chosen = prefs.topCarData
+    // Las horas guardadas con el horómetro apagado no se ven: no ocupan lugar.
+    val used = chosen.count { it != TOP_ENGINE_HOURS || prefs.engineHours }
     SettingsCard(stringResource(R.string.top_car_data)) {
         Label(stringResource(R.string.top_car_data_help, TOP_CAR_DATA_MAX), Typography.small, LocalColors.current.textMuted)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (spec in GaugeSpecs) {
-                val on = spec.signal in chosen
+            for (key in TOP_CAR_DATA_ORDER) {
+                val on = key in chosen
+                // El horómetro solo se ofrece prendido (o si ya estaba elegido, para poder quitarlo).
+                if (key == TOP_ENGINE_HOURS && !on && !prefs.engineHours) continue
                 Button(
-                    stringResource(spec.name),
+                    stringResource(gaugeOf(key)?.name ?: R.string.engine_hours),
                     {
-                        val next = if (on) chosen - spec.signal else chosen + spec.signal
+                        val next = if (on) chosen - key else chosen + key
                         // En el orden de los medidores, no en el de los toques.
-                        prefs.topCarData = GaugeSpecs.map { it.signal }.filter { it in next }
+                        prefs.topCarData = TOP_CAR_DATA_ORDER.filter { it in next }
                     },
                     primary = on,
-                    enabled = on || chosen.size < TOP_CAR_DATA_MAX,
+                    enabled = on || used < TOP_CAR_DATA_MAX,
                 )
             }
         }

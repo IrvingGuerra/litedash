@@ -903,11 +903,11 @@ class Preferences(context: Context) {
 
     /**
      * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Adaptador y viajes): señales de los
-     * medidores, en su orden, hasta [TOP_CAR_DATA_MAX]. Vacía (de fábrica) = ninguno.
+     * medidores y el horómetro ([TOP_ENGINE_HOURS]), en su orden, hasta [TOP_CAR_DATA_MAX]. Vacía (de fábrica) = ninguno.
      */
     var topCarData by mapped(
         PrefKeys.TOP_CAR_DATA,
-        { stored -> stored.orEmpty().split(',').filter { gaugeOf(it) != null }.distinct().take(TOP_CAR_DATA_MAX) },
+        { stored -> stored.orEmpty().split(',').filter { gaugeOf(it) != null || it == TOP_ENGINE_HOURS }.distinct().take(TOP_CAR_DATA_MAX) },
         { it.joinToString(",").ifEmpty { null } },
     )
 

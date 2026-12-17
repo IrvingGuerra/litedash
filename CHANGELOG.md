@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.6] - 2026-12-16
+
+### Agregado
+- **Horas de motor en la barra de arriba:** con el horómetro prendido, sus horas se pueden poner junto a la hora (en
+  rojo cuando toca el servicio). Se eligen en Taller → Adaptador y viajes → Barra de arriba → Horómetro.
+
 ## [1.14.5] - 2026-12-16
 
 ### Agregado

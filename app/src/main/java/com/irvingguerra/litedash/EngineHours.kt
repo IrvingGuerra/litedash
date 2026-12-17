@@ -170,6 +170,16 @@ private fun hoursText(ms: Long): String {
     return stringResource(R.string.value_with_unit, String.format(locale, "%.1f", ms / 3_600_000f), stringResource(R.string.unit_hours))
 }
 
+/** Las horas en la barra de arriba: solo se vuelve a dibujar cada décima de hora (redondeada como en el Taller); en rojo si toca el servicio. */
+@Composable
+internal fun EngineHoursDatum(d: Dependencies) {
+    val store = rememberEngineHours()
+    val every = d.prefs.engineServiceH
+    val tenths by remember(store) { derivedStateOf { (store.ms + 180_000L) / 360_000L } }
+    val due by remember(store, every) { derivedStateOf { engineServiceDue(store.ms, store.serviceAtMs, every, store.snoozeUntilMs) } }
+    TopDatum(Icons.engine, String.format(currentLocale(), "%.1f", tenths / 10f), stringResource(R.string.unit_hours), due)
+}
+
 /** Taller → Adaptador y viajes: prender el horómetro, ver las horas y el servicio cada N horas. */
 @Composable
 internal fun EngineHoursCard(d: Dependencies) {
