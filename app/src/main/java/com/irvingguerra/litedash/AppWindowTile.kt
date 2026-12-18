@@ -45,8 +45,8 @@ import com.irvingguerra.litedash.feature.apps.AppIcon
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-/** Lo que la ventana se mete del borde del widget: Android deja estirarla desde ~30 dp afuera de su orilla. */
-private val WINDOW_INSET = 24.dp
+/** La ventana llena el widget entero: con margen se veía un marco raro alrededor de la app. */
+private val WINDOW_INSET = 0.dp
 /** Más chico que esto no cabe una app. */
 private val WINDOW_MIN = 140.dp
 /** El widget ya quieto (tras deslizar de página o acomodar) antes de mover la ventana. */

@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.14] - 2026-12-17
+
+### Cambiado
+- **Widget «App en ventana»:** la app ya llena el widget completo, sin el marco que quedaba alrededor.
+
 ## [1.14.13] - 2026-12-17
 
 ### Nuevo

@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.14] - 2026-12-17
+
+### Changed
+- **"App in a window" widget:** the app now fills the whole widget, without the frame that was left around it.
+
 ## [1.14.13] - 2026-12-17
 
 ### Added
