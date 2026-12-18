@@ -4,6 +4,17 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.13] - 2026-12-17
+
+### Nuevo
+- **Widget «App en ventana»** (Acomodar el inicio → Agregar → Navegación): Waze, Maps o cualquier app, viva dentro de
+  un widget de tu inicio y junto a tu auto, tu música y lo demás. Toca el widget al acomodar para elegir la app.
+  - Usa las ventanas libres de Android: necesita Android 10 o más nuevo y que tu pantalla las permita. Si las tiene
+    apagadas, el widget te dice cómo prenderlas (Opciones para desarrolladores) y te deja probar de todos modos.
+  - La ventana se quita sola al abrir Ajustes, el cajón de apps o cambiar de página, y regresa a su lugar al volver.
+    Si cierras la app, el widget la vuelve a abrir con un toque.
+  - Una app en ventana por página.
+
 ## [1.14.12] - 2026-12-17
 
 ### Cambiado

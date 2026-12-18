@@ -3,6 +3,17 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.13] - 2026-12-17
+
+### Added
+- **"App in a window" widget** (Arrange your home → Add → Navigation): Waze, Maps or any app, live inside a widget on
+  your home, next to your car, your music and the rest. Tap the widget while arranging to choose the app.
+  - It uses Android's free-form windows: it needs Android 10 or newer and a screen that allows them. If they are off,
+    the widget tells you how to turn them on (Developer options) and lets you try anyway.
+  - The window steps aside when you open Settings, the app drawer or another page, and comes back to its place
+    afterwards. If you close the app, one tap on the widget opens it again.
+  - One app in a window per page.
+
 ## [1.14.12] - 2026-12-17
 
 ### Changed
