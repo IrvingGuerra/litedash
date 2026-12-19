@@ -3,6 +3,29 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Roundabouts read better:** "At the roundabout, take the third exit onto High Street" instead of "toward High Street:
+  exit 3" (Spanish and English; other languages stay as they are until their ordinals are translated).
+- **Route preview:** next to "Go", "Preview" drives the route by itself: the map moves and guidance speaks as if you
+  were driving, so you can watch it and hear the prompts before leaving. Choose the speed (1×, 2× or 4×) in Settings →
+  Apps → Navigation → Guidance. It ends by itself on arrival, with "End", or if the car starts moving; it does not count
+  toward your trip or move the speedometer.
+- **HERE map and routes (optional, with your own key):** in Settings → Apps → Navigation → Map look you can enter your
+  HERE API key (from your account at platform.here.com) and choose who draws the map: LiteDash, HERE or HERE satellite.
+  - **The HERE map** has more detail (roads, buildings, areas), day or night following your theme, in the widget, full
+    screen, as the background and in guidance; HERE satellite is the photo alone. Street names, places, shops and other
+    points of interest and, up close, house numbers are written by LiteDash on top, always the right way up: the map
+    turns with your heading, so names painted into the images came out upside down. The names come from HERE as data,
+    on a count of their own in your HERE account. It needs internet and does not use your offline maps; the view of
+    your car stays the same.
+  - **Routes with HERE traffic:** with internet, the route comes from HERE with the traffic at that moment (the arrival
+    time already counts it), with speed limits and exit signs. Without internet, or if HERE does not answer, it is
+    planned as usual. It has its own switch, and HERE routes have no speed bump, stop sign or speed camera alerts.
+  - It is off by default and LiteDash ships no key: without yours nothing is requested from HERE. The key is stored
+    only on your screen, and the usage counts on your HERE account. The privacy policy explains it.
+
 ## [1.14.14] - 2026-12-17
 
 ### Changed

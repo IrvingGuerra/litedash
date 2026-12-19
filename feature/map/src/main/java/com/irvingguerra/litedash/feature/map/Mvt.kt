@@ -126,9 +126,9 @@ fun parseVectorTile(data: ByteArray): VectorTile? {
 private val USED_LAYERS = setOf("water", "landcover", "waterway", "transportation", "transportation_name")
 private val RIVERS = setOf("river", "canal")
 
-private class Layer(val name: String, val extent: Int, val keys: List<String>, val values: List<String?>, val features: List<Feature>)
+internal class Layer(val name: String, val extent: Int, val keys: List<String>, val values: List<String?>, val features: List<Feature>)
 
-private class Feature(val type: Int, val tags: Pbf?, val geometry: Pbf?) {
+internal class Feature(val type: Int, val tags: Pbf?, val geometry: Pbf?) {
     /** El valor de texto de la etiqueta con índice [k] en las claves de [layer] (-1 = la capa no la trae). */
     fun value(layer: Layer, k: Int): String? {
         if (k < 0) return null
@@ -167,8 +167,32 @@ private class Feature(val type: Int, val tags: Pbf?, val geometry: Pbf?) {
     }
 }
 
-/** La capa de [p]; null si no se usa: se deja sin leer sus elementos. */
-private fun readLayer(p: Pbf): Layer? {
+/**
+ * Las capas [wanted] de la tesela [data] (ya sin gzip), para quien lee otro esquema que el de [parseVectorTile] (los
+ * nombres de HERE). Una tesela dañada da lo que se alcanzó a leer; null si traía algo pero ni una capa.
+ */
+internal fun tileLayers(data: ByteArray, wanted: Set<String>): List<Layer>? {
+    val out = ArrayList<Layer>()
+    var layers = 0
+    val tile = Pbf(data)
+    try {
+        while (tile.more()) {
+            val tag = tile.tag()
+            if (tag != LAYER) {
+                tile.skip(tag)
+                continue
+            }
+            layers++
+            readLayer(tile.message(), wanted)?.let { out += it }
+        }
+    } catch (_: RuntimeException) {
+        // Dañada o cortada: lo que se alcanzó a leer.
+    }
+    return if (layers == 0 && data.isNotEmpty()) null else out
+}
+
+/** La capa de [p]; null si no está entre las [wanted]: se deja sin leer sus elementos. */
+private fun readLayer(p: Pbf, wanted: Set<String> = USED_LAYERS): Layer? {
     var name = ""
     var extent = 4096
     val keys = ArrayList<String>()
@@ -184,7 +208,7 @@ private fun readLayer(p: Pbf): Layer? {
             else -> p.skip(tag)
         }
         // Las capas que no se usan no se leen (edificios, negocios, números de casa, límites…).
-        if (name.isNotEmpty() && name !in USED_LAYERS) return null
+        if (name.isNotEmpty() && name !in wanted) return null
     }
     return Layer(name, extent, keys, values, features.map(::readFeature))
 }
@@ -290,7 +314,7 @@ private const val UINT_VALUE = 5 shl 3 or 0
 private const val SINT_VALUE = 6 shl 3 or 0
 private const val BOOL_VALUE = 7 shl 3 or 0
 
-private const val LINE = 2
+internal const val LINE = 2
 private const val POLYGON = 3
 private const val MOVE_TO = 1
 private const val CLOSE = 7

@@ -196,6 +196,8 @@ private const val RECHECK_M = 500f
 internal fun RouteCard(
     d: Dependencies, request: RouteRequest, appName: String?, onGo: (Route) -> Unit, onOpen: () -> Unit, onOffline: () -> Unit, back: () -> Unit,
     modifier: Modifier = Modifier,
+    /** «Vista previa»: recorrer esa ruta sin manejar; null = sin ese botón. */
+    onPreview: ((Route) -> Unit)? = null,
 ) {
     val c = LocalColors.current
     val context = LocalContext.current
@@ -278,6 +280,8 @@ internal fun RouteCard(
                 if (job == null || job.failed) Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.region) }, primary = true)
             }
             if (plan is RoutePlan.Found) Button(stringResource(R.string.guide_go), { onGo(plan.route) }, primary = true)
+            // Vista previa: la ruta se recorre sola para verla y oír la guía antes de salir.
+            if (plan is RoutePlan.Found && onPreview != null) Button(stringResource(R.string.guide_preview), { onPreview(plan.route) })
             // En línea aunque tu estado está bajado: sus calles, para la próxima sin internet.
             if (plan is RoutePlan.Found && plan.routesOf != null && packs.routesJob?.takeIf { it.id == plan.routesOf!!.id && !it.failed } == null) {
                 Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.routesOf!!) })
@@ -326,10 +330,21 @@ private fun Summary(d: Dependencies, route: Route) {
     val details = listOfNotNull(
         stringResource(R.string.route_arrive, arrive),
         route.mainRoad.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.route_via, it) },
-        stringResource(R.string.route_no_traffic),
+        // La ruta de HERE ya cuenta el tráfico de ahora; las demás, no.
+        stringResource(if (route.here) R.string.route_here_traffic else R.string.route_no_traffic),
     ).joinToString(" · ")
     Label(details, Typography.small, c.textMuted, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
-    if (route.online) OnlineSource()
+    if (route.here) HereSource() else if (route.online) OnlineSource()
+}
+
+/** El crédito de una ruta de HERE: «En línea · Rutas: HERE». */
+@Composable
+private fun HereSource() {
+    val c = LocalColors.current
+    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.wifi, c.textMuted, 14.dp, Modifier.align(Alignment.CenterVertically))
+        Label("${stringResource(R.string.route_online)} · ${stringResource(R.string.route_here_credit)}", Typography.small, c.textMuted, maxLines = 2)
+    }
 }
 
 /**

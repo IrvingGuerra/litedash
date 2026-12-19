@@ -432,6 +432,10 @@ internal class MapFrame : ScreenPoint {
     private val layout = LabelLayout(MAX_LABELS)
     private var labelRuns: List<LabelRun> = emptyList()
     private var labelPaint: android.graphics.Paint? = null
+    private val points = PointCache()
+    private val pointLayout = PointLayout(MAX_POINTS)
+    private var pointRuns: List<PointRun> = emptyList()
+    private var pointZoom = 0f
 
     /** La flecha apuntando al norte con su centro en (0, 0) y sus trazos, por densidad. */
     private var arrowFor = 0f
@@ -517,11 +521,19 @@ internal class MapFrame : ScreenPoint {
         updateFade(sky, tilt, height)
         // Qué nombres caben se decide con la tesela a su tamaño (no cambia con cada cuadro del zoom).
         val runs = if (names != null) labels.runs(names, plan, zoom, labelTs, density, text) else emptyList()
-        if (moved || runs !== labelRuns || text !== labelPaint) {
+        // Los nombres sueltos (sitios, números de casa, lugares), si la fuente los trae.
+        val spots = if (names != null) points.runs(names, plan, zoom, text, labels.haloColor) else emptyList()
+        // Con el zoom a medias cambia lo que toca verse (los números de casa, solo de cerca).
+        val exact = zoom + kotlin.math.ln(ts / labelTs) / LN2
+        val stepped = spots.isNotEmpty() && kotlin.math.abs(exact - pointZoom) > 0.05f
+        if (moved || stepped || runs !== labelRuns || spots !== pointRuns || text !== labelPaint) {
             labelRuns = runs
+            pointRuns = spots
+            pointZoom = exact
             labelPaint = text
             val top = projection.edge.coerceAtLeast(0f) + height * 0.12f * tilt
             layout.place(runs, width, height, top, text.textSize, density, this)
+            pointLayout.place(spots, layout, exact, width, height, top, points.heights, density, this)
         }
     }
 
@@ -616,6 +628,7 @@ internal class MapFrame : ScreenPoint {
         // De fondo del inicio, los nombres solo en el hueco libre: bajo las tarjetas de vidrio se veían cruzándolas.
         val within = focus?.let { Rect(it.left * size.width, it.top * size.height, it.right * size.width, it.bottom * size.height) }
         labelPaint?.let { paint -> drawIntoCanvas { drawLabels(it.nativeCanvas, layout.placed, paint, within) } }
+        if (pointLayout.placed.isNotEmpty()) drawIntoCanvas { points.draw(it.nativeCanvas, pointLayout.placed, unit, within) }
         drawMarks(within)
         if (crossShown > 0) {
             youBox(marker, focus)
@@ -1078,6 +1091,119 @@ private fun drawLabels(canvas: android.graphics.Canvas, labels: List<PlacedLabel
 }
 
 /**
+ * Los nombres sueltos de las teselas que se ven (sitios, números de casa, lugares) con sus pinceles: se rehacen solo al
+ * cambiar de teselas o de zoom, o al llegar los de una. Se escriben siempre derechos: son datos, no parte de la imagen.
+ */
+internal class PointCache {
+    private var origins = LongArray(32)
+    private var count = 0
+    private var last = LongArray(32)
+    private var lastCount = -1
+    private var lastZ = -1
+    private var lastHad = -1
+    private var base: android.graphics.Paint? = null
+    private var cached: List<PointRun> = emptyList()
+    private val paints = arrayOfNulls<android.graphics.Paint>(PointKind.entries.size)
+    private val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val rim = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val widths = HashMap<String, Float>()
+
+    /** El alto del texto de cada tipo ([PointKind]), para acomodarlos. */
+    val heights = FloatArray(PointKind.entries.size)
+
+    /** Los pinceles salen del de las calles [road] (mismo color y halo): los lugares más grandes, los números más chicos. */
+    private fun paints(road: android.graphics.Paint, halo: Int) {
+        if (road === base) return
+        base = road
+        widths.clear()
+        for (kind in PointKind.entries) {
+            val size = road.textSize * POINT_SIZE[kind.ordinal]
+            heights[kind.ordinal] = size
+            paints[kind.ordinal] = android.graphics.Paint(road).apply {
+                textSize = size
+                textAlign = android.graphics.Paint.Align.CENTER
+                if (kind == PointKind.HOUSE) {
+                    typeface = android.graphics.Typeface.DEFAULT
+                    alpha = 215
+                }
+            }
+        }
+        dot.color = road.color
+        rim.color = halo
+    }
+
+    fun runs(source: TileSource, plan: TilePlan, z: Int, road: android.graphics.Paint, halo: Int): List<PointRun> {
+        paints(road, halo)
+        count = 0
+        var had = 0
+        for (i in 0 until plan.count) {
+            if (plan.z[i] != z) continue
+            val o = source.origin(plan.key(i))
+            if (has(o)) continue
+            if (count == origins.size) origins = origins.copyOf(count * 2)
+            origins[count++] = o
+            if (source.points(o) != null) had++
+        }
+        if (had == 0 && lastHad <= 0) {
+            lastHad = 0
+            lastCount = -1
+            cached = emptyList()
+            return cached
+        }
+        java.util.Arrays.sort(origins, 0, count)
+        if (z == lastZ && had == lastHad && sameOrigins()) return cached
+        val t = last
+        last = origins
+        origins = if (t.size >= last.size) t else LongArray(last.size)
+        lastCount = count
+        lastZ = z
+        lastHad = had
+        val tiles = HashMap<Long, TilePoints>()
+        for (i in 0 until lastCount) source.points(last[i])?.let { tiles[last[i]] = it }
+        if (widths.size > WIDTHS_KEPT) widths.clear()
+        cached = pointRuns(tiles, z) { text, kind -> widths.getOrPut(kind.name + text) { paints[kind.ordinal]!!.measureText(text) } }
+        return cached
+    }
+
+    /** Los escribe: cada uno centrado en su lugar; los sitios, con su punto debajo. Con [within], solo los que caben ahí. */
+    fun draw(canvas: android.graphics.Canvas, placed: List<PlacedPoint>, dp: Float, within: Rect?) {
+        for (i in placed.indices) {
+            val p = placed[i]
+            val paint = paints[p.kind.ordinal] ?: continue
+            if (within != null && (p.x - p.width / 2 < within.left || p.x + p.width / 2 > within.right || p.y - paint.textSize < within.top || p.dotY + paint.textSize > within.bottom)) continue
+            if (p.kind == PointKind.POI) {
+                canvas.drawCircle(p.dotX, p.dotY, (POINT_DOT + 1f) * dp, rim)
+                canvas.drawCircle(p.dotX, p.dotY, POINT_DOT * dp, dot)
+            }
+            canvas.drawText(p.text, p.x, p.y + paint.textSize * 0.35f, paint)
+        }
+    }
+
+    private fun has(o: Long): Boolean {
+        for (i in 0 until count) if (origins[i] == o) return true
+        return false
+    }
+
+    private fun sameOrigins(): Boolean {
+        if (count != lastCount) return false
+        for (i in 0 until count) if (origins[i] != last[i]) return false
+        return true
+    }
+
+    private companion object {
+        const val WIDTHS_KEPT = 4000
+
+        /** El tamaño de cada tipo ([PointKind]) frente al de los nombres de las calles. */
+        val POINT_SIZE = floatArrayOf(1.15f, 0.95f, 0.8f)
+    }
+}
+
+private const val LN2 = 0.6931472f
+
+/** A lo más tantos nombres sueltos a la vez. */
+private const val MAX_POINTS = 96
+
+/**
  * Los tramos con nombre de las teselas que se ven, con su pincel: se rehacen solo al cambiar de teselas o de zoom, o
  * al llegar los nombres de una (no con cada tesela que llega ni con cada cuadro).
  */
@@ -1092,6 +1218,9 @@ internal class LabelCache {
     private var cached: List<LabelRun> = emptyList()
     private var fill: android.graphics.Paint? = null
     private var halo = 0
+
+    /** El halo del pincel de ahora (ARGB). */
+    val haloColor: Int get() = halo
 
     /** Lo que mide cada nombre con el pincel (medir texto cuesta); se vacía al pasar de [WIDTHS_KEPT] en un viaje largo. */
     private val widths = HashMap<String, Float>()

@@ -146,14 +146,16 @@ internal class ViewRequests {
 enum class TileResponse { OK, NOT_MODIFIED, EMPTY, SLOW_DOWN, BLOCKED, FAILED }
 
 /**
- * 204/404 = ahí no hay nada (no se pregunta en un día); 429/503 = calma unos minutos; 403/418 = nos
- * bloquearon: la política de OSM pide dejar de pedir (una hora); lo demás, reintentar al rato.
+ * 204/404 = ahí no hay nada (no se pregunta en un día); 429/503 = calma unos minutos, igual que 401 (la clave de HERE
+ * no sirve); 403/418 = nos bloquearon: la política de OSM pide dejar de pedir (una hora); lo demás, reintentar al rato.
  */
 fun tileResponse(code: Int): TileResponse = when (code) {
     200 -> TileResponse.OK
     304 -> TileResponse.NOT_MODIFIED
     204, 404 -> TileResponse.EMPTY
-    429, 503 -> TileResponse.SLOW_DOWN
+    // 401: la clave de HERE no sirve (mal escrita, dada de baja o recién creada y aún sin activar): no se insiste con cada
+    // tesela a los 20 s, pero tampoco se espera una hora; en unos minutos se prueba otra vez.
+    401, 429, 503 -> TileResponse.SLOW_DOWN
     403, 418 -> TileResponse.BLOCKED
     else -> TileResponse.FAILED
 }

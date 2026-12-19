@@ -88,6 +88,8 @@ class MapMathTest {
         // Bloqueados: la política de OSM pide parar.
         assertEquals(TileResponse.BLOCKED, tileResponse(403))
         assertEquals(TileResponse.BLOCKED, tileResponse(418))
+        // La clave de HERE no sirve (o aún no se activa): calma unos minutos, no una hora.
+        assertEquals(TileResponse.SLOW_DOWN, tileResponse(401))
         assertEquals(TileResponse.FAILED, tileResponse(500))
     }
 

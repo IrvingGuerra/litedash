@@ -34,6 +34,18 @@
     <string name="map_palette">Paleta</string>
     <string name="map_palette_interface">Como mi interfaz</string>
     <string name="map_palette_custom">Color propio</string>
+    <string name="map_source">Mapa</string>
+    <string name="map_source_litedash">LiteDash</string>
+    <string name="map_source_here">HERE</string>
+    <string name="map_source_here_satellite">HERE satélite</string>
+    <string name="map_source_here_help">El mapa de HERE necesita internet y no usa tus mapas sin conexión. La búsqueda, la guía y la vista de tu auto siguen igual.</string>
+    <string name="map_source_here_no_key">Para ver el mapa de HERE pon tu clave abajo. Mientras, se ve el de LiteDash.</string>
+    <string name="here_title">HERE (opcional)</string>
+    <string name="here_key_hint">Clave de API de HERE</string>
+    <string name="here_key_help">Con tu propia clave de HERE (de tu cuenta en platform.here.com) puedes ver su mapa y trazar rutas con el tráfico de ahora. La clave se guarda solo en esta pantalla. Al usarla, HERE recibe las zonas que ves y el origen y el destino de tus rutas, y el uso cuenta en tu cuenta de HERE.</string>
+    <string name="here_key_invalid">No parece una clave de API de HERE: revisa que esté completa.</string>
+    <string name="here_routes">Rutas con tráfico de HERE</string>
+    <string name="here_routes_help">Con internet, la ruta sale de HERE con el tráfico de este momento. Sin internet, o si HERE no contesta, se traza como siempre. Las rutas de HERE no traen avisos de topes, altos ni radares.</string>
     <string name="map_route_flow">Animar la ruta</string>
     <string name="map_route_flow_help">Las flechas de la ruta avanzan hacia donde vas. En pantallas con poca memoria se quedan quietas.</string>
     <string name="map_cross">Calles que cruzan</string>
@@ -171,6 +183,10 @@
     <string name="route_no_state_named_off">Necesitas el mapa de %1$s para la ruta. Bájalo una vez (las zonas solo sirven para ver el mapa).</string>
     <string name="route_no_map_off">La ruta necesita un mapa descargado y todavía no hay uno de tu zona. Mira los disponibles y pide el tuyo, o abre el lugar en tu app de mapas.</string>
     <string name="route_two_states_off">Ese lugar está en otro estado. Las rutas entre estados llegan después; mientras, ábrelo en tu app de mapas.</string>
+    <string name="guide_preview">Vista previa</string>
+    <string name="guide_preview_started">Vista previa: la ruta se recorre sola, %1$d× más rápido. «Terminar» la cierra.</string>
+    <string name="guide_preview_help">«Vista previa», junto a «Ir» en la tarjeta de la ruta, recorre la ruta sola para verla en el mapa y oír la guía antes de salir. Se termina sola al llegar, con «Terminar» o si el auto empieza a moverse.</string>
+    <string name="guide_preview_speed">Velocidad de la vista previa</string>
     <string name="guide_go">Ir</string>
     <string name="guide_end">Terminar</string>
     <string name="guide_overview">Ver ruta</string>
@@ -203,6 +219,8 @@
     <string name="search_ft">%1$d ft</string>
     <string name="route_online">En línea</string>
     <string name="route_online_credit">Rutas: OSRM · FOSSGIS</string>
+    <string name="route_here_credit">Rutas: HERE</string>
+    <string name="route_here_traffic">con el tráfico de ahora</string>
     <string name="route_fix_map">Corregir el mapa</string>
     <string name="guide_no_internet">Sin internet para recalcular</string>
     <string name="guide_car_need_map">Para ver tu auto y los carriles, baja el mapa de %1$s (%2$s).</string>
@@ -211,6 +229,18 @@
     <string name="guide_view_car">Vista del auto</string>
     <string name="guide_roundabout">En la glorieta, toma la salida %1$d</string>
     <string name="guide_roundabout_onto">En la glorieta, hacia %2$s: salida %1$d</string>
+    <string name="guide_roundabout_nth">En la glorieta, toma la %1$s salida</string>
+    <string name="guide_roundabout_nth_onto">En la glorieta, toma la %1$s salida hacia %2$s</string>
+    <string-array name="guide_ordinals">
+        <item>primera</item>
+        <item>segunda</item>
+        <item>tercera</item>
+        <item>cuarta</item>
+        <item>quinta</item>
+        <item>sexta</item>
+        <item>séptima</item>
+        <item>octava</item>
+    </string-array>
     <string name="guide_roundabout_enter">Entra a la glorieta</string>
     <string name="map_you">Tu posición</string>
     <string name="map_you_arrow">Flecha</string>

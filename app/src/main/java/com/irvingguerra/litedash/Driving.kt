@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import android.location.Location
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,6 +25,7 @@ import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.OnlineMiss
 import com.irvingguerra.litedash.feature.map.OnlineRoute
 import com.irvingguerra.litedash.feature.map.Route
+import com.irvingguerra.litedash.feature.map.RouteDrive
 import com.irvingguerra.litedash.feature.map.RoutePlan
 import com.irvingguerra.litedash.feature.map.SearchHit
 import com.irvingguerra.litedash.feature.map.onlineMiss
@@ -45,7 +47,11 @@ internal object Driving {
 
 /** Un viaje guiado: a dónde, su ruta (cambia al recalcular), cómo vas y si se ve toda la ruta en el mapa. */
 @Stable
-internal class DriveSession(val to: SearchHit, route: Route) {
+internal class DriveSession(
+    val to: SearchHit, route: Route,
+    /** Vista previa: nadie maneja; la ruta se recorre sola ([PreviewDriver]) para verla y oír la guía. */
+    val preview: Boolean = false,
+) {
     var route by mutableStateOf(route)
         private set
     var guidance = Guidance(route)
@@ -108,6 +114,8 @@ internal fun GuideEngine(d: Dependencies, session: DriveSession) {
         d.trip.acquire()
         onStopOrDispose { d.trip.release() }
     }
+    // La vista previa «maneja» la ruta: lo demás (dónde vas, la voz, el cierre al llegar) corre igual que de verdad.
+    if (session.preview) PreviewDriver(d, session)
     // Al llegar termina sola un rato después (si no se terminó antes); si se vuelve a salir de la ruta, ya no. «Ver ruta»
     // se cierra al llegar (su botón ya no está).
     // Se sigue el estado sin esperar a que el inicio se vuelva a dibujar: con «Apagar pantalla» también se cierra sola
@@ -177,6 +185,67 @@ internal fun GuideEngine(d: Dependencies, session: DriveSession) {
         }
     }
 }
+
+/**
+ * La vista previa de la guía: recorre la ruta de [session] sola, al paso que la ruta calcula para cada tramo por
+ * [Preferences.previewSpeed] (1, 2 o 4 veces más rápido), y le pasa cada punto a la app como si viniera del GPS
+ * ([TripRepository.simulate]): el mapa avanza y la guía habla. El paso que se le dice a la guía va multiplicado igual que el
+ * avance: así no toma los pasos largos por brincos del GPS y los avisos de voz salen con la misma anticipación de siempre.
+ * Termina sola al llegar (como la guía), con «Terminar» o si el auto empieza a moverse de verdad.
+ */
+@Composable
+private fun PreviewDriver(d: Dependencies, session: DriveSession) {
+    DisposableEffect(d.trip) { onDispose { d.trip.simulate(null) } }
+    LaunchedEffect(session) {
+        val drive = RouteDrive(session.route)
+        var seconds = 0.0
+        var last = SystemClock.elapsedRealtime()
+        while (true) {
+            if (d.trip.movingForReal) {
+                if (Driving.session === session) Driving.session = null
+                break
+            }
+            val now = SystemClock.elapsedRealtime()
+            val factor = previewFactor(d.prefs.previewSpeed)
+            seconds += (now - last) / 1000.0 * factor
+            last = now
+            val point = drive.at(seconds)
+            d.trip.simulate(
+                Location(PREVIEW_PROVIDER).apply {
+                    latitude = point.lat
+                    longitude = point.lon
+                    bearing = point.bearingDeg
+                    speed = point.speedMps * factor
+                    accuracy = PREVIEW_ACCURACY_M
+                    time = System.currentTimeMillis()
+                    elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+                },
+            )
+            // Llegó: ahí se queda (se sigue diciendo dónde, más despacio) hasta que la guía se cierre sola.
+            delay(if (point.arrived) PREVIEW_ARRIVED_STEP_MS else PREVIEW_STEP_MS)
+        }
+    }
+}
+
+/** Las velocidades de la vista previa que se pueden elegir; otra cosa guardada cuenta como la primera. */
+internal val PREVIEW_SPEEDS = listOf(1, 2, 4)
+/**
+ * La velocidad que la guía le pasa a su mapa: en la vista previa, la del recorrido a paso real (el velocímetro no se mueve
+ * y, con el auto parado, el mapa creería que vas a vuelta de rueda: no deslizaría el punto de una lectura a otra y la
+ * vista previa se vería a brincos; además así acerca y aleja como manejando); si no, [kmh] tal cual.
+ */
+internal fun mapKmh(d: Dependencies, session: DriveSession?, kmh: Float?): Float? {
+    if (session?.preview != true) return kmh
+    val p = d.trip.position ?: return kmh
+    return if (p.provider == PREVIEW_PROVIDER && p.hasSpeed()) p.speed * 3.6f / previewFactor(d.prefs.previewSpeed) else kmh
+}
+
+internal fun previewFactor(saved: Int): Int = saved.takeIf { it in PREVIEW_SPEEDS } ?: PREVIEW_SPEEDS[0]
+
+private const val PREVIEW_PROVIDER = "litedash-preview"
+private const val PREVIEW_STEP_MS = 400L
+private const val PREVIEW_ARRIVED_STEP_MS = 1_000L
+private const val PREVIEW_ACCURACY_M = 4f
 
 /** Qué mapa de una página enseña la guía. */
 internal enum class GuideHome {

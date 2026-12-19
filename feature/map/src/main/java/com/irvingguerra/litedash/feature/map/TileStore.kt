@@ -42,6 +42,12 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
     private val offline = if (source is VectorTiles) OfflineMaps.get(app) else null
     /** Los mapas de estado bajados (mismo esquema que el minimalista): van antes que las zonas. */
     private val packs = if (source is VectorTiles) MapPacks.get(app) else null
+
+    /**
+     * El almacén de los nombres cuando la fuente los trae aparte ([TileSource.labels]): pide, guarda y suelta sus teselas
+     * junto con las de este. Quien dibuja lee de su fuente los nombres y de su [loaded] cuándo llegan.
+     */
+    val labels: TileStore? = source.labels?.let { TileStore(app, userAgent, it) }
     private val lock = Any()
     private val memory = object : LruCache<Long, ImageBitmap>(MEMORY_MIN_BYTES) {
         override fun sizeOf(key: Long, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
@@ -108,20 +114,40 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
     private var showPending = false
     private val show = Runnable { synchronized(lock) { showNow() } }
 
-    fun tile(key: Long): ImageBitmap? = memory.get(key)
+    fun tile(key: Long): ImageBitmap? = memory.get(if (source.plain) withoutDrop(key) else key)
 
     /**
      * Las teselas que ve ahora el mapa [view] (el widget y el mapa en grande comparten almacén: cuenta lo de todos):
      * se cargan las que falten; las que ya nadie ve salen de la fila. Se llama solo cuando cambian.
      */
-    fun request(view: Any, keys: Set<Long>) = synchronized(lock) {
-        views.set(view, keys)
-        schedule()
+    fun request(view: Any, keys: Set<Long>) {
+        // Una fuente de imágenes ya hechas guarda una sola por tesela, se vea cerca o lejos (mismo orden: lo cercano al final).
+        val wanted = if (source.plain) LinkedHashSet<Long>(keys.size * 2).also { for (k in keys) it += withoutDrop(k) } else keys
+        synchronized(lock) {
+            views.set(view, wanted)
+            schedule()
+        }
+        labels?.let { it.request(view, labelKeys(it.source, keys)) }
     }
 
     /** El mapa [view] ya no se ve (o lo taparon): lo suyo deja de pedirse. */
-    fun forget(view: Any) = synchronized(lock) {
-        if (views.remove(view)) schedule()
+    fun forget(view: Any) {
+        synchronized(lock) {
+            if (views.remove(view)) schedule()
+        }
+        labels?.forget(view)
+    }
+
+    /**
+     * Las teselas de nombres de [from] para lo que se ve de cerca en [keys] (las del zoom del mapa, sin las lejanas del
+     * mapa inclinado: ahí los nombres ni se leerían).
+     */
+    private fun labelKeys(from: TileSource, keys: Set<Long>): Set<Long> {
+        var z = -1
+        for (k in keys) if (keyDrop(k) == 0 && keyZ(k) > z) z = keyZ(k)
+        val out = HashSet<Long>()
+        for (k in keys) if (keyDrop(k) == 0 && keyZ(k) == z) out += from.origin(k)
+        return out
     }
 
     private fun schedule() {
@@ -135,13 +161,13 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
         for (k in keys) {
             val at = retryAt[k] ?: 0L
             if (at > now) nextRetry = minOf(nextRetry, at)
-            if (k in pending || at > now || memory.get(k) != null) continue
+            if (k in pending || at > now || (memory.get(k) != null && source.kept(source.origin(k)))) continue
             pending += k
             queue.addLast(k)
         }
         main.removeCallbacks(retry)
         if (nextRetry != Long.MAX_VALUE) main.postDelayed(retry, nextRetry - now)
-        while (workers < MAX_DOWNLOADS && queue.isNotEmpty()) {
+        while (workers < source.downloads && queue.isNotEmpty()) {
             workers++
             s.launch { work(s) }
         }
@@ -157,7 +183,8 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
     }
 
     /** Un mapa más lo está viendo (el widget y el mapa en grande comparten almacén): trabaja mientras haya alguno. */
-    fun resume() = synchronized(lock) {
+    fun resume(): Unit = synchronized(lock) {
+        labels?.resume()
         users++
         main.removeCallbacks(idle)
         main.removeCallbacks(release)
@@ -173,7 +200,8 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
      * suelta ya si la app sigue al frente; si se fue, se queda [KEEP_MEMORY_MS] más (volver de la cámara de reversa no
      * rearma el mapa) o hasta que Android pida ([trimAll]).
      */
-    fun pause() = synchronized(lock) {
+    fun pause(): Unit = synchronized(lock) {
+        labels?.pause()
         users = (users - 1).coerceAtLeast(0)
         if (users > 0) return@synchronized
         main.removeCallbacks(idle)
@@ -352,6 +380,8 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
             // no se toca: marcaría en 2015 justo las de uso diario y el recorte las borraría primero.
             if (!Https.clockLooksWrong() && kotlin.math.abs(now - file.lastModified()) > TOUCH_MS) file.setLastModified(now)
             if (cached.expires > now || now < backoffUntil) return cached
+            // Vencida hace poco: se muestra ya y se pone al día aparte (no se espera a la red teniéndola en disco).
+            if (source.staleFirst && cached.body.isNotEmpty() && now - cached.expires < STALE_OK_MS && refreshLater(file, origin, cached)) return cached
         }
         // Sin red (o el servidor tardó de más): lo guardado, aunque esté vencido.
         val fetched = try {
@@ -365,6 +395,41 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
         }
         return cached
     }
+
+    /**
+     * Pone al día la tesela vencida [origin] sin detener a quien la muestra: una por una, en su propio hilo. false = no
+     * se pudo dejar pendiente (pausado, o ya hay demasiadas): entonces se baja como siempre.
+     */
+    private fun refreshLater(file: File, origin: Long, cached: TileFile): Boolean {
+        val s = scope ?: return false
+        if (stale.size >= STALE_MOST) return false
+        stale.add(Stale(file, origin, cached))
+        if (refreshing.compareAndSet(false, true)) {
+            s.launch {
+                try {
+                    while (isActive) {
+                        val next = stale.poll() ?: break
+                        val fetched = try {
+                            fetch(next.origin, next.cached)
+                        } catch (_: IOException) {
+                            null
+                        } ?: continue
+                        synchronized(fileLock(source.folder, next.origin)) { save(next.file, fetched) }
+                    }
+                } catch (_: Exception) {
+                    // Sin disco o sin red: la vencida sigue sirviendo.
+                } finally {
+                    stale.clear()
+                    refreshing.set(false)
+                }
+            }
+        }
+        return true
+    }
+
+    private class Stale(val file: File, val origin: Long, val cached: TileFile)
+    private val stale = java.util.concurrent.ConcurrentLinkedQueue<Stale>()
+    private val refreshing = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private fun fetch(origin: Long, cached: TileFile?): TileFile? {
         if (System.currentTimeMillis() < backoffUntil) return null
@@ -479,6 +544,7 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
          */
         fun trimAll() {
             OnlineRoute.clearCache()
+            HereRoute.clearCache()
             val stores = synchronized(all) { all.toList() }
             for (s in stores) s.main.post { synchronized(s.lock) { if (s.users == 0 && s.scope == null) s.releaseMemory() } }
         }
@@ -496,6 +562,10 @@ class TileStore(context: Context, private val userAgent: String, val source: Til
 
         /** La memoria de teselas no pasa de esta parte de la que tiene la app (salvo que no quepa lo que se ve). */
         private const val MEMORY_SHARE = 6
+
+        /** Una vencida se muestra antes de ponerla al día solo si venció hace menos de esto, y a lo más tantas en espera. */
+        private const val STALE_OK_MS = 30L * 24 * 60 * 60 * 1000
+        private const val STALE_MOST = 200
         /** Entre dos avisos de teselas nuevas ([loaded]). */
         private const val SHOW_MS = 80L
         /** Cada cuánto se marca como usado un archivo de la caché (para el recorte). */
