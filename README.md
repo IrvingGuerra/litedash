@@ -51,7 +51,7 @@ agrandar o quitar widgets, o cámbialo todo de un toque con un Diseño.
 | **Presión de llantas (TPMS)** | Kits con receptor USB, sensores Bluetooth comunes o la presión de fábrica por OBD en algunos autos. Avisos de presión baja, fuga, calor y pila. |
 | **Radio FM de tu pantalla** | Controla la radio de fábrica (TopWay, NWD, Hengchen) desde su widget, y radio por internet con las estaciones cerca de ti. |
 | **Música** | Reproductor USB propio (carpetas, artistas, álbumes), Bluetooth con carátula y tu app (Spotify, YouTube Music…). |
-| **Mapa** | Tu posición en vivo, plano o en 3D aunque no lleves ruta, con brújula y el nombre de la calle bajo tu flecha; en vez de la flecha, tu auto. De fondo en tu inicio, y Waze o Google Maps a un toque. |
+| **Mapa** | Tu posición en vivo, plano o en 3D aunque no lleves ruta, con brújula y el nombre de la calle bajo tu flecha; en vez de la flecha, tu auto. De fondo en tu inicio, y Waze o Google Maps a un toque. Opcional: el mapa y las rutas con tráfico de HERE, con tu propia clave de API. |
 | **Velocímetros y medidores** | Por OBD o GPS: esfera, aguja, digital, barra o degradado; tacómetro, temperatura, gasolina, batería, turbo. |
 | **Tu auto en 3D** | Catálogo de 28 modelos, del color que quieras, con giro de 360°; si quieres, gira solo en tu inicio. |
 | **Diseños** | Seis estilos completos (Grafito, Nube, Pista, Ruta, Neón y Esmeralda) que ponen acomodo, colores y una foto de fondo de día y otra de noche de un toque, con «Deshacer». Guarda tu inicio como **Diseño tuyo**, con su nombre, y vuelve a él cuando quieras. |

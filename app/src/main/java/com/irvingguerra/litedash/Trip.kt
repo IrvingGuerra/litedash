@@ -382,9 +382,52 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         }
     }
 
+    /** Una vista previa de ruta va «manejando» ([simulate]): el mapa y la guía siguen sus puntos, no los del GPS. */
+    private var simulating = false
+
+    /** Durante la vista previa: lo último de verdad (el punto y el rumbo), para volver a ello al terminar. */
+    private var realPosition: Location? = null
+    private var realBearing: Float? = null
+
+    /** Durante la vista previa el GPS dice que el auto se mueve de verdad: quien la lleva debe terminarla. */
+    var movingForReal by mutableStateOf(false)
+        private set
+
+    /**
+     * La vista previa de una ruta: [l] es el punto donde «va» (con su paso y su rumbo) y todos los mapas y la guía lo
+     * siguen como si fuera del GPS; null = se acabó y vuelve la posición de verdad. No cuenta para el viaje ni para el
+     * velocímetro (no se publica velocidad), y lo que el GPS mande mientras tanto solo se guarda. En el hilo principal.
+     */
+    fun simulate(l: Location?) {
+        if (l == null) {
+            if (!simulating) return
+            simulating = false
+            movingForReal = false
+            position = realPosition ?: position
+            bearing = realBearing
+            realPosition = null
+            // El rumbo de verdad se vuelve a calcular desde aquí.
+            courseFrom = null
+            return
+        }
+        if (!simulating) {
+            simulating = true
+            realPosition = position
+            realBearing = bearing
+        }
+        position = l
+        if (l.hasBearing()) bearing = l.bearing
+    }
+
     private fun update(l: Location) {
         // Sin señal, algunas pantallas mandan 0,0 como si fuera un punto (el mapa se iba al mar): se ignora.
         if (l.latitude == 0.0 && l.longitude == 0.0) return
+        if (simulating) {
+            // En la vista previa manda el recorrido: lo de verdad solo se guarda... salvo que el auto arranque.
+            realPosition = l
+            if (l.provider == LocationManager.GPS_PROVIDER && l.hasSpeed() && l.speed > REAL_MOVE_MPS && l.accuracy <= 30f) movingForReal = true
+            return
+        }
         val now = SystemClock.elapsedRealtime()
         // Un punto del pasivo dice de dónde viene de verdad (gps, network, fused): pasa por el mismo filtro.
         val gps = l.provider == LocationManager.GPS_PROVIDER
@@ -421,6 +464,9 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         }
     }
 }
+
+/** Más rápido que esto (m/s, ~15 km/h) según el GPS, el auto va andando de verdad: la vista previa se termina. */
+private const val REAL_MOVE_MPS = 4f
 
 /**
  * El inicio está tapado del todo por algo opaco (estacionado, el auto o Llantas ya en grande; el tablero también

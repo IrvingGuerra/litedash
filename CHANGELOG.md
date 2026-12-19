@@ -4,6 +4,30 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Nuevo
+- **Glorietas mejor dichas:** «En la glorieta, toma la tercera salida hacia Reforma» en vez de «hacia Reforma: salida 3»
+  (en español e inglés; los demás idiomas siguen igual hasta que traduzcan sus ordinales).
+- **Vista previa de la ruta:** junto a «Ir», «Vista previa» recorre la ruta sola: el mapa avanza y la guía habla como
+  si fueras manejando, para verla y oír los avisos antes de salir. La velocidad (1×, 2× o 4×) se elige en Ajustes → Apps
+  → Navegación → Guía. Se termina sola al llegar, con «Terminar» o si el auto empieza a moverse; no cuenta para tu viaje
+  ni mueve el velocímetro.
+- **Mapa y rutas de HERE (opcional, con tu propia clave):** en Ajustes → Apps → Navegación → Aspecto del mapa puedes poner
+  tu clave de API de HERE (de tu cuenta en platform.here.com) y elegir quién dibuja el mapa: LiteDash, HERE o HERE
+  satélite.
+  - **El mapa de HERE** trae más detalle (calles, edificios, áreas), de día o de noche según tu tema, en el widget, en
+    grande, de fondo y en la guía; HERE satélite es la foto sola. Los nombres de las calles, los lugares, los
+    negocios y otros sitios y, de cerca, los números de las casas los escribe LiteDash encima, siempre derechos: el
+    mapa gira con tu rumbo y los nombres pintados en las imágenes salían de cabeza. Los nombres llegan de HERE como
+    datos, con su propia cuenta de uso en tu cuenta de HERE. Necesita internet y no usa tus mapas sin conexión; la
+    vista de tu auto sigue igual.
+  - **Rutas con tráfico de HERE:** con internet, la ruta sale de HERE con el tráfico de ese momento (la hora de llegada
+    ya lo cuenta), con límites de velocidad y los letreros de las salidas. Sin internet, o si HERE no contesta, se traza
+    como siempre. Se apaga aparte, y las rutas de HERE no traen avisos de topes, altos ni radares.
+  - Viene apagado y LiteDash no trae ninguna clave: sin la tuya no se pide nada a HERE. La clave se guarda solo en tu
+    pantalla, y el uso cuenta en tu cuenta de HERE. La política de privacidad lo explica.
+
 ## [1.14.14] - 2026-12-17
 
 ### Cambiado

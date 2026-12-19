@@ -7,6 +7,7 @@ import android.os.StatFs
 import android.os.storage.StorageManager
 import android.text.format.DateFormat
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -92,11 +93,13 @@ import com.irvingguerra.litedash.feature.map.IndexState
 import com.irvingguerra.litedash.feature.map.MapCamera
 import com.irvingguerra.litedash.feature.map.MapCanvas
 import com.irvingguerra.litedash.feature.map.GuideZoom
+import com.irvingguerra.litedash.feature.map.HereTiles
 import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapOrientation
 import com.irvingguerra.litedash.feature.map.MapPalettes
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.MapRegion
+import com.irvingguerra.litedash.feature.map.MapSource
 import com.irvingguerra.litedash.feature.map.MapStyle
 import com.irvingguerra.litedash.feature.map.MapZoom
 import com.irvingguerra.litedash.feature.map.NamedRegion
@@ -110,6 +113,7 @@ import com.irvingguerra.litedash.feature.map.SearchHit
 import com.irvingguerra.litedash.feature.map.StreetsGap
 import com.irvingguerra.litedash.feature.map.TileStore
 import com.irvingguerra.litedash.feature.map.VectorTiles
+import com.irvingguerra.litedash.feature.map.cleanHereKey
 import com.irvingguerra.litedash.feature.map.rememberFreeMapCamera
 import com.irvingguerra.litedash.feature.map.rememberMapCamera
 import com.irvingguerra.litedash.feature.map.tilePx
@@ -298,17 +302,20 @@ fun MapExpanded(
     BackHandler(searchShown && routing != null && !search.focused, closeRoute)
     BackHandler(searchShown && selected != null && routing == null && !search.focused, unselect)
     // «Ir»: la guía empieza aquí mismo (el lugar y la ruta se sueltan: la lupa abre el buscador limpio) y el mapa te sigue.
-    val go: (Route) -> Unit = { r ->
+    // «Vista previa» es lo mismo, pero la ruta se recorre sola ([DriveSession.preview]).
+    val start: (Route, Boolean) -> Unit = { r, preview ->
         val to = routing?.to ?: selected
         if (to != null) {
-            Driving.session = DriveSession(to, r)
+            Driving.session = DriveSession(to, r, preview)
             routing = null
             search.clear()
             browsing = false
             camera.recenter()
             onGo()
+            if (preview) Toast.makeText(context, context.getString(R.string.guide_preview_started, previewFactor(d.prefs.previewSpeed)), Toast.LENGTH_LONG).show()
         }
     }
+    val go: (Route) -> Unit = { start(it, false) }
     // La lista del buscador (recientes o resultados) se cierra con el teclado al tocar fuera de ella: el mapa o cualquier
     // hueco (el toque sigue a lo que tocaste). Lo escrito se queda; tocar el campo la vuelve a abrir.
     var searchBounds by remember { mutableStateOf(Rect.Zero) }
@@ -415,7 +422,10 @@ fun MapExpanded(
             val cardModifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 12.dp).widthIn(max = CARD_MAX)
             val request = routing
             if (selected != null && !search.focused) {
-                if (request != null) RouteCard(d, request, app?.name, onGo = go, onOpen = { openPlace(context, app, selected) }, onOffline = onOffline, back = closeRoute, modifier = cardModifier)
+                if (request != null) RouteCard(
+                    d, request, app?.name, onGo = go, onOpen = { openPlace(context, app, selected) }, onOffline = onOffline, back = closeRoute, modifier = cardModifier,
+                    onPreview = { start(it, true) },
+                )
                 else PlaceCard(
                     d, selected, app?.name, onRoute = { routing = RouteRequest(selected) }, onOpen = { openPlace(context, app, selected) },
                     close = unselect, modifier = cardModifier,
@@ -512,7 +522,9 @@ private fun LiveMap(
         // Con la tarjeta de un lugar abajo a la izquierda, lo de aquí estorba (al cerrarla vuelve a ti).
         if (!overlay) return@BoxWithConstraints
         // Abajo a la izquierda (a la derecha van los créditos): centrar si lo moviste, la calle y si es en línea o bajado.
-        val offline = MapPacks.get(context).covers(position.latitude, position.longitude) || OfflineMaps.get(context).covers(position.latitude, position.longitude)
+        // El mapa de HERE siempre es en línea: no usa tus mapas bajados.
+        val here = hereKeyFor(d, look) != null
+        val offline = !here && (MapPacks.get(context).covers(position.latitude, position.longitude) || OfflineMaps.get(context).covers(position.latitude, position.longitude))
         // Angosto, los créditos ocupan dos renglones a lo ancho: lo de la izquierda va arriba de ellos y sin el estado.
         val narrow = maxWidth < NARROW_MAP
         val tall = maxHeight >= STATUS_HEIGHT
@@ -534,7 +546,7 @@ private fun LiveMap(
             // Un mapa bajado que se ve sin sus calles (se usan las de las zonas o de internet): se dice y, si se puede, se bajan.
             val gap = MapPacks.get(context).streetsGapAt(position.latitude, position.longitude)
             if (clockWrong) MapPill(Icons.warning, stringResource(R.string.clock_wrong), c.warning, maxLines = 3)
-            else if (gap != null && tall) StreetsGapNote(MapPacks.get(context), gap.first, gap.second, pill = true)
+            else if (gap != null && tall && !here) StreetsGapNote(MapPacks.get(context), gap.first, gap.second, pill = true)
             else if (showStatus) {
                 MapPill(
                     if (offline) Icons.offline else Icons.map,
@@ -593,7 +605,7 @@ internal fun MapBackdrop(d: Dependencies, focus: Rect?, covered: Boolean, guide:
         } else focus
         MapCanvas(
             store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
-            if (guiding) youBearing(d, session, s) else d.trip.bearing, kmh, look, Modifier.fillMaxSize(), camera, navigating,
+            if (guiding) youBearing(d, session, s) else d.trip.bearing, mapKmh(d, session, kmh), look, Modifier.fillMaxSize(), camera, navigating,
             active = !LocalHomeCovered.current && !covered, focus = view, interactive = false,
             navigation = guiding, steadyHeading = !onRoute, turnAhead = onRoute && turnAhead(session.route, s),
             route = session?.route?.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, marker = marker,
@@ -757,7 +769,8 @@ private val MAP_USER_AGENT = "LiteDash/${BuildConfig.VERSION_NAME} (+https://lit
  * Las teselas de [look], bajando solo mientras se ve y nada lo tapa: se dibujan ya en los colores de su paleta (día o
  * noche, de fábrica, como tu interfaz o de tu color). Con [shareKey] (el id del widget), el widget y su mapa en grande
  * usan el mismo almacén: al abrirlo o cerrarlo las teselas ya están. A escala real ([realRoadDp], la vista de tu auto)
- * los colores no cambian con la paleta. [d] da el color de tu interfaz (sin él, el de fábrica).
+ * los colores no cambian con la paleta. [d] da el color de tu interfaz (sin él, el de fábrica). Con el mapa de HERE
+ * elegido y tu clave puesta ([hereKeyFor]) las teselas son las de HERE, de día o de noche; la vista de tu auto, nunca.
  */
 @Composable
 internal fun rememberTileStore(
@@ -769,13 +782,22 @@ internal fun rememberTileStore(
     // El color de la interfaz: el de las tarjetas si elegiste uno (lleva el tono), si no el realce.
     val ui = d?.let { (it.prefs.cardColor ?: it.prefs.accentColor)?.toArgb()?.and(0xFFFFFF) }
     val palette = if (realRoadDp > 0f) (if (darkTiles) MapPalette.CAR_NIGHT else MapPalette.CAR_DAY) else look.colors(themeDark, ui)
-    // La llave lleva los colores: teselas de otra paleta no se mezclan.
-    val kind = "$density/$realRoadDp/${palette.land}/${palette.roads.contentToString()}/${palette.casings.contentToString()}"
+    val hereKey = if (realRoadDp > 0f) null else hereKeyFor(d, look)
+    val language = currentLocale().language
+    // La llave lleva los colores: teselas de otra paleta no se mezclan. Con HERE, el estilo y la clave (solo su huella).
+    val kind = if (hereKey != null) "here/${look.source.stored}/$darkTiles/$density/$language/${hereKey.hashCode()}"
+    else "$density/$realRoadDp/${palette.land}/${palette.roads.contentToString()}/${palette.casings.contentToString()}"
     val store = remember(kind, shareKey) {
-        if (shareKey == null) return@remember newTileStore(context, palette, density)
+        val create = {
+            if (hereKey == null) newTileStore(context, palette, density, realRoadDp)
+            else TileStore(
+                context, MAP_USER_AGENT,
+                HereTiles(hereKey, darkTiles, look.source == MapSource.HERE_SATELLITE, tilePx(density).toInt(), language),
+            )
+        }
+        if (shareKey == null) return@remember create()
         // Uno por widget: al cambiar de colores o de tema, el anterior se suelta.
-        tileStores[shareKey]?.takeIf { it.first == kind }?.second
-            ?: newTileStore(context, palette, density, realRoadDp).also { tileStores[shareKey] = kind to it }
+        tileStores[shareKey]?.takeIf { it.first == kind }?.second ?: create().also { tileStores[shareKey] = kind to it }
     }
     // Tapado por su propio mapa en grande no cuenta como tapado: se rige por lo que tape a ese (comparten almacén).
     val covered = expandedMap?.takeIf { shareKey != null && it.tileId == shareKey }?.covered ?: LocalHomeCovered.current
@@ -786,6 +808,13 @@ internal fun rememberTileStore(
     }
     return store
 }
+
+/**
+ * Tu clave de HERE si [look] pide su mapa y la clave tiene forma de clave; null = el mapa lo dibuja LiteDash (también sin
+ * [d]: la vista previa de las zonas sin conexión, que son del minimalista).
+ */
+internal fun hereKeyFor(d: Dependencies?, look: MapLook): String? =
+    if (look.source == MapSource.LITEDASH) null else cleanHereKey(d?.prefs?.hereKey)
 
 /** El almacén de cada widget Mapa (por su id) y de qué colores es. */
 private val tileStores = HashMap<String, Pair<String, TileStore>>()
@@ -855,7 +884,10 @@ internal fun MapLookSettings(d: Dependencies) {
     val look = rememberMapLook(d)
     val (granted, _) = rememberGpsPermission(d)
     val options = @Composable { m: Modifier ->
-        Column(m, verticalArrangement = Arrangement.spacedBy(14.dp)) { MapLookOptions(look) { applyMapLook(d, it) } }
+        Column(m, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            MapLookOptions(look, hereKeyFor(d, look) != null) { applyMapLook(d, it) }
+            HereSettings(d)
+        }
     }
     if (!granted) return options(Modifier.fillMaxWidth())
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -931,10 +963,56 @@ private fun applyMapLook(d: Dependencies, look: MapLook) {
 private val SETTINGS_SIDE_BY_SIDE = 640.dp
 private val SETTINGS_PREVIEW_HEIGHT = 340.dp
 
-/** Las opciones del aspecto. */
+/**
+ * HERE (opcional): tu clave de API y si las rutas salen de ahí con el tráfico de ahora. Sin clave no se pide nada a HERE.
+ * La clave se guarda como se escribe; se usa solo cuando tiene forma de clave ([cleanHereKey]).
+ */
 @Composable
-private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
+private fun HereSettings(d: Dependencies) {
     val c = LocalColors.current
+    val typed = d.prefs.hereKey.orEmpty()
+    val valid = cleanHereKey(typed) != null
+    val wrong = typed.isNotBlank() && !valid
+    Label(stringResource(R.string.here_title), Typography.label, c.textMuted)
+    TextInput(
+        typed,
+        {
+            d.prefs.hereKey = it.take(HERE_KEY_MAX).ifBlank { null }
+            d.prefs.applyHere()
+        },
+        stringResource(R.string.here_key_hint), Modifier.fillMaxWidth(),
+    )
+    Label(stringResource(if (wrong) R.string.here_key_invalid else R.string.here_key_help), Typography.small, if (wrong) c.warning else c.textMuted)
+    if (valid) {
+        SwitchRow(
+            stringResource(R.string.here_routes), d.prefs.hereRoutes,
+            {
+                d.prefs.hereRoutes = it
+                d.prefs.applyHere()
+            },
+            stringResource(R.string.here_routes_help),
+        )
+    }
+}
+
+/** Lo más largo que se guarda de lo escrito como clave de HERE. */
+private const val HERE_KEY_MAX = 160
+
+/** Las opciones del aspecto. [here] = el mapa que se ve es el de HERE (lo elegiste y tu clave está puesta). */
+@Composable
+private fun MapLookOptions(look: MapLook, here: Boolean, set: (MapLook) -> Unit) {
+    val c = LocalColors.current
+    Label(stringResource(R.string.map_source), Typography.label, c.textMuted)
+    Segmented(
+        listOf(
+            MapSource.LITEDASH to stringResource(R.string.map_source_litedash), MapSource.HERE to stringResource(R.string.map_source_here),
+            MapSource.HERE_SATELLITE to stringResource(R.string.map_source_here_satellite),
+        ),
+        look.source, { set(look.copy(source = it)) },
+    )
+    if (look.source != MapSource.LITEDASH) {
+        Label(stringResource(if (here) R.string.map_source_here_help else R.string.map_source_here_no_key), Typography.small, if (here) c.textMuted else c.warning)
+    }
     Label(stringResource(R.string.map_view), Typography.label, c.textMuted)
     Segmented(
         listOf(false to stringResource(R.string.map_view_flat), true to stringResource(R.string.map_view_3d)),
@@ -976,14 +1054,18 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
         ),
         look.guideZoom, { set(look.copy(guideZoom = it)) },
     )
-    Label(stringResource(R.string.map_style), Typography.label, c.textMuted)
-    Segmented(
-        listOf(MapStyle.THEME to stringResource(R.string.map_style_theme), MapStyle.LIGHT to stringResource(R.string.map_style_light), MapStyle.DARK to stringResource(R.string.map_style_dark)),
-        look.style, { set(look.copy(style = it)) },
-    )
-    // La paleta va encima de «Colores» (que decide día o noche): sus tonos en las dos versiones.
-    Label(stringResource(R.string.map_palette), Typography.label, c.textMuted)
-    Segmented(
+    // El satélite de HERE no tiene versión de noche.
+    if (!(here && look.source == MapSource.HERE_SATELLITE)) {
+        Label(stringResource(R.string.map_style), Typography.label, c.textMuted)
+        Segmented(
+            listOf(MapStyle.THEME to stringResource(R.string.map_style_theme), MapStyle.LIGHT to stringResource(R.string.map_style_light), MapStyle.DARK to stringResource(R.string.map_style_dark)),
+            look.style, { set(look.copy(style = it)) },
+        )
+    }
+    // La paleta va encima de «Colores» (que decide día o noche): sus tonos en las dos versiones. El mapa de HERE trae
+    // sus propios colores.
+    if (!here) Label(stringResource(R.string.map_palette), Typography.label, c.textMuted)
+    if (!here) Segmented(
         listOf(
             MapPalettes.FACTORY to stringResource(R.string.factory_look), MapPalettes.INTERFACE to stringResource(R.string.map_palette_interface),
             MapPalettes.CUSTOM to stringResource(R.string.map_palette_custom),
@@ -993,7 +1075,7 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
         { p -> set(look.copy(palette = p, custom = look.custom ?: if (p == MapPalettes.CUSTOM) CARD_COLORS[1].rgb() else null)) },
     )
     // El color se aplica al soltar (redibujar el mapa en cada movimiento del dedo pesaría).
-    if (look.palette == MapPalettes.CUSTOM) {
+    if (!here && look.palette == MapPalettes.CUSTOM) {
         ColorPicker(look.custom?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Unspecified, {}, CARD_COLORS) { set(look.copy(custom = it.rgb())) }
     }
     SwitchRow(stringResource(R.string.map_route_flow), look.flow, { set(look.copy(flow = it)) }, stringResource(R.string.map_route_flow_help))

@@ -33,6 +33,18 @@
     <string name="map_palette">Palette</string>
     <string name="map_palette_interface">Like my interface</string>
     <string name="map_palette_custom">My own color</string>
+    <string name="map_source">Map</string>
+    <string name="map_source_litedash">LiteDash</string>
+    <string name="map_source_here">HERE</string>
+    <string name="map_source_here_satellite">HERE satellite</string>
+    <string name="map_source_here_help">The HERE map needs internet and does not use your offline maps. Search, guidance and the view of your car stay the same.</string>
+    <string name="map_source_here_no_key">To see the HERE map, enter your key below. Until then the LiteDash map is shown.</string>
+    <string name="here_title">HERE (optional)</string>
+    <string name="here_key_hint">HERE API key</string>
+    <string name="here_key_help">With your own HERE key (from your account at platform.here.com) you can see the HERE map and get routes with live traffic. The key is stored only on this screen. When it is used, HERE receives the areas you view and the start and end of your routes, and the usage counts on your HERE account.</string>
+    <string name="here_key_invalid">That does not look like a HERE API key: check that it is complete.</string>
+    <string name="here_routes">Routes with HERE traffic</string>
+    <string name="here_routes_help">With internet, the route comes from HERE with the traffic at that moment. Without internet, or if HERE does not answer, it is planned as usual. HERE routes have no speed bump, stop sign or speed camera alerts.</string>
     <string name="map_route_flow">Animate the route</string>
     <string name="map_route_flow_help">The arrows on the route flow toward where you\'re going. On screens with little memory they stay still.</string>
     <string name="map_cross">Cross streets</string>
@@ -169,6 +181,10 @@
     <string name="route_no_state_named_off">You need the %1$s map for the route. Download it once (zones are only for viewing the map).</string>
     <string name="route_no_map_off">The route needs a downloaded map, and there isn\'t one for your area yet. See the available ones and request yours, or open the place in your maps app.</string>
     <string name="route_two_states_off">That place is in another state. Routes between states come later; meanwhile, open it in your maps app.</string>
+    <string name="guide_preview">Preview</string>
+    <string name="guide_preview_started">Preview: the route drives itself at %1$d× speed. "End" closes it.</string>
+    <string name="guide_preview_help">"Preview", next to "Go" on the route card, drives the route by itself so you can watch it on the map and hear the guidance before leaving. It ends by itself on arrival, with "End", or if the car starts moving.</string>
+    <string name="guide_preview_speed">Preview speed</string>
     <string name="guide_go">Go</string>
     <string name="guide_end">End</string>
     <string name="guide_overview">See route</string>
@@ -201,6 +217,8 @@
     <string name="search_ft">%1$d ft</string>
     <string name="route_online">Online</string>
     <string name="route_online_credit">Routes: OSRM · FOSSGIS</string>
+    <string name="route_here_credit">Routes: HERE</string>
+    <string name="route_here_traffic">with live traffic</string>
     <string name="route_fix_map">Fix the map</string>
     <string name="guide_no_internet">No internet to recalculate</string>
     <string name="guide_car_need_map">To see your car and the lanes, download the %1$s map (%2$s).</string>
@@ -209,6 +227,18 @@
     <string name="guide_view_car">Car view</string>
     <string name="guide_roundabout">At the roundabout, take exit %1$d</string>
     <string name="guide_roundabout_onto">At the roundabout, toward %2$s: exit %1$d</string>
+    <string name="guide_roundabout_nth">At the roundabout, take the %1$s exit</string>
+    <string name="guide_roundabout_nth_onto">At the roundabout, take the %1$s exit onto %2$s</string>
+    <string-array name="guide_ordinals">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+        <item>sixth</item>
+        <item>seventh</item>
+        <item>eighth</item>
+    </string-array>
     <string name="guide_roundabout_enter">Enter the roundabout</string>
     <string name="map_you">Your position</string>
     <string name="map_you_arrow">Arrow</string>

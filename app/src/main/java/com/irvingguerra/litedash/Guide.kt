@@ -322,7 +322,7 @@ private fun ArrowView(
         val marker = if (look.car) rememberRearMarker(d, d.cars.pkg(d.prefs.carModel)) else null
         MapCanvas(
             store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
-            youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
+            youBearing(d, session, s), mapKmh(d, session, kmh), look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
             fixedZoom = fit?.whole, interactive = interactive && !session.overview, navigation = true,
             active = active, onTap = onTap,
             turnAhead = onRoute && turnAhead(session.route, s),
@@ -411,7 +411,7 @@ private fun CarView(d: Dependencies, session: DriveSession, modifier: Modifier, 
             }
             MapCanvas(
                 store, if (onRoute) s.lat else position.latitude, if (onRoute) s.lon else position.longitude,
-                youBearing(d, session, s), kmh, look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
+                youBearing(d, session, s), mapKmh(d, session, kmh), look, Modifier.fillMaxSize(), camera, steadyHeading = !onRoute,
                 navigating = true, interactive = false, marker = marker, active = active,
                 route = session.route.points, routeDone = s?.let { it.point + it.fraction } ?: 0f, routeWidth = carDp.dp, lanes = lanes,
                 focus = guideFocus(0, bottomPx, constraints.maxHeight),
@@ -920,6 +920,9 @@ internal fun maneuverText(res: Resources, m: Maneuver, session: DriveSession): S
         ManeuverType.ROUNDABOUT -> if (m.exit == Maneuver.EXIT_INSIDE) {
             return res.getString(R.string.guide_roundabout_enter)
         } else if (m.exit > 0) {
+            // «Toma la tercera salida hacia Reforma»; en los idiomas sin sus ordinales, lo de antes («salida 3»).
+            val nth = exitOrdinal(res, m.exit)
+            if (nth != null) return if (road.isEmpty()) res.getString(R.string.guide_roundabout_nth, nth) else res.getString(R.string.guide_roundabout_nth_onto, nth, road)
             return if (road.isEmpty()) res.getString(R.string.guide_roundabout, m.exit) else res.getString(R.string.guide_roundabout_onto, m.exit, road)
         } else {
             // Sin el número de salida: lo que se gira al salir.
@@ -945,6 +948,18 @@ internal fun maneuverText(res: Resources, m: Maneuver, session: DriveSession): S
     }
     return if (road.isEmpty()) res.getString(plainId) else res.getString(ontoId, road)
 }
+
+/**
+ * El ordinal de la salida [exit] de una glorieta («tercera», "third"), de `guide_ordinals`; null si no hay para ese número
+ * o el idioma de [res] no es de los que vienen en la app (español e inglés): los idiomas que se bajan aún no los traducen
+ * y siguen con «salida 3».
+ */
+internal fun exitOrdinal(res: Resources, exit: Int): String? {
+    if (primaryLocale(res.configuration).language !in ORDINAL_LANGUAGES) return null
+    return res.getStringArray(R.array.guide_ordinals).getOrNull(exit - 1)?.takeIf { it.isNotBlank() }
+}
+
+private val ORDINAL_LANGUAGES = setOf("es", "en")
 
 /** El texto de cada vuelta: sin calle y con calle. */
 private val TURN_TEXTS = mapOf(

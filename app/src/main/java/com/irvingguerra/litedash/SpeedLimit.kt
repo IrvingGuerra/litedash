@@ -539,6 +539,10 @@ internal fun GuideSettings(d: Dependencies) {
             })
         }
     }
+    SettingsCard(stringResource(R.string.guide_preview), stringResource(R.string.guide_preview_help)) {
+        com.irvingguerra.litedash.core.ui.Label(stringResource(R.string.guide_preview_speed), com.irvingguerra.litedash.core.ui.Typography.label, com.irvingguerra.litedash.core.ui.LocalColors.current.textMuted)
+        com.irvingguerra.litedash.core.ui.Segmented(PREVIEW_SPEEDS.map { it to "$it×" }, previewFactor(d.prefs.previewSpeed), { d.prefs.previewSpeed = it })
+    }
     SettingsCard(stringResource(R.string.guide_lanes), stringResource(R.string.guide_lanes_help)) {
         com.irvingguerra.litedash.core.ui.SwitchRow(stringResource(R.string.guide_lanes_on), d.prefs.guideLanes, { d.prefs.guideLanes = it })
     }

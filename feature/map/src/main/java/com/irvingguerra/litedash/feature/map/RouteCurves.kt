@@ -116,5 +116,5 @@ internal fun Route.rounded(): Route {
         m.at(k, meters[k])
     }
     val scale = if (distanceM > 0) meters[count - 1] / distanceM else 1.0
-    return Route(curved, meters[count - 1], this.seconds, mainRoad, turns, meters, seconds, online, walkM, walkRest, limits.scaled(scale), alerts.map { it.copy(atM = it.atM * scale) }, lanes.scaled(scale))
+    return Route(curved, meters[count - 1], this.seconds, mainRoad, turns, meters, seconds, online, walkM, walkRest, limits.scaled(scale), alerts.map { it.copy(atM = it.atM * scale) }, lanes.scaled(scale), here)
 }

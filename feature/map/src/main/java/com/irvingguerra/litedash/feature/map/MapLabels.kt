@@ -173,6 +173,9 @@ class LabelLayout(private val max: Int) {
         }
     }
 
+    /** ¿La caja toca la de algún nombre ya acomodado? (Para lo que se escribe después: los nombres sueltos.) */
+    fun covers(l: Float, t: Float, r: Float, b: Float): Boolean = overlaps(l, t, r, b)
+
     private fun overlaps(l: Float, t: Float, r: Float, b: Float): Boolean {
         for (i in shown.indices) {
             val o = i * 4
@@ -185,6 +188,111 @@ class LabelLayout(private val max: Int) {
         for (i in shown.indices) {
             val p = shown[i]
             if (p.name == name && hypot(p.x - x, p.y - y) < SAME_NAME_GAP * dp) return true
+        }
+        return false
+    }
+}
+
+/**
+ * Un nombre suelto listo para acomodarse: qué dice, qué es, desde qué zoom va ([rank]), dónde (en teselas del zoom del
+ * mapa) y lo que mide en pantalla (px).
+ */
+class PointRun(val text: String, val kind: PointKind, val rank: Float, val x: Double, val y: Double, val width: Float)
+
+/**
+ * Los nombres sueltos de [tiles] (tesela origen → los suyos) en teselas del zoom [z], por orden de importancia: los
+ * lugares, luego los sitios (los que se ven desde más lejos primero) y al final los números de casa. [measure] = lo que
+ * mide un texto de un tipo (px).
+ */
+fun pointRuns(tiles: Map<Long, TilePoints>, z: Int, measure: (String, PointKind) -> Float): List<PointRun> {
+    val out = ArrayList<PointRun>()
+    for ((origin, tile) in tiles) {
+        val scale = Math.pow(2.0, (z - keyZ(origin)).toDouble())
+        val ox = keyX(origin) * scale
+        val oy = keyY(origin) * scale
+        val unit = scale / tile.extent
+        for (p in tile.points) out += PointRun(p.text, p.kind, p.rank, ox + p.x * unit, oy + p.y * unit, measure(p.text, p.kind))
+    }
+    // Entre iguales, por nombre y lugar: que el orden no dependa de qué tesela llegó primero (si no, brincarían).
+    out.sortWith(compareBy<PointRun> { it.kind.ordinal }.thenBy { it.rank }.thenBy { it.text }.thenBy { it.x }.thenBy { it.y })
+    return out
+}
+
+/** Un nombre suelto ya acomodado: el centro de su texto en pantalla, lo que mide y dónde va su punto (los sitios). */
+class PlacedPoint internal constructor() {
+    var text = ""
+        private set
+    var kind = PointKind.POI
+        private set
+    var x = 0f
+        private set
+    var y = 0f
+        private set
+    var width = 0f
+        private set
+    var dotX = 0f
+        private set
+    var dotY = 0f
+        private set
+
+    internal fun set(text: String, kind: PointKind, x: Float, y: Float, width: Float, dotX: Float, dotY: Float) {
+        this.text = text; this.kind = kind; this.x = x; this.y = y; this.width = width; this.dotX = dotX; this.dotY = dotY
+    }
+}
+
+/**
+ * Dónde van los nombres sueltos (lugares, sitios, números de casa): siempre derechos, sin encimarse entre ellos ni con
+ * los nombres de las calles, y solo desde su zoom. Un sitio lleva su punto y el nombre arriba; lo demás, centrado en su
+ * lugar. Se reusa cuadro a cuadro ([placed] = lo último que se acomodó). Sin Android, para probarlo con JUnit.
+ */
+class PointLayout(private val max: Int) {
+    private val pool = Array(max) { PlacedPoint() }
+    private val boxes = FloatArray(4 * max)
+    private val at = FloatArray(3)
+    private val shown = ArrayList<PlacedPoint>(max)
+    private val count = IntArray(PointKind.entries.size)
+    val placed: List<PlacedPoint> get() = shown
+
+    /**
+     * Acomoda [runs] (ya en orden de importancia) en una vista de [width] × [height] px, sin nada arriba de [top]. [zoom]
+     * = el del mapa, con fracción; [heights] = el alto del texto de cada tipo ([PointKind]); [roads] = los nombres de
+     * calles ya puestos; [screen] lleva un punto en teselas del zoom del mapa a la pantalla y [dp] = px por dp.
+     */
+    fun place(runs: List<PointRun>, roads: LabelLayout, zoom: Float, width: Float, height: Float, top: Float, heights: FloatArray, dp: Float, screen: ScreenPoint) {
+        shown.clear()
+        count.fill(0)
+        for (i in runs.indices) {
+            if (shown.size >= max) break
+            val run = runs[i]
+            val k = run.kind.ordinal
+            if (count[k] >= POINT_MOST[k]) continue
+            // Los números de casa, solo muy de cerca; lo demás, desde su zoom (con medio nivel de gracia).
+            if (run.kind == PointKind.HOUSE) {
+                if (zoom < HOUSE_ZOOM) continue
+            } else if (run.rank > zoom + RANK_SLACK) continue
+            if (!screen.toScreen(run.x, run.y, at)) continue
+            val h = heights[k]
+            val cx = at[0]
+            // El nombre de un sitio va arriba de su punto.
+            val cy = if (run.kind == PointKind.POI) at[1] - POINT_DOT * dp - POINT_LIFT * dp - h / 2 else at[1]
+            val gap = POINT_GAP * dp
+            val l = cx - run.width / 2 - gap
+            val r = cx + run.width / 2 + gap
+            val t = cy - h / 2 - gap
+            val b = (if (run.kind == PointKind.POI) at[1] + POINT_DOT * dp else cy + h / 2) + gap
+            if (l < 0f || r > width || t < top || b > height) continue
+            if (roads.covers(l, t, r, b) || overlaps(l, t, r, b)) continue
+            val n = shown.size
+            boxes[n * 4] = l; boxes[n * 4 + 1] = t; boxes[n * 4 + 2] = r; boxes[n * 4 + 3] = b
+            shown += pool[n].also { it.set(run.text, run.kind, cx, cy, run.width, at[0], at[1]) }
+            count[k]++
+        }
+    }
+
+    private fun overlaps(l: Float, t: Float, r: Float, b: Float): Boolean {
+        for (i in shown.indices) {
+            val o = i * 4
+            if (boxes[o] < r && l < boxes[o + 2] && boxes[o + 1] < b && t < boxes[o + 3]) return true
         }
         return false
     }
@@ -243,3 +351,15 @@ private const val SAME_NAME_GAP = 160f
 
 /** Más lejos que esto de cualquier calle con nombre, no se dice en cuál estás. */
 private const val MAX_STREET_METERS = 30.0
+
+/** El radio del punto de un sitio, lo que sube su nombre sobre él y el aire alrededor de cada nombre suelto (dp). */
+const val POINT_DOT = 2.5f
+private const val POINT_LIFT = 2f
+private const val POINT_GAP = 3f
+
+/** Desde qué zoom del mapa se ven los números de casa, y cuánto antes de su zoom se deja ver lo demás. */
+private const val HOUSE_ZOOM = 17.6f
+private const val RANK_SLACK = 0.5f
+
+/** A lo más tantos a la vez de cada tipo ([PointKind]: lugares, sitios, números de casa). */
+private val POINT_MOST = intArrayOf(6, 36, 60)

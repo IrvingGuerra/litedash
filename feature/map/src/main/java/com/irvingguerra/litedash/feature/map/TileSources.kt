@@ -22,6 +22,9 @@ interface TileSource {
     val attribution: String
     val attributionShort: String get() = attribution
 
+    /** La página que abren los créditos al tocarlos. */
+    val attributionUrl: String get() = OSM_COPYRIGHT_URL
+
     /** El cielo del mapa inclinado (ARGB); null = el gris claro u oscuro de siempre. */
     val sky: Int? get() = null
 
@@ -56,6 +59,37 @@ interface TileSource {
      */
     fun names(origin: Long): TileNames? = null
 
+    /**
+     * La misma imagen se vea cerca o lejos (las imágenes ya hechas: la marca de lejanía de la clave no cambia nada). El
+     * almacén guarda entonces una sola por tesela: al acercarte, la que ya se veía a lo lejos sigue ahí en vez de
+     * volver a leerse (el cuadro se quedaba vacío un momento).
+     */
+    val plain: Boolean get() = false
+
+    /** Cuántas descargas a la vez aguanta su servidor (el de OpenStreetMap pide pocas). */
+    val downloads: Int get() = MAX_DOWNLOADS
+
+    /**
+     * Lo guardado que ya venció se muestra de una vez y se pone al día después, en vez de esperar a la red para
+     * mostrarlo (con mala señal el cuadro tardaba, teniéndolo en disco).
+     */
+    val staleFirst: Boolean get() = false
+
+    /**
+     * ¿Sigue en memoria lo leído de [origin]? Para las fuentes cuya «imagen» no es lo que importa (los nombres de HERE):
+     * si ya lo soltaron, el almacén vuelve a leer la tesela aunque tenga su imagen.
+     */
+    fun kept(origin: Long): Boolean = true
+
+    /** Los nombres sueltos de la tesela [origin] (lugares, sitios, números de casa); null = no se sabe o no los trae. */
+    fun points(origin: Long): TilePoints? = null
+
+    /**
+     * De dónde salen los nombres cuando esta fuente no los trae (imágenes sin letreros): otra fuente, con sus propias
+     * teselas, que el almacén baja junto con estas ([TileStore.labels]). null = los nombres, si hay, son los de aquí.
+     */
+    val labels: TileSource? get() = null
+
     /** Nadie ve el mapa: suelta lo que guarda en memoria para dibujar más rápido. */
     fun trim() {}
 
@@ -65,6 +99,9 @@ interface TileSource {
      */
     fun forget(affected: (Long) -> Boolean) = trim()
 }
+
+/** A dónde llevan los créditos de los datos de OpenStreetMap (lo pide su licencia). */
+const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 
 /** Las calles con nombre de una tesela y el lado de la tesela en sus unidades. */
 class TileNames(val extent: Int, val roads: List<RoadName>)
@@ -349,5 +386,5 @@ private fun Shape.toPath(path: Path, close: Boolean): Path {
 }
 
 /** Lo bajado comprimido (gzip) a los datos; si no venía comprimido, tal cual. */
-private fun unzip(data: ByteArray): ByteArray =
+internal fun unzip(data: ByteArray): ByteArray =
     if (data.size > 2 && data[0] == 0x1F.toByte() && data[1] == 0x8B.toByte()) GZIPInputStream(data.inputStream()).use { it.readBytes() } else data

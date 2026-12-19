@@ -1077,9 +1077,11 @@ class MapPacks private constructor(private val app: Context) {
      * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor); si falta un mapa (tu estado, el del
      * destino o la ruta entre estados) y hay internet, la ruta en línea ([OnlineRoute], [Route.online]); si no, qué
      * bajar. Con [headingDeg] (al recalcular manejando) la ruta no sale en sentido contrario a tu rumbo si hay cómo
-     * rodear. Fuera del hilo principal.
+     * rodear. Con HERE prendido (tu clave, [HereMaps.routing]) y con internet, antes que todo la ruta de HERE, que cuenta
+     * el tráfico de ahora ([HereRoute]); si no sale, lo de siempre. Fuera del hilo principal.
      */
     fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null): RoutePlan {
+        hereRoute(fromLat, fromLon, toLat, toLon, headingDeg)?.let { return RoutePlan.Found(it) }
         val local = planLocal(fromLat, fromLon, toLat, toLon, headingDeg)
         // Mientras carga la lista de estados se espera (al llegar se vuelve a planear): quizá sí está bajado.
         val needsRoutes = local is RoutePlan.NeedsRoutes
@@ -1100,6 +1102,20 @@ class MapPacks private constructor(private val app: Context) {
             local.missed(OnlineMiss.FAILED)
         } catch (_: Exception) {
             local.missed(OnlineMiss.FAILED)
+        }
+    }
+
+    /** La ruta de HERE con tráfico ya suavizada; null = HERE apagado, sin internet, un viaje que no cabe o no salió. */
+    private fun hereRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?): Route? {
+        if (!HereMaps.routing || !OnlineRoute.hasInternet(app)) return null
+        if (Runtime.getRuntime().maxMemory() < ONLINE_SMALL_HEAP && distanceKm(fromLat, fromLon, toLat, toLon) > ONLINE_SMALL_HEAP_KM) return null
+        return try {
+            HereRoute.route(app, fromLat, fromLon, toLat, toLon, headingDeg)?.rounded()
+        } catch (_: OutOfMemoryError) {
+            HereRoute.clearCache()
+            null
+        } catch (_: Exception) {
+            null
         }
     }
 

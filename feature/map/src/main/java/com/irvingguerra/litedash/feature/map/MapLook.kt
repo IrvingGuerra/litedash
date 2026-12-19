@@ -49,6 +49,11 @@ data class MapLook(
     val guideZoom: GuideZoom = GuideZoom.NEAR,
     /** Los nombres de las calles que vas a cruzar, en globitos (de tus mapas bajados); apagado de fábrica. */
     val cross: Boolean = false,
+    /**
+     * Quién dibuja el mapa: LiteDash (de fábrica) o HERE, con tu clave de API ([HereMaps]). Sin clave se ve el de LiteDash
+     * aunque aquí diga HERE; lo decide quien arma el mapa.
+     */
+    val source: MapSource = MapSource.LITEDASH,
 ) {
     /** ¿Se ve oscuro? Con [MapStyle.THEME], lo que diga el tema de LiteDash ([themeDark]). */
     fun dark(themeDark: Boolean) = when (style) {
@@ -68,6 +73,7 @@ data class MapLook(
         "$YOU=$CAR".takeIf { car },
         guideZoom.takeIf { it != GuideZoom.NEAR }?.let { "$GUIDE=${it.stored}" },
         "$CROSS=on".takeIf { cross },
+        source.takeIf { it != MapSource.LITEDASH }?.let { "$SOURCE=${it.stored}" },
     ).joinToString(";")
 
     /**
@@ -96,6 +102,7 @@ data class MapLook(
         private const val CAR = "car"
         private const val GUIDE = "guide"
         private const val CROSS = "cross"
+        private const val SOURCE = "source"
 
         /** El grafito de las tarjetas de fábrica: «Como mi interfaz» sin color elegido. */
         private const val GRAPHITE = 0x1A1D22
@@ -113,6 +120,7 @@ data class MapLook(
                 car = f[YOU] == CAR,
                 guideZoom = GuideZoom.entries.firstOrNull { it.stored == f[GUIDE] } ?: GuideZoom.NEAR,
                 cross = f[CROSS] == "on",
+                source = MapSource.entries.firstOrNull { it.stored == f[SOURCE] } ?: MapSource.LITEDASH,
             )
         }
     }

@@ -25,6 +25,7 @@ import com.irvingguerra.litedash.feature.dashboard.DashboardStore
 import com.irvingguerra.litedash.feature.dashboard.bareClockAndVolume
 import com.irvingguerra.litedash.feature.dashboard.Tile
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.map.HereMaps
 import com.irvingguerra.litedash.feature.map.MapLook
 import java.util.Locale
 import kotlin.properties.ReadWriteProperty
@@ -79,6 +80,8 @@ internal object PrefKeys {
     /** Ya se pasó la app propia de los widgets Android Auto / CarPlay y Teléfono, y el aspecto del Mapa, a lo de toda la app ([Preferences.adoptWidgetApps]). */
     const val WIDGET_APPS_ADOPTED = "widget_apps_adopted"
     const val MAP_LOOK = "map_look"
+    const val HERE_KEY = "here_key"
+    const val HERE_ROUTES = "here_routes"
     const val GUIDE_MAP_NORTH = "guide_map_north"
     const val GUIDE_CAR_VIEW = "guide_car_view"
     const val SPEED_LIMIT = "speed_limit"
@@ -92,6 +95,7 @@ internal object PrefKeys {
     const val ALERT_TOLLS = "alert_tolls"
     const val VOICE_GUIDE = "voice_guide"
     const val GUIDE_LANES = "guide_lanes"
+    const val PREVIEW_SPEED = "preview_speed"
     const val MUSIC_APP = "music_app"
     const val DRIVER_NAME = "driver_name"
     const val HOME_ADDRESS = "home_address"
@@ -719,8 +723,27 @@ class Preferences(context: Context) {
     /** La guía muestra los carriles (cuáles sirven para la vuelta, en la tarjeta y en la vista Auto); de fábrica sí. */
     var guideLanes by bool(PrefKeys.GUIDE_LANES, true)
 
+    /** Qué tan rápido recorre la ruta la vista previa de la guía (1, 2 o 4 veces; de fábrica 2). */
+    var previewSpeed by int(PrefKeys.PREVIEW_SPEED, 2)
+
     /** El aspecto del mapa de LiteDash ([com.irvingguerra.litedash.feature.map.MapLook.encode]); null = el de fábrica. */
     var mapLook by string(PrefKeys.MAP_LOOK)
+
+    /**
+     * Tu clave de API de HERE, como la escribiste (Ajustes → Apps → Navegación → Aspecto del mapa); null = sin HERE, de
+     * fábrica. Se queda en esta pantalla: no va en el reporte ni en los Diseños, y solo viaja a HERE en cada pedido.
+     */
+    var hereKey by string(PrefKeys.HERE_KEY)
+
+    /** Con clave de HERE: las rutas salen primero de HERE, con el tráfico de ahora (de fábrica sí). */
+    var hereRoutes by bool(PrefKeys.HERE_ROUTES, true)
+
+    /** Pasa lo de HERE a quien lo usa ([HereMaps]): al arrancar y al cambiarlo en Ajustes. */
+    fun applyHere() = HereMaps.set(hereKey, hereRoutes)
+
+    init {
+        applyHere()
+    }
 
     /** La app de música de antes de la 1.4.116: solo se lee al arrancar para pasarla a `MusicRepository.preferred`, que es la que vale. Quitar cuando < 5 % de las pantallas esté antes de la 1.4.140 según docs/usuarios.py. */
     val musicApp: String? get() = p.getString(PrefKeys.MUSIC_APP, null)
