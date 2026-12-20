@@ -28,6 +28,8 @@ import time
 parser = argparse.ArgumentParser(description="ELM327 simulado por TCP (ver el inicio del archivo).")
 parser.add_argument("port", nargs="?", type=int, default=35000, help="puerto (35000 por defecto)")
 parser.add_argument("--caliente", action="store_true", help="motor a 112 °C")
+parser.add_argument("--sin-temperatura", action="store_true",
+                    help='temperaturas "no disponible" (FF), como algunos autos (motor, admisión, aire y aceite)')
 parser.add_argument("--sin-carga", action="store_true", help="alternador sin cargar (12.2 V)")
 parser.add_argument("--sin-tpms", action="store_true", help="sin presión de llantas de fábrica")
 parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
@@ -39,6 +41,7 @@ parser.add_argument("--no-data", default="", metavar="PID,…", help='PIDs (hex)
 ARGS = parser.parse_args()
 
 HOT = ARGS.caliente
+NO_TEMPERATURE = ARGS.sin_temperatura
 NOT_CHARGING = ARGS.sin_carga
 NO_TPMS = ARGS.sin_tpms
 HEADERS = ARGS.encabezados
@@ -178,6 +181,8 @@ def live(pid):
         0x5C: "%02X" % (coolant + 5 + 40),
         0x5E: "%04X" % int(liters_hour * 20),
     }
+    if NO_TEMPERATURE:
+        values.update({p: "FF" for p in (0x05, 0x0F, 0x46, 0x5C)})
     return values.get(pid)
 
 

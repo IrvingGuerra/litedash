@@ -8,6 +8,12 @@ class Pid(val code: Int, val signal: String, val fast: Boolean, val decode: (Int
 private fun IntArray.a() = getOrNull(0)
 private fun IntArray.ab() = if (size >= 2) this[0] * 256 + this[1] else null
 
+/**
+ * Una temperatura de un byte (A − 40 °C). 0xFE y 0xFF son «no disponible» en muchos autos: con ellos salía 214–215 °C
+ * y la alerta de motor caliente; ahora no hay dato.
+ */
+internal fun IntArray.temperature(): Float? = a()?.takeIf { it < 0xFE }?.minus(40f)
+
 /** Los PIDs estándar que usa LiteDash (SAE J1979). */
 val Pids = listOf(
     Pid(0x0D, Signal.SPEED, fast = true) { it.a()?.toFloat() },
@@ -15,12 +21,12 @@ val Pids = listOf(
     Pid(0x04, Signal.LOAD, fast = true) { it.a()?.times(100f / 255) },
     Pid(0x0B, Signal.MAP, fast = true) { it.a()?.toFloat() },
     Pid(0x10, Signal.MAF, fast = true) { it.ab()?.div(100f) },
-    Pid(0x05, Signal.COOLANT, fast = false) { it.a()?.minus(40f) },
-    Pid(0x0F, Signal.INTAKE, fast = false) { it.a()?.minus(40f) },
+    Pid(0x05, Signal.COOLANT, fast = false) { it.temperature() },
+    Pid(0x0F, Signal.INTAKE, fast = false) { it.temperature() },
     Pid(0x2F, Signal.FUEL, fast = false) { it.a()?.times(100f / 255) },
     Pid(0x42, Signal.VOLTAGE, fast = false) { it.ab()?.div(1000f) },
     Pid(0x33, Signal.BARO, fast = false) { it.a()?.toFloat() },
-    Pid(0x46, Signal.AMBIENT, fast = false) { it.a()?.minus(40f) },
+    Pid(0x46, Signal.AMBIENT, fast = false) { it.temperature() },
     Pid(0x11, Signal.THROTTLE, fast = true) { it.a()?.times(100f / 255) },
     Pid(0x5E, Signal.FUEL_RATE, fast = true) { it.ab()?.div(20f) },
     // Ajuste de mezcla: 128 = 0 %; abajo le quita gasolina, arriba le pone.
@@ -30,7 +36,7 @@ val Pids = listOf(
     Pid(0x0E, Signal.TIMING, fast = false) { it.a()?.let { a -> a / 2f - 64 } },
     Pid(0x1F, Signal.RUN_TIME, fast = false) { it.ab()?.toFloat() },
     Pid(0x21, Signal.DISTANCE_MIL, fast = false) { it.ab()?.toFloat() },
-    Pid(0x5C, Signal.OIL, fast = false) { it.a()?.minus(40f) },
+    Pid(0x5C, Signal.OIL, fast = false) { it.temperature() },
 )
 
 /** Un monitor de preparación (lo que revisan en la verificación). */

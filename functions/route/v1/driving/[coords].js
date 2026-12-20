@@ -13,6 +13,7 @@ const ALLOWED = {
   geometries: /^polyline6$/,
   steps: /^true$/,
   bearings: /^\d{1,3},\d{1,3};$/,
+  radiuses: /^\d{1,3};$/,
 };
 const CACHE_SECONDS = 600;
 

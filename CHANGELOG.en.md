@@ -3,6 +3,15 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.15] - 2026-12-20
+
+### Fixed
+- **Workshop:** some cars don't report the engine, intake, outside air or oil temperature, and the adapter sent a
+  filler value that LiteDash showed as 215 °C, with the engine-hot alert. Now that reading is simply not shown.
+- **Online route when recalculating:** if there was no nearby road going your way, the recalculation failed. Now it
+  asks again without your direction, and the start is only looked for on roads within 50 m (before it could start on
+  a road far away).
+
 ## [1.14.14] - 2026-12-17
 
 ### Changed

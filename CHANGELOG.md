@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.15] - 2026-12-20
+
+### Corregido
+- **Taller:** algunos autos no dan la temperatura del motor, de la admisión, del aire o del aceite, y el adaptador
+  mandaba un valor de relleno que LiteDash mostraba como 215 °C, con el aviso de motor caliente. Ahora ese dato
+  simplemente no se muestra.
+- **Ruta por internet al recalcular:** si no había una calle cerca en tu misma dirección, el recálculo fallaba. Ahora
+  se vuelve a pedir sin la dirección, y la salida solo se busca en calles a menos de 50 m (antes podía empezar en una
+  calle lejana).
+
 ## [1.14.14] - 2026-12-17
 
 ### Cambiado

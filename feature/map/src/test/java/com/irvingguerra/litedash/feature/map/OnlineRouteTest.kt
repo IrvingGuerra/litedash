@@ -252,4 +252,17 @@ class OnlineRouteTest {
         }
         return out.toString()
     }
+
+    /** Con rumbo: salida hacia tu rumbo y en una calle a menos de 50 m (sin radio OSRM podía pegarse a una calle lejana). */
+    @Test fun routeQueryWithHeadingLimitsTheStartTo50m() {
+        val q = routeQuery(19.43, -99.14, 19.42, -99.16, 92.4f)
+        assertTrue(q, q.endsWith("&bearings=92,45;&radiuses=50;"))
+        assertTrue(q, q.startsWith("-99.140000,19.430000;-99.160000,19.420000?overview=full&geometries=polyline6&steps=true"))
+    }
+
+    /** Sin rumbo (o al reintentar tras un 400 «NoSegment»): ni rumbo ni radio. */
+    @Test fun routeQueryWithoutHeadingHasNoBearingOrRadius() {
+        val q = routeQuery(19.43, -99.14, 19.42, -99.16, null)
+        assertTrue(q, "bearings" !in q && "radiuses" !in q)
+    }
 }
