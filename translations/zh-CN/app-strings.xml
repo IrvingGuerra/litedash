@@ -998,4 +998,9 @@
     <string name="drawer_columns">应用抽屉列数</string>
     <string name="drawer_columns_help">抽屉中每行显示多少个应用。</string>
     <string name="drawer_columns_auto">自动</string>
+    <string name="volume_keys">音量按钮</string>
+    <string name="volume_keys_auto">自动</string>
+    <string name="volume_keys_android">Android 音量</string>
+    <string name="volume_keys_key">音量键</string>
+    <string name="volume_keys_help">音量条、小组件和方向盘如何调节音量。如果数字变了但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
 </resources>

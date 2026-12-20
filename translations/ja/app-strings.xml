@@ -998,4 +998,9 @@
     <string name="drawer_columns">アプリ一覧の列数</string>
     <string name="drawer_columns_help">アプリ一覧の1行に並べるアプリの数。</string>
     <string name="drawer_columns_auto">自動</string>
+    <string name="volume_keys">音量ボタン</string>
+    <string name="volume_keys_auto">自動</string>
+    <string name="volume_keys_android">Android の音量</string>
+    <string name="volume_keys_key">音量キー</string>
+    <string name="volume_keys_help">バー、ウィジェット、ハンドルで音量を変える方法です。数字は変わるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
 </resources>

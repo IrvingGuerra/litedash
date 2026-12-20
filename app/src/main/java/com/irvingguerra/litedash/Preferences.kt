@@ -153,6 +153,7 @@ internal object PrefKeys {
     const val STATS = "anonymous_stats"
     const val HIDE_STATUS_BAR = "hide_status_bar"
     const val KEEP_SCREEN_ON = "keep_screen_on"
+    const val VOLUME_KEYS = "volume_keys"
     const val INTERNET_RADIO = "internet_radio"
     const val RADIO_UNIFIED = "radio_unified"
     const val TIRES_ON_CAR = "tires_on_car"
@@ -869,6 +870,9 @@ class Preferences(context: Context) {
 
     /** Que la pantalla no se apague mientras LiteDash está a la vista (bandera de la ventana); apagado de fábrica. */
     var keepScreenOn by bool(PrefKeys.KEEP_SCREEN_ON, false)
+
+    /** Cómo cambian el volumen los botones de LiteDash ([VolumeKeys]); Automático de fábrica (como siempre). */
+    var volumeKeys by int(PrefKeys.VOLUME_KEYS, VolumeKeys.AUTO)
 
     /** Contar esta pantalla en las estadísticas anónimas (ver [Stats]); prendido de fábrica. */
     var stats by bool(PrefKeys.STATS, true)

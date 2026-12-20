@@ -998,4 +998,9 @@
     <string name="drawer_columns">앱 서랍 열 수</string>
     <string name="drawer_columns_help">앱 서랍의 한 줄에 들어갈 앱 수입니다.</string>
     <string name="drawer_columns_auto">자동</string>
+    <string name="volume_keys">볼륨 버튼</string>
+    <string name="volume_keys_auto">자동</string>
+    <string name="volume_keys_android">Android 볼륨</string>
+    <string name="volume_keys_key">볼륨 키</string>
+    <string name="volume_keys_help">바, 위젯, 핸들로 볼륨을 바꾸는 방식입니다. 숫자는 바뀌는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
 </resources>

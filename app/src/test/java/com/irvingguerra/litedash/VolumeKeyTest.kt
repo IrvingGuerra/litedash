@@ -23,4 +23,20 @@ class VolumeKeyTest {
         // Silenciar no mueve el nivel: nunca manda tecla por eso.
         assertNull(volumeKey(AudioManager.ADJUST_TOGGLE_MUTE, byKey = false, before = 5, after = 5))
     }
+
+    /** #136 (7A828E, Essgoo HCN que sigue el volumen del celular): con «Tecla de volumen» va por tecla aunque Android sí se mueva. */
+    @Test
+    fun issue136_report7A828E_chosenKeyAlwaysPresses() {
+        assertEquals(true, volumeByKey(VolumeKeys.KEY, fixed = false, nwd = false))
+        assertEquals(KeyEvent.KEYCODE_VOLUME_UP, volumeKey(AudioManager.ADJUST_RAISE, byKey = true, before = 14, after = 15))
+    }
+
+    /** Automático = como antes: tecla solo con el volumen fijo o en NWD; «Volumen de Android» nunca. */
+    @Test
+    fun autoKeepsTheOldRuleAndAndroidNeverPresses() {
+        assertEquals(false, volumeByKey(VolumeKeys.AUTO, fixed = false, nwd = false))
+        assertEquals(true, volumeByKey(VolumeKeys.AUTO, fixed = true, nwd = false))
+        assertEquals(true, volumeByKey(VolumeKeys.AUTO, fixed = false, nwd = true))
+        assertEquals(false, volumeByKey(VolumeKeys.ANDROID, fixed = true, nwd = true))
+    }
 }

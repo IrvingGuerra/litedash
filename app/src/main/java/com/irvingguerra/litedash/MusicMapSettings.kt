@@ -105,6 +105,7 @@ fun MusicModeSettings(d: Dependencies) {
         MusicMode.APP -> SettingsCard(stringResource(R.string.music_app_title)) { MusicSettings(d) }
     }
     PlayOnAccCard(d)
+    VolumeKeysCard(d)
     // El ecualizador del amplificador vale para todo lo que suena: en cualquier método (solo pantallas NWD).
     EqualizerCard(d)
 }
@@ -120,6 +121,22 @@ private fun PlayOnAccCard(d: Dependencies) {
             // Cambia un componente en el PackageManager: fuera del hilo principal y uno a la vez.
             scope.launch(Dispatchers.IO) { BootLaunch.syncLock.withLock { BootLaunch.sync(context, BootLaunch.wanted(context)) } }
         }, stringResource(R.string.play_on_acc_help))
+    }
+}
+
+/** «Botones de volumen»: Automático, el volumen de Android o la tecla de volumen como la perilla ([VolumeKeys]). */
+@Composable
+private fun VolumeKeysCard(d: Dependencies) {
+    SettingsCard(stringResource(R.string.volume_keys), stringResource(R.string.volume_keys_help)) {
+        Segmented(
+            VolumeKeys.CHOICES.map { it to stringResource(when (it) {
+                VolumeKeys.ANDROID -> R.string.volume_keys_android
+                VolumeKeys.KEY -> R.string.volume_keys_key
+                else -> R.string.volume_keys_auto
+            }) },
+            d.prefs.volumeKeys,
+            { d.prefs.volumeKeys = it; VolumeKeys.changed() },
+        )
     }
 }
 

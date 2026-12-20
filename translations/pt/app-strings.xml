@@ -1009,4 +1009,9 @@
     <string name="drawer_columns">Colunas da gaveta de apps</string>
     <string name="drawer_columns_help">Quantos apps ficam em cada linha da gaveta.</string>
     <string name="drawer_columns_auto">Automático</string>
+    <string name="volume_keys">Botões de volume</string>
+    <string name="volume_keys_auto">Automático</string>
+    <string name="volume_keys_android">Volume do Android</string>
+    <string name="volume_keys_key">Tecla de volume</string>
+    <string name="volume_keys_help">Como a barra, o widget e o volante mudam o volume. Se o número muda mas o som não (por exemplo, se a central segue o volume do celular), escolha «Tecla de volume»: o LiteDash aperta a tecla como o botão giratório.</string>
 </resources>

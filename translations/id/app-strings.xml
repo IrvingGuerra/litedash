@@ -998,4 +998,9 @@
     <string name="drawer_columns">Kolom laci aplikasi</string>
     <string name="drawer_columns_help">Berapa aplikasi di setiap baris laci.</string>
     <string name="drawer_columns_auto">Otomatis</string>
+    <string name="volume_keys">Tombol volume</string>
+    <string name="volume_keys_auto">Otomatis</string>
+    <string name="volume_keys_android">Volume Android</string>
+    <string name="volume_keys_key">Tombol volume fisik</string>
+    <string name="volume_keys_help">Cara bilah, widget, dan setir mengubah volume. Jika angkanya berubah tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
 </resources>

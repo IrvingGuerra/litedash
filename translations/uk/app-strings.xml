@@ -1025,4 +1025,9 @@
     <string name="drawer_columns">Стовпці списку застосунків</string>
     <string name="drawer_columns_help">Скільки застосунків у кожному ряду списку.</string>
     <string name="drawer_columns_auto">Авто</string>
+    <string name="volume_keys">Кнопки гучності</string>
+    <string name="volume_keys_auto">Автоматично</string>
+    <string name="volume_keys_android">Гучність Android</string>
+    <string name="volume_keys_key">Клавіша гучності</string>
+    <string name="volume_keys_help">Як панель, віджет і кермо змінюють гучність. Якщо змінюється число, але не звук (наприклад, екран стежить за гучністю телефона), оберіть «Клавіша гучності»: LiteDash натискає клавішу, як ручка.</string>
 </resources>

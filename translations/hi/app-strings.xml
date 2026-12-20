@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">ऐप ड्रॉअर के कॉलम</string>
     <string name="drawer_columns_help">ड्रॉअर की हर पंक्ति में कितने ऐप हों।</string>
     <string name="drawer_columns_auto">अपने-आप</string>
+    <string name="volume_keys">वॉल्यूम बटन</string>
+    <string name="volume_keys_auto">अपने आप</string>
+    <string name="volume_keys_android">Android वॉल्यूम</string>
+    <string name="volume_keys_key">वॉल्यूम कुंजी</string>
+    <string name="volume_keys_help">बार, विजेट और स्टीयरिंग से वॉल्यूम कैसे बदलता है। अगर संख्या बदलती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
 </resources>

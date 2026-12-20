@@ -1009,4 +1009,9 @@
     <string name="drawer_columns">Colonnes du tiroir d’applis</string>
     <string name="drawer_columns_help">Combien d’applis par ligne dans le tiroir.</string>
     <string name="drawer_columns_auto">Automatique</string>
+    <string name="volume_keys">Boutons de volume</string>
+    <string name="volume_keys_auto">Automatique</string>
+    <string name="volume_keys_android">Volume d’Android</string>
+    <string name="volume_keys_key">Touche de volume</string>
+    <string name="volume_keys_help">Comment la barre, le widget et le volant changent le volume. Si le nombre change mais pas le son (par exemple si l’écran suit le volume du téléphone), choisissez « Touche de volume » : LiteDash appuie sur la touche comme le bouton rotatif.</string>
 </resources>

@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.16] - 2026-12-20
+
+### Agregado
+- **Botones de volumen** (Ajustes → Apps → Música): elige cómo cambian el volumen la barra, el widget y el volante. **Automático** (como siempre), **Volumen de Android** o **Tecla de volumen**: LiteDash aprieta la tecla como la perilla. Sirve en las pantallas donde el número sube pero el sonido no, por ejemplo si siguen el volumen del celular.
+
 ## [1.14.15] - 2026-12-20
 
 ### Corregido

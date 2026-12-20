@@ -546,6 +546,11 @@
     <string name="drawer_columns">Columnas del cajón</string>
     <string name="drawer_columns_help">Cuántas apps van en cada fila del cajón.</string>
     <string name="drawer_columns_auto">Automático</string>
+    <string name="volume_keys">Botones de volumen</string>
+    <string name="volume_keys_auto">Automático</string>
+    <string name="volume_keys_android">Volumen de Android</string>
+    <string name="volume_keys_key">Tecla de volumen</string>
+    <string name="volume_keys_help">Cómo cambian el volumen la barra, el widget y el volante. Si mueven el número pero no el sonido (por ejemplo, si tu pantalla sigue el volumen del celular), elige «Tecla de volumen»: LiteDash aprieta la tecla como la perilla.</string>
     <string name="bar_hide">Ocultar la barra de apps</string>
     <string name="bar_hide_help">Toca un espacio libre del inicio (o su orilla) para verla unos segundos; ahí está Ajustes.</string>
     <string name="hide_status_bar">Ocultar la barra de Android (la de arriba)</string>

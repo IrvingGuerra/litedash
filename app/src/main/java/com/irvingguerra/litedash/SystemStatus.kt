@@ -286,7 +286,9 @@ private fun rememberVolumeLevel(): VolumeLevel {
     }
     // Por tecla (volumen fijo o pantalla NWD): solo + y −, sin barra ni número. La familia de la pantalla se busca
     // una vez y fuera del hilo principal; mientras, lo que ya se sepa.
-    val fixed by produceState(SystemVolume.byKeyNow(context)) { value = withContext(Dispatchers.IO) { SystemVolume.byKey(context) } }
+    val fixed by produceState(SystemVolume.byKeyNow(context), VolumeKeys.version) {
+        value = withContext(Dispatchers.IO) { SystemVolume.byKey(context) }
+    }
     LaunchedEffect(fixed) {
         volume.fixed = fixed
         volume.nwd = SystemVolume.nwdNow()
@@ -482,12 +484,23 @@ object SystemVolume {
     @Volatile private var mode = "-"
     @Volatile private var last = "-"
 
-    /** Va por tecla: volumen fijo para Android o pantalla NWD. Bloquea la primera vez (busca la familia): no en el hilo principal. */
+    /**
+     * Va por tecla: lo eligió el usuario ([VolumeKeys]), o en Automático el volumen es fijo para Android o la pantalla
+     * es NWD. Bloquea la primera vez (busca la familia): no en el hilo principal.
+     */
     fun byKey(context: Context): Boolean {
+        val choice = VolumeKeys.chosen(context)
         val fixed = context.getSystemService(AudioManager::class.java).isVolumeFixed
+        // La familia se busca siempre: en NWD el widget lee el nivel de su MCU aunque el usuario elija otra cosa.
         val family = nwd(context)
-        mode = if (fixed) "tecla (fijo)" else if (family) "tecla (nwd)" else "stream"
-        return fixed || family
+        mode = when {
+            choice == VolumeKeys.KEY -> "tecla (elegida)"
+            choice == VolumeKeys.ANDROID -> "stream (elegido)"
+            fixed -> "tecla (fijo)"
+            family -> "tecla (nwd)"
+            else -> "stream"
+        }
+        return volumeByKey(choice, fixed, family)
     }
 
     /** ¿Pantalla NWD? Se busca una vez (varias consultas al sistema): no en el hilo principal. */
@@ -497,7 +510,8 @@ object SystemVolume {
     fun nwdNow(): Boolean = nwd == true
 
     /** [byKey] sin bloquear: si la familia aún no se sabe, solo el volumen fijo. */
-    fun byKeyNow(context: Context): Boolean = context.getSystemService(AudioManager::class.java).isVolumeFixed || nwd == true
+    fun byKeyNow(context: Context): Boolean =
+        volumeByKey(VolumeKeys.chosen(context), context.getSystemService(AudioManager::class.java).isVolumeFixed, nwd == true)
 
     /** Sube, baja o silencia ([direction] de AudioManager); [ui] = la barra de Android (el volante). En su hilo. */
     fun adjust(context: Context, direction: Int, ui: Boolean = false) {
@@ -572,6 +586,34 @@ internal fun volumeKey(direction: Int, byKey: Boolean, before: Int, after: Int):
         AudioManager.ADJUST_LOWER -> KeyEvent.KEYCODE_VOLUME_DOWN
         else -> KeyEvent.KEYCODE_VOLUME_MUTE
     }
+}
+
+/**
+ * Cómo cambian el volumen los botones de LiteDash (barra, widget y volante). Automático = como siempre ([SystemVolume]);
+ * Tecla = aprieta la tecla de volumen como la perilla: para pantallas que siguen otro volumen (el del celular por
+ * Bluetooth, su propio chip) y donde mover el de Android no cambia el sonido (#136, reporte 7A828E).
+ */
+object VolumeKeys {
+    const val AUTO = 0
+    const val ANDROID = 1
+    const val KEY = 2
+    val CHOICES = listOf(AUTO, ANDROID, KEY)
+
+    fun chosen(context: Context): Int =
+        context.getSharedPreferences(PrefKeys.FILE, Context.MODE_PRIVATE).getInt(PrefKeys.VOLUME_KEYS, AUTO)
+
+    /** Sube al cambiar la opción: la barra y el widget vuelven a decidir si van por tecla. */
+    var version by mutableIntStateOf(0)
+        private set
+
+    fun changed() { version++ }
+}
+
+/** ¿Por tecla? Lo elegido manda; en Automático, por tecla con el volumen fijo para Android o en pantallas NWD. */
+internal fun volumeByKey(choice: Int, fixed: Boolean, nwd: Boolean): Boolean = when (choice) {
+    VolumeKeys.KEY -> true
+    VolumeKeys.ANDROID -> false
+    else -> fixed || nwd
 }
 
 /** El sistema lo manda al cambiar cualquier volumen; no está en el SDK público. */

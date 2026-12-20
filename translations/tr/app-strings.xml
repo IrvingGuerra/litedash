@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Uygulama çekmecesi sütunları</string>
     <string name="drawer_columns_help">Çekmecenin her satırında kaç uygulama olacağı.</string>
     <string name="drawer_columns_auto">Otomatik</string>
+    <string name="volume_keys">Ses düğmeleri</string>
+    <string name="volume_keys_auto">Otomatik</string>
+    <string name="volume_keys_android">Android ses düzeyi</string>
+    <string name="volume_keys_key">Ses tuşu</string>
+    <string name="volume_keys_help">Çubuk, widget ve direksiyonun sesi nasıl değiştirdiği. Sayı değişiyor ama ses değişmiyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
 </resources>

@@ -537,6 +537,11 @@
     <string name="drawer_columns">App drawer columns</string>
     <string name="drawer_columns_help">How many apps go in each row of the drawer.</string>
     <string name="drawer_columns_auto">Auto</string>
+    <string name="volume_keys">Volume buttons</string>
+    <string name="volume_keys_auto">Auto</string>
+    <string name="volume_keys_android">Android volume</string>
+    <string name="volume_keys_key">Volume key</string>
+    <string name="volume_keys_help">How the bar, the widget and the steering wheel change the volume. If they move the number but not the sound (for example, if your screen follows your phone’s volume), choose “Volume key”: LiteDash presses the key like the knob does.</string>
     <string name="bar_hide">Hide the app bar</string>
     <string name="bar_hide_help">Tap any free spot on the home screen (or its edge) to see it for a few seconds; Settings is there.</string>
     <string name="hide_status_bar">Hide the Android bar (the top one)</string>

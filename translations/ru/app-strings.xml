@@ -1025,4 +1025,9 @@
     <string name="drawer_columns">Столбцы списка приложений</string>
     <string name="drawer_columns_help">Сколько приложений в каждом ряду списка.</string>
     <string name="drawer_columns_auto">Авто</string>
+    <string name="volume_keys">Кнопки громкости</string>
+    <string name="volume_keys_auto">Автоматически</string>
+    <string name="volume_keys_android">Громкость Android</string>
+    <string name="volume_keys_key">Клавиша громкости</string>
+    <string name="volume_keys_help">Как панель, виджет и руль меняют громкость. Если меняется число, но не звук (например, экран следует за громкостью телефона), выберите «Клавиша громкости»: LiteDash нажимает клавишу, как это делает ручка.</string>
 </resources>

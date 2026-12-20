@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Alkalmazásfiók oszlopai</string>
     <string name="drawer_columns_help">Hány alkalmazás legyen a fiók egy sorában.</string>
     <string name="drawer_columns_auto">Automatikus</string>
+    <string name="volume_keys">Hangerőgombok</string>
+    <string name="volume_keys_auto">Automatikus</string>
+    <string name="volume_keys_android">Android hangerő</string>
+    <string name="volume_keys_key">Hangerőgomb</string>
+    <string name="volume_keys_help">Hogyan állítja a hangerőt a sáv, a widget és a kormány. Ha a szám változik, de a hang nem (például ha a kijelző a telefon hangerejét követi), válaszd a „Hangerőgomb” lehetőséget: a LiteDash úgy nyomja meg a gombot, mint a forgatógomb.</string>
 </resources>

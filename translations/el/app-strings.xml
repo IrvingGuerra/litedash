@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Στήλες εφαρμογών</string>
     <string name="drawer_columns_help">Πόσες εφαρμογές μπαίνουν σε κάθε σειρά της λίστας εφαρμογών.</string>
     <string name="drawer_columns_auto">Αυτόματα</string>
+    <string name="volume_keys">Κουμπιά έντασης</string>
+    <string name="volume_keys_auto">Αυτόματα</string>
+    <string name="volume_keys_android">Ένταση Android</string>
+    <string name="volume_keys_key">Πλήκτρο έντασης</string>
+    <string name="volume_keys_help">Πώς αλλάζουν την ένταση η μπάρα, το widget και το τιμόνι. Αν αλλάζει ο αριθμός αλλά όχι ο ήχος (π.χ. αν η οθόνη ακολουθεί την ένταση του κινητού), επιλέξτε «Πλήκτρο έντασης»: το LiteDash πατά το πλήκτρο όπως ο διακόπτης.</string>
 </resources>

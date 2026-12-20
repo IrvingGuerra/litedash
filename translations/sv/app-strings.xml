@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Kolumner i applådan</string>
     <string name="drawer_columns_help">Hur många appar som får plats på varje rad i lådan.</string>
     <string name="drawer_columns_auto">Automatiskt</string>
+    <string name="volume_keys">Volymknappar</string>
+    <string name="volume_keys_auto">Automatiskt</string>
+    <string name="volume_keys_android">Androids volym</string>
+    <string name="volume_keys_key">Volymknapp</string>
+    <string name="volume_keys_help">Hur fältet, widgeten och ratten ändrar volymen. Om siffran ändras men inte ljudet (till exempel om skärmen följer telefonens volym), välj ”Volymknapp”: LiteDash trycker på knappen som vredet gör.</string>
 </resources>

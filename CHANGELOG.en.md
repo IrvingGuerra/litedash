@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.16] - 2026-12-20
+
+### Added
+- **Volume buttons** (Settings → Apps → Music): choose how the bar, the widget and the steering wheel change the volume. **Auto** (as before), **Android volume** or **Volume key**: LiteDash presses the key like the knob does. For screens where the number goes up but the sound doesn't, for example when they follow your phone's volume.
+
 ## [1.14.15] - 2026-12-20
 
 ### Fixed

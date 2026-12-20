@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Colonne del cassetto app</string>
     <string name="drawer_columns_help">Quante app ci sono in ogni riga del cassetto.</string>
     <string name="drawer_columns_auto">Automatico</string>
+    <string name="volume_keys">Tasti del volume</string>
+    <string name="volume_keys_auto">Automatico</string>
+    <string name="volume_keys_android">Volume di Android</string>
+    <string name="volume_keys_key">Tasto volume</string>
+    <string name="volume_keys_help">Come la barra, il widget e il volante cambiano il volume. Se cambia il numero ma non il suono (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
 </resources>

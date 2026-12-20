@@ -1025,4 +1025,9 @@
     <string name="drawer_columns">Kolumny szuflady aplikacji</string>
     <string name="drawer_columns_help">Ile aplikacji mieści się w każdym rzędzie szuflady.</string>
     <string name="drawer_columns_auto">Automatycznie</string>
+    <string name="volume_keys">Przyciski głośności</string>
+    <string name="volume_keys_auto">Automatycznie</string>
+    <string name="volume_keys_android">Głośność Androida</string>
+    <string name="volume_keys_key">Klawisz głośności</string>
+    <string name="volume_keys_help">Jak pasek, widżet i kierownica zmieniają głośność. Jeśli zmienia się liczba, ale nie dźwięk (np. gdy ekran podąża za głośnością telefonu), wybierz „Klawisz głośności”: LiteDash naciska klawisz tak jak pokrętło.</string>
 </resources>

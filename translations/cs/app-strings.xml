@@ -1025,4 +1025,9 @@
     <string name="drawer_columns">Sloupce v seznamu aplikací</string>
     <string name="drawer_columns_help">Kolik aplikací bude v každém řádku seznamu.</string>
     <string name="drawer_columns_auto">Automaticky</string>
+    <string name="volume_keys">Tlačítka hlasitosti</string>
+    <string name="volume_keys_auto">Automaticky</string>
+    <string name="volume_keys_android">Hlasitost Androidu</string>
+    <string name="volume_keys_key">Klávesa hlasitosti</string>
+    <string name="volume_keys_help">Jak lišta, widget a volant mění hlasitost. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
 </resources>

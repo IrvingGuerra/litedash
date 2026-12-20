@@ -1016,4 +1016,9 @@
     <string name="drawer_columns">Coloanele sertarului de aplicații</string>
     <string name="drawer_columns_help">Câte aplicații sunt pe fiecare rând al sertarului.</string>
     <string name="drawer_columns_auto">Automat</string>
+    <string name="volume_keys">Butoane de volum</string>
+    <string name="volume_keys_auto">Automat</string>
+    <string name="volume_keys_android">Volumul Android</string>
+    <string name="volume_keys_key">Tasta de volum</string>
+    <string name="volume_keys_help">Cum schimbă volumul bara, widgetul și volanul. Dacă se schimbă numărul, dar nu și sunetul (de exemplu, dacă ecranul urmează volumul telefonului), alege „Tasta de volum”: LiteDash apasă tasta ca butonul rotativ.</string>
 </resources>

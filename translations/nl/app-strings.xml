@@ -1007,4 +1007,9 @@
     <string name="drawer_columns">Kolommen van de app-lade</string>
     <string name="drawer_columns_help">Hoeveel apps er in elke rij van de lade staan.</string>
     <string name="drawer_columns_auto">Automatisch</string>
+    <string name="volume_keys">Volumeknoppen</string>
+    <string name="volume_keys_auto">Automatisch</string>
+    <string name="volume_keys_android">Android-volume</string>
+    <string name="volume_keys_key">Volumetoets</string>
+    <string name="volume_keys_help">Hoe de balk, de widget en het stuur het volume veranderen. Verandert het getal maar niet het geluid (bijvoorbeeld als je scherm het volume van je telefoon volgt), kies dan „Volumetoets”: LiteDash drukt de toets in zoals de draaiknop.</string>
 </resources>

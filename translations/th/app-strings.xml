@@ -998,4 +998,9 @@
     <string name="drawer_columns">จำนวนคอลัมน์ของลิ้นชักแอป</string>
     <string name="drawer_columns_help">จำนวนแอปในแต่ละแถวของลิ้นชัก</string>
     <string name="drawer_columns_auto">อัตโนมัติ</string>
+    <string name="volume_keys">ปุ่มระดับเสียง</string>
+    <string name="volume_keys_auto">อัตโนมัติ</string>
+    <string name="volume_keys_android">ระดับเสียง Android</string>
+    <string name="volume_keys_key">กดปุ่มเสียง</string>
+    <string name="volume_keys_help">วิธีที่แถบ วิดเจ็ต และพวงมาลัยเปลี่ยนระดับเสียง ถ้าตัวเลขเปลี่ยนแต่เสียงไม่เปลี่ยน (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
 </resources>
