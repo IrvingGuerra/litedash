@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.17] - 2026-12-20
+
+### Cambiado
+- El reporte de un problema ahora dice si la tecla de volumen que aprieta LiteDash llegó o si tu pantalla no la dejó pasar, para ayudarte más rápido con el volumen.
+
 ## [1.14.16] - 2026-12-20
 
 ### Agregado

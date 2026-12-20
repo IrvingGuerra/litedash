@@ -525,11 +525,15 @@ object SystemVolume {
             val key = volumeKey(direction, byKey, before, after)
             val sign = when (direction) { AudioManager.ADJUST_RAISE -> "+"; AudioManager.ADJUST_LOWER -> "−"; else -> "silencio" }
             val mcu = McuVolume.read(app)
-            val note = "$sign $before→$after, tecla=${key?.let(::press) ?: "no"}"
+            val down = key?.let(::press)
+            val note = "$sign $before→$after, tecla=${keySent(key != null, down)}"
             last = note
-            // El volumen real de las NWD es el del MCU: si la tecla no lo mueve, que el reporte lo diga (87765A).
-            if (mcu != null) worker.schedule({
-                last = "$note, mcu ${mcu.level}→${McuVolume.read(app)?.level ?: "?"} de ${mcu.max}"
+            // Si la tecla no regresó a la ventana, Android la rechazó (Android 14+ sin INJECT_EVENTS); el volumen real
+            // de las NWD es el del MCU: si la tecla no lo mueve, que el reporte lo diga (87765A).
+            if (down != null || mcu != null) worker.schedule({
+                val arrival = down?.let { ", ${keyArrival(arrived(it))}" }.orEmpty()
+                val chip = mcu?.let { ", mcu ${it.level}→${McuVolume.read(app)?.level ?: "?"} de ${it.max}" }.orEmpty()
+                last = note + arrival + chip
             }, MCU_CHECK_MS, TimeUnit.MILLISECONDS)
         }
     }
@@ -549,7 +553,7 @@ object SystemVolume {
      * Aprieta la tecla dentro de la ventana de LiteDash (se permite sin permisos porque es la propia app): el
      * sistema la intercepta antes, como la del volante o la del panel. Se marca por su hora de apretar.
      */
-    private fun press(code: Int): String {
+    private fun press(code: Int): Long? {
         val down = SystemClock.uptimeMillis()
         synchronized(injected) {
             injected.addLast(down)
@@ -559,21 +563,44 @@ object SystemVolume {
             val i = Instrumentation()
             i.sendKeySync(KeyEvent(down, down, KeyEvent.ACTION_DOWN, code, 0))
             i.sendKeySync(KeyEvent(down, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
-        }.fold({ "enviada" }, { "error ${it.javaClass.simpleName}" })
+        }.fold({ down }, { lastError = it.javaClass.simpleName; null })
+    }
+    @Volatile private var lastError = ""
+
+    /** El texto de «tecla=» para el reporte: no tocaba, enviada o el error al mandarla. */
+    private fun keySent(wanted: Boolean, down: Long?): String = when {
+        !wanted -> "no"
+        down != null -> "enviada"
+        lastError == "SecurityException" -> "rechazada por Android (SecurityException)"
+        else -> "error $lastError"
     }
 
-    /** ¿La apretó LiteDash? Entonces no es un botón del volante: sigue de largo al sistema. */
-    fun isOwn(event: KeyEvent): Boolean = synchronized(injected) { event.downTime in injected }
+    /** ¿La apretó LiteDash? Entonces no es un botón del volante: sigue de largo al sistema. Anota que sí llegó. */
+    fun isOwn(event: KeyEvent): Boolean = synchronized(injected) {
+        (event.downTime in injected).also { if (it) arrivedKeys.add(event.downTime) }
+    }
+    private val arrivedKeys = HashSet<Long>()
+
+    /** ¿Llegó a la ventana la tecla apretada a [down]? Se olvida al leerla. */
+    private fun arrived(down: Long): Boolean = synchronized(injected) {
+        arrivedKeys.remove(down).also { arrivedKeys.retainAll(injected.toSet()) }
+    }
 
     /** Para el reporte: modo, último toque y si se mandó la tecla. */
     fun describe(): String = "Volumen: modo=$mode; último=$last"
 
     private const val NWD_FAMILY = "nwd"
-    /** Cuándo leer otra vez el volumen del MCU tras la tecla (el kernel lo anota con retraso). */
+    /** Cuándo revisar si la tecla llegó y leer otra vez el volumen del MCU (el kernel lo anota con retraso). */
     private const val MCU_CHECK_MS = 700L
     private const val NO_LEVEL = -1
     private const val INJECTED_KEPT = 8
 }
+
+/**
+ * Para el reporte: si la tecla que apretó LiteDash llegó a su ventana. Si no llegó, Android la rechazó (en Android 14+
+ * una app no puede apretar teclas sin INJECT_EVENTS, aunque esté al frente) y el volumen no cambió por tecla.
+ */
+internal fun keyArrival(arrived: Boolean): String = if (arrived) "llegó" else "NO llegó (Android la rechazó)"
 
 /**
  * La tecla de volumen que hay que apretar para [direction] (de AudioManager), o null: por tecla ([byKey]) siempre; si

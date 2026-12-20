@@ -39,4 +39,11 @@ class VolumeKeyTest {
         assertEquals(true, volumeByKey(VolumeKeys.AUTO, fixed = false, nwd = true))
         assertEquals(false, volumeByKey(VolumeKeys.ANDROID, fixed = true, nwd = true))
     }
+
+    /** #136: en Android 14+ la tecla se «envía» pero Android la rechaza; el reporte debe decirlo. */
+    @Test
+    fun issue136_reportSaysWhenTheKeyNeverArrived() {
+        assertEquals("llegó", keyArrival(true))
+        assertEquals("NO llegó (Android la rechazó)", keyArrival(false))
+    }
 }

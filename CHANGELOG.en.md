@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.17] - 2026-12-20
+
+### Changed
+- Problem reports now say whether the volume key LiteDash presses got through or your screen blocked it, so we can help you faster with volume issues.
+
 ## [1.14.16] - 2026-12-20
 
 ### Added
