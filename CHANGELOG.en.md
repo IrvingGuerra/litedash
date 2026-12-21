@@ -3,6 +3,22 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.19] - 2026-12-21
+
+### Fixed
+- **Map on long curves:** with no route, the map turned in jumps. Now it turns smoothly.
+- **Map compass on "Automatic":** while driving the map turned but the needle kept pointing up. Now it always shows north.
+- **Music on power-up (NWD screens):** it no longer presses play over the factory radio when the radio resumed on its own.
+- **Tires with a USB receiver:** if you swapped a sensor while LiteDash was closed, a false slow-leak warning could show. That tire's history now starts over.
+- **"Service due" notice:** it no longer shows with the scanner module off.
+- **"App in a window" widget on Android 6 to 9:** it now says clearly that it needs Android 10 or newer.
+- **Online route:** it no longer repeats the request when the server says there are too many.
+
+### Changed
+- **Volume buttons:** on Android 14 or newer, a note says "Volume key" can't change the volume there.
+- **"App in a window" widget:** if you tapped "Try anyway", you can now undo it from the widget's gear.
+- **Top bar:** with Engine hours off, it warns that picking a third reading removes its hours from the bar.
+
 ## [1.14.18] - 2026-12-21
 
 ### Fixed

@@ -4,6 +4,22 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.19] - 2026-12-21
+
+### Corregido
+- **Mapa en curvas largas:** sin ruta, el mapa giraba a saltos. Ahora gira parejo.
+- **Brújula del mapa en «Automático»:** de viaje el mapa giraba pero la aguja seguía apuntando arriba. Ahora siempre marca el norte.
+- **Música al encender (pantallas NWD):** ya no da play encima de la radio de fábrica si esta volvió a sonar sola.
+- **Llantas con receptor USB:** si cambiaste un sensor con LiteDash cerrado, podía salir un aviso falso de fuga lenta. El historial de esa llanta ahora empieza de nuevo.
+- **Aviso «Toca el servicio»:** ya no sale con el módulo del escáner apagado.
+- **Widget «App en ventana» en Android 6 a 9:** ahora dice claro que necesita Android 10 o más nuevo.
+- **Ruta en línea:** ya no repite el pedido cuando el servidor dice que hay demasiados.
+
+### Cambiado
+- **Botones de volumen:** en Android 14 o más nuevo, una nota avisa que «Tecla de volumen» no puede cambiar el volumen ahí.
+- **Widget «App en ventana»:** si tocaste «Probar de todos modos», ahora puedes regresarlo desde el engrane del widget.
+- **Barra de arriba:** con el horómetro apagado, avisa que elegir un tercer dato quita sus horas de la barra.
+
 ## [1.14.18] - 2026-12-21
 
 ### Corregido
