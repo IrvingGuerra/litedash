@@ -47,6 +47,13 @@ class SteadyHeadingTest {
         assertEquals(listOf(0f, 0f, 4f, 6f, 8f, 10f), seen)
     }
 
+    /** La misma lectura repetida (otra composición sin GPS nuevo) en medio de una curva no la corta. */
+    @Test
+    fun repeatedReadingKeepsTheTurn() {
+        val seen = run(0f, 2f, 4f, 4f, 6f, 8f)
+        assertEquals(listOf(0f, 0f, 4f, 4f, 6f, 8f), seen)
+    }
+
     /** Al terminar la curva y regresar unos grados (baile del GPS), vuelve a quedarse quieta. */
     @Test
     fun aBackStepEndsTheTurn() {

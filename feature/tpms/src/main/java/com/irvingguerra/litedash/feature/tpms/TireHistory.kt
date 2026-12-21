@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.util.Locale
 
 /**
  * Presión de cada llanta en el tiempo: una muestra cada 30 s, hasta 7 días (20 160 por
@@ -154,8 +155,24 @@ class TireHistory {
      * esas (las de antes de guardarla no se mezclan). Recorre el anillo sin crear objetos (corre con
      * cada muestra nueva).
      */
-    fun slowLeak(w: Wheel, nowMillis: Long): Boolean {
-        val ring = rings[w] ?: return false
+    fun slowLeak(w: Wheel, nowMillis: Long): Boolean =
+        coldAverages(w, nowMillis, false) { old, _, recent, _ -> old - recent >= SLOW_LEAK_KPA }
+
+    /**
+     * Para el reporte: los dos promedios que comparó [slowLeak] (en frío y sin calibrar), "antes X kPa (n=N), última hora
+     * Y kPa (n=M)"; null si no hay con qué compararlos.
+     */
+    fun slowLeakDetail(w: Wheel, nowMillis: Long): String? =
+        coldAverages(w, nowMillis, null) { old, oldN, recent, recentN ->
+            "antes %.1f kPa (n=%d), última hora %.1f kPa (n=%d)".format(Locale.US, old, oldN, recent, recentN)
+        }
+
+    /**
+     * Las cuentas de [slowLeak]: llama a [block] con el promedio en frío de las primeras 6 h de la ventana y el de la
+     * última hora (con cuántas muestras cada uno); [none] si no alcanza el historial.
+     */
+    private inline fun <T> coldAverages(w: Wheel, nowMillis: Long, none: T, block: (Double, Int, Double, Int) -> T): T {
+        val ring = rings[w] ?: return none
         val now = nowMillis + shift * 1000L
         val from = ring.firstFrom(Math.floorDiv(now - SLOW_LEAK_WINDOW_MS + 999, 1000L))
         // Primera pasada: ¿hay temperatura?, y dónde empieza y acaba la ventana.
@@ -176,7 +193,7 @@ class TireHistory {
             if (count++ == 0) first = t
             last = t
         }
-        if (count < 2 || last - first < SLOW_LEAK_MIN_SPAN_MS) return false
+        if (count < 2 || last - first < SLOW_LEAK_MIN_SPAN_MS) return none
         // Segunda pasada: promedios en frío del principio y de la última hora.
         var oldSum = 0.0; var oldN = 0
         var newSum = 0.0; var newN = 0
@@ -190,8 +207,8 @@ class TireHistory {
             if (t - first <= SLOW_LEAK_EDGE_MS) { oldSum += cold; oldN++ }
             if (now - t <= SLOW_LEAK_RECENT_MS) { newSum += cold; newN++ }
         }
-        if (newN == 0) return false
-        return oldSum / oldN - newSum / newN >= SLOW_LEAK_KPA
+        if (newN == 0) return none
+        return block(oldSum / oldN, oldN, newSum / newN, newN)
     }
 
     /** Una copia (del tamaño justo) para guardarla en otro hilo; sigue [dirty] hasta que la escritura avise con [saved]. */

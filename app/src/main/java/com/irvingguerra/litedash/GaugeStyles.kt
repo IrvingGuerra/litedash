@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -505,7 +506,7 @@ private fun Readout(number: String, unit: String, tag: String, size: Float, colo
     val c = LocalColors.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Label(number, Typography.clock.copy(fontSize = size.sp), maxLines = 1)
-        Label(if (beside && !showTag && tag.isNotEmpty()) "$unit · $tag" else unit, Typography.small, c.textMuted, maxLines = 1)
+        Label(if (beside && !showTag && tag.isNotEmpty()) stringResource(R.string.two_parts, unit, tag) else unit, Typography.small, c.textMuted, maxLines = 1)
         if (showTag && tag.isNotEmpty()) Box(Modifier.padding(top = 6.dp)) { Label(tag, Typography.label, color, maxLines = 1) }
     }
 }

@@ -6,11 +6,11 @@ import android.media.session.PlaybackState
 /**
  * Un perfil de Bluetooth de fábrica: lo que LiteDash sabe de una familia de apps de Bluetooth (chip propio, no el de
  * Android), gemelo de [FactoryRadioKind]. El motor le pregunta lo mismo a todos: quién es ([apps]), cómo se hace sonar
- * ([recipes]) y, con las etapas siguientes del plan (`PLAN_BLUETOOTH_PERFILES.md`), qué suena, por dónde van las órdenes
- * y su renglón del reporte. Sin perfil de marca, [GenericBluetooth] (el Bluetooth de Android): hace lo de siempre.
+ * ([recipes]), qué suena ([readBroadcast]) y su renglón del reporte. Sin perfil de marca, [GenericBluetooth] (el
+ * Bluetooth de Android): hace lo de siempre.
  *
- * P1: solo mueve la lista de apps y las recetas aquí, sin cambiar nada. [all] aplanado da EXACTAMENTE la lista de antes,
- * en el mismo orden (lo fija `FactoryBluetoothTest`).
+ * [all] aplanado da EXACTAMENTE la lista de apps de antes de los perfiles, en el mismo orden (lo fija
+ * `FactoryBluetoothTest`).
  */
 internal abstract class FactoryBluetoothKind(
     val id: String,
@@ -45,7 +45,7 @@ internal abstract class FactoryBluetoothKind(
     open fun readBroadcast(action: String, extras: Map<String, Any?>): BroadcastMeta? = null
 
     /**
-     * P3: su renglón del reporte, puro (solo lectura, no decide nada). [chosen] = el perfil que usa el motor
+     * Su renglón del reporte, puro (solo lectura, no decide nada). [chosen] = el perfil que usa el motor
      * ([forFamily] de la familia de la pantalla); [present] = sus apps que trae la pantalla (paquete → es del sistema);
      * [usable] = las recetas que se pueden ahora; [applied] = la receta aplicada ahora (solo en el que está en uso).
      * Formato fijo en `FactoryBluetoothTest`.
@@ -88,7 +88,7 @@ internal abstract class FactoryBluetoothKind(
         val readers: Map<String, FactoryBluetoothKind> by lazy { withBroadcasts.flatMap { k -> k.broadcasts.map { it to k } }.toMap() }
 
         /**
-         * P3: los renglones del reporte: primero el perfil en uso ([chosen]) y luego cada perfil de marca con alguna app en
+         * Los renglones del reporte: primero el perfil en uso ([chosen]) y luego cada perfil de marca con alguna app en
          * la pantalla ([present], paquete → es del sistema), aunque no sea el elegido (p. ej. Goodocom junto a otro).
          */
         fun reportLines(chosen: FactoryBluetoothKind, present: Map<String, Boolean>, usable: Set<String>, applied: String?): List<String> =
@@ -115,7 +115,7 @@ internal object GenericBluetooth : FactoryBluetoothKind("generic", HeadUnit.GENE
  * [BluetoothAvrcp].
  */
 internal object AndroidAvrcpBluetooth : FactoryBluetoothKind("android", HeadUnit.GENERIC) {
-    // Android 5–8: manda MediaMetadata y PlaybackState, no textos (idea de AvrcpMeta de StradaOS, GPL-3.0).
+    // Android 5–8: manda MediaMetadata y PlaybackState, no textos.
     private const val PROFILE = "android.bluetooth.avrcp-controller.profile."
     const val TRACK_EVENT = PROFILE + "action.TRACK_EVENT"
     private const val EXTRA_METADATA = PROFILE + "extra.METADATA"
@@ -268,7 +268,7 @@ internal object QfBluetooth : FactoryBluetoothKind("qf", HeadUnit.QF, BrandBluet
 
     override val broadcasts = listOf(INFO)
 
-    /** Su aviso no trae el estado: solo avisa mientras suena (así lo lee Astra), así que con canción cuenta como sonando. */
+    /** Su aviso no trae el estado: solo avisa mientras suena, así que con canción cuenta como sonando. */
     override fun readBroadcast(action: String, extras: Map<String, Any?>): BroadcastMeta? {
         if (action != INFO) return null
         val title = extras.text("songName")

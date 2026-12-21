@@ -74,7 +74,8 @@ object AppWindow {
     private const val HOME_BLOCK_MS = 5_500L
     /** Entre el aviso «LiteDash quedó arriba» y decidir que la cerraron, por si fue el botón de inicio. */
     private const val CLOSED_MS = 600L
-    private const val STORE = "app_window"
+    /** Sus prefs: los números de tarea de cada app y el «Probar de todos modos» del widget. */
+    internal const val STORE = "app_window"
     private const val KEY_LOW = "low:"
     private const val KEY_HIGH = "high:"
 

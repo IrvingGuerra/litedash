@@ -6,8 +6,8 @@ import android.provider.Settings
 
 /**
  * Si esta pantalla deja abrir apps en ventana libre (freeform) de Android: de fábrica (el feature) o porque alguien
- * prendió «Habilitar ventanas de forma libre» en Opciones de desarrollador. Hoy solo se mide (reporte y estadísticas),
- * para saber en cuántas pantallas se podría mostrar otra app dentro del inicio; no abre nada.
+ * prendió «Habilitar ventanas de forma libre» en Opciones de desarrollador. Se mide (reporte y estadísticas) y lo usa
+ * [AppWindow.supported] para el widget «App en ventana», que además pide Android 10 ([AppWindow.MIN_SDK]).
  */
 object FreeformSupport {
     /** Android 9: antes de eso una ventana libre esconde el inicio. */

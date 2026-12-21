@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 
 /**
  * Los colores del mapa dibujado (ARGB): tierra, agua, parques, y por tipo de calle ([RoadTier]) su orilla y su
- * relleno; los nombres de las calles con su halo. La paleta de fábrica es la «clásica» de Horizon Maps (GPL-3.0):
+ * relleno; los nombres de las calles con su halo. La paleta de fábrica es la «clásica»:
  * noche azul pizarra y día claro con avenidas amarillas y autopistas naranjas. Las demás salen de un color base
  * ([derive]): tierra, calles y autopistas en su tono; agua y parques los de fábrica (así siempre se leen).
  */
@@ -20,7 +20,7 @@ class MapPalette(
     val halo: Int,
 ) {
     companion object {
-        // Valores de Horizon Maps (GPL-3.0), `MapBinding.recolourClassic` y `OfflineMap.kt`.
+        // La paleta clásica de fábrica, de noche y de día.
         val NIGHT = MapPalette(
             land = 0xFF2D3358.toInt(), water = 0xFF2A6682.toInt(), park = 0xFF2E5C5E.toInt(),
             casings = argb(0xFF2B3052, 0xFF2B3052, 0xFF262B4B, 0xFF262B4B, 0xFF262B4B),

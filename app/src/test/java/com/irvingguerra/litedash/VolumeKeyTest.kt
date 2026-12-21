@@ -44,7 +44,7 @@ class VolumeKeyTest {
     @Test
     fun issue136_reportSaysWhenTheKeyNeverArrived() {
         assertEquals("llegó", keyArrival(true))
-        assertEquals("NO llegó (Android la rechazó)", keyArrival(false))
+        assertEquals("no regresó a LiteDash (el sistema la atendió antes o Android la descartó)", keyArrival(false))
     }
 
     /**

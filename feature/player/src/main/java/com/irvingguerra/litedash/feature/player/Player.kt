@@ -349,11 +349,11 @@ object Player {
         }
     }
 
-    /** No se pudo: se suelta el audio (play lo vuelve a intentar) y se avisa. */
     /** Lo que se dice cuando no suena: una canción de la memoria no se abrió; una estación, quizá la red. */
     private fun cannotPlay(item: Playable) =
         app.getString(if (item is Track) R.string.player_cannot_open_track else R.string.player_cannot_play)
 
+    /** No se pudo: se suelta el audio (play lo vuelve a intentar) y se avisa. */
     private fun fail(message: String) {
         load++
         releaseAudio()

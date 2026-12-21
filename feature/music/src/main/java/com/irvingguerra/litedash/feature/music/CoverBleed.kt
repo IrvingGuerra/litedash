@@ -55,9 +55,8 @@ internal fun bleedFits(width: Dp, height: Dp): Boolean = height >= BLEED_MIN_HEI
 
 /**
  * La tarjeta de música con piel de vidrio: la carátula llena toda la tarjeta y, del lado del texto, la misma carátula
- * desenfocada se funde con ella y lleva un velo oscuro para leer (idea del reproductor de StradaOS «Mirage», programada
- * aquí). La imagen se arma una vez por canción y tamaño, fuera del hilo principal; nada por cuadro. El texto va en
- * blanco con sombra (sobre una foto se lee en los dos temas).
+ * desenfocada se funde con ella y lleva un velo oscuro para leer. La imagen se arma una vez por canción y tamaño,
+ * fuera del hilo principal; nada por cuadro. El texto va en blanco con sombra (sobre una foto se lee en los dos temas).
  */
 @Composable
 internal fun CoverBleed(
@@ -147,7 +146,7 @@ internal fun coverBleed(src: Bitmap, side: BleedSide, width: Int, height: Int): 
     val filled = cropped(src, w, h)
     when (side) {
         BleedSide.BOTTOM -> {
-            // La carátula tal cual (como en StradaOS): solo un velo abajo, donde va el texto.
+            // La carátula tal cual: solo un velo abajo, donde va el texto.
             canvas.drawBitmap(filled, 0f, 0f, null)
             canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = eased(0f, h * 0.40f, 0f, h.toFloat(), rising = true, peak = VEIL ushr 24) })
         }

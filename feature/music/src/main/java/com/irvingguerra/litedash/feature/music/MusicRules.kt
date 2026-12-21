@@ -287,11 +287,6 @@ internal fun bluetoothSounds(phonePlaying: Boolean, androidAudio: Boolean, other
     if (!phonePlaying) null else androidAudio && !othersPlaying
 
 /**
- * El grupo del Bluetooth: todas las apps que tocan la música del celular (el AVRCP de Android, la de marca, la enlazada,
- * las de marca conocidas y las del Bluetooth de Android aunque no se haya hallado su servicio). Una sesión de cualquiera
- * de ellas sonando es el Bluetooth, no "otra app" (reporte E3F104: com.android.bluetooth sonando se tomaba por otra).
- */
-/**
  * Las sesiones que una pieza aún no toma pero podría tomar en cuanto traigan canción o suenen: se vigilan para volver a
  * elegir entonces. Con app fija sin sesión propia, las de quien toca por ella ([standIns]; #13: en la Essgoo la canción
  * del celular llegaba después de elegir y la pieza se quedaba sin sesión hasta cambiar de pestaña); sin app fija y sin
@@ -323,6 +318,11 @@ internal fun <T> withExtras(
     return if (all.any { pkg(it) == pkg(av) }) all else all + av
 }
 
+/**
+ * El grupo del Bluetooth: todas las apps que tocan la música del celular (el AVRCP de Android, la de marca, la enlazada,
+ * las de marca conocidas y las del Bluetooth de Android aunque no se haya hallado su servicio). Una sesión de cualquiera
+ * de ellas sonando es el Bluetooth, no "otra app" (reporte E3F104: com.android.bluetooth sonando se tomaba por otra).
+ */
 internal fun bluetoothGroup(avrcp: String?, brand: String?, linked: String?): List<String> =
     listOfNotNull(avrcp, brand, linked) + HeadUnit.bluetoothApps + BluetoothAvrcp.ANDROID_PACKAGES
 

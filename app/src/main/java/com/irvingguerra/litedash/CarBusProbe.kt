@@ -10,8 +10,8 @@ import android.os.Build
  *
  * HCN / Hengchen (issue #7, reporte 3DE20A, Essgoo con caja Raise): su app CarInfo (`com.hcn.autocan`) ya lee la caja y
  * deja el estado de cada puerta en las propiedades `persist.vendor.cem.cardoor1..5` (delantera izq., delantera der.,
- * trasera izq., trasera der., cajuela) y las direccionales en `light0..2`. Falta saber si Android deja que otra app las
- * lea (SELinux) y qué valor significa abierta: el reporte copia lo que se lee, tal cual.
+ * trasera izq., trasera der., cajuela) y las direccionales en `light0..2`. En puertas, 1 = cerrada y 2 = abierta (D#117;
+ * las usa [CarDoors]); el reporte copia lo que se lee, tal cual.
  */
 internal object CarBusProbe {
     private const val HCN_CARINFO = "com.hcn.autocan"
@@ -44,7 +44,6 @@ internal object CarBusProbe {
         }
         info.versionName ?: "sí"
     }.getOrNull()
-
 }
 
 /** Las propiedades `persist.vendor.cem.*` que escribe CarInfo de HCN (puertas, direccionales); las leen el reporte y las puertas. */

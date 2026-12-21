@@ -382,11 +382,13 @@ internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCance
  *
  * Con la radio sonando ese primer pitido no se oye (reporte 78E675: un segundo de silencio): el MCU tarda más en pasar a
  * Android que lo que dura el tono. Se espera a que suelte la radio ([leftWithin]) y se pita otra vez; si no la suelta, nada.
+ * Todo dentro de [wholeBeep]: la consulta de antes del pitido se podía cancelar con otra lectura y el pitido ya contado
+ * por [OverBeep] no sonaba.
  */
-private suspend fun BeepSound.beepKeepingRadio(context: Context) {
+private suspend fun BeepSound.beepKeepingRadio(context: Context) = wholeBeep {
     val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
     beep()
-    if (!radio) return
+    if (!radio) return@wholeBeep
     if (withContext(Dispatchers.IO) { leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) } }) beep()
     radioGuard.launch {
         for (wait in RADIO_CHECKS_MS) {

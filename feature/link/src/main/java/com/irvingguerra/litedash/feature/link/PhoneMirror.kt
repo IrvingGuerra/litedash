@@ -303,7 +303,10 @@ class PhoneMirror(private val link: PhoneLink, private val surface: Surface, wid
                     // Se liberó desde el otro hilo o truena: el hilo del video arma uno nuevo.
                 }
             }
-            if (drew && !showing) main.post { if (running) showing = true; retry = RETRY_FIRST_MS }
+            if (drew && !showing) main.post {
+                if (running) showing = true
+                retry = RETRY_FIRST_MS
+            }
             if (codec == null) {
                 try {
                     Thread.sleep(IDLE_SLEEP_MS)

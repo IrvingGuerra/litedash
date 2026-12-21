@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Message
 import android.os.SystemClock
+import java.util.Locale
 
 /**
  * Diagnóstico del CAN de las pantallas TopWay (etapa C0 de PLAN_CANBUS), solo para el reporte de «Día y noche /
@@ -34,9 +35,13 @@ internal object TopWayCanProbe {
     /** La pantalla trae el enlace de TopWay. */
     val available: Boolean by lazy { runCatching { Class.forName(CLASS) }.isSuccess }
 
-    private var thread: HandlerThread? = null
-    private var util: Any? = null
-    private var listener: Handler? = null
+    /** Un enlace abierto con su hilo: cada `close()` suelta el suyo, aunque ya se haya abierto otro (abrir y cerrar rápido). */
+    private class Session(val thread: HandlerThread) {
+        var util: Any? = null
+        var listener: Handler? = null
+    }
+
+    private var session: Session? = null
     private var startedAt = 0L
     private var stoppedAt = 0L
     private var failure: String? = null
@@ -51,7 +56,7 @@ internal object TopWayCanProbe {
     /** Empieza a escuchar (en su propio hilo). Nada si la pantalla no es TopWay, ya escucha o la app se cerró antes al abrirlo. */
     @Synchronized
     fun start(context: Context) {
-        if (!available || thread != null) return
+        if (!available || session != null) return
         val app = context.applicationContext
         lines.clear(); dropped = 0; last = null; failure = null
         startedAt = SystemClock.elapsedRealtime(); stoppedAt = 0L
@@ -59,25 +64,25 @@ internal object TopWayCanProbe {
             failure = "la app se cerró una vez al abrirlo: ya no se intenta"
             return
         }
-        val t = HandlerThread("topway-can").also { it.start() }
-        thread = t
-        Handler(t.looper).post { open(app, t) }
+        val s = Session(HandlerThread("topway-can").also { it.start() })
+        session = s
+        Handler(s.thread.looper).post { open(app, s) }
     }
 
     /** Deja de escuchar; lo anotado se queda para el reporte. */
     @Synchronized
     fun stop() {
-        val t = thread ?: return
-        thread = null
+        val s = session ?: return
+        session = null
         stoppedAt = SystemClock.elapsedRealtime()
-        Handler(t.looper).post {
-            close()
-            t.quitSafely()
+        Handler(s.thread.looper).post {
+            close(s)
+            s.thread.quitSafely()
         }
     }
 
     @SuppressLint("ApplySharedPref") // commit a propósito: debe quedar escrito antes de abrir
-    private fun open(context: Context, t: HandlerThread) {
+    private fun open(context: Context, s: Session) {
         val store = store(context)
         store.edit().putBoolean(KEY_OPENING, true).commit()
         runCatching {
@@ -87,27 +92,27 @@ internal object TopWayCanProbe {
             val result = cls.getMethod("open", ShortArray::class.java).invoke(u, CODES.map { it.toShort() }.toShortArray()) as Int
             check(result == 0) { "open = $result" }
             cls.getMethod("start").invoke(u)
-            val h = object : Handler(t.looper) {
+            val h = object : Handler(s.thread.looper) {
                 override fun handleMessage(m: Message) = heard(m)
             }
             cls.getMethod("addHandler", String::class.java, Handler::class.java).invoke(u, "litedash-can", h)
-            util = u
-            listener = h
+            s.util = u
+            s.listener = h
             val write = cls.getMethod("write", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             for (code in intArrayOf(LIGHTS, OUTSIDE_TEMP)) runCatching { write.invoke(u, code, ASK, 0) }
         }.onFailure {
             synchronized(this) { failure = "no abre: ${it.cause?.message ?: it.message ?: it.javaClass.simpleName}" }
-            close()
+            close(s)
         }
         store.edit().putBoolean(KEY_OPENING, false).apply()
     }
 
     /** Se suelta en orden (quitar el handler, stop, close): si no, cada vez se acumula otro enlace. */
-    private fun close() {
-        val u = util ?: return
-        util = null
-        val h = listener
-        listener = null
+    private fun close(s: Session) {
+        val u = s.util ?: return
+        s.util = null
+        val h = s.listener
+        s.listener = null
         h?.removeCallbacksAndMessages(null)
         if (h != null) runCatching { u.javaClass.getMethod("removeHandler", String::class.java).invoke(u, "litedash-can") }
         runCatching { u.javaClass.getMethod("stop").invoke(u) }
@@ -132,15 +137,16 @@ internal object TopWayCanProbe {
             null -> ""
             else -> " (${obj.javaClass.simpleName})"
         }
-        return "0x%X %d %d%s".format(what, arg1, arg2, extra)
+        // Locale.ROOT: con el sistema en árabe o persa los %d salían con otros dígitos.
+        return String.format(Locale.ROOT, "0x%X %d %d%s", what, arg1, arg2, extra)
     }
 
     /** Para el reporte: lo escuchado en la última vez (hasta [KEEP_MS] después de dejar de escuchar), o null si no aplica. */
     @Synchronized
     fun describe(): String? {
         if (!available || startedAt == 0L) return null
-        val end = if (thread != null) SystemClock.elapsedRealtime() else stoppedAt
-        if (thread == null && SystemClock.elapsedRealtime() - stoppedAt > KEEP_MS) return null
+        val end = if (session != null) SystemClock.elapsedRealtime() else stoppedAt
+        if (session == null && SystemClock.elapsedRealtime() - stoppedAt > KEEP_MS) return null
         val head = "CAN TopWay (${(end - startedAt) / 1000} s escuchando)"
         failure?.let { return "$head: $it" }
         if (lines.isEmpty()) return "$head: no llegó nada"

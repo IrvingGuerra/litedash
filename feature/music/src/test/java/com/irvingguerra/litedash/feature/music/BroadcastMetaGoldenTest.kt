@@ -7,9 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Perfiles de Bluetooth, antes de P2 (`PLAN_BLUETOOTH_PERFILES.md`, riesgo 5 del inventario): [BroadcastMeta.parse] mezcla
- * las marcas. Esta prueba fija su salida para TODOS los avisos de [BroadcastMeta.ACTIONS] con varios juegos de extras, contra
- * `broadcast-meta-golden.txt` (sacado de la 1.5.26). Al partir `parse` por perfil la salida debe quedar idéntica.
+ * Perfiles de Bluetooth: [BroadcastMeta.parse] mezcla las marcas. Esta prueba fija su salida para TODOS los avisos de
+ * [BroadcastMeta.ACTIONS] con varios juegos de extras, contra `broadcast-meta-golden.txt` (sacado de la 1.5.26). Al partir
+ * `parse` por perfil la salida debe quedar idéntica.
  * Para rehacer el archivo (solo si el cambio de comportamiento lo aprobó Irving): `GOLDEN_WRITE=1`.
  */
 class BroadcastMetaGoldenTest {

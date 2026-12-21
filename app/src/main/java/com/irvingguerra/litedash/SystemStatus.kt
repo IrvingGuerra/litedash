@@ -538,7 +538,7 @@ object SystemVolume {
             val down = key?.let(::press)
             val note = "$sign $before→$after${if (step != null) " (nivel)" else ""}, tecla=${keySent(key != null, down)}"
             last = note
-            // Si la tecla no regresó a la ventana, Android la rechazó (Android 14+ sin INJECT_EVENTS); el volumen real
+            // El reporte dice si la tecla regresó a la ventana ([keyArrival]); el volumen real
             // de las NWD es el del MCU: si la tecla no lo mueve, que el reporte lo diga (87765A).
             if (down != null || mcu != null) worker.schedule({
                 val arrival = down?.let { ", ${keyArrival(arrived(it))}" }.orEmpty()
@@ -608,10 +608,12 @@ object SystemVolume {
 }
 
 /**
- * Para el reporte: si la tecla que apretó LiteDash llegó a su ventana. Si no llegó, Android la rechazó (en Android 14+
- * una app no puede apretar teclas sin INJECT_EVENTS, aunque esté al frente) y el volumen no cambió por tecla.
+ * Para el reporte: si la tecla que apretó LiteDash regresó a su ventana. Que no regrese no dice quién se la quedó: el
+ * sistema pudo atenderla antes de la ventana, o Android la descartó (en Android 14+ una app no puede apretar teclas sin
+ * INJECT_EVENTS, aunque esté al frente; ahí casi siempre lanza SecurityException y el reporte lo dice aparte).
  */
-internal fun keyArrival(arrived: Boolean): String = if (arrived) "llegó" else "NO llegó (Android la rechazó)"
+internal fun keyArrival(arrived: Boolean): String =
+    if (arrived) "llegó" else "no regresó a LiteDash (el sistema la atendió antes o Android la descartó)"
 
 /**
  * La tecla de volumen que hay que apretar para [direction] (de AudioManager), o null: por tecla ([byKey]) siempre; si

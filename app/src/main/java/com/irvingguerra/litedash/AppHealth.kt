@@ -101,8 +101,12 @@ internal object AppHealth {
         val header = lines.firstOrNull()?.split('|', limit = 3).orEmpty()
         val at = header.getOrNull(0)?.toLongOrNull() ?: 0L
         val diff = System.currentTimeMillis() - at
-        // Muchas pantallas arrancan con la fecha en 1970 o 2015: la edad solo si tiene sentido.
-        val age = if (diff in 0 until MAX_AGE_MS) "hace ${diff / 60_000} min" else "fecha guardada=$at"
+        // Muchas pantallas arrancan con la fecha en 1970 o 2015: la edad solo si tiene sentido; uno viejo no parece reloj malo.
+        val age = when {
+            diff in 0 until MAX_AGE_MS -> "hace ${diff / 60_000} min"
+            diff >= MAX_AGE_MS -> "hace más de 30 días (fecha guardada=$at)"
+            else -> "fecha guardada=$at"
+        }
         val error = lines.getOrNull(1).orEmpty()
         val frames = lines.drop(2).filter { it.startsWith("  at ") }.take(3).joinToString(" | ") { it.trim() }
         return "Último cierre: $age (versión ${header.getOrNull(1) ?: "?"}): $error | $frames"

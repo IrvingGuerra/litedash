@@ -66,7 +66,10 @@ class AppRepository(context: Context) {
     /** Cuántas veces se olvidaron los íconos de cada paquete: una lectura que empezó antes no guarda el ícono viejo. */
     private val iconGenerations = HashMap<String, Int>()
 
-    /** Apps abribles en orden alfabético; null mientras carga la primera vez. */
+    /**
+     * Apps abribles en orden alfabético; null mientras carga la primera vez (o si Android no la dio: se vuelve a pedir
+     * al volver a la vista).
+     */
     var apps by mutableStateOf<List<App>?>(null)
         private set
 

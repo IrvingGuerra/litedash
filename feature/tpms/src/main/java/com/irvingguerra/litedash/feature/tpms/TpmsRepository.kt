@@ -1124,12 +1124,17 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                 "pila=$battery hace ${(now - r.atMillis) / 1000} s rssi=${r.rssi ?: "-"}]"
         }
         val active = alerts.joinToString(", ") { "${it.wheel.key.uppercase()} ${it.kind} ${it.severity}" }
+        // Lo que comparó la fuga lenta en cada llanta que la avisa (reporte 280B82: ¿falsa o de verdad?).
+        val leaks = activeHistory()?.let { h ->
+            Wheel.entries.filter { slowLeaks[it] == true }.mapNotNull { w -> h.slowLeakDetail(w, now)?.let { "${w.key.uppercase()} $it" } }
+        }.orEmpty()
         val raw = if (source == TpmsSource.USB && _usbLog.isNotEmpty()) ", usb=[${_usbLog.takeLast(6).joinToString(" | ")}]" else ""
         return "Llantas: fuente=${source?.key ?: "-"}, estado=${status.name.lowercase()}, error=${error?.name ?: bleIssue?.name ?: "-"}, " +
             "detalle=${(if (source == TpmsSource.OBD) obdProfile else detail) ?: "-"}, unidad=${unit.key}, " +
             "recomendada=${recommendedFrontKpa.roundToInt()}/${recommendedRearKpa.roundToInt()} kPa, umbral=$lowPercent%, " +
             "alertas=${if (alertsEnabled) "sí" else "no"}, sensores oídos=$sensorCount, llantas=${wheels.joinToString(" ").ifEmpty { "-" }}, " +
-            "activas=${active.ifEmpty { "-" }}, último fallo=${lastFailure ?: "-"}$raw"
+            "activas=${active.ifEmpty { "-" }}, fuga lenta (en frío, sin calibrar)=${leaks.joinToString("; ").ifEmpty { "-" }}, " +
+            "último fallo=${lastFailure ?: "-"}$raw"
     }
 
     /** El último error de disco o del cable (para el reporte): "dónde: Clase: mensaje". */

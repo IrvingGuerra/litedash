@@ -69,8 +69,8 @@
         </intent>
     </queries>
 
-    <!-- "Abrir LiteDash al encender" (apagado de fábrica): saber que la pantalla encendió y, desde
-         Android 10, poder ponerse al frente sola ("Mostrar sobre otras apps", lo da el usuario). -->
+    <!-- "Abrir LiteDash al encender" y "Música al encender" (apagados de fábrica): saber que la pantalla
+         encendió y, para abrirse, desde Android 10 ponerse al frente sola ("Mostrar sobre otras apps", lo da el usuario). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Regresar al inicio tras abrir encima una app de música o de fábrica (permiso normal, sin pregunta). -->
@@ -177,7 +177,7 @@
                 android:resource="@xml/usb_devices" />
         </activity>
 
-        <!-- Apagado: solo se prende con "Abrir LiteDash al encender" (BootLaunch.sync). -->
+        <!-- Apagado: solo se prende con "Abrir LiteDash al encender" o "Música al encender" (BootLaunch.sync). -->
         <receiver
             android:name=".BootReceiver"
             android:enabled="false"

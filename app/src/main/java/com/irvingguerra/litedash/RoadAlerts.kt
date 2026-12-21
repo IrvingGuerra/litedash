@@ -251,7 +251,8 @@ private fun angleBetween(a: Double, b: Float): Double {
     return if (d > 180.0) 360.0 - d else d
 }
 
-private const val M_PER_DEG = 111_320.0
+/** Metros por grado de latitud; la usan también los radares por voz sin ruta ([FreeCameraVoice]). */
+internal const val M_PER_DEG = 111_320.0
 
 /** Más cerca que esto ya no da tiempo: no se avisa. */
 internal const val FREE_CAMERA_MIN_M = 40.0

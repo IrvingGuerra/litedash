@@ -1,7 +1,6 @@
 package com.irvingguerra.litedash
 
 import android.app.role.RoleManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -404,7 +403,9 @@ private fun requestHomeRole(context: Context, launch: (Intent) -> Unit): Boolean
         if (roles.isRoleHeld(RoleManager.ROLE_HOME)) return false
         launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
         true
-    } catch (e: ActivityNotFoundException) {
+    } catch (e: RuntimeException) {
+        // Sin el diálogo, o capas recortadas que truenan al preguntar por el rol (como en [homeRoleHeld]): van sus ajustes.
+        Log.w(LOG_TAG, "Rol de inicio ilegible", e)
         false
     }
 }
@@ -441,7 +442,7 @@ internal fun CarNameField(prefs: Preferences, hint: String, modifier: Modifier =
 }
 
 /** Un nombre escrito, recortado a 24 letras; null si quedó en blanco. */
-private fun nameOrNull(text: String) = text.take(24).ifBlank { null }
+private fun nameOrNull(text: String) = text.take(MY_DESIGN_NAME_MAX).ifBlank { null }
 
 /** El color de tu auto, con vista previa en vivo mientras lo eliges. */
 @Composable

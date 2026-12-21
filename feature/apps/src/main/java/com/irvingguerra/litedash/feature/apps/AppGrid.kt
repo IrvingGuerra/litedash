@@ -46,7 +46,7 @@ private val MIN_CELL = 112.dp
 
 /**
  * Lista compartida de apps; mientras la pantalla se ve, se actualiza sola al instalar o quitar
- * apps. Null mientras carga la primera vez.
+ * apps. Null mientras carga la primera vez (o si Android no la dio: se vuelve a pedir al volver a la vista).
  */
 @Composable
 fun rememberApps(repo: AppRepository): List<App>? {

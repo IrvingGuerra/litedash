@@ -54,7 +54,10 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
     private val oEdgeProfile: Int
     private val oProfiles: Int
     private val profileWide: Boolean
-    /** ¿El mapa dice que ahí se maneja por la izquierda? (Cabecera del LDM1; los mapas que no lo marcan dan false.) */
+    /**
+     * ¿El mapa dice que ahí se maneja por la izquierda? (Byte 85 de la cabecera del LDM1.) Hoy ningún armado lo escribe:
+     * siempre false; lo que decide es [leftHandRegion] por el id de la región.
+     */
     val leftHand: Boolean
 
     init {

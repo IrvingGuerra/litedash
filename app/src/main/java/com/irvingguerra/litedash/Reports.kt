@@ -463,10 +463,11 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine(lights)
         appendLine(locationInfo(context))
         appendLine(storageReport(context))
+        // Las cajas CAN antes de [details]: el tope del reporte corta por la cola y el rastro de música es largo.
+        CarBusProbe.describe(context)?.let(::appendLine)
+        TopWayCanProbe.describe()?.let(::appendLine)
         append(details)
         SystemSource.describe(context)?.let { append("\n").append(it) }
-        CarBusProbe.describe(context)?.let { append("\n").append(it) }
-        TopWayCanProbe.describe()?.let { append("\n").append(it) }
         // Apps de fábrica sin receptor ni servicio: lo que dejan ver, para aprender a hablarles.
         for (pkg in silent) append("\nSin control $pkg:").append(AppProbe.describe(context, pkg).ifEmpty { " nada legible" })
     }

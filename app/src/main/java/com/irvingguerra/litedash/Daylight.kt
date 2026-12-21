@@ -264,7 +264,7 @@ private fun rememberSunNight(prefs: Preferences): Boolean {
         // del hilo principal: lee la ubicación).
         var s = if (starts <= 1 && clock == 0 && saved == firstSaved) first
         else withContext(Dispatchers.IO) { Daylight.state(context, saved) }
-        // Sin última conocida del sistema (#133): UNA lectura (la red primero), a lo más cada [Daylight.locateEvery]; al
+        // Sin última conocida del sistema (#133): UNA lectura (la red primero), a lo más cada 10 min (1 h con la guardada); al
         // guardarla cambia [saved] y esto vuelve a empezar con la posición real.
         if (Daylight.locateDue(s.place.from)) launch { Daylight.locate(context, prefs) }
         while (true) {

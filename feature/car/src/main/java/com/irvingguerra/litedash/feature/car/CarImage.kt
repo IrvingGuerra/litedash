@@ -352,7 +352,12 @@ private fun DrawScope.drawLayer(img: ImageBitmap, box: Rect) = drawImage(
 
 /** Los cuadros del giro en orden: los del paquete ("NN") y, en calidad alta, el de en medio de cada par ("mNN"). */
 private fun spinFrames(p: CarPackage): List<String> = (0 until p.spin).flatMap { i ->
-    if (p.high) listOf(baseFrame(i), "${CarFiles.SPIN}/m%02d".format(i)) else listOf(baseFrame(i))
+    if (p.high) listOf(baseFrame(i), midFrame(i)) else listOf(baseFrame(i))
 }
 
-private fun baseFrame(i: Int) = "${CarFiles.SPIN}/%02d".format(i)
+// Dígitos latinos siempre: con "%02d" un sistema en árabe o persa daba "٠٣" y el archivo no existía.
+internal fun baseFrame(i: Int) = "${CarFiles.SPIN}/${frameNumber(i)}"
+
+internal fun midFrame(i: Int) = "${CarFiles.SPIN}/m${frameNumber(i)}"
+
+private fun frameNumber(i: Int) = i.toString().padStart(2, '0')

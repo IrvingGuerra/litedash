@@ -406,5 +406,5 @@ internal fun undoDesign(d: Dependencies, context: Context, scope: CoroutineScope
     d.prefs.designWallpaper = if (undo.wallpaper) null else undo.pending
     d.prefs.designUndo = null
     DesignNotice.show(null)
-    if (undo.wallpaper) scope.launch { restoreOwnWallpaper(context) }
+    if (undo.wallpaper) scope.launch(NonCancellable) { restoreOwnWallpaper(context) }
 }

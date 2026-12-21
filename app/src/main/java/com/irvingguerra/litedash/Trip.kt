@@ -525,7 +525,7 @@ fun TripTile(d: Dependencies, time: Boolean = true, average: Boolean = true, hea
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     BigValue(stats.distance, stats.unit, distanceSize.toInt())
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        val line = listOfNotNull(shownTime, shownHeading).joinToString(" · ")
+                        val line = if (shownTime != null && shownHeading != null) stringResource(R.string.two_parts, shownTime, shownHeading) else shownTime ?: shownHeading ?: ""
                         if (line.isNotEmpty()) Label(line, Typography.body, maxLines = 1)
                         if (shownAverage != null) Label(shownAverage, Typography.small, c.textMuted, maxLines = 1)
                     }

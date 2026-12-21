@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-/** P1 de los perfiles de Bluetooth: mover a perfiles no cambia la lista, su orden, sus familias ni las recetas. */
+/** Perfiles de Bluetooth: mover a perfiles no cambia la lista, su orden, sus familias ni las recetas. */
 class FactoryBluetoothTest {
 
     /** La lista `BRAND_BLUETOOTH` tal como estaba en la 1.5.26 (paquete, familia, toca la música). */
@@ -59,8 +59,8 @@ class FactoryBluetoothTest {
     }
 
     @Test
-    fun recipesOfEveryFamilyAreTheOnesOfTheEnumBeforeP2() {
-        // Fijado antes de pasar las recetas propias de TopWay y FYT del enum HeadUnit al perfil (P2): ids y orden de la
+    fun recipesOfEveryFamilyAreTheOnesOfTheEnumBeforeProfiles() {
+        // Fijado antes de pasar las recetas propias de TopWay y FYT del enum HeadUnit al perfil: ids y orden de la
         // 1.5.26 (van en estadísticas y en el catálogo; FactoryAudio.countedRecipe los usa).
         val base = listOf(Recipes.PLAIN, Recipes.OPEN_FACTORY)
         // NWD suma la suya en la 1.8.5 (APP_IN_OUT 15/1/0 + A2DP_UNMUTE); las demás igual.
@@ -80,7 +80,7 @@ class FactoryBluetoothTest {
         for (action in read) assertEquals(action, true, action in BroadcastMeta.ACTIONS)
     }
 
-    /** P3: el renglón del reporte por perfil (#68 TopWay/`com.tw.bt` en Allwinner, #13 Autochips/Essgoo). */
+    /** El renglón del reporte por perfil (#68 TopWay/`com.tw.bt` en Allwinner, #13 Autochips/Essgoo). */
     @Test fun reportLineFormat() {
         // TopWay en uso, con su app de música del sistema y un servicio instalado a mano; la fuente 8 no se puede ahora.
         val topway = mapOf("com.tw.bt" to true, "com.ts.bt" to false)

@@ -142,12 +142,17 @@ internal fun MusicRepository.sessions(): List<MediaController> {
 internal fun MusicRepository.sessionOf(pkg: String, lens: Lens): MediaController? =
     lens.controller?.takeIf { it.packageName == pkg } ?: sessions().firstOrNull { it.packageName == pkg }
 
-/** Vuelve a leer los avisos de las apps enlazadas (al empezar, al conectarse el servicio o al enlazar otra). */
+/**
+ * Vuelve a leer los avisos de las apps enlazadas (al empezar, al conectarse el servicio o al enlazar otra). También pasa al
+ * reporte ([ProjectionClues]) los de Z-Link/NowaLink que ya estaban puestos: suelen publicarlos antes de abrir LiteDash.
+ */
 internal fun MusicRepository.loadSourceNotes() {
     sourceNotes.clear()
+    val active = NotificationService.active()
+    active.forEach(ProjectionClues::posted)
     val apps = sourceApps.values.toSet()
     if (apps.isEmpty()) return
-    NotificationService.active().filter { it.packageName in apps && it.isMedia() }.forEach { sourceNotes[it.packageName] = it }
+    active.filter { it.packageName in apps && it.isMedia() }.forEach { sourceNotes[it.packageName] = it }
 }
 
 /** Título y texto del aviso de música de [pkg]; null si no tiene. */

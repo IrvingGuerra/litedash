@@ -26,7 +26,7 @@ object ProjectionClues {
     /** ¿Es una de esas apps? (ZLink cambia de paquete según la marca: se busca por nombre). */
     fun watches(pkg: String): Boolean = pkg.contains("zlink", ignoreCase = true) || pkg.contains("nowalink", ignoreCase = true)
 
-    /** La forma de su última notificación. */
+    /** La forma de su última notificación (las nuevas y, al empezar la música, las que ya estaban). */
     fun posted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName ?: return
         if (!watches(pkg)) return

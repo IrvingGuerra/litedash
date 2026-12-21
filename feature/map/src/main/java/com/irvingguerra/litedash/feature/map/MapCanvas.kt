@@ -146,7 +146,7 @@ private const val NAV_NORTH_DROP = 1f
 private const val NAV_TURN_ZOOM = 0.4f
 private const val NAV_TURN_TILT = 0.4f
 
-/** Lo más rápido que cambian el zoom (niveles por segundo, como Horizon) y la inclinación (0–1 por segundo). */
+/** Lo más rápido que cambian el zoom (niveles por segundo) y la inclinación (0–1 por segundo). */
 private const val NAV_ZOOM_RATE = 0.6f
 private const val NAV_TILT_RATE = 0.8f
 
@@ -766,7 +766,7 @@ fun MapCanvas(
                 if (moved > CROSS_FORGET_M && crossings.isNotEmpty()) crossings = emptyList()
                 return@collect
             }
-            val turned = asked?.bearing?.let { abs(((heading - it) % 360f + 540f) % 360f - 180f) > CROSS_TURN_DEG } ?: true
+            val turned = asked?.bearing?.let { abs(shortTurn(it, heading)) > CROSS_TURN_DEG } ?: true
             if (!turned && moved < CROSS_MOVE_M && now - askedAt < CROSS_EVERY_MS) return@collect
             if (!turned && moved < CROSS_STILL_M && now - askedAt < CROSS_IDLE_MS) return@collect
             asked = h

@@ -15,7 +15,7 @@ internal fun MusicRepository.describeCalibration(): String {
 
 /**
  * Para los reportes: qué Bluetooth trae la pantalla, qué apps de marca (para saber su familia) y el renglón de cada
- * perfil de Bluetooth de fábrica (P3 de `PLAN_BLUETOOTH_PERFILES.md`). [usable] y [applied] se toman en el hilo
+ * perfil de Bluetooth de fábrica. [usable] y [applied] se toman en el hilo
  * principal (las recetas se preguntan ahí); lo demás pregunta al sistema y va en otro hilo.
  */
 internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: String?): String = buildString {

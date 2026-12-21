@@ -55,7 +55,6 @@ private const val PLACE_MS = 350L
 /** Dibujando la vista previa del panel de opciones: ahí la ventana no se abre. */
 val LocalWidgetPreview = compositionLocalOf { false }
 
-private const val STORE = "app_window"
 private const val KEY_FORCE = "force"
 
 /**
@@ -65,7 +64,7 @@ private const val KEY_FORCE = "force"
 @Composable
 fun AppWindowTile(d: Dependencies, id: String, app: App?, editing: Boolean, onPick: () -> Unit) {
     val context = LocalContext.current
-    val store = remember { context.getSharedPreferences(STORE, Context.MODE_PRIVATE) }
+    val store = remember { context.getSharedPreferences(AppWindow.STORE, Context.MODE_PRIVATE) }
     var forced by remember { mutableStateOf(store.getBoolean(KEY_FORCE, false)) }
     // Al volver de las opciones de desarrollador se vuelve a mirar.
     var looks by remember { mutableStateOf(0) }

@@ -29,7 +29,7 @@ data class BroadcastMeta(
     companion object {
         private const val POWERAMP = "com.maxmpz.audioplayer"
 
-        /** Avisos conocidos (lista de StradaOS, GPL-3.0): reproductores comunes y apps BT de pantallas. */
+        /** Avisos conocidos: reproductores comunes y apps BT de pantallas. */
         val ACTIONS = listOf(
             // Reproductores
             "com.android.music.metachanged", "com.android.music.playstatechanged",

@@ -5,7 +5,7 @@ import java.lang.reflect.Modifier
 
 /**
  * Para los reportes: el "servicio de fuentes" de las pantallas Hengchen (HCN, `android.sourceservice.SourceInfo`,
- * clase del firmware), que sabe qué suena y, según el reporte de StradaOS #5, la canción que el launcher de
+ * clase del firmware), que sabe qué suena y, al parecer, la canción que el launcher de
  * fábrica muestra de ZLINK (cuya sesión de medios llega vacía). No se usa todavía para mostrar nada: primero
  * hay que ver en un reporte real qué trae. Solo lee; textos como "sí"/"vacío" (nunca el nombre de la canción).
  */

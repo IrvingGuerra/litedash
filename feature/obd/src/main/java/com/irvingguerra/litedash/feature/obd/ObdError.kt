@@ -103,15 +103,15 @@ internal fun keepReconnects(error: ObdError?, permitted: Boolean, cablePresent: 
 internal fun replugReconnects(error: ObdError?, cableAllowed: Boolean): Boolean =
     error == ObdError.USB_UNPLUGGED || error?.retry == true || error == ObdError.NO_USB_PERMISSION && cableAllowed
 
+/** Al volver a la vista: un intento por Bluetooth clásico colgado en «Conectando» (más de [ObdTiming.BT_STUCK_MS]) se rehace. */
+internal fun stuckConnecting(connecting: Boolean, startedAt: Long, now: Long): Boolean =
+    connecting && startedAt > 0 && now - startedAt > ObdTiming.BT_STUCK_MS
+
 /**
  * ¿Repetir una búsqueda BLE que falló con [errorCode]? Solo una vez y solo los errores de la pila que suelen
  * pasarse solos: 2 (no se pudo registrar la búsqueda) y 3 (error interno). Los demás (ya buscando, sin
  * soporte) no se arreglan repitiendo.
  */
-/** Al volver a la vista: un intento por Bluetooth clásico colgado en «Conectando» (más de [ObdTiming.BT_STUCK_MS]) se rehace. */
-internal fun stuckConnecting(connecting: Boolean, startedAt: Long, now: Long): Boolean =
-    connecting && startedAt > 0 && now - startedAt > ObdTiming.BT_STUCK_MS
-
 internal fun retryScan(errorCode: Int, retried: Boolean): Boolean =
     !retried && (errorCode == ScanCallback.SCAN_FAILED_APPLICATION_REGISTRATION_FAILED || errorCode == ScanCallback.SCAN_FAILED_INTERNAL_ERROR)
 

@@ -219,10 +219,6 @@ internal class SharedCalls<T : Any> {
 }
 
 /**
- * La llave de una ruta en la caché: desde ~11 m y hasta ~1 m del destino, con el rumbo por octantes (0–7, de cualquier
- * rumbo, también negativo o de más de una vuelta).
- */
-/**
  * Lo que va después del servidor para pedir la ruta. Con [headingDeg] la salida va hacia tu rumbo (±45°) y solo en
  * una calle a menos de 50 m: sin ese radio el servidor podía arrancar en una calle lejana que va hacia allá.
  */
@@ -232,6 +228,10 @@ internal fun routeQuery(fromLat: Double, fromLon: Double, toLat: Double, toLon: 
     headingDeg?.let { append("&bearings=").append(normalized(it).roundToInt() % 360).append(",45;&radiuses=50;") }
 }
 
+/**
+ * La llave de una ruta en la caché: desde ~11 m y hasta ~1 m del destino, con el rumbo por octantes (0–7, de cualquier
+ * rumbo, también negativo o de más de una vuelta).
+ */
 internal fun routeKey(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?): String =
     String.format(Locale.ROOT, "%.4f,%.4f;%.5f,%.5f;%s", fromLat, fromLon, toLat, toLon, headingDeg?.let { (normalized(it) / 45f).roundToInt() % 8 })
 

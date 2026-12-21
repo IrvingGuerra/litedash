@@ -55,9 +55,9 @@ internal const val KEY_MODE_HELD = "music_mode_held"
 private const val KEY_PREFERRED_MOVED = "preferred_moved"
 private const val KEY_BT_FIXED = "bt_link_fixed"
 
-/** Lo que se espera tras irse el celular antes de regresar el método: Android cierra y reabre Connect a ratos. */
 /** Una vez cada 30 s a lo más se le pide la canción al servicio de Bluetooth NWD. */
 private const val NWD_SONG_GAP_MS = 30_000L
+/** Lo que se espera tras irse el celular antes de regresar el método: Android cierra y reabre Connect a ratos. */
 private const val PHONE_LEFT_MS = 20_000L
 /** Lo que se espera la carátula que el celular anunció antes de buscarla por título y artista. */
 private const val PHONE_ART_WAIT_MS = 3_000L
@@ -291,7 +291,6 @@ class MusicRepository(internal val context: Context) {
     internal val nwdBluetooth: NwdBluetoothLink? by nwdLazy
     private val nwdReady get() = nwdLazy.isInitialized()
 
-    /** TopWay con `com.tw.bt`: sus botones de música como teclas al MCU ([TopWayBluetoothKeys], #68). */
     /** QF: órdenes a su app de Bluetooth por aviso ([QfBluetoothLink]); null en otras familias. */
     internal val qfBluetooth: QfBluetoothLink? by lazy { QfBluetoothLink.of(context, headUnit, ::trace) }
 
@@ -303,6 +302,7 @@ class MusicRepository(internal val context: Context) {
     internal val fytBluetooth: FytBluetoothLink? by fytLazy
     internal val fytReady get() = fytLazy.isInitialized()
 
+    /** TopWay con `com.tw.bt`: sus botones de música como teclas al MCU ([TopWayBluetoothKeys], #68). */
     internal val topWayKeys by lazy { TopWayBluetoothKeys(store, factoryThread, ::trace) }
 
     /**
@@ -1322,7 +1322,7 @@ class MusicRepository(internal val context: Context) {
         }
     }
 
-    // —— Calibración del sonido (PLAN_AUDIO §3): recetas por familia, revisión y "¿Se escucha?" en el widget ——
+    // —— Calibración del sonido: recetas por familia, revisión y "¿Se escucha?" en el widget ——
 
     /** El auto va a más de 10 km/h (lo pone la app con el GPS o el OBD): abrir una app encima espera al alto. */
     var moving: () -> Boolean = { false }

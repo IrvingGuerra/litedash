@@ -69,7 +69,7 @@ internal fun launchActivities(context: Context, pkg: String): List<ResolveInfo> 
     context.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg), 0)
 }.getOrDefault(emptyList())
 
-// La actividad de la música en una app de Bluetooth con varias (idea de StradaOS, GPL-3.0).
+// La actividad de la música en una app de Bluetooth con varias: se reconoce por su nombre o su clase.
 private val BT_MUSIC_LABEL = Regex("audio bluetooth|m[uú]sica bluetooth|bt music|bluetooth music|m[uú]sica bt|a2dp", RegexOption.IGNORE_CASE)
 private val BT_MUSIC_CLASS = Regex("btmusic|bt\\.music|bt_music|btaudio|a2dp|bluetoothmusic|music\\.bt", RegexOption.IGNORE_CASE)
 
@@ -100,10 +100,6 @@ internal fun launchIntent(context: Context, pkg: String, bluetooth: Boolean = fa
 }
 
 /**
- * Apps de fábrica que traen la radio y el Bluetooth juntos y en el cajón solo ponen el Bluetooth: la pantalla de su
- * radio. Sin esto, «play» en Radio abría la del Bluetooth (issue #58: 8227L con `com.ts.MainUI`). Solo esa familia.
- */
-/**
  * Apps de Bluetooth de fábrica cuya pantalla de la música no es la de inicio: se abre esa (QF).
  * Solo si existe y se puede abrir desde fuera; si no, como siempre.
  */
@@ -112,6 +108,10 @@ private val BLUETOOTH_SCREENS = mapOf(QfBluetoothLink.PACKAGE to "com.qf.bluetoo
 /** La pantalla de la música del Bluetooth [pkg], si es una de [BLUETOOTH_SCREENS]; null = se abre como cualquiera. */
 internal fun bluetoothScreenOf(pkg: String): String? = BLUETOOTH_SCREENS[pkg]
 
+/**
+ * Apps de fábrica que traen la radio y el Bluetooth juntos y en el cajón solo ponen el Bluetooth: la pantalla de su
+ * radio. Sin esto, «play» en Radio abría la del Bluetooth (issue #58: 8227L con `com.ts.MainUI`). Solo esa familia.
+ */
 private val RADIO_SCREENS = mapOf("com.ts.MainUI" to "com.ts.main.radio.RadioMainActivity")
 
 /**

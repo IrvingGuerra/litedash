@@ -31,13 +31,13 @@ data class GuidanceState(
  * atrás), dice la próxima vuelta y si te saliste (dos lecturas seguidas fuera). Sin estado compartido: un objeto por
  * ruta, desde un solo hilo.
  *
- * Cuándo cuenta como salirse (idea tomada de NavigationPolicy.kt de Horizon Maps, GPL-3.0, adaptada): el margen es
+ * Cuándo cuenta como salirse: el margen es
  * max(30 m, error × 1.5 + 12 m) con tope; una lectura con error de más de [UNRELIABLE_ACCURACY_M] solo se ignora si la
  * ruta cae dentro de su propio error (error × 1.5), y aun así, si se repite [VAGUE_READINGS] veces seguidas, cuenta (en
  * pantallas que siempre dicen 50–100 m nunca debe quedarse pegada a la ruta vieja); un brinco hacia adelante imposible
  * para tu velocidad en ese tiempo se descarta (salvo que se repita); y si ya vas algo fuera de la ruta en sentido
- * contrario a ella, lejos de cualquier vuelta, cuenta. Lo nuestro se queda: el castigo por adelantarse (calles de ida y
- * vuelta) y las dos lecturas seguidas.
+ * contrario a ella, lejos de cualquier vuelta, cuenta. Además, el castigo por adelantarse (calles de ida y vuelta) y
+ * las dos lecturas seguidas.
  */
 class Guidance(val route: Route) {
     private var segment = 0

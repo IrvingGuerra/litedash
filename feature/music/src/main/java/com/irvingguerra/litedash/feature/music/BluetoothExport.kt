@@ -18,7 +18,7 @@ import java.util.zip.ZipOutputStream
 /**
  * «Exportar la app de Bluetooth» (Ajustes → Apps → Música → Bluetooth): un .zip con la app de Bluetooth de fábrica de la
  * pantalla y un info.txt con el equipo y lo que esa app deja ver, para que el usuario lo mande a soporte y se aprenda a
- * hablarle (idea de StradaOS #79). Solo apps del sistema y datos del equipo: nada de cuentas, celulares ni ubicación.
+ * hablarle. Solo apps del sistema y datos del equipo: nada de cuentas, celulares ni ubicación.
  */
 object BluetoothExport {
     private const val TAG = "BluetoothExport"

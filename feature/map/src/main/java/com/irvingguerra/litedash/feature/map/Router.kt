@@ -134,7 +134,7 @@ class Router internal constructor(
 ) {
     constructor(graph: RoadGraph) : this(graph, denseFits(graph.vertexCount), SPARSE_START)
 
-    /** ¿Se maneja por la izquierda? (Lo pone quien lo crea por el país de la región; o lo dice el mapa.) */
+    /** ¿Se maneja por la izquierda? Lo pone quien lo crea con [leftHandRegion]; se suma [RoadGraph.leftHand], hoy siempre false. */
     var leftHand = false
 
     private val room = Room()

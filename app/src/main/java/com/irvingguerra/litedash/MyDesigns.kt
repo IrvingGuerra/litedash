@@ -136,5 +136,6 @@ internal fun renameMyDesign(prefs: Preferences, id: String, name: String) {
 internal fun deleteMyDesign(prefs: Preferences, context: Context, scope: CoroutineScope, id: String) {
     prefs.myDesigns = MyDesign.encode(prefs.mine.filterNot { it.id == id })
     if (prefs.design == id) prefs.design = null
-    scope.launch { dropDesignImage(context, id) }
+    // Termina aunque se cierre el panel: si no, la foto se quedaba en disco para siempre.
+    scope.launch(NonCancellable) { dropDesignImage(context, id) }
 }

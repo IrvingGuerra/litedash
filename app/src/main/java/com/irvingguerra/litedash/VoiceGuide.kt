@@ -182,8 +182,9 @@ internal fun FreeCameraVoice(d: Dependencies) {
     val holder = remember(context, locale) { arrayOfNulls<Voice>(1) }
     DisposableEffect(holder) { onDispose { holder[0]?.close() } }
     val res = guideResources()
+    // Fuera del efecto: si cambia la configuración (giro, modo noche) no repite el radar que ya dijo.
+    val watch = remember { FreeCameraWatch() }
     LaunchedEffect(packs, holder, res) {
-        val watch = FreeCameraWatch()
         var near = emptyList<RoadMark>()
         var at: DoubleArray? = null
         var seen: Any? = null
@@ -235,7 +236,6 @@ private const val CAMERA_BOX_M = 1_500.0
 private const val CAMERA_REFRESH_M = 500.0
 private const val CAMERA_AHEAD_M = 500.0
 private const val CAMERA_MAX = 60
-private const val M_PER_DEG = 111_320.0
 
 /**
  * Qué carril decir (L-D1: solo con datos reales, no deducidos): «usa los N carriles de la derecha/izquierda» si los que
