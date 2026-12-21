@@ -10,6 +10,7 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -125,9 +129,31 @@ private fun PlayOnAccCard(d: Dependencies) {
     }
 }
 
+/** Llegaron desde el engrane del widget Volumen: la tarjeta «Cómo cambia el volumen» se trae a la vista una vez. */
+private var showVolumeKeys = false
+
+/** Ajustes → Apps → Música con «Cómo cambia el volumen» a la vista (queda al final; con Archivos, debajo de la biblioteca). */
+internal fun openVolumeKeys() {
+    showVolumeKeys = true
+    openMusicSettings()
+}
+
 /** «Cómo cambia el volumen»: Automático, el volumen de Android o la tecla de volumen como la perilla ([VolumeKeys]). */
 @Composable
 private fun VolumeKeysCard(d: Dependencies) {
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(Unit) {
+        if (!showVolumeKeys) return@LaunchedEffect
+        showVolumeKeys = false
+        // Un cuadro después: la tarjeta ya tiene su lugar en la lista.
+        withFrameNanos { }
+        intoView.bringIntoView()
+    }
+    Box(Modifier.bringIntoViewRequester(intoView)) { VolumeKeysCardBody(d) }
+}
+
+@Composable
+private fun VolumeKeysCardBody(d: Dependencies) {
     SettingsCard(stringResource(R.string.volume_keys), stringResource(R.string.volume_keys_help)) {
         Segmented(
             VolumeKeys.CHOICES.map { it to stringResource(when (it) {

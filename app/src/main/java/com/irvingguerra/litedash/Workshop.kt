@@ -98,10 +98,18 @@ private const val CODES_TAB = 1
 private const val ADAPTER_TAB = 4
 private const val TRIPS_TAB = 5
 
+/** Tocaron las horas del motor en la barra de arriba: sin adaptador, el Taller abre esta vez en «Viajes y horas». */
+private var openOnTrips = false
+
+/** La próxima vez que se abra el Taller sin adaptador, que sea en «Viajes y horas» (donde está el horómetro). */
+internal fun openWorkshopHours() {
+    openOnTrips = true
+}
+
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
  * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» y «Viajes y horas»
- * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador». Mientras se ve, quiere el escáner y el
+ * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador» (o en «Viajes y horas» si se tocaron las horas del motor de la barra de arriba). Mientras se ve, quiere el escáner y el
  * OBD solo lee lo que hay aquí.
  */
 @Composable
@@ -151,11 +159,13 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
         if (connected) read() else reading = false
     }
 
-    // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris.
+    // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris. Si llegaron tocando las horas
+    // del motor, en «Viajes y horas»: ahí están el horómetro y «Servicio hecho».
+    val onTrips = remember { openOnTrips.also { openOnTrips = false } }
     val tab = tabs(
         listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours),
         WORKSHOP_TABS,
-        start = ADAPTER_TAB.takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
+        start = (if (onTrips) TRIPS_TAB else ADAPTER_TAB).takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
     )
     when {
         // Los viajes guardados se ven aunque no haya adaptador conectado.

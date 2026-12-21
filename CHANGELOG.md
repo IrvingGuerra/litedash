@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.22] - 2026-12-21
+
+### Cambiado
+- **Horas del motor en la barra de arriba:** al tocarlas sin el adaptador conectado, el Taller abre en «Viajes y horas», donde está el horómetro (antes abría en «Adaptador»).
+- **Widget de Volumen:** su botón «Cómo cambia el volumen» ya te deja justo en esa opción, sin tener que deslizar.
+- «Música al encender» ahora se llama **«Música al encender el auto»**.
+
 ## [1.14.21] - 2026-12-21
 
 ### Arreglado

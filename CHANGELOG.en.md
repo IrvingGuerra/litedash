@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.22] - 2026-12-21
+
+### Changed
+- **Engine hours in the top bar:** tapping them without the adapter connected opens the Workshop on "Trips and hours", where the hour meter is (it used to open on "Adapter").
+- **Volume widget:** its "How volume changes" button now lands right on that option, with no scrolling.
+- In Spanish, "Música al encender" is now called "Música al encender el auto".
+
 ## [1.14.21] - 2026-12-21
 
 ### Fixed

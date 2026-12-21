@@ -992,7 +992,12 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 onFinish = { editing = false },
                                 pages = d.dashboard,
                                 guide = guidePill,
-                                carData = if (carData) ({ TopCarData(d) { panel = Panel.Workshop } }) else null,
+                                carData = if (carData) ({
+                                    TopCarData(d) {
+                                        if (d.prefs.engineHours && TOP_ENGINE_HOURS in d.prefs.topCarData) openWorkshopHours()
+                                        panel = Panel.Workshop
+                                    }
+                                }) else null,
                             )
                             // Sin barra abajo (va al costado o está oculta) el tablero lleva su propio aire inferior
                             // (en pantallas sin barra de gestos las piezas quedaban pegadas al borde).
@@ -1207,7 +1212,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(p.tileId, back = p) },
                         onPickWidget = { panel = Panel.PickWidget(p.tileId) },
-                        onSound = { openMusicSettings(); panel = Panel.AppsSettings },
+                        onSound = { openVolumeKeys(); panel = Panel.AppsSettings },
                         preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook, LocalWidgetPreview provides true) { TileContent(d, t, loaded, car, revision, actions) } },
                     )
                 }
