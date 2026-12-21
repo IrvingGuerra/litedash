@@ -51,6 +51,8 @@ import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.ui.blockTouches
 import com.irvingguerra.litedash.feature.apps.App
 import com.irvingguerra.litedash.feature.apps.AppGrid
+import com.irvingguerra.litedash.feature.apps.AppIcon
+import com.irvingguerra.litedash.feature.apps.rememberApps
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.obd.ObdState
 
@@ -322,6 +324,8 @@ fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPi
             else -> if (d.dashboard.addTile(type)) close() else noRoom = true
         }
     }
+    // Tus apps de mapas, directo en una ventana (un «App en ventana» con la app ya elegida): solo donde ese widget existe.
+    val mapApps = if (offered(d, TileTypes.APP_WINDOW)) rememberNavigationApps(rememberApps(d.apps).orEmpty()).take(MAP_APP_CARDS) else emptyList()
     PanelScaffold(stringResource(R.string.add_tile), close) {
         if (noRoom) Label(stringResource(R.string.no_room), Typography.body, c.danger, modifier = Modifier.padding(bottom = 12.dp))
         val gap = 12.dp
@@ -334,6 +338,9 @@ fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPi
                         Label(stringResource(group.title).uppercase(currentLocale()), Typography.label, c.textMuted, modifier = Modifier.padding(start = 4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
                             for (spec in specs) AddCard(spec, Modifier.width(width)) { add(spec.type) }
+                            if (group == AddGroup.ROAD) for (app in mapApps) {
+                                AppWindowCard(d, app, Modifier.width(width)) { if (d.dashboard.addTile(TileTypes.APP_WINDOW, app.key)) close() else noRoom = true }
+                            }
                         }
                     }
                 }
@@ -359,6 +366,23 @@ private fun AddCard(spec: TileSpec, modifier: Modifier, onClick: () -> Unit) {
         }
     }
 }
+
+/** Una app para agregar ya puesta en un «App en ventana»: su ícono y su nombre, como los pone Android. */
+@Composable
+private fun AppWindowCard(d: Dependencies, app: App, modifier: Modifier, onClick: () -> Unit) {
+    Card(modifier.height(if (isSmallScreen()) 96.dp else 104.dp), onClick = onClick) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            AppIcon(d.apps, app, 48.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Label(app.name, Typography.subtitle, maxLines = 1)
+                Label(stringResource(R.string.add_app_window_help), Typography.small, LocalColors.current.textMuted, maxLines = 3)
+            }
+        }
+    }
+}
+
+/** Cuántas apps de mapas se ofrecen directo en Agregar (las conocidas van primero). */
+private const val MAP_APP_CARDS = 4
 
 /**
  * El ancho de cada tarjeta para que quepan tantas columnas de [min] o más (dos como mínimo) en [total].

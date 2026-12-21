@@ -30,7 +30,7 @@
     <string name="page_background_title">Фон сторінки %1$d</string>
     <string name="page_background_image">Зображення</string>
     <string name="page_background_map">Карта</string>
-    <string name="map_backdrop_help">Карта стежить за вашим рухом позаду віджетів, а ваша позиція позначається на вільному місці. Стиль береться з «Налаштування → Застосунки → Навігація»; без інтернету використовуються завантажені офлайн-області.</string>
+    <string name="map_backdrop_help">Карта стежить за вашим рухом позаду віджетів, а ваша позиція позначається на вільному місці. Стиль береться з «Налаштування → Навігація»; без інтернету використовуються завантажені офлайн-області.</string>
     <string name="map_backdrop_has_widget">На цій сторінці вже є віджет «Карта»: із картою на тлі їх буде дві.</string>
     <string name="map_backdrop_remove_widget">Видалити віджет «Карта»</string>
     <string name="apps_loading">Завантаження застосунків…</string>

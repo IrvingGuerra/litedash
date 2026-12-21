@@ -305,7 +305,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">驻车模式</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">%d 分钟未触碰主屏幕（且车辆未移动）后，显示大时钟或你的图片。点一下即可隐藏。</item>
+        <item quantity="other">%d 分钟未触碰主屏幕（且车辆未移动）后，显示大时钟或你的图片。点一下即可隐藏，车开动后也会自动消失。</item>
     </plurals>
     <string name="parked_clock">时钟</string>
     <string name="parked_image">你的图片</string>
@@ -327,6 +327,7 @@
     <string name="reminder_remove_question">删除“%1$s”提醒？</string>
     <string name="reminders">提醒</string>
     <string name="reminders_help">提前 7 天在主屏幕提醒。标记完成后，保养和尾气检测顺延 6 个月，年检和保险顺延一年。</string>
+    <string name="reminder_by_hours">按发动机运行时间保养：设置 → 检修 → 行程和时间 → 发动机运行时间。</string>
     <string name="remove">移除</string>
     <plurals name="reminder_in_days">
         <item quantity="other">%d 天后</item>
@@ -551,6 +552,7 @@
     <string name="release_notes">此版本新功能</string>
     <string name="apps_section">应用</string>
     <string name="tab_navigation">导航</string>
+    <string name="tab_bar_drawer">栏和应用抽屉</string>
     <string name="favorites_help">栏上的应用，按顺序排列。点按 x 移除；在下方搜索添加。</string>
     <string name="module_obd">检修（OBD）</string>
     <string name="module_notifications">其他应用的通知</string>
@@ -591,6 +593,7 @@
     <string name="gauge_consumption">油耗</string>
     <string name="gauge_consumption_tag">瞬时</string>
     <string name="gauge_trip_consumption">行程油耗</string>
+    <string name="gauge_trip_consumption_help">自车辆启动以来的平均值。发动机熄火 30 分钟后重新开始。</string>
     <string name="gauge_trip_consumption_tag">行程</string>
     <string name="gauge_boost">增压</string>
     <string name="gauge_boost_tag">增压</string>
@@ -624,15 +627,18 @@
     <string name="unit_hours">小时</string>
     <string name="engine_hours">发动机运行时间</string>
     <string name="engine_hours_count">记录发动机运行时间</string>
-    <string name="engine_hours_help">在适配器连接时累计发动机运转的时间。</string>
+    <string name="engine_hours_help">在 OBD 适配器连接时累计发动机运转的时间。</string>
     <string name="engine_hours_since">自 %1$s 起</string>
     <string name="engine_service_every">保养间隔</string>
+    <string name="engine_service_by_date">按日期的提醒在“设置 → 你的车 → 提醒”中设置。</string>
     <string name="engine_service_left">距下次保养还有 %1$s</string>
-    <string name="engine_service_due">发动机该保养了</string>
+    <string name="engine_service_due">该保养了（发动机运行时间）</string>
     <string name="engine_service_done">已保养</string>
     <string name="engine_service_done_question">将保养标记为已完成？距下次保养的时间将重新开始计算。</string>
-    <string name="top_car_data">顶部栏</string>
-    <string name="top_car_data_help">在时间旁显示最多 %1$d 项车辆数据。点按可打开检修。</string>
+    <string name="top_car_data">时间旁的车辆数据</string>
+    <string name="top_car_data_help">在主屏幕顶部栏显示最多 %1$d 项车辆数据。点按可打开检修。</string>
+    <string name="tab_adapter">适配器</string>
+    <string name="tab_trips_hours">行程和时间</string>
     <string name="top_car_data_hours_hidden">发动机运行时间关闭时，选择第三项数据会把它的时长从栏中移除。</string>
     <string name="alert_hot">发动机过热（%1$s）。请安全靠边停车并熄火。</string>
     <string name="alert_not_charging">电瓶未充电（发动机运转时 %1$s）。请检查发电机或皮带。</string>
@@ -735,6 +741,7 @@
     <string name="tile_volume">音量</string>
     <string name="tile_volume_help">音乐音量条，始终可见；点按或拖动</string>
     <string name="option_volume_buttons">+ 和 − 按钮</string>
+    <string name="option_volume_no_sound">数字变了但声音没变？可在“设置 → 应用 → 音乐”中解决：</string>
     <string name="option_volume_number">音量数字</string>
     <string name="option_volume_number_start">在开头</string>
     <string name="option_volume_number_end">在末尾</string>
@@ -749,7 +756,7 @@
     <string name="radio_fm_app_help">屏幕自带的 FM 收音机应用：LiteDash 通过收音机小组件控制它（播放、下一台、上一台和打开）。</string>
     <string name="radio_return">打开后返回 LiteDash</string>
     <string name="radio_return_help">如果你的收音机只有打开后才会播放，LiteDash 会打开它并返回主屏幕。如果应用需要你选择电台，请关闭此项。</string>
-    <string name="play_on_acc">启动时播放音乐</string>
+    <string name="play_on_acc">车辆启动时播放音乐</string>
     <string name="play_on_acc_help">启动汽车时如果没有任何声音，LiteDash 会播放您的音乐。屏幕自带的收音机和蓝牙除外：它们会自动恢复。</string>
     <string name="radio_internet_help">通过 GPS 获取附近和全球的电台，可收藏。需要网络；没有网络时请用屏幕自带收音机。</string>
     <string name="tab_health">车况</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">已连接到 %1$s · 车辆似乎已熄火</string>
     <string name="option_phone_everywhere">栏上的“电话”按钮和方向盘打开同一个应用。</string>
     <string name="precise_location_missing">缺少精确位置：没有它，速度和行程会一直是 0。</string>
-    <string name="tab_adapter_trips">适配器和行程</string>
     <string name="tab_report_problem">报告问题</string>
     <string name="tires_low_percent_help_both">前轮低于 %1$s、后轮低于 %2$s 时提醒</string>
     <string name="tires_offset_altitude">如果你住在高海拔地区，请用胎压表校准：部分 Bluetooth 传感器读数偏低。</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">小组件上</string>
     <string name="design_christmas">圣诞</string>
     <string name="design_christmas_tagline">雪中森林，夜晚与白天。</string>
-    <string name="car_doors">车门未关</string>
+    <string name="car_doors">显示未关的车门</string>
     <string name="car_doors_help">用屏幕 CAN 盒的数据在你的车上显示。</string>
     <string name="car_doors_swap">前门左右互换</string>
     <string name="car_doors_swap_help">如果打开的车门显示在另一侧(右舵)。</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">应用抽屉列数</string>
     <string name="drawer_columns_help">抽屉中每行显示多少个应用。</string>
     <string name="drawer_columns_auto">自动</string>
-    <string name="volume_keys">音量按钮</string>
+    <string name="volume_keys">音量调节方式</string>
     <string name="volume_keys_auto">自动</string>
     <string name="volume_keys_android">Android 音量</string>
     <string name="volume_keys_key">音量键</string>
-    <string name="volume_keys_help">音量条、小组件和方向盘如何调节音量。如果数字变了但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
+    <string name="volume_keys_help">适用于栏、小组件和方向盘。如果数字变大但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
     <string name="volume_keys_key_blocked">在 Android 14 或更高版本上，屏幕不允许 LiteDash 按下按键，所以“音量键”在这里无法调节音量。</string>
 </resources>

@@ -136,7 +136,7 @@ internal fun openSoundReport(piece: SoundPiece) {
     selectTab(SYSTEM_TABS, SystemTab.REPORT.ordinal)
 }
 
-/** El reporte que pidió «¿No está tu país? Pídelo» (Ajustes → Apps → Navegación → Sin conexión). Solo en memoria. */
+/** El reporte que pidió «¿No está tu país? Pídelo» (Ajustes → Navegación → Sin conexión). Solo en memoria. */
 private var pendingMapRequest = false
 
 /** "Enviar un reporte" ya en "Mapa" con "Quiero el mapa de mi país": Ajustes → Acerca de y ayuda → Reportar un problema. */

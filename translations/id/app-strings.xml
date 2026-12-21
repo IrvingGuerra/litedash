@@ -305,7 +305,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Mode parkir</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">Setelah %d menit beranda tidak disentuh (dan tidak bergerak), jam besar atau gambar Anda muncul. Sekali ketuk menyembunyikannya.</item>
+        <item quantity="other">Setelah %d menit beranda tidak disentuh (dan tidak bergerak), jam besar atau gambar Anda muncul. Sekali ketuk menyembunyikannya, dan hilang sendiri saat Anda mulai jalan.</item>
     </plurals>
     <string name="parked_clock">Jam</string>
     <string name="parked_image">Gambar Anda</string>
@@ -327,6 +327,7 @@
     <string name="reminder_remove_question">Hapus pengingat %1$s?</string>
     <string name="reminders">Pengingat</string>
     <string name="reminders_help">Anda diberi tahu di beranda 7 hari sebelumnya. Jika ditandai selesai, servis dan uji emisi maju 6 bulan, sedangkan pajak dan asuransi satu tahun.</string>
+    <string name="reminder_by_hours">Servis menurut jam mesin: Setelan → Bengkel → Perjalanan dan jam → Jam mesin.</string>
     <string name="remove">Hapus</string>
     <plurals name="reminder_in_days">
         <item quantity="other">%d hari lagi</item>
@@ -551,6 +552,7 @@
     <string name="release_notes">YANG BARU DI VERSI INI</string>
     <string name="apps_section">Aplikasi</string>
     <string name="tab_navigation">Navigasi</string>
+    <string name="tab_bar_drawer">Bilah dan laci</string>
     <string name="favorites_help">Aplikasi di bilah, sesuai urutan. Ketuk x untuk menghapus; cari di bawah untuk menambah.</string>
     <string name="module_obd">Bengkel (OBD)</string>
     <string name="module_notifications">Notifikasi aplikasi lain</string>
@@ -591,6 +593,7 @@
     <string name="gauge_consumption">Konsumsi BBM</string>
     <string name="gauge_consumption_tag">SAAT INI</string>
     <string name="gauge_trip_consumption">Konsumsi perjalanan</string>
+    <string name="gauge_trip_consumption_help">Rata-rata sejak mobil dinyalakan. Mulai lagi setelah mesin mati 30 menit.</string>
     <string name="gauge_trip_consumption_tag">PERJALANAN</string>
     <string name="gauge_boost">Boost</string>
     <string name="gauge_boost_tag">BOOST</string>
@@ -624,15 +627,18 @@
     <string name="unit_hours">j</string>
     <string name="engine_hours">Jam mesin</string>
     <string name="engine_hours_count">Hitung jam mesin</string>
-    <string name="engine_hours_help">Menjumlahkan waktu mesin menyala selama adaptor terhubung.</string>
+    <string name="engine_hours_help">Menjumlahkan waktu mesin menyala selama adaptor OBD terhubung.</string>
     <string name="engine_hours_since">Sejak %1$s</string>
     <string name="engine_service_every">Servis setiap</string>
+    <string name="engine_service_by_date">Pengingat menurut tanggal ada di Setelan → Mobil Anda → Pengingat.</string>
     <string name="engine_service_left">Servis berikutnya dalam %1$s</string>
-    <string name="engine_service_due">Waktunya servis mesin</string>
+    <string name="engine_service_due">Waktunya servis (jam mesin)</string>
     <string name="engine_service_done">Servis selesai</string>
     <string name="engine_service_done_question">Tandai servis sudah selesai? Jam menuju servis berikutnya dimulai dari awal.</string>
-    <string name="top_car_data">Bilah atas</string>
-    <string name="top_car_data_help">Hingga %1$d data mobil di samping jam. Ketuk untuk membuka Bengkel.</string>
+    <string name="top_car_data">Data mobil di samping jam</string>
+    <string name="top_car_data_help">Hingga %1$d data mobil di bilah atas beranda. Ketuk untuk membuka Bengkel.</string>
+    <string name="tab_adapter">Adaptor</string>
+    <string name="tab_trips_hours">Perjalanan dan jam</string>
     <string name="top_car_data_hours_hidden">Saat Jam mesin mati, memilih data ketiga menghapus jamnya dari bilah.</string>
     <string name="alert_hot">Mesin terlalu panas (%1$s). Menepilah dengan aman dan matikan mesin.</string>
     <string name="alert_not_charging">Aki tidak mengisi (%1$s dengan mesin menyala). Periksa alternator atau sabuk.</string>
@@ -735,6 +741,7 @@
     <string name="tile_volume">Volume</string>
     <string name="tile_volume_help">Bilah volume musik, selalu terlihat; ketuk atau geser</string>
     <string name="option_volume_buttons">Tombol + dan −</string>
+    <string name="option_volume_no_sound">Angkanya naik tapi suaranya tidak? Perbaiki di Setelan → Aplikasi → Musik:</string>
     <string name="option_volume_number">Angka volume</string>
     <string name="option_volume_number_start">Di awal</string>
     <string name="option_volume_number_end">Di akhir</string>
@@ -749,7 +756,7 @@
     <string name="radio_fm_app_help">Aplikasi radio FM bawaan layar Anda: LiteDash mengendalikannya dari widget Radio (putar, berikutnya, sebelumnya, dan membukanya).</string>
     <string name="radio_return">Kembali ke LiteDash setelah dibuka</string>
     <string name="radio_return_help">Jika radiomu baru berbunyi saat dibuka, LiteDash membukanya lalu kembali ke layar utama. Matikan jika aplikasimu memintamu memilih stasiun.</string>
-    <string name="play_on_acc">Musik saat menyala</string>
+    <string name="play_on_acc">Musik saat mobil menyala</string>
     <string name="play_on_acc_help">Saat mobil dinyalakan dan tidak ada yang diputar, LiteDash memutar musik Anda. Bukan radio atau Bluetooth layar: keduanya lanjut sendiri.</string>
     <string name="radio_internet_help">Stasiun di sekitar Anda lewat GPS dan dari seluruh dunia, dengan favorit. Perlu internet; tanpa itu, pakai radio layar Anda.</string>
     <string name="tab_health">Kesehatan</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">Terhubung ke %1$s · mobil sepertinya mati</string>
     <string name="option_phone_everywhere">Tombol Telepon di bilah dan setir membuka aplikasi yang sama.</string>
     <string name="precise_location_missing">Lokasi akurat tidak ada: tanpanya, kecepatan dan perjalanan tetap 0.</string>
-    <string name="tab_adapter_trips">Adaptor dan perjalanan</string>
     <string name="tab_report_problem">Laporkan masalah</string>
     <string name="tires_low_percent_help_both">Peringatan di bawah %1$s depan dan %2$s belakang</string>
     <string name="tires_offset_altitude">Jika Anda tinggal di dataran tinggi, kalibrasi dengan pengukur tekanan Anda: beberapa sensor Bluetooth membaca lebih rendah.</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">Di widget</string>
     <string name="design_christmas">Natal</string>
     <string name="design_christmas_tagline">Hutan bersalju, malam dan siang.</string>
-    <string name="car_doors">Pintu terbuka</string>
+    <string name="car_doors">Tampilkan pintu terbuka</string>
     <string name="car_doors_help">Menampilkannya di mobilmu dengan data kotak CAN layar.</string>
     <string name="car_doors_swap">Tukar pintu depan</string>
     <string name="car_doors_swap_help">Jika pintu yang kamu buka muncul di sisi lain (setir kanan).</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">Kolom laci aplikasi</string>
     <string name="drawer_columns_help">Berapa aplikasi di setiap baris laci.</string>
     <string name="drawer_columns_auto">Otomatis</string>
-    <string name="volume_keys">Tombol volume</string>
+    <string name="volume_keys">Cara volume berubah</string>
     <string name="volume_keys_auto">Otomatis</string>
     <string name="volume_keys_android">Volume Android</string>
     <string name="volume_keys_key">Tombol volume fisik</string>
-    <string name="volume_keys_help">Cara bilah, widget, dan setir mengubah volume. Jika angkanya berubah tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
+    <string name="volume_keys_help">Berlaku untuk bilah, widget, dan setir. Jika angkanya naik tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
     <string name="volume_keys_key_blocked">Di Android 14 atau lebih baru, layar tidak mengizinkan LiteDash menekan tombol, jadi “Tombol volume fisik” tidak mengubah volume di sini.</string>
 </resources>

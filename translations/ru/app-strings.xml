@@ -305,10 +305,10 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Режим стоянки</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Через %d минуту без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их.</item>
-        <item quantity="few">Через %d минуты без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их.</item>
-        <item quantity="many">Через %d минут без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их.</item>
-        <item quantity="other">Через %d минуты без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их.</item>
+        <item quantity="one">Через %d минуту без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их, а когда тронешься, они исчезнут сами.</item>
+        <item quantity="few">Через %d минуты без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их, а когда тронешься, они исчезнут сами.</item>
+        <item quantity="many">Через %d минут без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их, а когда тронешься, они исчезнут сами.</item>
+        <item quantity="other">Через %d минуты без касаний главного экрана (и без движения) появятся большие часы или твоё изображение. Одно нажатие скроет их, а когда тронешься, они исчезнут сами.</item>
     </plurals>
     <string name="parked_clock">Часы</string>
     <string name="parked_image">Твоё изображение</string>
@@ -330,6 +330,7 @@
     <string name="reminder_remove_question">Удалить напоминание «%1$s»?</string>
     <string name="reminders">Напоминания</string>
     <string name="reminders_help">Напоминание появится на главном экране за 7 дней. Если отметить как сделанное, ТО и проверка выбросов сдвигаются на 6 месяцев, а регистрация и страховка — на год.</string>
+    <string name="reminder_by_hours">ТО по моточасам: Настройки → Мастерская → Поездки и часы → Моточасы.</string>
     <string name="remove">Убрать</string>
     <plurals name="reminder_in_days">
         <item quantity="one">через %d день</item>
@@ -566,6 +567,7 @@
     <string name="release_notes">ЧТО НОВОГО В ЭТОЙ ВЕРСИИ</string>
     <string name="apps_section">Приложения</string>
     <string name="tab_navigation">Навигация</string>
+    <string name="tab_bar_drawer">Панель и список приложений</string>
     <string name="favorites_help">Приложения на панели, по порядку. Нажми x, чтобы убрать; найди ниже, чтобы добавить.</string>
     <string name="module_obd">Мастерская (OBD)</string>
     <string name="module_notifications">Уведомления других приложений</string>
@@ -606,6 +608,7 @@
     <string name="gauge_consumption">Расход топлива</string>
     <string name="gauge_consumption_tag">СЕЙЧАС</string>
     <string name="gauge_trip_consumption">Расход за поездку</string>
+    <string name="gauge_trip_consumption_help">Среднее с момента запуска машины. Начинается заново после 30 мин с выключенным двигателем.</string>
     <string name="gauge_trip_consumption_tag">ПОЕЗДКА</string>
     <string name="gauge_boost">Наддув</string>
     <string name="gauge_boost_tag">НАДДУВ</string>
@@ -639,15 +642,18 @@
     <string name="unit_hours">ч</string>
     <string name="engine_hours">Моточасы</string>
     <string name="engine_hours_count">Считать моточасы</string>
-    <string name="engine_hours_help">Суммирует время работы двигателя, пока адаптер подключён.</string>
+    <string name="engine_hours_help">Суммирует время работы двигателя, пока OBD-адаптер подключён.</string>
     <string name="engine_hours_since">С %1$s</string>
     <string name="engine_service_every">ТО каждые</string>
+    <string name="engine_service_by_date">Напоминание по дате — в «Настройки → Твоя машина → Напоминания».</string>
     <string name="engine_service_left">Следующее ТО через %1$s</string>
-    <string name="engine_service_due">Пора на ТО двигателя</string>
+    <string name="engine_service_due">Пора на ТО (моточасы)</string>
     <string name="engine_service_done">ТО сделано</string>
     <string name="engine_service_done_question">Отметить ТО как сделанное? Часы до следующего начнутся заново.</string>
-    <string name="top_car_data">Верхняя панель</string>
-    <string name="top_car_data_help">До %1$d показателей автомобиля рядом со временем. Нажмите, чтобы открыть Мастерскую.</string>
+    <string name="top_car_data">Данные машины рядом с часами</string>
+    <string name="top_car_data_help">До %1$d показателей автомобиля в верхней панели главного экрана. Нажмите, чтобы открыть Мастерскую.</string>
+    <string name="tab_adapter">Адаптер</string>
+    <string name="tab_trips_hours">Поездки и часы</string>
     <string name="top_car_data_hours_hidden">Когда моточасы выключены, выбор третьего показателя убирает их с панели.</string>
     <string name="alert_hot">Двигатель перегревается (%1$s). Безопасно остановись и заглуши его.</string>
     <string name="alert_not_charging">Аккумулятор не заряжается (%1$s при работающем двигателе). Проверь генератор или ремень.</string>
@@ -750,6 +756,7 @@
     <string name="tile_volume">Громкость</string>
     <string name="tile_volume_help">Полоса громкости музыки всегда на виду; нажмите или потяните</string>
     <string name="option_volume_buttons">Кнопки + и −</string>
+    <string name="option_volume_no_sound">Число растёт, а звук нет? Это исправляется в «Настройки → Приложения → Музыка»:</string>
     <string name="option_volume_number">Число громкости</string>
     <string name="option_volume_number_start">В начале</string>
     <string name="option_volume_number_end">В конце</string>
@@ -764,7 +771,7 @@
     <string name="radio_fm_app_help">FM-радио, встроенное в экран: LiteDash управляет им из виджета «Радио» (воспроизведение, следующая, предыдущая и открытие).</string>
     <string name="radio_return">Возвращаться в LiteDash после открытия</string>
     <string name="radio_return_help">Если радио играет только после открытия, LiteDash открывает его и возвращается на главный экран. Выключите, если в приложении нужно выбрать станцию.</string>
-    <string name="play_on_acc">Музыка при запуске</string>
+    <string name="play_on_acc">Музыка при запуске машины</string>
     <string name="play_on_acc_help">Когда вы заводите машину и ничего не играет, LiteDash включает вашу музыку. Кроме радио и Bluetooth экрана: они продолжают сами.</string>
     <string name="radio_internet_help">Станции рядом по GPS и со всего мира, с избранным. Нужен интернет; без него используй радио экрана.</string>
     <string name="tab_health">Состояние</string>
@@ -998,7 +1005,6 @@
     <string name="obd_on_car_off">Подключено к %1$s · машина, похоже, выключена</string>
     <string name="option_phone_everywhere">Кнопка «Телефон» на панели и руль открывают одно и то же приложение.</string>
     <string name="precise_location_missing">Нет точного местоположения: без него скорость и поездка остаются на 0.</string>
-    <string name="tab_adapter_trips">Адаптер и поездки</string>
     <string name="tab_report_problem">Сообщить о проблеме</string>
     <string name="tires_low_percent_help_both">Предупреждает ниже %1$s спереди и %2$s сзади</string>
     <string name="tires_offset_altitude">Если ты живёшь высоко над уровнем моря, откалибруй по своему манометру: некоторые Bluetooth-датчики занижают давление.</string>
@@ -1013,7 +1019,7 @@
     <string name="holiday_lights_widgets">На виджетах</string>
     <string name="design_christmas">Новый год</string>
     <string name="design_christmas_tagline">Заснеженный лес, ночью и днём.</string>
-    <string name="car_doors">Открытые двери</string>
+    <string name="car_doors">Показывать открытые двери</string>
     <string name="car_doors_help">Показывает их на вашей машине по данным CAN-блока экрана.</string>
     <string name="car_doors_swap">Поменять передние двери</string>
     <string name="car_doors_swap_help">Если открытая дверь показывается с другой стороны (правый руль).</string>
@@ -1026,10 +1032,10 @@
     <string name="drawer_columns">Столбцы списка приложений</string>
     <string name="drawer_columns_help">Сколько приложений в каждом ряду списка.</string>
     <string name="drawer_columns_auto">Авто</string>
-    <string name="volume_keys">Кнопки громкости</string>
+    <string name="volume_keys">Как меняется громкость</string>
     <string name="volume_keys_auto">Автоматически</string>
     <string name="volume_keys_android">Громкость Android</string>
     <string name="volume_keys_key">Клавиша громкости</string>
-    <string name="volume_keys_help">Как панель, виджет и руль меняют громкость. Если меняется число, но не звук (например, экран следует за громкостью телефона), выберите «Клавиша громкости»: LiteDash нажимает клавишу, как это делает ручка.</string>
+    <string name="volume_keys_help">Для панели, виджета и руля. Если число растёт, а звук нет (например, экран следует за громкостью телефона), выберите «Клавиша громкости»: LiteDash нажимает клавишу, как это делает ручка.</string>
     <string name="volume_keys_key_blocked">На Android 14 и новее экран не даёт LiteDash нажать клавишу, поэтому «Клавиша громкости» здесь не меняет громкость.</string>
 </resources>

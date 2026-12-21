@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Parkmodus</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Nach %d Minute ohne Berührung des Starts (und im Stand) erscheint eine große Uhr oder dein Bild. Ein Tipp blendet es aus.</item>
-        <item quantity="other">Nach %d Minuten ohne Berührung des Starts (und im Stand) erscheint eine große Uhr oder dein Bild. Ein Tipp blendet es aus.</item>
+        <item quantity="one">Nach %d Minute ohne Berührung des Starts (und im Stand) erscheint eine große Uhr oder dein Bild. Ein Tipp blendet es aus, und beim Losfahren verschwindet es von selbst.</item>
+        <item quantity="other">Nach %d Minuten ohne Berührung des Starts (und im Stand) erscheint eine große Uhr oder dein Bild. Ein Tipp blendet es aus, und beim Losfahren verschwindet es von selbst.</item>
     </plurals>
     <string name="parked_clock">Uhr</string>
     <string name="parked_image">Dein Bild</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Erinnerung „%1$s“ entfernen?</string>
     <string name="reminders">Erinnerungen</string>
     <string name="reminders_help">7 Tage vorher bekommst du einen Hinweis auf dem Start. Als erledigt markiert, rücken Wartung und HU/AU 6 Monate vor, Steuer und Versicherung ein Jahr.</string>
+    <string name="reminder_by_hours">Wartung nach Betriebsstunden: Einstellungen → Werkstatt → Fahrten und Stunden → Betriebsstunden.</string>
     <string name="remove">Entfernen</string>
     <plurals name="reminder_in_days">
         <item quantity="one">in %d Tag</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">NEU IN DIESER VERSION</string>
     <string name="apps_section">Apps</string>
     <string name="tab_navigation">Navigation</string>
+    <string name="tab_bar_drawer">Leiste und App-Übersicht</string>
     <string name="favorites_help">Apps in der Leiste, der Reihe nach. Tippe auf das x zum Entfernen; unten suchen zum Hinzufügen.</string>
     <string name="module_obd">Werkstatt (OBD)</string>
     <string name="module_notifications">Benachrichtigungen anderer Apps</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Verbrauch</string>
     <string name="gauge_consumption_tag">JETZT</string>
     <string name="gauge_trip_consumption">Fahrtverbrauch</string>
+    <string name="gauge_trip_consumption_help">Durchschnitt seit dem Motorstart. Beginnt neu nach 30 Min. mit ausgeschaltetem Motor.</string>
     <string name="gauge_trip_consumption_tag">FAHRT</string>
     <string name="gauge_boost">Ladedruck</string>
     <string name="gauge_boost_tag">BOOST</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Betriebsstunden</string>
     <string name="engine_hours_count">Betriebsstunden zählen</string>
-    <string name="engine_hours_help">Zählt die Zeit, in der der Motor läuft, während der Adapter verbunden ist.</string>
+    <string name="engine_hours_help">Zählt die Zeit, in der der Motor läuft, während der OBD-Adapter verbunden ist.</string>
     <string name="engine_hours_since">Seit %1$s</string>
     <string name="engine_service_every">Wartung alle</string>
+    <string name="engine_service_by_date">Nach Datum erinnert dich Einstellungen → Dein Auto → Erinnerungen.</string>
     <string name="engine_service_left">Nächste Wartung in %1$s</string>
-    <string name="engine_service_due">Motorwartung fällig</string>
+    <string name="engine_service_due">Wartung fällig (Betriebsstunden)</string>
     <string name="engine_service_done">Wartung erledigt</string>
     <string name="engine_service_done_question">Wartung als erledigt markieren? Die Stunden bis zur nächsten beginnen von vorn.</string>
-    <string name="top_car_data">Obere Leiste</string>
-    <string name="top_car_data_help">Bis zu %1$d Fahrzeugwerte neben der Uhrzeit. Antippen öffnet die Werkstatt.</string>
+    <string name="top_car_data">Fahrzeugdaten neben der Uhr</string>
+    <string name="top_car_data_help">Bis zu %1$d Fahrzeugwerte in der oberen Leiste des Starts. Antippen öffnet die Werkstatt.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Fahrten und Stunden</string>
     <string name="top_car_data_hours_hidden">Bei ausgeschalteten Betriebsstunden entfernt ein dritter Wert deren Stunden aus der Leiste.</string>
     <string name="alert_hot">Motor überhitzt (%1$s). Halte sicher an und stell ihn ab.</string>
     <string name="alert_not_charging">Die Batterie lädt nicht (%1$s bei laufendem Motor). Prüfe Lichtmaschine oder Riemen.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Lautstärke</string>
     <string name="tile_volume_help">Die Lautstärkeleiste der Musik, immer sichtbar; tippen oder ziehen</string>
     <string name="option_volume_buttons">Tasten + und −</string>
+    <string name="option_volume_no_sound">Die Zahl steigt, aber der Ton nicht? Das behebst du unter Einstellungen → Apps → Musik:</string>
     <string name="option_volume_number">Lautstärkezahl</string>
     <string name="option_volume_number_start">Am Anfang</string>
     <string name="option_volume_number_end">Am Ende</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">Die FM-Radio-App deines Displays: LiteDash steuert sie im Radio-Widget (Play, Weiter, Zurück und Öffnen).</string>
     <string name="radio_return">Nach dem Öffnen zu LiteDash zurück</string>
     <string name="radio_return_help">Wenn dein Radio erst beim Öffnen spielt, öffnet LiteDash es und kehrt zum Startbildschirm zurück. Schalte das aus, wenn du in der App einen Sender wählen musst.</string>
-    <string name="play_on_acc">Musik beim Start</string>
+    <string name="play_on_acc">Musik beim Motorstart</string>
     <string name="play_on_acc_help">Wenn du das Auto startest und nichts läuft, startet LiteDash deine Musik. Nicht das Radio oder Bluetooth des Bildschirms: die laufen von selbst weiter.</string>
     <string name="radio_internet_help">Sender in deiner Nähe per GPS und weltweit, mit Favoriten. Braucht Internet; ohne nutze das Radio deines Displays.</string>
     <string name="tab_health">Zustand</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Verbunden mit %1$s · das Auto scheint aus zu sein</string>
     <string name="option_phone_everywhere">Die Telefon-Taste der Leiste und das Lenkrad öffnen dieselbe App.</string>
     <string name="precise_location_missing">Genauer Standort fehlt: ohne ihn bleiben Tempo und Fahrt bei 0.</string>
-    <string name="tab_adapter_trips">Adapter und Fahrten</string>
     <string name="tab_report_problem">Problem melden</string>
     <string name="tires_low_percent_help_both">Warnt unter %1$s vorne und %2$s hinten</string>
     <string name="tires_offset_altitude">Wenn du hoch über dem Meer wohnst, kalibriere mit deinem Druckprüfer: manche Bluetooth-Sensoren zeigen zu wenig an.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">An den Widgets</string>
     <string name="design_christmas">Weihnachten</string>
     <string name="design_christmas_tagline">Verschneiter Wald, bei Nacht und bei Tag.</string>
-    <string name="car_doors">Offene Türen</string>
+    <string name="car_doors">Offene Türen anzeigen</string>
     <string name="car_doors_help">Zeigt sie an deinem Auto, mit den Daten der CAN-Box des Bildschirms.</string>
     <string name="car_doors_swap">Vordertüren tauschen</string>
     <string name="car_doors_swap_help">Wenn die geöffnete Tür auf der anderen Seite erscheint (Rechtslenker).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Spalten der App-Übersicht</string>
     <string name="drawer_columns_help">Wie viele Apps in jeder Reihe der App-Übersicht stehen.</string>
     <string name="drawer_columns_auto">Automatisch</string>
-    <string name="volume_keys">Lautstärketasten</string>
+    <string name="volume_keys">Wie sich die Lautstärke ändert</string>
     <string name="volume_keys_auto">Automatisch</string>
     <string name="volume_keys_android">Android-Lautstärke</string>
     <string name="volume_keys_key">Lautstärketaste</string>
-    <string name="volume_keys_help">Wie Leiste, Widget und Lenkrad die Lautstärke ändern. Ändert sich die Zahl, aber nicht der Ton (z. B. wenn dein Bildschirm der Lautstärke des Handys folgt), wähle „Lautstärketaste“: LiteDash drückt die Taste wie der Drehknopf.</string>
+    <string name="volume_keys_help">Gilt für Leiste, Widget und Lenkrad. Steigt die Zahl, aber nicht der Ton (z. B. wenn dein Bildschirm der Lautstärke des Handys folgt), wähle „Lautstärketaste“: LiteDash drückt die Taste wie der Drehknopf.</string>
     <string name="volume_keys_key_blocked">Ab Android 14 lässt das Display LiteDash die Taste nicht drücken, deshalb ändert „Lautstärketaste“ hier die Lautstärke nicht.</string>
 </resources>

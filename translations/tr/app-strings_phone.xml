@@ -66,13 +66,14 @@
     <string name="option_phone_screen_fill">Widget’ı doldur</string>
     <string name="tile_app_window">Pencerede uygulama</string>
     <string name="tile_app_window_help">Waze, Haritalar ya da herhangi bir uygulama, widget’ın içinde canlı. Ekranınız serbest biçimli pencerelere izin vermeli</string>
+    <string name="add_app_window_help">Ana ekrandan çıkmadan, widget içindeki bir pencerede canlı</string>
     <string name="app_window_open">%1$s uygulamasını açmak için dokunun</string>
     <string name="app_window_failed">%1$s pencerede açılmadı. Tekrar denemek için dokunun</string>
     <string name="app_window_outside">%1$s zaten açıktı. Son uygulamalar’dan kapatın ve buraya dokunun</string>
     <string name="app_window_busy">Bu sayfada zaten pencerede bir uygulama var</string>
     <string name="app_window_small">Widget’ı büyütün</string>
     <string name="app_window_off_title">Ekranınızda serbest biçimli pencereler kapalı</string>
-    <string name="app_window_off_steps">Geliştirici seçenekleri’nde “Serbest biçimli pencereleri etkinleştir”i açın ve ekranı yeniden başlatın</string>
+    <string name="app_window_off_steps">Geliştirici seçenekleri’nde “Serbest biçimli pencereleri etkinleştir”i açın ve ekranı yeniden başlatın. Göremiyorsanız: Ayarlar → Cihaz hakkında → “Derleme numarası”na 7 kez dokunun</string>
     <string name="app_window_developer">Geliştirici seçenekleri</string>
     <string name="app_window_try">Yine de dene</string>
     <string name="app_window_needs_android10">Bu widget Android 10 veya daha yenisini gerektirir</string>

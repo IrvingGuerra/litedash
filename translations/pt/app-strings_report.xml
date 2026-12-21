@@ -31,5 +31,5 @@
     <string name="report_code">Código do relato: %1$s</string>
     <string name="report_error">Não foi possível enviar. Confira sua conexão.</string>
     <string name="report_wait">Espere um minuto antes de enviar outro.</string>
-    <string name="report_can_listen">Enquanto escreve, engate a ré, ligue e desligue os faróis e abra uma porta: o LiteDash anota o que a tela envia.</string>
+    <string name="report_can_listen">Com o carro parado e o freio puxado, enquanto escreve engate a ré, ligue e desligue os faróis e abra uma porta: o LiteDash anota o que a tela envia.</string>
 </resources>

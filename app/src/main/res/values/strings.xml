@@ -315,9 +315,9 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Modo estacionado</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Tras %d minuto sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita.</item>
-        <item quantity="many">Tras %d minutos sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita.</item>
-        <item quantity="other">Tras %d minutos sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita.</item>
+        <item quantity="one">Tras %d minuto sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita, y se quita solo al avanzar.</item>
+        <item quantity="many">Tras %d minutos sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita, y se quita solo al avanzar.</item>
+        <item quantity="other">Tras %d minutos sin tocar el inicio (y sin ir en movimiento) se ve un reloj grande o tu imagen. Un toque lo quita, y se quita solo al avanzar.</item>
     </plurals>
     <string name="parked_clock">Reloj</string>
     <string name="parked_image">Tu imagen</string>
@@ -339,6 +339,7 @@
     <string name="reminder_remove_question">¿Quitar el recordatorio de %1$s?</string>
     <string name="reminders">Recordatorios</string>
     <string name="reminders_help">Te avisa en el inicio 7 días antes. Al marcarlo como hecho, el servicio y la verificación pasan a dentro de 6 meses, y la tenencia y el seguro a dentro de un año.</string>
+    <string name="reminder_by_hours">El servicio por horas de motor: Ajustes → Taller → Viajes y horas → Horómetro.</string>
     <string name="remove">Quitar</string>
     <plurals name="reminder_in_days">
         <item quantity="one">en %d día</item>
@@ -546,11 +547,11 @@
     <string name="drawer_columns">Columnas del cajón</string>
     <string name="drawer_columns_help">Cuántas apps van en cada fila del cajón.</string>
     <string name="drawer_columns_auto">Automático</string>
-    <string name="volume_keys">Botones de volumen</string>
+    <string name="volume_keys">Cómo cambia el volumen</string>
     <string name="volume_keys_auto">Automático</string>
     <string name="volume_keys_android">Volumen de Android</string>
     <string name="volume_keys_key">Tecla de volumen</string>
-    <string name="volume_keys_help">Cómo cambian el volumen la barra, el widget y el volante. Si mueven el número pero no el sonido (por ejemplo, si tu pantalla sigue el volumen del celular), elige «Tecla de volumen»: LiteDash aprieta la tecla como la perilla.</string>
+    <string name="volume_keys_help">Vale para la barra, el widget y el volante. Si el número sube pero el sonido no (por ejemplo, si tu pantalla sigue el volumen del celular), elige «Tecla de volumen»: LiteDash aprieta la tecla, como la perilla.</string>
     <string name="volume_keys_key_blocked">En Android 14 o más nuevo, la pantalla no deja que LiteDash apriete la tecla: «Tecla de volumen» no cambia el volumen aquí.</string>
     <string name="bar_hide">Ocultar la barra de apps</string>
     <string name="bar_hide_help">Toca un espacio libre del inicio (o su orilla) para verla unos segundos; ahí está Ajustes.</string>
@@ -586,6 +587,7 @@
     <string name="release_notes">NOVEDADES DE ESTA VERSIÓN</string>
     <string name="apps_section">Apps</string>
     <string name="tab_navigation">Navegación</string>
+    <string name="tab_bar_drawer">Barra y cajón</string>
     <string name="favorites_help">Las apps de la barra, en su orden. Toca la x para quitar una; búscala aquí abajo para agregarla.</string>
     <string name="module_obd">Taller (OBD)</string>
     <string name="module_notifications">Avisos de otras apps</string>
@@ -644,6 +646,7 @@
     <string name="gauge_consumption">Consumo</string>
     <string name="gauge_consumption_tag">AHORA</string>
     <string name="gauge_trip_consumption">Consumo del viaje</string>
+    <string name="gauge_trip_consumption_help">Promedio desde que prendiste el auto. Empieza de nuevo tras 30 min con el motor apagado.</string>
     <string name="gauge_trip_consumption_tag">VIAJE</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -677,15 +680,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Horómetro</string>
     <string name="engine_hours_count">Contar las horas del motor</string>
-    <string name="engine_hours_help">Suma el tiempo con el motor encendido mientras el escáner está conectado.</string>
+    <string name="engine_hours_help">Suma el tiempo con el motor encendido mientras el adaptador OBD está conectado.</string>
     <string name="engine_hours_since">Desde el %1$s</string>
     <string name="engine_service_every">Servicio cada</string>
+    <string name="engine_service_by_date">Por fecha se recuerda en Ajustes → Tu auto → Recordatorios.</string>
     <string name="engine_service_left">Siguiente servicio en %1$s</string>
-    <string name="engine_service_due">Toca el servicio del motor</string>
+    <string name="engine_service_due">Toca el servicio (horas de motor)</string>
     <string name="engine_service_done">Servicio hecho</string>
     <string name="engine_service_done_question">¿Marcar el servicio como hecho? Las horas para el siguiente empiezan de nuevo.</string>
-    <string name="top_car_data">Barra de arriba</string>
-    <string name="top_car_data_help">Hasta %1$d datos del auto junto a la hora. Tócalos para abrir el Taller.</string>
+    <string name="top_car_data">Datos del auto junto a la hora</string>
+    <string name="top_car_data_help">Hasta %1$d datos del auto en la barra de arriba del inicio. Tócalos para abrir el Taller.</string>
+    <string name="tab_adapter">Adaptador</string>
+    <string name="tab_trips_hours">Viajes y horas</string>
     <string name="top_car_data_hours_hidden">Con el horómetro apagado, elegir un tercer dato quita sus horas de la barra.</string>
     <string name="alert_hot">Motor muy caliente (%1$s). Oríllate con cuidado y apágalo.</string>
     <string name="alert_not_charging">La batería no está cargando (%1$s con el motor encendido). Revisa el alternador o la banda.</string>
@@ -795,6 +801,7 @@
     <string name="tile_volume">Volumen</string>
     <string name="tile_volume_help">La barra del volumen de la música, siempre a la vista; tócala o arrástrala</string>
     <string name="option_volume_buttons">Botones + y −</string>
+    <string name="option_volume_no_sound">¿El número sube pero el sonido no? Se arregla en Ajustes → Apps → Música:</string>
     <string name="option_volume_number">Número del volumen</string>
     <string name="option_volume_number_start">Al inicio</string>
     <string name="option_volume_number_end">Al final</string>
@@ -813,7 +820,6 @@
     <string name="play_on_acc_help">Al prender el auto, si no suena nada, LiteDash le da play a tu música. La radio y el Bluetooth de fábrica no: esos se reanudan solos.</string>
     <string name="radio_internet_help">Estaciones de tu zona por GPS y de todo el mundo, con favoritas. Necesita internet; si no tienes, usa la radio de tu pantalla.</string>
     <string name="tab_health">Salud</string>
-    <string name="tab_adapter_trips">Adaptador y viajes</string>
     <string name="health_title">Salud del auto</string>
     <string name="health_connect">Conecta tu adaptador OBD para ver la salud de tu auto</string>
     <string name="health_all_good">Todo bien</string>
@@ -1038,7 +1044,7 @@
     <string name="host_widget_no_match">Ningún widget coincide con tu búsqueda</string>
     <string name="host_widget_settings">Ajustes del widget</string>
     <string name="host_widget_change">Cambiar widget</string>
-    <string name="car_doors">Puertas abiertas</string>
+    <string name="car_doors">Mostrar las puertas abiertas</string>
     <string name="car_doors_help">Las marca sobre tu auto con lo que da la caja CAN de la pantalla.</string>
     <string name="car_doors_swap">Delanteras al revés</string>
     <string name="car_doors_swap_help">Si la puerta que abres sale del otro lado (volante a la derecha).</string>

@@ -67,13 +67,14 @@
     <string name="option_phone_screen_fill">Umple widgetul</string>
     <string name="tile_app_window">Aplicație în fereastră</string>
     <string name="tile_app_window_help">Waze, Maps sau orice aplicație, live în widget. Ecranul tău trebuie să permită ferestre cu formă liberă</string>
+    <string name="add_app_window_help">Live într-o fereastră din widget, fără să ieși din ecranul principal</string>
     <string name="app_window_open">Atinge ca să deschizi %1$s</string>
     <string name="app_window_failed">%1$s nu s-a deschis în fereastră. Atinge ca să încerci din nou</string>
     <string name="app_window_outside">%1$s era deja deschisă. Închide-o din Recente și atinge aici</string>
     <string name="app_window_busy">Pe această pagină există deja o aplicație în fereastră</string>
     <string name="app_window_small">Mărește widgetul</string>
     <string name="app_window_off_title">Ferestrele cu formă liberă sunt dezactivate pe ecranul tău</string>
-    <string name="app_window_off_steps">În Opțiuni pentru dezvoltatori activează „Activați ferestrele cu formă liberă” și repornește ecranul</string>
+    <string name="app_window_off_steps">În Opțiuni pentru dezvoltatori activează „Activați ferestrele cu formă liberă” și repornește ecranul. Dacă nu le vezi: Setări → Despre dispozitiv → atinge de 7 ori „Numărul versiunii”</string>
     <string name="app_window_developer">Opțiuni pentru dezvoltatori</string>
     <string name="app_window_try">Încearcă oricum</string>
     <string name="app_window_needs_android10">Acest widget are nevoie de Android 10 sau mai nou</string>

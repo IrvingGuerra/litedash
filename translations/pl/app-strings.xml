@@ -305,10 +305,10 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Tryb postoju</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Po %d minucie bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa.</item>
-        <item quantity="few">Po %d minutach bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa.</item>
-        <item quantity="many">Po %d minutach bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa.</item>
-        <item quantity="other">Po %d minuty bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa.</item>
+        <item quantity="one">Po %d minucie bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa, a znika sam, gdy ruszysz.</item>
+        <item quantity="few">Po %d minutach bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa, a znika sam, gdy ruszysz.</item>
+        <item quantity="many">Po %d minutach bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa, a znika sam, gdy ruszysz.</item>
+        <item quantity="other">Po %d minuty bez dotykania ekranu (i bez jazdy) pojawi się duży zegar lub Twój obraz. Jedno dotknięcie go ukrywa, a znika sam, gdy ruszysz.</item>
     </plurals>
     <string name="parked_clock">Zegar</string>
     <string name="parked_image">Twój obraz</string>
@@ -330,6 +330,7 @@
     <string name="reminder_remove_question">Usunąć przypomnienie %1$s?</string>
     <string name="reminders">Przypomnienia</string>
     <string name="reminders_help">Dostaniesz ostrzeżenie na ekranie głównym 7 dni wcześniej. Po oznaczeniu jako zrobione przegląd i badanie spalin przesuwają się o 6 miesięcy, a rejestracja i ubezpieczenie o rok.</string>
+    <string name="reminder_by_hours">Przegląd według motogodzin: Ustawienia → Warsztat → Trasy i godziny → Motogodziny.</string>
     <string name="remove">Usuń</string>
     <plurals name="reminder_in_days">
         <item quantity="one">za %d dzień</item>
@@ -566,6 +567,7 @@
     <string name="release_notes">CO NOWEGO W TEJ WERSJI</string>
     <string name="apps_section">Aplikacje</string>
     <string name="tab_navigation">Nawigacja</string>
+    <string name="tab_bar_drawer">Pasek i szuflada</string>
     <string name="favorites_help">Aplikacje na pasku, w kolejności. Dotknij x, aby usunąć; szukaj poniżej, aby dodać.</string>
     <string name="module_obd">Warsztat (OBD)</string>
     <string name="module_notifications">Powiadomienia innych aplikacji</string>
@@ -606,6 +608,7 @@
     <string name="gauge_consumption">Spalanie</string>
     <string name="gauge_consumption_tag">TERAZ</string>
     <string name="gauge_trip_consumption">Spalanie w trasie</string>
+    <string name="gauge_trip_consumption_help">Średnia od uruchomienia auta. Liczy od nowa po 30 min z wyłączonym silnikiem.</string>
     <string name="gauge_trip_consumption_tag">TRASA</string>
     <string name="gauge_boost">Doładowanie</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -639,15 +642,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motogodziny</string>
     <string name="engine_hours_count">Licz motogodziny</string>
-    <string name="engine_hours_help">Sumuje czas pracy silnika, gdy adapter jest podłączony.</string>
+    <string name="engine_hours_help">Sumuje czas pracy silnika, gdy adapter OBD jest podłączony.</string>
     <string name="engine_hours_since">Od %1$s</string>
     <string name="engine_service_every">Przegląd co</string>
+    <string name="engine_service_by_date">Według daty przypomina Ustawienia → Twoje auto → Przypomnienia.</string>
     <string name="engine_service_left">Następny przegląd za %1$s</string>
-    <string name="engine_service_due">Czas na przegląd silnika</string>
+    <string name="engine_service_due">Czas na przegląd (motogodziny)</string>
     <string name="engine_service_done">Przegląd zrobiony</string>
     <string name="engine_service_done_question">Oznaczyć przegląd jako zrobiony? Godziny do następnego liczą się od nowa.</string>
-    <string name="top_car_data">Górny pasek</string>
-    <string name="top_car_data_help">Do %1$d danych auta obok godziny. Dotknij, aby otworzyć Warsztat.</string>
+    <string name="top_car_data">Dane auta obok zegara</string>
+    <string name="top_car_data_help">Do %1$d danych auta na górnym pasku ekranu głównego. Dotknij, aby otworzyć Warsztat.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Trasy i godziny</string>
     <string name="top_car_data_hours_hidden">Przy wyłączonych motogodzinach wybór trzeciej danej usuwa je z paska.</string>
     <string name="alert_hot">Silnik się przegrzewa (%1$s). Zatrzymaj się bezpiecznie i wyłącz go.</string>
     <string name="alert_not_charging">Akumulator się nie ładuje (%1$s przy pracującym silniku). Sprawdź alternator lub pasek.</string>
@@ -750,6 +756,7 @@
     <string name="tile_volume">Głośność</string>
     <string name="tile_volume_help">Pasek głośności muzyki, zawsze na widoku; dotknij lub przeciągnij</string>
     <string name="option_volume_buttons">Przyciski + i −</string>
+    <string name="option_volume_no_sound">Liczba rośnie, ale dźwięk nie? Napraw to w Ustawienia → Aplikacje → Muzyka:</string>
     <string name="option_volume_number">Liczba głośności</string>
     <string name="option_volume_number_start">Na początku</string>
     <string name="option_volume_number_end">Na końcu</string>
@@ -764,7 +771,7 @@
     <string name="radio_fm_app_help">Aplikacja radia FM dołączona do ekranu: LiteDash steruje nią z widżetu Radio (odtwarzanie, następna, poprzednia i otwieranie).</string>
     <string name="radio_return">Wróć do LiteDash po otwarciu</string>
     <string name="radio_return_help">Jeśli radio gra dopiero po otwarciu, LiteDash je otwiera i wraca na ekran główny. Wyłącz, jeśli w aplikacji musisz wybrać stację.</string>
-    <string name="play_on_acc">Muzyka po uruchomieniu</string>
+    <string name="play_on_acc">Muzyka po uruchomieniu auta</string>
     <string name="play_on_acc_help">Gdy uruchomisz auto i nic nie gra, LiteDash włączy Twoją muzykę. Nie radio ani Bluetooth ekranu: one wznawiają się same.</string>
     <string name="radio_internet_help">Stacje w pobliżu (wg GPS) i z całego świata, z ulubionymi. Wymaga internetu; bez niego użyj radia ekranu.</string>
     <string name="tab_health">Stan</string>
@@ -998,7 +1005,6 @@
     <string name="obd_on_car_off">Połączono z %1$s · auto chyba jest wyłączone</string>
     <string name="option_phone_everywhere">Przycisk Telefon na pasku i kierownica otwierają tę samą aplikację.</string>
     <string name="precise_location_missing">Brak dokładnej lokalizacji: bez niej prędkość i trasa zostają na 0.</string>
-    <string name="tab_adapter_trips">Adapter i trasy</string>
     <string name="tab_report_problem">Zgłoś problem</string>
     <string name="tires_low_percent_help_both">Ostrzega poniżej %1$s z przodu i %2$s z tyłu</string>
     <string name="tires_offset_altitude">Jeśli mieszkasz wysoko nad poziomem morza, skalibruj według swojego manometru: niektóre czujniki Bluetooth zaniżają odczyt.</string>
@@ -1013,7 +1019,7 @@
     <string name="holiday_lights_widgets">Na widżetach</string>
     <string name="design_christmas">Święta</string>
     <string name="design_christmas_tagline">Ośnieżony las, nocą i za dnia.</string>
-    <string name="car_doors">Otwarte drzwi</string>
+    <string name="car_doors">Pokazuj otwarte drzwi</string>
     <string name="car_doors_help">Pokazuje je na twoim aucie dzięki skrzynce CAN ekranu.</string>
     <string name="car_doors_swap">Zamień przednie drzwi</string>
     <string name="car_doors_swap_help">Jeśli otwarte drzwi pokazują się po drugiej stronie (kierownica po prawej).</string>
@@ -1026,10 +1032,10 @@
     <string name="drawer_columns">Kolumny szuflady aplikacji</string>
     <string name="drawer_columns_help">Ile aplikacji mieści się w każdym rzędzie szuflady.</string>
     <string name="drawer_columns_auto">Automatycznie</string>
-    <string name="volume_keys">Przyciski głośności</string>
+    <string name="volume_keys">Jak zmienia się głośność</string>
     <string name="volume_keys_auto">Automatycznie</string>
     <string name="volume_keys_android">Głośność Androida</string>
     <string name="volume_keys_key">Klawisz głośności</string>
-    <string name="volume_keys_help">Jak pasek, widżet i kierownica zmieniają głośność. Jeśli zmienia się liczba, ale nie dźwięk (np. gdy ekran podąża za głośnością telefonu), wybierz „Klawisz głośności”: LiteDash naciska klawisz tak jak pokrętło.</string>
+    <string name="volume_keys_help">Dotyczy paska, widżetu i kierownicy. Jeśli rośnie liczba, ale nie dźwięk (np. gdy ekran podąża za głośnością telefonu), wybierz „Klawisz głośności”: LiteDash naciska klawisz tak jak pokrętło.</string>
     <string name="volume_keys_key_blocked">Na Androidzie 14 lub nowszym ekran nie pozwala LiteDash nacisnąć klawisza, więc „Klawisz głośności” nie zmienia tu głośności.</string>
 </resources>

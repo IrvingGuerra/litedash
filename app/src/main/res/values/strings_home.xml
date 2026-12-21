@@ -38,7 +38,7 @@
     <string name="page_background_title">Fondo de la página %1$d</string>
     <string name="page_background_image">Imagen</string>
     <string name="page_background_map">Mapa</string>
-    <string name="map_backdrop_help">El mapa te sigue detrás de tus widgets, contigo en el espacio libre. Su estilo es el de Ajustes → Apps → Navegación; sin internet usa tus zonas sin conexión.</string>
+    <string name="map_backdrop_help">El mapa te sigue detrás de tus widgets, contigo en el espacio libre. Su estilo es el de Ajustes → Navegación; sin internet usa tus zonas sin conexión.</string>
     <string name="map_backdrop_has_widget">Esta página tiene un widget Mapa: con el mapa de fondo se verían dos.</string>
     <string name="map_backdrop_remove_widget">Quitar el widget Mapa</string>
     <string name="apps_loading">Cargando apps…</string>

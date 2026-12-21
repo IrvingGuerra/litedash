@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Modalità parcheggio</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Dopo %d minuto senza toccare la Home (e da fermo), appare un grande orologio o la tua immagine. Un tocco la nasconde.</item>
-        <item quantity="other">Dopo %d minuti senza toccare la Home (e da fermo), appare un grande orologio o la tua immagine. Un tocco la nasconde.</item>
+        <item quantity="one">Dopo %d minuto senza toccare la Home (e da fermo), appare un grande orologio o la tua immagine. Un tocco la nasconde, e sparisce da sola quando riparti.</item>
+        <item quantity="other">Dopo %d minuti senza toccare la Home (e da fermo), appare un grande orologio o la tua immagine. Un tocco la nasconde, e sparisce da sola quando riparti.</item>
     </plurals>
     <string name="parked_clock">Orologio</string>
     <string name="parked_image">La tua immagine</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Rimuovere il promemoria %1$s?</string>
     <string name="reminders">Promemoria</string>
     <string name="reminders_help">Ricevi un avviso nella Home 7 giorni prima. Segnati come fatti, tagliando e revisione si spostano di 6 mesi, bollo e assicurazione di un anno.</string>
+    <string name="reminder_by_hours">Il tagliando a ore motore: Impostazioni → Officina → Viaggi e ore → Ore motore.</string>
     <string name="remove">Rimuovi</string>
     <plurals name="reminder_in_days">
         <item quantity="one">tra %d giorno</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">NOVITÀ DI QUESTA VERSIONE</string>
     <string name="apps_section">App</string>
     <string name="tab_navigation">Navigazione</string>
+    <string name="tab_bar_drawer">Barra e cassetto</string>
     <string name="favorites_help">Le app sulla barra, in ordine. Tocca la x per toglierne una; cerca qui sotto per aggiungerne una.</string>
     <string name="module_obd">Officina (OBD)</string>
     <string name="module_notifications">Notifiche di altre app</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Consumi</string>
     <string name="gauge_consumption_tag">ORA</string>
     <string name="gauge_trip_consumption">Consumi del viaggio</string>
+    <string name="gauge_trip_consumption_help">Media da quando hai acceso l’auto. Riparte da zero dopo 30 min a motore spento.</string>
     <string name="gauge_trip_consumption_tag">VIAGGIO</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Ore motore</string>
     <string name="engine_hours_count">Conta le ore motore</string>
-    <string name="engine_hours_help">Somma il tempo in cui il motore è acceso mentre l\'adattatore è collegato.</string>
+    <string name="engine_hours_help">Somma il tempo in cui il motore è acceso mentre l’adattatore OBD è collegato.</string>
     <string name="engine_hours_since">Dal %1$s</string>
     <string name="engine_service_every">Tagliando ogni</string>
+    <string name="engine_service_by_date">Per data si ricorda in Impostazioni → La tua auto → Promemoria.</string>
     <string name="engine_service_left">Prossimo tagliando tra %1$s</string>
-    <string name="engine_service_due">Tagliando del motore da fare</string>
+    <string name="engine_service_due">Tagliando da fare (ore motore)</string>
     <string name="engine_service_done">Tagliando fatto</string>
     <string name="engine_service_done_question">Segnare il tagliando come fatto? Le ore fino al prossimo ripartono da zero.</string>
-    <string name="top_car_data">Barra in alto</string>
-    <string name="top_car_data_help">Fino a %1$d dati dell’auto accanto all’ora. Toccali per aprire l’Officina.</string>
+    <string name="top_car_data">Dati dell’auto accanto all’ora</string>
+    <string name="top_car_data_help">Fino a %1$d dati dell’auto nella barra in alto della Home. Toccali per aprire l’Officina.</string>
+    <string name="tab_adapter">Adattatore</string>
+    <string name="tab_trips_hours">Viaggi e ore</string>
     <string name="top_car_data_hours_hidden">Con Ore motore spento, scegliere un terzo dato toglie le ore dalla barra.</string>
     <string name="alert_hot">Motore surriscaldato (%1$s). Accosta in sicurezza e spegnilo.</string>
     <string name="alert_not_charging">La batteria non si carica (%1$s a motore acceso). Controlla l\'alternatore o la cinghia.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Volume</string>
     <string name="tile_volume_help">La barra del volume della musica, sempre a vista; toccala o trascinala</string>
     <string name="option_volume_buttons">Pulsanti + e −</string>
+    <string name="option_volume_no_sound">Il numero sale ma il suono no? Si sistema in Impostazioni → App → Musica:</string>
     <string name="option_volume_number">Numero del volume</string>
     <string name="option_volume_number_start">All\'inizio</string>
     <string name="option_volume_number_end">Alla fine</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">L\'app radio FM che arriva con il tuo schermo: LiteDash la controlla dal widget Radio (play, successiva, precedente e aprirla).</string>
     <string name="radio_return">Torna a LiteDash dopo averla aperta</string>
     <string name="radio_return_help">Se la tua radio suona solo quando è aperta, LiteDash la apre e torna alla schermata iniziale. Disattivalo se l\'app ti chiede di scegliere una stazione.</string>
-    <string name="play_on_acc">Musica all\'avvio</string>
+    <string name="play_on_acc">Musica all’accensione dell’auto</string>
     <string name="play_on_acc_help">All\'avvio dell\'auto, se non suona niente, LiteDash fa partire la tua musica. Non la radio né il Bluetooth dello schermo: quelli riprendono da soli.</string>
     <string name="radio_internet_help">Stazioni vicino a te via GPS e da tutto il mondo, con preferite. Serve internet; senza, usa la radio del tuo schermo.</string>
     <string name="tab_health">Salute</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Connesso a %1$s · l\'auto sembra spenta</string>
     <string name="option_phone_everywhere">Il pulsante Telefono della barra e il volante aprono la stessa app.</string>
     <string name="precise_location_missing">Manca la posizione precisa: senza, velocità e viaggio restano a 0.</string>
-    <string name="tab_adapter_trips">Adattatore e viaggi</string>
     <string name="tab_report_problem">Segnala un problema</string>
     <string name="tires_low_percent_help_both">Avvisa sotto %1$s davanti e %2$s dietro</string>
     <string name="tires_offset_altitude">Se vivi in quota, calibra con il tuo manometro: alcuni sensori Bluetooth segnano meno.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">Sui widget</string>
     <string name="design_christmas">Natale</string>
     <string name="design_christmas_tagline">Bosco innevato, di notte e di giorno.</string>
-    <string name="car_doors">Porte aperte</string>
+    <string name="car_doors">Mostra le porte aperte</string>
     <string name="car_doors_help">Le mostra sulla tua auto con i dati del box CAN dello schermo.</string>
     <string name="car_doors_swap">Inverti porte anteriori</string>
     <string name="car_doors_swap_help">Se la porta che apri appare dall\'altro lato (guida a destra).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Colonne del cassetto app</string>
     <string name="drawer_columns_help">Quante app ci sono in ogni riga del cassetto.</string>
     <string name="drawer_columns_auto">Automatico</string>
-    <string name="volume_keys">Tasti del volume</string>
+    <string name="volume_keys">Come cambia il volume</string>
     <string name="volume_keys_auto">Automatico</string>
     <string name="volume_keys_android">Volume di Android</string>
     <string name="volume_keys_key">Tasto volume</string>
-    <string name="volume_keys_help">Come la barra, il widget e il volante cambiano il volume. Se cambia il numero ma non il suono (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
+    <string name="volume_keys_help">Vale per la barra, il widget e il volante. Se il numero sale ma il suono no (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
     <string name="volume_keys_key_blocked">Su Android 14 o più recente lo schermo non lascia che LiteDash prema il tasto, quindi «Tasto volume» qui non cambia il volume.</string>
 </resources>

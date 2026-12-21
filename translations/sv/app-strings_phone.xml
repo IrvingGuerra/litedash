@@ -66,13 +66,14 @@
     <string name="option_phone_screen_fill">Fyll widgeten</string>
     <string name="tile_app_window">App i fönster</string>
     <string name="tile_app_window_help">Waze, Maps eller vilken app som helst, live i widgeten. Skärmen måste tillåta fönster i fritt format</string>
+    <string name="add_app_window_help">Live i ett fönster i widgeten, utan att lämna startskärmen</string>
     <string name="app_window_open">Tryck för att öppna %1$s</string>
     <string name="app_window_failed">%1$s öppnades inte i ett fönster. Tryck för att försöka igen</string>
     <string name="app_window_outside">%1$s var redan öppen. Stäng den i Senaste och tryck här</string>
     <string name="app_window_busy">Den här sidan har redan en app i fönster</string>
     <string name="app_window_small">Gör widgeten större</string>
     <string name="app_window_off_title">Fönster i fritt format är avstängda på skärmen</string>
-    <string name="app_window_off_steps">Slå på ”Aktivera fönster i fritt format” i Utvecklaralternativ och starta om skärmen</string>
+    <string name="app_window_off_steps">Slå på ”Aktivera fönster i fritt format” i Utvecklaralternativ och starta om skärmen. Ser du dem inte: Inställningar → Om enheten → tryck 7 gånger på ”Versionsnummer”</string>
     <string name="app_window_developer">Utvecklaralternativ</string>
     <string name="app_window_try">Försök ändå</string>
     <string name="app_window_needs_android10">Den här widgeten kräver Android 10 eller senare</string>

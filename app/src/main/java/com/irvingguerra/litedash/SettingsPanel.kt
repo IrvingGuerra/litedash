@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.irvingguerra.litedash.core.ui.Card
@@ -49,7 +50,8 @@ import com.irvingguerra.litedash.core.ui.blockTouches
 
 /** Secciones de Ajustes en el orden del menú: cada cosa vive en un solo lugar. */
 enum class SettingsSection(val title: Int) {
-    CAR(R.string.your_car), APPEARANCE(R.string.appearance), APPS(R.string.apps_section), WORKSHOP(R.string.workshop),
+    CAR(R.string.your_car), APPEARANCE(R.string.appearance), APPS(R.string.apps_section), NAVIGATION(R.string.tab_navigation),
+    WORKSHOP(R.string.workshop),
     TIRES(R.string.tires), WHEEL(R.string.wheel), MODULES(R.string.modules), PHONE(R.string.phone_section), SYSTEM(R.string.about_help),
 }
 
@@ -67,6 +69,7 @@ private fun SettingsSection.icon() = when (this) {
     SettingsSection.APPEARANCE -> Icons.dashboard
     SettingsSection.CAR -> Icons.car
     SettingsSection.APPS -> Icons.apps
+    SettingsSection.NAVIGATION -> Icons.map
     SettingsSection.WHEEL -> Icons.wheel
     SettingsSection.WORKSHOP -> Icons.engine
     SettingsSection.TIRES -> Icons.tire
@@ -112,14 +115,18 @@ fun SettingsPanel(
     ) {
         // Angosto (menú solo con íconos) si con el menú ancho las tarjetas quedarían apretadas (p. ej. 1080×1920 a 240 dpi).
         val narrow = maxWidth < WIDE_MENU + MIN_CONTENT
+        // Con Navegación el menú creció: sus renglones se encogen lo justo para verse todos sin deslizar
+        // (hasta MENU_ENTRY_MIN; en pantallas más bajas se desliza, como antes).
+        val sections = SettingsSection.entries.filter { it.shown(d, section) }
+        val entry = ((maxHeight - MENU_FIXED) / (sections.size + 1) - MENU_GAP).coerceIn(MENU_ENTRY_MIN, MENU_ENTRY)
         Row(Modifier.fillMaxSize()) {
             Column(
                 Modifier.width(if (narrow) 88.dp else WIDE_MENU).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(MENU_GAP),
             ) {
-                MenuEntry(Icons.back, stringResource(R.string.back_home), selected = false, narrow, close)
+                MenuEntry(Icons.back, stringResource(R.string.back_home), selected = false, narrow, entry, close)
                 Spacer(Modifier.height(10.dp))
-                for (s in SettingsSection.entries) if (s.shown(d, section)) MenuEntry(s.icon(), stringResource(s.title), s == section, narrow) { section = s }
+                for (s in sections) MenuEntry(s.icon(), stringResource(s.title), s == section, narrow, entry) { section = s }
             }
             // Cada sección con su propio scroll: al cambiar de sección se empieza arriba.
             key(section) {
@@ -135,7 +142,8 @@ fun SettingsPanel(
                     when (section) {
                         SettingsSection.APPEARANCE -> Appearance(d, revision, onEdit, onTemplates, onDesigns, onAddTile)
                         SettingsSection.CAR -> CarSettings(d)
-                        SettingsSection.APPS -> AppsSettings(d, requestMap = {
+                        SettingsSection.APPS -> AppsSettings(d)
+                        SettingsSection.NAVIGATION -> NavigationSettings(d, requestMap = {
                             openMapRequest()
                             section = SettingsSection.SYSTEM
                         })
@@ -150,7 +158,7 @@ fun SettingsPanel(
                         SettingsSection.PHONE -> PhoneSettings(d)
                         SettingsSection.SYSTEM -> SystemSettings(d, openMaps = { query ->
                             openOfflineMaps(query)
-                            section = SettingsSection.APPS
+                            section = SettingsSection.NAVIGATION
                         })
                     }
                 }
@@ -186,6 +194,12 @@ internal fun tabs(titles: List<Int>, key: String, start: Int? = null): Int {
 private val WIDE_MENU = 270.dp
 private val MIN_CONTENT = 452.dp
 
+/** Alto de un renglón del menú, lo menos que se encoge para que quepan todos, su separación y lo fijo (márgenes + el espacio tras «Volver»). */
+private val MENU_ENTRY = 64.dp
+private val MENU_ENTRY_MIN = 48.dp
+private val MENU_GAP = 6.dp
+private val MENU_FIXED = 34.dp
+
 /** Las pestañas de Ajustes → Acerca de y ayuda ([SystemTab]). */
 internal const val SYSTEM_TABS = "system"
 
@@ -204,12 +218,12 @@ internal fun selectTab(key: String, index: Int) {
 }
 
 @Composable
-private fun MenuEntry(icon: ImageVector, text: String, selected: Boolean, narrow: Boolean, onClick: () -> Unit) {
+private fun MenuEntry(icon: ImageVector, text: String, selected: Boolean, narrow: Boolean, height: Dp, onClick: () -> Unit) {
     val c = LocalColors.current
     Row(
         Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(height)
             .clip(RoundedCornerShape(Radius.card))
             .background(if (selected) c.surfaceHigh else Color.Transparent)
             .clickable(onClick = onClick)

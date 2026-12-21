@@ -68,13 +68,14 @@
     <string name="option_phone_screen_fill">Заповнити віджет</string>
     <string name="tile_app_window">Застосунок у вікні</string>
     <string name="tile_app_window_help">Waze, Карти чи будь-який застосунок — наживо у віджеті. Екран має дозволяти вікна довільної форми</string>
+    <string name="add_app_window_help">Наживо у вікні всередині віджета, не виходячи з головного екрана</string>
     <string name="app_window_open">Торкніться, щоб відкрити %1$s</string>
     <string name="app_window_failed">%1$s не відкрився у вікні. Торкніться, щоб спробувати ще раз</string>
     <string name="app_window_outside">%1$s уже був відкритий. Закрийте його в «Нещодавніх» і торкніться тут</string>
     <string name="app_window_busy">На цій сторінці вже є застосунок у вікні</string>
     <string name="app_window_small">Збільште віджет</string>
     <string name="app_window_off_title">На вашому екрані вимкнено вікна довільної форми</string>
-    <string name="app_window_off_steps">У «Параметрах розробника» увімкніть «Увімкнути вікна довільної форми» і перезапустіть екран</string>
+    <string name="app_window_off_steps">У «Параметрах розробника» увімкніть «Увімкнути вікна довільної форми» і перезапустіть екран. Якщо їх не видно: Налаштування → Про пристрій → 7 разів торкніться «Номер збірки»</string>
     <string name="app_window_developer">Параметри розробника</string>
     <string name="app_window_try">Усе одно спробувати</string>
     <string name="app_window_needs_android10">Цьому віджету потрібен Android 10 або новіший</string>

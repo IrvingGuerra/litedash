@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.CardLook
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
@@ -116,6 +117,8 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                 Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     // La velocidad del GPS necesita la ubicación precisa.
                     if (tile.type == TileTypes.SPEEDOMETER) PreciseLocationNote(d.trip)
+                    // Hay tres «viaje» (widget, medidor y registro): este dice cuál es y cuándo empieza de nuevo.
+                    if (tile.type == TileTypes.GAUGE && signal == Signal.TRIP_CONSUMPTION) Label(stringResource(R.string.gauge_trip_consumption_help), Typography.small, c.textMuted)
                     if (roadLook != null) {
                         // Lo del viaje (como la pieza Viaje), cada dato con su interruptor.
                         Label(stringResource(R.string.tile_trip), Typography.label, c.textMuted)

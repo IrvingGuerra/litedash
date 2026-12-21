@@ -29,5 +29,5 @@
     <string name="report_code">报告编号：%1$s</string>
     <string name="report_error">发送失败。请检查网络。</string>
     <string name="report_wait">请等一分钟再发送下一份。</string>
-    <string name="report_can_listen">填写时请挂倒挡、开关车灯并打开一扇车门：LiteDash 会记录屏幕发送的内容。</string>
+    <string name="report_can_listen">在车辆停稳并踩住刹车的情况下，填写时请挂倒挡、开关车灯并打开一扇车门：LiteDash 会记录屏幕发送的内容。</string>
 </resources>

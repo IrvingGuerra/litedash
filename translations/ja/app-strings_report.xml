@@ -29,5 +29,5 @@
     <string name="report_code">レポートコード：%1$s</string>
     <string name="report_error">送信できませんでした。接続を確認してください。</string>
     <string name="report_wait">次の送信まで1分お待ちください。</string>
-    <string name="report_can_listen">入力中にリバースに入れ、ライトをオン・オフし、ドアを開けてください。LiteDash が画面から送られる内容を記録します。</string>
+    <string name="report_can_listen">車を止めてブレーキをかけた状態で、入力中にリバースに入れ、ライトをオン・オフし、ドアを開けてください。LiteDash が画面から送られる内容を記録します。</string>
 </resources>

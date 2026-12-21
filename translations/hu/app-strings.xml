@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Parkoló mód</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Ha %d percig nem érinted a kezdőképernyőt (és nem mozogsz), nagy óra vagy a képed jelenik meg. Egy koppintás elrejti.</item>
-        <item quantity="other">Ha %d percig nem érinted a kezdőképernyőt (és nem mozogsz), nagy óra vagy a képed jelenik meg. Egy koppintás elrejti.</item>
+        <item quantity="one">Ha %d percig nem érinted a kezdőképernyőt (és nem mozogsz), nagy óra vagy a képed jelenik meg. Egy koppintás elrejti, és magától eltűnik, ha elindulsz.</item>
+        <item quantity="other">Ha %d percig nem érinted a kezdőképernyőt (és nem mozogsz), nagy óra vagy a képed jelenik meg. Egy koppintás elrejti, és magától eltűnik, ha elindulsz.</item>
     </plurals>
     <string name="parked_clock">Óra</string>
     <string name="parked_image">A képed</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Törlöd a(z) %1$s emlékeztetőt?</string>
     <string name="reminders">Emlékeztetők</string>
     <string name="reminders_help">7 nappal előtte figyelmeztetést kapsz a kezdőképernyőn. Késznek jelölve a szerviz és a környezetvédelmi vizsga 6 hónappal, a forgalmi és a biztosítás egy évvel későbbre kerül.</string>
+    <string name="reminder_by_hours">Szerviz üzemóra szerint: Beállítások → Műhely → Utak és órák → Üzemóra.</string>
     <string name="remove">Eltávolítás</string>
     <plurals name="reminder_in_days">
         <item quantity="one">%d nap múlva</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">ÚJDONSÁGOK EBBEN A VERZIÓBAN</string>
     <string name="apps_section">Alkalmazások</string>
     <string name="tab_navigation">Navigáció</string>
+    <string name="tab_bar_drawer">Sáv és alkalmazásfiók</string>
     <string name="favorites_help">A sáv alkalmazásai sorrendben. Koppints az x-re az eltávolításhoz; lent keresve adhatsz hozzá.</string>
     <string name="module_obd">Műhely (OBD)</string>
     <string name="module_notifications">Más alkalmazások értesítései</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Fogyasztás</string>
     <string name="gauge_consumption_tag">MOST</string>
     <string name="gauge_trip_consumption">Út fogyasztása</string>
+    <string name="gauge_trip_consumption_help">Átlag az autó indítása óta. 30 perc leállított motor után újrakezdődik.</string>
     <string name="gauge_trip_consumption_tag">ÚT</string>
     <string name="gauge_boost">Turbó</string>
     <string name="gauge_boost_tag">TURBÓ</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">ó</string>
     <string name="engine_hours">Üzemóra</string>
     <string name="engine_hours_count">Üzemórák számlálása</string>
-    <string name="engine_hours_help">Összeadja, mennyi ideig jár a motor, amíg az adapter csatlakozik.</string>
+    <string name="engine_hours_help">Összeadja, mennyi ideig jár a motor, amíg az OBD-adapter csatlakozik.</string>
     <string name="engine_hours_since">%1$s óta</string>
     <string name="engine_service_every">Szerviz minden</string>
+    <string name="engine_service_by_date">Dátum szerint itt emlékeztet: Beállítások → Az autód → Emlékeztetők.</string>
     <string name="engine_service_left">Következő szerviz: %1$s múlva</string>
-    <string name="engine_service_due">Esedékes a motorszerviz</string>
+    <string name="engine_service_due">Esedékes a szerviz (üzemóra)</string>
     <string name="engine_service_done">Szerviz kész</string>
     <string name="engine_service_done_question">Késznek jelölöd a szervizt? A következőig hátralévő órák elölről indulnak.</string>
-    <string name="top_car_data">Felső sáv</string>
-    <string name="top_car_data_help">Legfeljebb %1$d autóadat az idő mellett. Koppintson rájuk a Műhely megnyitásához.</string>
+    <string name="top_car_data">Autóadatok az óra mellett</string>
+    <string name="top_car_data_help">Legfeljebb %1$d autóadat a kezdőképernyő felső sávjában. Koppintson rájuk a Műhely megnyitásához.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Utak és órák</string>
     <string name="top_car_data_hours_hidden">Kikapcsolt üzemórával egy harmadik adat kiválasztása leveszi az órákat a sávról.</string>
     <string name="alert_hot">A motor túlmelegszik (%1$s). Állj meg biztonságosan, és állítsd le.</string>
     <string name="alert_not_charging">Az akkumulátor nem töltődik (%1$s járó motorral). Ellenőrizd a generátort vagy a szíjat.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Hangerő</string>
     <string name="tile_volume_help">A zene hangerősávja, mindig látható; koppints rá vagy húzd</string>
     <string name="option_volume_buttons">+ és − gomb</string>
+    <string name="option_volume_no_sound">A szám nő, de a hang nem? Itt javíthatod: Beállítások → Alkalmazások → Zene:</string>
     <string name="option_volume_number">Hangerő száma</string>
     <string name="option_volume_number_start">Az elején</string>
     <string name="option_volume_number_end">A végén</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">A kijelzővel érkező FM rádió alkalmazás: a LiteDash a Rádió widgetről vezérli (lejátszás, következő, előző és megnyitás).</string>
     <string name="radio_return">Megnyitás után vissza a LiteDashbe</string>
     <string name="radio_return_help">Ha a rádió csak megnyitáskor szól, a LiteDash megnyitja és visszatér a kezdőképernyőre. Kapcsold ki, ha az alkalmazásban állomást kell választanod.</string>
-    <string name="play_on_acc">Zene indításkor</string>
+    <string name="play_on_acc">Zene az autó indításakor</string>
     <string name="play_on_acc_help">Amikor elindítod az autót és semmi sem szól, a LiteDash elindítja a zenédet. A képernyő rádióját és Bluetooth-át nem: azok maguktól folytatódnak.</string>
     <string name="radio_internet_help">Adók a közeledben GPS alapján és a világ minden tájáról, kedvencekkel. Internet kell hozzá; nélküle használd a kijelző rádióját.</string>
     <string name="tab_health">Állapot</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Csatlakozva: %1$s · az autó úgy tűnik, ki van kapcsolva</string>
     <string name="option_phone_everywhere">A sáv Telefon gombja és a kormány ugyanazt az alkalmazást nyitja meg.</string>
     <string name="precise_location_missing">Nincs pontos helyzet: nélküle a sebesség és az út 0-n marad.</string>
-    <string name="tab_adapter_trips">Adapter és utak</string>
     <string name="tab_report_problem">Probléma jelentése</string>
     <string name="tires_low_percent_help_both">Figyelmeztet elöl %1$s, hátul %2$s alatt</string>
     <string name="tires_offset_altitude">Ha magasan fekvő helyen élsz, kalibráld a saját nyomásmérőd alapján: egyes Bluetooth-érzékelők kevesebbet mutatnak.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">A widgeteken</string>
     <string name="design_christmas">Karácsony</string>
     <string name="design_christmas_tagline">Havas erdő, éjjel és nappal.</string>
-    <string name="car_doors">Nyitott ajtók</string>
+    <string name="car_doors">Nyitott ajtók megjelenítése</string>
     <string name="car_doors_help">Megmutatja őket az autódon a képernyő CAN-dobozának adataival.</string>
     <string name="car_doors_swap">Első ajtók felcserélése</string>
     <string name="car_doors_swap_help">Ha a kinyitott ajtó a másik oldalon jelenik meg (jobbkormányos).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Alkalmazásfiók oszlopai</string>
     <string name="drawer_columns_help">Hány alkalmazás legyen a fiók egy sorában.</string>
     <string name="drawer_columns_auto">Automatikus</string>
-    <string name="volume_keys">Hangerőgombok</string>
+    <string name="volume_keys">Hogyan változik a hangerő</string>
     <string name="volume_keys_auto">Automatikus</string>
     <string name="volume_keys_android">Android hangerő</string>
     <string name="volume_keys_key">Hangerőgomb</string>
-    <string name="volume_keys_help">Hogyan állítja a hangerőt a sáv, a widget és a kormány. Ha a szám változik, de a hang nem (például ha a kijelző a telefon hangerejét követi), válaszd a „Hangerőgomb” lehetőséget: a LiteDash úgy nyomja meg a gombot, mint a forgatógomb.</string>
+    <string name="volume_keys_help">A sávra, a widgetre és a kormányra is vonatkozik. Ha a szám nő, de a hang nem (például ha a kijelző a telefon hangerejét követi), válaszd a „Hangerőgomb” lehetőséget: a LiteDash úgy nyomja meg a gombot, mint a forgatógomb.</string>
     <string name="volume_keys_key_blocked">Android 14-en vagy újabbon a kijelző nem engedi, hogy a LiteDash megnyomja a gombot, így a „Hangerőgomb” itt nem változtat a hangerőn.</string>
 </resources>

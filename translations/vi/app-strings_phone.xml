@@ -65,13 +65,14 @@
     <string name="option_phone_screen_fill">Lấp đầy tiện ích</string>
     <string name="tile_app_window">Ứng dụng trong cửa sổ</string>
     <string name="tile_app_window_help">Waze, Maps hay bất kỳ ứng dụng nào, hiển thị trực tiếp trong tiện ích. Màn hình của bạn phải cho phép cửa sổ dạng tự do</string>
+    <string name="add_app_window_help">Chạy trực tiếp trong cửa sổ bên trong tiện ích, không cần rời màn hình chính</string>
     <string name="app_window_open">Chạm để mở %1$s</string>
     <string name="app_window_failed">%1$s không mở trong cửa sổ. Chạm để thử lại</string>
     <string name="app_window_outside">%1$s đã mở sẵn. Hãy đóng nó trong Gần đây rồi chạm vào đây</string>
     <string name="app_window_busy">Trang này đã có một ứng dụng trong cửa sổ</string>
     <string name="app_window_small">Hãy làm tiện ích to hơn</string>
     <string name="app_window_off_title">Màn hình của bạn đang tắt cửa sổ dạng tự do</string>
-    <string name="app_window_off_steps">Trong Tùy chọn cho nhà phát triển, bật “Bật cửa sổ dạng tự do” rồi khởi động lại màn hình</string>
+    <string name="app_window_off_steps">Trong Tùy chọn cho nhà phát triển, bật “Bật cửa sổ dạng tự do” rồi khởi động lại màn hình. Nếu không thấy: Cài đặt → Giới thiệu về thiết bị → chạm 7 lần vào “Số bản dựng”</string>
     <string name="app_window_developer">Tùy chọn cho nhà phát triển</string>
     <string name="app_window_try">Vẫn thử</string>
     <string name="app_window_needs_android10">Tiện ích này cần Android 10 trở lên</string>

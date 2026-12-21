@@ -66,13 +66,14 @@
     <string name="option_phone_screen_fill">विजेट भरें</string>
     <string name="tile_app_window">विंडो में ऐप</string>
     <string name="tile_app_window_help">Waze, Maps या कोई भी ऐप, विजेट के अंदर लाइव। आपकी स्क्रीन पर फ़्रीफ़ॉर्म विंडो की अनुमति होनी चाहिए</string>
+    <string name="add_app_window_help">विजेट के अंदर एक विंडो में लाइव, होम छोड़े बिना</string>
     <string name="app_window_open">%1$s खोलने के लिए टैप करें</string>
     <string name="app_window_failed">%1$s विंडो में नहीं खुला। फिर से कोशिश करने के लिए टैप करें</string>
     <string name="app_window_outside">%1$s पहले से खुला था। उसे हाल ही के ऐप में बंद करें और यहाँ टैप करें</string>
     <string name="app_window_busy">इस पेज पर पहले से एक ऐप विंडो में है</string>
     <string name="app_window_small">विजेट को बड़ा करें</string>
     <string name="app_window_off_title">आपकी स्क्रीन पर फ़्रीफ़ॉर्म विंडो बंद हैं</string>
-    <string name="app_window_off_steps">डेवलपर विकल्प में “फ़्रीफ़ॉर्म विंडो चालू करें” चालू करें और स्क्रीन को रीस्टार्ट करें</string>
+    <string name="app_window_off_steps">डेवलपर विकल्प में “फ़्रीफ़ॉर्म विंडो चालू करें” चालू करें और स्क्रीन को रीस्टार्ट करें। अगर ये न दिखें: सेटिंग्स → डिवाइस के बारे में → “बिल्ड नंबर” पर 7 बार टैप करें</string>
     <string name="app_window_developer">डेवलपर विकल्प</string>
     <string name="app_window_try">फिर भी आज़माएँ</string>
     <string name="app_window_needs_android10">इस विजेट को Android 10 या नया चाहिए</string>

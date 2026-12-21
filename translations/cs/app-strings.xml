@@ -305,10 +305,10 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Režim parkování</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Po %d minutě bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ.</item>
-        <item quantity="few">Po %d minutách bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ.</item>
-        <item quantity="many">Po %d minuty bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ.</item>
-        <item quantity="other">Po %d minutách bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ.</item>
+        <item quantity="one">Po %d minutě bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ a samy zmizí, když se rozjedeš.</item>
+        <item quantity="few">Po %d minutách bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ a samy zmizí, když se rozjedeš.</item>
+        <item quantity="many">Po %d minuty bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ a samy zmizí, když se rozjedeš.</item>
+        <item quantity="other">Po %d minutách bez dotyku plochy (a bez pohybu) se objeví velké hodiny nebo tvůj obrázek. Klepnutím je skryješ a samy zmizí, když se rozjedeš.</item>
     </plurals>
     <string name="parked_clock">Hodiny</string>
     <string name="parked_image">Tvůj obrázek</string>
@@ -330,6 +330,7 @@
     <string name="reminder_remove_question">Odebrat připomínku %1$s?</string>
     <string name="reminders">Připomínky</string>
     <string name="reminders_help">Upozornění dostaneš na ploše 7 dní předem. Po označení jako hotové se servis a emise posunou o 6 měsíců, registrace a pojištění o rok.</string>
+    <string name="reminder_by_hours">Servis podle motohodin: Nastavení → Dílna → Jízdy a hodiny → Motohodiny.</string>
     <string name="remove">Odebrat</string>
     <plurals name="reminder_in_days">
         <item quantity="one">za %d den</item>
@@ -566,6 +567,7 @@
     <string name="release_notes">CO JE NOVÉHO V TÉTO VERZI</string>
     <string name="apps_section">Aplikace</string>
     <string name="tab_navigation">Navigace</string>
+    <string name="tab_bar_drawer">Lišta a seznam aplikací</string>
     <string name="favorites_help">Aplikace na liště, v pořadí. Klepnutím na x jednu odebereš; níže vyhledáš a přidáš další.</string>
     <string name="module_obd">Dílna (OBD)</string>
     <string name="module_notifications">Oznámení jiných aplikací</string>
@@ -606,6 +608,7 @@
     <string name="gauge_consumption">Spotřeba</string>
     <string name="gauge_consumption_tag">TEĎ</string>
     <string name="gauge_trip_consumption">Spotřeba na cestě</string>
+    <string name="gauge_trip_consumption_help">Průměr od nastartování auta. Začne znovu po 30 min s vypnutým motorem.</string>
     <string name="gauge_trip_consumption_tag">CESTA</string>
     <string name="gauge_boost">Plnicí tlak</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -639,15 +642,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motohodiny</string>
     <string name="engine_hours_count">Počítat motohodiny</string>
-    <string name="engine_hours_help">Sčítá dobu, kdy běží motor a je připojený adaptér.</string>
+    <string name="engine_hours_help">Sčítá dobu, kdy běží motor a je připojený OBD adaptér.</string>
     <string name="engine_hours_since">Od %1$s</string>
     <string name="engine_service_every">Servis každých</string>
+    <string name="engine_service_by_date">Podle data se připomíná v Nastavení → Tvoje auto → Připomínky.</string>
     <string name="engine_service_left">Další servis za %1$s</string>
-    <string name="engine_service_due">Je čas na servis motoru</string>
+    <string name="engine_service_due">Je čas na servis (motohodiny)</string>
     <string name="engine_service_done">Servis hotový</string>
     <string name="engine_service_done_question">Označit servis jako hotový? Hodiny do dalšího se začnou počítat znovu.</string>
-    <string name="top_car_data">Horní lišta</string>
-    <string name="top_car_data_help">Až %1$d údaje o autě vedle času. Klepnutím otevřete Dílnu.</string>
+    <string name="top_car_data">Údaje o autě vedle času</string>
+    <string name="top_car_data_help">Až %1$d údaje o autě v horní liště plochy. Klepnutím otevřete Dílnu.</string>
+    <string name="tab_adapter">Adaptér</string>
+    <string name="tab_trips_hours">Jízdy a hodiny</string>
     <string name="top_car_data_hours_hidden">S vypnutými motohodinami výběr třetího údaje odebere jejich hodiny z lišty.</string>
     <string name="alert_hot">Motor se přehřívá (%1$s). Bezpečně zastav a vypni ho.</string>
     <string name="alert_not_charging">Baterie se nenabíjí (%1$s při běžícím motoru). Zkontroluj alternátor nebo řemen.</string>
@@ -750,6 +756,7 @@
     <string name="tile_volume">Hlasitost</string>
     <string name="tile_volume_help">Lišta hlasitosti hudby, vždy na očích; klepněte nebo táhněte</string>
     <string name="option_volume_buttons">Tlačítka + a −</string>
+    <string name="option_volume_no_sound">Číslo roste, ale zvuk ne? Opravíš to v Nastavení → Aplikace → Hudba:</string>
     <string name="option_volume_number">Číslo hlasitosti</string>
     <string name="option_volume_number_start">Na začátku</string>
     <string name="option_volume_number_end">Na konci</string>
@@ -998,7 +1005,6 @@
     <string name="obd_on_car_off">Připojeno k %1$s · auto je asi vypnuté</string>
     <string name="option_phone_everywhere">Tlačítko Telefon na liště i volant otevírají stejnou aplikaci.</string>
     <string name="precise_location_missing">Chybí přesná poloha: bez ní zůstane rychlost i jízda na 0.</string>
-    <string name="tab_adapter_trips">Adaptér a jízdy</string>
     <string name="tab_report_problem">Nahlásit problém</string>
     <string name="tires_low_percent_help_both">Upozorní pod %1$s vpředu a %2$s vzadu</string>
     <string name="tires_offset_altitude">Pokud žiješ ve vysoké nadmořské výšce, zkalibruj podle svého tlakoměru: některé Bluetooth senzory ukazují méně.</string>
@@ -1013,7 +1019,7 @@
     <string name="holiday_lights_widgets">Na widgetech</string>
     <string name="design_christmas">Vánoce</string>
     <string name="design_christmas_tagline">Zasněžený les, v noci i ve dne.</string>
-    <string name="car_doors">Otevřené dveře</string>
+    <string name="car_doors">Zobrazit otevřené dveře</string>
     <string name="car_doors_help">Ukáže je na tvém autě podle CAN boxu obrazovky.</string>
     <string name="car_doors_swap">Prohodit přední dveře</string>
     <string name="car_doors_swap_help">Když se otevřené dveře ukážou na druhé straně (pravostranné řízení).</string>
@@ -1026,10 +1032,10 @@
     <string name="drawer_columns">Sloupce v seznamu aplikací</string>
     <string name="drawer_columns_help">Kolik aplikací bude v každém řádku seznamu.</string>
     <string name="drawer_columns_auto">Automaticky</string>
-    <string name="volume_keys">Tlačítka hlasitosti</string>
+    <string name="volume_keys">Jak se mění hlasitost</string>
     <string name="volume_keys_auto">Automaticky</string>
     <string name="volume_keys_android">Hlasitost Androidu</string>
     <string name="volume_keys_key">Klávesa hlasitosti</string>
-    <string name="volume_keys_help">Jak lišta, widget a volant mění hlasitost. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
+    <string name="volume_keys_help">Platí pro lištu, widget i volant. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
     <string name="volume_keys_key_blocked">V Androidu 14 nebo novějším displej nedovolí LiteDash stisknout klávesu, takže „Klávesa hlasitosti“ tu hlasitost nezmění.</string>
 </resources>

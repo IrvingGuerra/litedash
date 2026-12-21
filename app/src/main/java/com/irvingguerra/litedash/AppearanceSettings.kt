@@ -71,7 +71,7 @@ internal val ThemeOptions = listOf(
  * estacionado y hacerlo tu inicio), idioma y unidades, las barras, la interfaz (tarjetas y tamaño) y tema y brillo.
  */
 private enum class AppearanceTab(val title: Int) {
-    HOME(R.string.tab_home), LANGUAGE_UNITS(R.string.tab_language_units), BAR(R.string.bar_edit), INTERFACE(R.string.tab_interface),
+    HOME(R.string.tab_home), LANGUAGE_UNITS(R.string.tab_language_units), BAR(R.string.tab_bar_drawer), INTERFACE(R.string.tab_interface),
     THEME_BRIGHTNESS(R.string.tab_theme_brightness),
 }
 

@@ -169,13 +169,13 @@ internal fun VoiceGuide(d: Dependencies, session: DriveSession) {
 }
 
 /**
- * Sin ruta (D#131): con «Radares» y «Guía por voz» prendidos, dice «Radar de velocidad adelante» al acercarte a uno de tus
+ * Sin ruta (D#131): con «Radares», «Guía por voz» y «Decir los radares sin ruta» prendidos, dice «Radar de velocidad adelante» al acercarte a uno de tus
  * mapas bajados ([FreeCameraWatch]). Solo escucha el GPS mientras alguien lo usa (no lo prende); guiando, calla (lo dice
  * [VoiceGuide]). La voz se prende hasta el primer aviso. Busca los radares de alrededor solo al moverte [CAMERA_REFRESH_M].
  */
 @Composable
 internal fun FreeCameraVoice(d: Dependencies) {
-    if (!d.prefs.voiceGuide || !d.prefs.alertCameras) return
+    if (!d.prefs.voiceGuide || !d.prefs.alertCameras || !d.prefs.alertCamerasFree) return
     val context = LocalContext.current
     val locale = currentLocale()
     val packs = remember(context) { MapPacks.get(context) }

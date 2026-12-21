@@ -31,5 +31,5 @@
     <string name="report_code">Code du rapport : %1$s</string>
     <string name="report_error">Envoi impossible. Vérifiez votre connexion.</string>
     <string name="report_wait">Attendez une minute avant d\'en envoyer un autre.</string>
-    <string name="report_can_listen">Pendant que tu écris, passe la marche arrière, allume et éteins les phares et ouvre une portière : LiteDash note ce qu’envoie l’écran.</string>
+    <string name="report_can_listen">Voiture à l’arrêt et frein serré, pendant que tu écris, passe la marche arrière, allume et éteins les phares et ouvre une portière : LiteDash note ce qu’envoie l’écran.</string>
 </resources>

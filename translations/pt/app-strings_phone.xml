@@ -68,13 +68,14 @@
     <string name="option_phone_screen_fill">Preencher o widget</string>
     <string name="tile_app_window">App em janela</string>
     <string name="tile_app_window_help">Waze, Maps ou qualquer app, ao vivo dentro do widget. Sua tela precisa permitir janelas de forma livre</string>
+    <string name="add_app_window_help">Ao vivo numa janela dentro do widget, sem sair da tela inicial</string>
     <string name="app_window_open">Toque para abrir %1$s</string>
     <string name="app_window_failed">%1$s não abriu em janela. Toque para tentar de novo</string>
     <string name="app_window_outside">%1$s já estava aberto. Feche-o em Recentes e toque aqui</string>
     <string name="app_window_busy">Esta página já tem um app em janela</string>
     <string name="app_window_small">Aumente o widget</string>
     <string name="app_window_off_title">As janelas de forma livre estão desativadas na sua tela</string>
-    <string name="app_window_off_steps">Em Opções do desenvolvedor, ative “Ativar janelas de forma livre” e reinicie a tela</string>
+    <string name="app_window_off_steps">Em Opções do desenvolvedor, ative “Ativar janelas de forma livre” e reinicie a tela. Se não as vir: Configurações → Sobre o dispositivo → toque 7 vezes em “Número da versão”</string>
     <string name="app_window_developer">Opções do desenvolvedor</string>
     <string name="app_window_try">Tentar mesmo assim</string>
     <string name="app_window_needs_android10">Este widget precisa do Android 10 ou mais novo</string>

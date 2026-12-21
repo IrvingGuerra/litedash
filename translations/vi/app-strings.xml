@@ -305,7 +305,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Chế độ đỗ xe</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">Sau %d phút không chạm màn hình chính (và xe không di chuyển), đồng hồ lớn hoặc ảnh của bạn sẽ hiện ra. Nhấn một lần để ẩn.</item>
+        <item quantity="other">Sau %d phút không chạm màn hình chính (và xe không di chuyển), đồng hồ lớn hoặc ảnh của bạn sẽ hiện ra. Nhấn một lần để ẩn, và tự ẩn khi xe chạy.</item>
     </plurals>
     <string name="parked_clock">Đồng hồ</string>
     <string name="parked_image">Ảnh của bạn</string>
@@ -327,6 +327,7 @@
     <string name="reminder_remove_question">Xóa lời nhắc %1$s?</string>
     <string name="reminders">Lời nhắc</string>
     <string name="reminders_help">Bạn được báo trên màn hình chính trước 7 ngày. Khi đánh dấu xong, bảo dưỡng và khí thải dời thêm 6 tháng, đăng ký và bảo hiểm dời thêm một năm.</string>
+    <string name="reminder_by_hours">Bảo dưỡng theo giờ máy: Cài đặt → Xưởng → Chuyến đi và giờ → Giờ máy.</string>
     <string name="remove">Xóa</string>
     <plurals name="reminder_in_days">
         <item quantity="other">sau %d ngày</item>
@@ -551,6 +552,7 @@
     <string name="release_notes">CÓ GÌ MỚI TRONG PHIÊN BẢN NÀY</string>
     <string name="apps_section">Ứng dụng</string>
     <string name="tab_navigation">Dẫn đường</string>
+    <string name="tab_bar_drawer">Thanh và ngăn ứng dụng</string>
     <string name="favorites_help">Ứng dụng trên thanh, theo thứ tự. Nhấn x để xóa; tìm bên dưới để thêm.</string>
     <string name="module_obd">Xưởng (OBD)</string>
     <string name="module_notifications">Thông báo của ứng dụng khác</string>
@@ -591,6 +593,7 @@
     <string name="gauge_consumption">Mức tiêu hao</string>
     <string name="gauge_consumption_tag">HIỆN TẠI</string>
     <string name="gauge_trip_consumption">Tiêu hao chuyến đi</string>
+    <string name="gauge_trip_consumption_help">Trung bình từ lúc bạn khởi động xe. Bắt đầu lại sau 30 phút tắt máy.</string>
     <string name="gauge_trip_consumption_tag">CHUYẾN ĐI</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -624,15 +627,18 @@
     <string name="unit_hours">giờ</string>
     <string name="engine_hours">Giờ máy</string>
     <string name="engine_hours_count">Đếm giờ máy</string>
-    <string name="engine_hours_help">Cộng dồn thời gian động cơ chạy khi bộ chuyển đổi được kết nối.</string>
+    <string name="engine_hours_help">Cộng dồn thời gian động cơ chạy khi bộ chuyển OBD được kết nối.</string>
     <string name="engine_hours_since">Từ %1$s</string>
     <string name="engine_service_every">Bảo dưỡng mỗi</string>
+    <string name="engine_service_by_date">Nhắc theo ngày nằm trong Cài đặt → Xe của bạn → Lời nhắc.</string>
     <string name="engine_service_left">Bảo dưỡng tiếp theo sau %1$s</string>
-    <string name="engine_service_due">Đến hạn bảo dưỡng động cơ</string>
+    <string name="engine_service_due">Đến hạn bảo dưỡng (giờ máy)</string>
     <string name="engine_service_done">Đã bảo dưỡng</string>
     <string name="engine_service_done_question">Đánh dấu đã bảo dưỡng? Số giờ đến lần tiếp theo sẽ tính lại từ đầu.</string>
-    <string name="top_car_data">Thanh trên cùng</string>
-    <string name="top_car_data_help">Tối đa %1$d thông số xe cạnh đồng hồ. Chạm để mở Xưởng.</string>
+    <string name="top_car_data">Dữ liệu xe cạnh đồng hồ</string>
+    <string name="top_car_data_help">Tối đa %1$d thông số xe trên thanh trên cùng của màn hình chính. Chạm để mở Xưởng.</string>
+    <string name="tab_adapter">Bộ chuyển đổi</string>
+    <string name="tab_trips_hours">Chuyến đi và giờ</string>
     <string name="top_car_data_hours_hidden">Khi tắt Giờ máy, chọn dữ liệu thứ ba sẽ bỏ số giờ khỏi thanh.</string>
     <string name="alert_hot">Động cơ quá nóng (%1$s). Hãy tấp vào nơi an toàn và tắt máy.</string>
     <string name="alert_not_charging">Ắc quy không sạc (%1$s khi máy đang chạy). Kiểm tra máy phát hoặc dây curoa.</string>
@@ -735,6 +741,7 @@
     <string name="tile_volume">Âm lượng</string>
     <string name="tile_volume_help">Thanh âm lượng nhạc, luôn hiển thị; chạm hoặc kéo</string>
     <string name="option_volume_buttons">Nút + và −</string>
+    <string name="option_volume_no_sound">Số tăng nhưng âm thanh thì không? Sửa trong Cài đặt → Ứng dụng → Nhạc:</string>
     <string name="option_volume_number">Số âm lượng</string>
     <string name="option_volume_number_start">Ở đầu</string>
     <string name="option_volume_number_end">Ở cuối</string>
@@ -749,7 +756,7 @@
     <string name="radio_fm_app_help">Ứng dụng radio FM có sẵn trên màn hình: LiteDash điều khiển nó từ tiện ích Radio (phát, tiếp, trước và mở ứng dụng).</string>
     <string name="radio_return">Quay lại LiteDash sau khi mở</string>
     <string name="radio_return_help">Nếu radio chỉ phát khi được mở, LiteDash sẽ mở nó rồi quay về màn hình chính. Tắt đi nếu ứng dụng yêu cầu bạn chọn đài.</string>
-    <string name="play_on_acc">Nhạc khi khởi động</string>
+    <string name="play_on_acc">Nhạc khi khởi động xe</string>
     <string name="play_on_acc_help">Khi bạn khởi động xe mà không có gì phát, LiteDash sẽ phát nhạc của bạn. Trừ radio và Bluetooth của màn hình: chúng tự phát lại.</string>
     <string name="radio_internet_help">Đài gần bạn theo GPS và trên toàn thế giới, kèm yêu thích. Cần internet; nếu không có, hãy dùng radio của màn hình.</string>
     <string name="tab_health">Sức khỏe</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">Đã kết nối với %1$s · xe có vẻ đang tắt máy</string>
     <string name="option_phone_everywhere">Nút Điện thoại trên thanh và vô lăng mở cùng một ứng dụng.</string>
     <string name="precise_location_missing">Thiếu vị trí chính xác: không có nó, tốc độ và chuyến đi giữ ở 0.</string>
-    <string name="tab_adapter_trips">Bộ chuyển đổi và chuyến đi</string>
     <string name="tab_report_problem">Báo cáo sự cố</string>
     <string name="tires_low_percent_help_both">Cảnh báo khi trước dưới %1$s và sau dưới %2$s</string>
     <string name="tires_offset_altitude">Nếu bạn sống ở vùng cao, hãy hiệu chỉnh bằng đồng hồ đo áp suất: một số cảm biến Bluetooth đo thấp hơn thực tế.</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">Trên các widget</string>
     <string name="design_christmas">Giáng sinh</string>
     <string name="design_christmas_tagline">Rừng tuyết, đêm và ngày.</string>
-    <string name="car_doors">Cửa đang mở</string>
+    <string name="car_doors">Hiện cửa đang mở</string>
     <string name="car_doors_help">Hiển thị trên xe của bạn bằng dữ liệu hộp CAN của màn hình.</string>
     <string name="car_doors_swap">Đổi cửa trước</string>
     <string name="car_doors_swap_help">Nếu cửa bạn mở hiện ở phía bên kia (tay lái nghịch).</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">Số cột của ngăn ứng dụng</string>
     <string name="drawer_columns_help">Số ứng dụng trên mỗi hàng của ngăn.</string>
     <string name="drawer_columns_auto">Tự động</string>
-    <string name="volume_keys">Nút âm lượng</string>
+    <string name="volume_keys">Cách âm lượng thay đổi</string>
     <string name="volume_keys_auto">Tự động</string>
     <string name="volume_keys_android">Âm lượng Android</string>
     <string name="volume_keys_key">Phím âm lượng</string>
-    <string name="volume_keys_help">Cách thanh, tiện ích và vô lăng thay đổi âm lượng. Nếu số thay đổi nhưng âm thanh thì không (ví dụ màn hình theo âm lượng của điện thoại), hãy chọn “Phím âm lượng”: LiteDash nhấn phím giống như núm xoay.</string>
+    <string name="volume_keys_help">Áp dụng cho thanh, tiện ích và vô lăng. Nếu số tăng nhưng âm thanh thì không (ví dụ màn hình theo âm lượng của điện thoại), hãy chọn “Phím âm lượng”: LiteDash nhấn phím giống như núm xoay.</string>
     <string name="volume_keys_key_blocked">Trên Android 14 trở lên, màn hình không cho LiteDash bấm phím, nên “Phím âm lượng” không đổi âm lượng ở đây.</string>
 </resources>

@@ -68,13 +68,14 @@
     <string name="option_phone_screen_fill">Заполнить виджет</string>
     <string name="tile_app_window">Приложение в окне</string>
     <string name="tile_app_window_help">Waze, Карты или любое приложение — вживую внутри виджета. Экран должен поддерживать окна произвольной формы</string>
+    <string name="add_app_window_help">Вживую в окне внутри виджета, не уходя с главного экрана</string>
     <string name="app_window_open">Нажми, чтобы открыть %1$s</string>
     <string name="app_window_failed">%1$s не открылось в окне. Нажми, чтобы попробовать снова</string>
     <string name="app_window_outside">%1$s уже было открыто. Закрой его в «Недавних» и нажми сюда</string>
     <string name="app_window_busy">На этой странице уже есть приложение в окне</string>
     <string name="app_window_small">Сделай виджет больше</string>
     <string name="app_window_off_title">На твоём экране выключены окна произвольной формы</string>
-    <string name="app_window_off_steps">В разделе «Для разработчиков» включи «Включить окна произвольной формы» и перезапусти экран</string>
+    <string name="app_window_off_steps">В разделе «Для разработчиков» включи «Включить окна произвольной формы» и перезапусти экран. Если их не видно: Настройки → Об устройстве → 7 раз нажми «Номер сборки»</string>
     <string name="app_window_developer">Для разработчиков</string>
     <string name="app_window_try">Всё равно попробовать</string>
     <string name="app_window_needs_android10">Этому виджету нужен Android 10 или новее</string>

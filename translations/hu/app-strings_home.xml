@@ -30,7 +30,7 @@
     <string name="page_background_title">A(z) %1$d. oldal háttere</string>
     <string name="page_background_image">Kép</string>
     <string name="page_background_map">Térkép</string>
-    <string name="map_backdrop_help">A térkép követ a widgetjeid mögött, téged a szabad helyen mutatva. A stílusa a Beállítások → Alkalmazások → Navigáció szerinti; internet nélkül az offline területeidet használja.</string>
+    <string name="map_backdrop_help">A térkép követ a widgetjeid mögött, téged a szabad helyen mutatva. A stílusa a Beállítások → Navigáció szerinti; internet nélkül az offline területeidet használja.</string>
     <string name="map_backdrop_has_widget">Ezen az oldalon van Térkép widget: térképes háttérrel kettőt látnál.</string>
     <string name="map_backdrop_remove_widget">Térkép widget eltávolítása</string>
     <string name="apps_loading">Alkalmazások betöltése…</string>

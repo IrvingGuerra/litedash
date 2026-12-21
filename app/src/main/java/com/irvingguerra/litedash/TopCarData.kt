@@ -142,7 +142,7 @@ internal fun toggleTopCarData(chosen: List<String>, key: String, hoursOn: Boolea
 /** ¿Avisar que elegir otro dato quita las horas escondidas? Solo con el horómetro apagado y sus horas aún guardadas. */
 internal fun topHoursHidden(chosen: List<String>, hoursOn: Boolean) = !hoursOn && TOP_ENGINE_HOURS in chosen
 
-/** Taller → Adaptador y viajes: qué datos del auto van en la barra de arriba (hasta [TOP_CAR_DATA_MAX]). */
+/** Taller → Viajes y horas: qué datos del auto van en la barra de arriba (hasta [TOP_CAR_DATA_MAX]). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TopCarDataCard(prefs: Preferences) {

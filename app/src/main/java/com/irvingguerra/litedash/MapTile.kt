@@ -124,7 +124,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * Widget Mapa: tu posición del GPS en el mapa (de OpenFreeMap, con el aspecto de Ajustes → Apps → Navegación:
+ * Widget Mapa: tu posición del GPS en el mapa (de OpenFreeMap, con el aspecto de Ajustes → Navegación:
  * [rememberMapLook]; lo que un widget guardó aparte hasta la 1.5.15 ya no se lee); navegando, la siguiente vuelta flota
  * arriba a la izquierda y Casa y Trabajo, abajo a la derecha (sobre los créditos). Un toque hace [onTap]: el mapa de LiteDash en grande o, con
  * «Navegar con: App de mapas» ([app] no es null), esa app. En una fila, o sin permiso de ubicación, se ve
@@ -807,7 +807,7 @@ private fun minimalTiles(context: Context, palette: MapPalette, density: Float, 
     VectorTiles(context, palette, tilePx(density).toInt(), density, MAP_USER_AGENT, realRoadDp)
 
 /**
- * El aspecto del mapa de LiteDash (Ajustes → Apps → Navegación): uno solo para todos los widgets Mapa, el mapa en grande
+ * El aspecto del mapa de LiteDash (Ajustes → Navegación): uno solo para todos los widgets Mapa, el mapa en grande
  * y el de fondo.
  */
 @Composable
@@ -818,7 +818,7 @@ private fun rememberMapLook(d: Dependencies): MapLook {
 
 /**
  * Personalizar mapa (el engrane del widget): el mapa en vivo y atajos a lo que vale para todos los mapas, en Ajustes →
- * Apps → Navegación: el aspecto ([openLook]) y Sin conexión ([openOffline]).
+ * Navegación: el aspecto ([openLook]) y Sin conexión ([openOffline]).
  */
 @Composable
 fun CustomizeMapPanel(d: Dependencies, tileId: String, close: () -> Unit, openLook: () -> Unit, openOffline: () -> Unit) {
@@ -846,7 +846,7 @@ fun CustomizeMapPanel(d: Dependencies, tileId: String, close: () -> Unit, openLo
 }
 
 /**
- * Ajustes → Apps → Navegación → Aspecto del mapa: el único lugar del aspecto, para todos los widgets Mapa y el mapa en
+ * Ajustes → Navegación → Aspecto del mapa: el único lugar del aspecto, para todos los widgets Mapa y el mapa en
  * grande ([applyMapLook]), con el mapa en vivo como vista previa.
  */
 @Composable
@@ -873,7 +873,7 @@ internal fun MapLookSettings(d: Dependencies) {
 }
 
 /**
- * Ajustes → Apps → Navegación → Sin conexión. Abajo, siempre (también a quien viaja), pedir el mapa de otro país:
+ * Ajustes → Navegación → Sin conexión. Abajo, siempre (también a quien viaja), pedir el mapa de otro país:
  * [requestMap] abre el reporte ya elegido. Mientras llega la primera lista de mapas ([OfflineSection] la pide), no se
  * puede pedir país.
  */

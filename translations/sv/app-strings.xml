@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Parkeringsläge</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Efter %d minut utan att röra startskärmen (och stillastående) visas en stor klocka eller din bild. Ett tryck döljer den.</item>
-        <item quantity="other">Efter %d minuter utan att röra startskärmen (och stillastående) visas en stor klocka eller din bild. Ett tryck döljer den.</item>
+        <item quantity="one">Efter %d minut utan att röra startskärmen (och stillastående) visas en stor klocka eller din bild. Ett tryck döljer den, och den försvinner av sig själv när du kör iväg.</item>
+        <item quantity="other">Efter %d minuter utan att röra startskärmen (och stillastående) visas en stor klocka eller din bild. Ett tryck döljer den, och den försvinner av sig själv när du kör iväg.</item>
     </plurals>
     <string name="parked_clock">Klocka</string>
     <string name="parked_image">Din bild</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Ta bort påminnelsen %1$s?</string>
     <string name="reminders">Påminnelser</string>
     <string name="reminders_help">Du får en förvarning på startskärmen 7 dagar innan. Markerat som klart flyttas service och avgaskontroll 6 månader fram, fordonsskatt och försäkring ett år.</string>
+    <string name="reminder_by_hours">Service efter motortimmar: Inställningar → Verkstad → Resor och timmar → Motortimmar.</string>
     <string name="remove">Ta bort</string>
     <plurals name="reminder_in_days">
         <item quantity="one">om %d dag</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">NYTT I DEN HÄR VERSIONEN</string>
     <string name="apps_section">Appar</string>
     <string name="tab_navigation">Navigering</string>
+    <string name="tab_bar_drawer">Fält och applåda</string>
     <string name="favorites_help">Appar i fältet, i ordning. Tryck på x för att ta bort en; sök nedan för att lägga till en.</string>
     <string name="module_obd">Verkstad (OBD)</string>
     <string name="module_notifications">Andra appars aviseringar</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Förbrukning</string>
     <string name="gauge_consumption_tag">NU</string>
     <string name="gauge_trip_consumption">Resans förbrukning</string>
+    <string name="gauge_trip_consumption_help">Snitt sedan du startade bilen. Börjar om efter 30 min med motorn av.</string>
     <string name="gauge_trip_consumption_tag">RESA</string>
     <string name="gauge_boost">Laddtryck</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motortimmar</string>
     <string name="engine_hours_count">Räkna motortimmar</string>
-    <string name="engine_hours_help">Summerar tiden motorn går medan adaptern är ansluten.</string>
+    <string name="engine_hours_help">Summerar tiden motorn går medan OBD-adaptern är ansluten.</string>
     <string name="engine_hours_since">Sedan %1$s</string>
     <string name="engine_service_every">Service var</string>
+    <string name="engine_service_by_date">Påminnelse efter datum finns i Inställningar → Din bil → Påminnelser.</string>
     <string name="engine_service_left">Nästa service om %1$s</string>
-    <string name="engine_service_due">Dags för motorservice</string>
+    <string name="engine_service_due">Dags för service (motortimmar)</string>
     <string name="engine_service_done">Service klar</string>
     <string name="engine_service_done_question">Markera servicen som klar? Timmarna till nästa börjar om.</string>
-    <string name="top_car_data">Övre fältet</string>
-    <string name="top_car_data_help">Upp till %1$d bilvärden bredvid klockan. Tryck på dem för att öppna Verkstaden.</string>
+    <string name="top_car_data">Bildata bredvid klockan</string>
+    <string name="top_car_data_help">Upp till %1$d bilvärden i startskärmens övre fält. Tryck på dem för att öppna Verkstaden.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Resor och timmar</string>
     <string name="top_car_data_hours_hidden">Med motortimmar av tar ett tredje värde bort timmarna från fältet.</string>
     <string name="alert_hot">Motorn överhettas (%1$s). Stanna på ett säkert ställe och stäng av den.</string>
     <string name="alert_not_charging">Batteriet laddas inte (%1$s med motorn igång). Kontrollera generatorn eller remmen.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Volym</string>
     <string name="tile_volume_help">Musikens volymreglage, alltid synligt; tryck eller dra</string>
     <string name="option_volume_buttons">Knappar + och −</string>
+    <string name="option_volume_no_sound">Går siffran upp men inte ljudet? Fixa det i Inställningar → Appar → Musik:</string>
     <string name="option_volume_number">Volymsiffra</string>
     <string name="option_volume_number_start">I början</string>
     <string name="option_volume_number_end">I slutet</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">FM-radioappen som följer med skärmen: LiteDash styr den från Radio-widgeten (spela, nästa, föregående och öppna den).</string>
     <string name="radio_return">Återgå till LiteDash efter att den öppnats</string>
     <string name="radio_return_help">Om din radio bara spelar när den är öppen öppnar LiteDash den och går tillbaka till startskärmen. Stäng av om appen kräver att du väljer en station.</string>
-    <string name="play_on_acc">Musik vid start</string>
+    <string name="play_on_acc">Musik när bilen startar</string>
     <string name="play_on_acc_help">När du startar bilen och inget spelas startar LiteDash din musik. Inte skärmens radio eller Bluetooth: de fortsätter av sig själva.</string>
     <string name="radio_internet_help">Stationer nära dig via GPS och i hela världen, med favoriter. Kräver internet; utan det, använd skärmens radio.</string>
     <string name="tab_health">Hälsa</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Ansluten till %1$s · bilen verkar avstängd</string>
     <string name="option_phone_everywhere">Fältets Telefon-knapp och ratten öppnar samma app.</string>
     <string name="precise_location_missing">Exakt plats saknas: utan den står hastighet och resa kvar på 0.</string>
-    <string name="tab_adapter_trips">Adapter och resor</string>
     <string name="tab_report_problem">Rapportera ett problem</string>
     <string name="tires_low_percent_help_both">Varnar under %1$s fram och %2$s bak</string>
     <string name="tires_offset_altitude">Bor du högt upp, kalibrera med din tryckmätare: vissa Bluetooth-givare visar för lite.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">På widgetarna</string>
     <string name="design_christmas">Jul</string>
     <string name="design_christmas_tagline">Snöig skog, natt och dag.</string>
-    <string name="car_doors">Öppna dörrar</string>
+    <string name="car_doors">Visa öppna dörrar</string>
     <string name="car_doors_help">Visar dem på din bil med skärmens CAN-box.</string>
     <string name="car_doors_swap">Byt framdörrar</string>
     <string name="car_doors_swap_help">Om dörren du öppnar syns på andra sidan (högerstyrd).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Kolumner i applådan</string>
     <string name="drawer_columns_help">Hur många appar som får plats på varje rad i lådan.</string>
     <string name="drawer_columns_auto">Automatiskt</string>
-    <string name="volume_keys">Volymknappar</string>
+    <string name="volume_keys">Hur volymen ändras</string>
     <string name="volume_keys_auto">Automatiskt</string>
     <string name="volume_keys_android">Androids volym</string>
     <string name="volume_keys_key">Volymknapp</string>
-    <string name="volume_keys_help">Hur fältet, widgeten och ratten ändrar volymen. Om siffran ändras men inte ljudet (till exempel om skärmen följer telefonens volym), välj ”Volymknapp”: LiteDash trycker på knappen som vredet gör.</string>
+    <string name="volume_keys_help">Gäller fältet, widgeten och ratten. Om siffran går upp men inte ljudet (till exempel om skärmen följer telefonens volym), välj ”Volymknapp”: LiteDash trycker på knappen som vredet gör.</string>
     <string name="volume_keys_key_blocked">På Android 14 eller senare låter skärmen inte LiteDash trycka på knappen, så ”Volymknapp” ändrar inte volymen här.</string>
 </resources>

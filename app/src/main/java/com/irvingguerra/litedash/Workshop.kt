@@ -96,10 +96,11 @@ internal var obdStoppedByUser = false
 private const val WORKSHOP_TABS = "workshop"
 private const val CODES_TAB = 1
 private const val ADAPTER_TAB = 4
+private const val TRIPS_TAB = 5
 
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
- * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas y «Adaptador y viajes»
+ * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» y «Viajes y horas»
  * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en esa última. Mientras se ve, quiere el escáner y el
  * OBD solo lee lo que hay aquí.
  */
@@ -152,7 +153,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
 
     // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris.
     val tab = tabs(
-        listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter_trips),
+        listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours),
         WORKSHOP_TABS,
         start = ADAPTER_TAB.takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
     )
@@ -162,6 +163,9 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             Connection(d, permitted) { permitted = it }
             alerts()
             FuelCard(d.prefs)
+        }
+        // Lo que se lleva la cuenta (tampoco necesita adaptador conectado para verse).
+        tab == TRIPS_TAB -> {
             AccelTimerCard(d)
             TripsCard(d)
             EngineHoursCard(d)

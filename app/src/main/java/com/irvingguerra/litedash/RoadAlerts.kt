@@ -83,7 +83,7 @@ internal fun nextRoadAlert(alerts: List<RoadAlert>, doneM: Double, on: (AlertKin
 
 private val MAX_RANGE_M = AlertKind.entries.maxOf(::alertRangeM)
 
-/** ¿Este aviso está prendido en Ajustes → Apps → Navegación → Guía? */
+/** ¿Este aviso está prendido en Ajustes → Navegación → Guía? */
 internal fun Preferences.alertOn(kind: AlertKind): Boolean = when (kind) {
     AlertKind.STOP -> alertStops
     AlertKind.BUMP -> alertBumps
@@ -269,7 +269,7 @@ private val MAP_CAMERAS = setOf(AlertKind.CAMERA)
 
 /**
  * De dónde salen los radares que se dibujan en el mapa (widget, en grande, de fondo y la guía), aunque no haya ruta
- * (D#92): solo con el aviso de radares prendido en Ajustes → Apps → Navegación → Guía (apagado de fábrica); si no, null.
+ * (D#92): solo con el aviso de radares prendido en Ajustes → Navegación → Guía (apagado de fábrica); si no, null.
  */
 @Composable
 internal fun rememberMapCameras(d: Dependencies): RoadMarkSource? {
@@ -296,7 +296,7 @@ internal fun rememberCrossStreets(look: MapLook): CrossStreetSource? {
     return remember(packs, installed) { packs?.let { p -> CrossStreetSource(p::crossingsAt) } }
 }
 
-/** Ajustes → Apps → Navegación → Guía: qué avisos del camino se enseñan. */
+/** Ajustes → Navegación → Guía: qué avisos del camino se enseñan. */
 @Composable
 internal fun RoadAlertSettings(d: Dependencies) {
     SettingsCard(stringResource(R.string.road_alerts_title), stringResource(R.string.road_alerts_help)) {
@@ -304,5 +304,9 @@ internal fun RoadAlertSettings(d: Dependencies) {
         SwitchRow(stringResource(R.string.road_alert_bump), d.prefs.alertBumps, { d.prefs.alertBumps = it })
         SwitchRow(stringResource(R.string.road_alert_toll), d.prefs.alertTolls, { d.prefs.alertTolls = it })
         SwitchRow(stringResource(R.string.road_alert_camera), d.prefs.alertCameras, { d.prefs.alertCameras = it }, help = stringResource(R.string.road_alert_camera_help))
+        // Quien quiere la voz solo en la guía lo apaga (prendido de fábrica: como desde la 1.14.9).
+        if (d.prefs.alertCameras && d.prefs.voiceGuide) {
+            SwitchRow(stringResource(R.string.road_alert_camera_free), d.prefs.alertCamerasFree, { d.prefs.alertCamerasFree = it })
+        }
     }
 }

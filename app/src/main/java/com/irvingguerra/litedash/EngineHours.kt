@@ -180,7 +180,7 @@ internal fun EngineHoursDatum(d: Dependencies) {
     TopDatum(Icons.engine, String.format(currentLocale(), "%.1f", tenths / 10f), stringResource(R.string.unit_hours), due)
 }
 
-/** Taller → Adaptador y viajes: prender el horómetro, ver las horas y el servicio cada N horas. */
+/** Taller → Viajes y horas: prender el horómetro, ver las horas y el servicio cada N horas. */
 @Composable
 internal fun EngineHoursCard(d: Dependencies) {
     val c = LocalColors.current
@@ -205,6 +205,8 @@ internal fun EngineHoursCard(d: Dependencies) {
             prefs.engineServiceH,
             { if (it != prefs.engineServiceH) { prefs.engineServiceH = it; if (it > 0) store.newInterval() } },
         )
+        // El otro servicio (por fecha) vive en Recordatorios: que se sepa que son dos.
+        Label(stringResource(R.string.engine_service_by_date), Typography.small, c.textMuted)
         val every = prefs.engineServiceH
         if (every <= 0) return@SettingsCard
         val due = engineServiceDue(store.ms, store.serviceAtMs, every, 0L)

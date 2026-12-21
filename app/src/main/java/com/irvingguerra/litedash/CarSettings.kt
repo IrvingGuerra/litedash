@@ -174,6 +174,8 @@ internal fun CarSettings(d: Dependencies) {
     }
     if (tab == 2) SettingsCard(stringResource(R.string.reminders), stringResource(R.string.reminders_help)) {
         ReminderSettings(d.reminders)
+        // El servicio por horas de motor vive con el horómetro (solo con el Taller a la vista).
+        if (d.obdModule) Label(stringResource(R.string.reminder_by_hours), Typography.small, LocalColors.current.textMuted)
     }
 }
 

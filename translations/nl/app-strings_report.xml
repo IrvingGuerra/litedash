@@ -29,5 +29,5 @@
     <string name="report_code">Meldingscode: %1$s</string>
     <string name="report_error">Versturen mislukt. Check je verbinding.</string>
     <string name="report_wait">Wacht een minuut voordat je er nog een stuurt.</string>
-    <string name="report_can_listen">Zet tijdens het schrijven de auto in zijn achteruit, zet de lichten aan en uit en open een portier: LiteDash noteert wat het scherm stuurt.</string>
+    <string name="report_can_listen">Zet met de auto stil en de rem erop tijdens het schrijven de auto in zijn achteruit, zet de lichten aan en uit en open een portier: LiteDash noteert wat het scherm stuurt.</string>
 </resources>

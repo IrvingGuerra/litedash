@@ -29,5 +29,5 @@
     <string name="report_code">Berichtscode: %1$s</string>
     <string name="report_error">Senden fehlgeschlagen. Prüfe deine Verbindung.</string>
     <string name="report_wait">Warte eine Minute, bevor du noch einen sendest.</string>
-    <string name="report_can_listen">Leg beim Schreiben den Rückwärtsgang ein, schalte das Licht ein und aus und öffne eine Tür: LiteDash notiert, was dein Display sendet.</string>
+    <string name="report_can_listen">Leg bei stehendem Auto und angezogener Bremse beim Schreiben den Rückwärtsgang ein, schalte das Licht ein und aus und öffne eine Tür: LiteDash notiert, was dein Display sendet.</string>
 </resources>

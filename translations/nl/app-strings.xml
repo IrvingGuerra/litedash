@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Parkeerstand</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Na %d minuut zonder het startscherm aan te raken (en stilstaand) verschijnt een grote klok of je afbeelding. Eén tik verbergt hem.</item>
-        <item quantity="other">Na %d minuten zonder het startscherm aan te raken (en stilstaand) verschijnt een grote klok of je afbeelding. Eén tik verbergt hem.</item>
+        <item quantity="one">Na %d minuut zonder het startscherm aan te raken (en stilstaand) verschijnt een grote klok of je afbeelding. Eén tik verbergt hem, en hij verdwijnt vanzelf als je wegrijdt.</item>
+        <item quantity="other">Na %d minuten zonder het startscherm aan te raken (en stilstaand) verschijnt een grote klok of je afbeelding. Eén tik verbergt hem, en hij verdwijnt vanzelf als je wegrijdt.</item>
     </plurals>
     <string name="parked_clock">Klok</string>
     <string name="parked_image">Je afbeelding</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Herinnering %1$s verwijderen?</string>
     <string name="reminders">Herinneringen</string>
     <string name="reminders_help">Je krijgt 7 dagen van tevoren een seintje op het startscherm. Als klaar gemarkeerd schuiven onderhoud en emissietest 6 maanden op, registratie en verzekering een jaar.</string>
+    <string name="reminder_by_hours">Onderhoud op motoruren: Instellingen → Werkplaats → Ritten en uren → Motoruren.</string>
     <string name="remove">Verwijderen</string>
     <plurals name="reminder_in_days">
         <item quantity="one">over %d dag</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">NIEUW IN DEZE VERSIE</string>
     <string name="apps_section">Apps</string>
     <string name="tab_navigation">Navigatie</string>
+    <string name="tab_bar_drawer">Balk en app-lade</string>
     <string name="favorites_help">Apps op de balk, op volgorde. Tik op de x om er een te verwijderen; zoek hieronder om er een toe te voegen.</string>
     <string name="module_obd">Werkplaats (OBD)</string>
     <string name="module_notifications">Meldingen van andere apps</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Verbruik</string>
     <string name="gauge_consumption_tag">NU</string>
     <string name="gauge_trip_consumption">Ritverbruik</string>
+    <string name="gauge_trip_consumption_help">Gemiddelde sinds je de auto startte. Begint opnieuw na 30 min met de motor uit.</string>
     <string name="gauge_trip_consumption_tag">RIT</string>
     <string name="gauge_boost">Turbodruk</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">u</string>
     <string name="engine_hours">Motoruren</string>
     <string name="engine_hours_count">Motoruren tellen</string>
-    <string name="engine_hours_help">Telt de tijd op dat de motor draait terwijl de adapter verbonden is.</string>
+    <string name="engine_hours_help">Telt de tijd op dat de motor draait terwijl de OBD-adapter verbonden is.</string>
     <string name="engine_hours_since">Sinds %1$s</string>
     <string name="engine_service_every">Onderhoud elke</string>
+    <string name="engine_service_by_date">Herinneren op datum gaat via Instellingen → Je auto → Herinneringen.</string>
     <string name="engine_service_left">Volgend onderhoud over %1$s</string>
-    <string name="engine_service_due">Motoronderhoud nodig</string>
+    <string name="engine_service_due">Onderhoud nodig (motoruren)</string>
     <string name="engine_service_done">Onderhoud gedaan</string>
     <string name="engine_service_done_question">Onderhoud als gedaan markeren? De uren tot het volgende beginnen opnieuw.</string>
-    <string name="top_car_data">Bovenste balk</string>
-    <string name="top_car_data_help">Tot %1$d autogegevens naast de tijd. Tik erop om de Werkplaats te openen.</string>
+    <string name="top_car_data">Autogegevens naast de klok</string>
+    <string name="top_car_data_help">Tot %1$d autogegevens in de bovenste balk van het startscherm. Tik erop om de Werkplaats te openen.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Ritten en uren</string>
     <string name="top_car_data_hours_hidden">Met Motoruren uit haalt een derde gegeven de uren uit de balk.</string>
     <string name="alert_hot">Motor oververhit (%1$s). Stop op een veilige plek en zet hem uit.</string>
     <string name="alert_not_charging">De accu laadt niet (%1$s met draaiende motor). Controleer de dynamo of de riem.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Volume</string>
     <string name="tile_volume_help">De volumebalk van de muziek, altijd in beeld; tik of sleep</string>
     <string name="option_volume_buttons">Knoppen + en −</string>
+    <string name="option_volume_no_sound">Gaat het getal omhoog maar het geluid niet? Los het op in Instellingen → Apps → Muziek:</string>
     <string name="option_volume_number">Volumegetal</string>
     <string name="option_volume_number_start">Aan het begin</string>
     <string name="option_volume_number_end">Aan het eind</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">De FM-radio-app die bij je scherm hoort: LiteDash bedient hem vanuit de Radio-widget (afspelen, volgende, vorige en openen).</string>
     <string name="radio_return">Na openen terug naar LiteDash</string>
     <string name="radio_return_help">Als je radio pas speelt wanneer hij open is, opent LiteDash hem en keert terug naar het beginscherm. Zet dit uit als je in de app een zender moet kiezen.</string>
-    <string name="play_on_acc">Muziek bij starten</string>
+    <string name="play_on_acc">Muziek bij starten van de auto</string>
     <string name="play_on_acc_help">Als je de auto start en er speelt niets, zet LiteDash je muziek aan. Niet de radio of Bluetooth van het scherm: die gaan vanzelf verder.</string>
     <string name="radio_internet_help">Zenders bij jou in de buurt via GPS en wereldwijd, met favorieten. Vereist internet; zonder gebruik je de radio van je scherm.</string>
     <string name="tab_health">Gezondheid</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Verbonden met %1$s · de auto lijkt uit</string>
     <string name="option_phone_everywhere">De knop Telefoon op de balk en het stuur openen dezelfde app.</string>
     <string name="precise_location_missing">Precieze locatie ontbreekt: zonder blijven snelheid en rit op 0.</string>
-    <string name="tab_adapter_trips">Adapter en ritten</string>
     <string name="tab_report_problem">Probleem melden</string>
     <string name="tires_low_percent_help_both">Waarschuwt onder %1$s voor en %2$s achter</string>
     <string name="tires_offset_altitude">Woon je hoog, kalibreer dan met je bandenspanningsmeter: sommige Bluetooth-sensoren geven te weinig aan.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">Op de widgets</string>
     <string name="design_christmas">Kerst</string>
     <string name="design_christmas_tagline">Besneeuwd bos, bij nacht en bij dag.</string>
-    <string name="car_doors">Open deuren</string>
+    <string name="car_doors">Open deuren tonen</string>
     <string name="car_doors_help">Toont ze op je auto met de CAN-box van het scherm.</string>
     <string name="car_doors_swap">Voordeuren omwisselen</string>
     <string name="car_doors_swap_help">Als de deur die je opent aan de andere kant verschijnt (rechtsgestuurd).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Kolommen van de app-lade</string>
     <string name="drawer_columns_help">Hoeveel apps er in elke rij van de lade staan.</string>
     <string name="drawer_columns_auto">Automatisch</string>
-    <string name="volume_keys">Volumeknoppen</string>
+    <string name="volume_keys">Hoe het volume verandert</string>
     <string name="volume_keys_auto">Automatisch</string>
     <string name="volume_keys_android">Android-volume</string>
     <string name="volume_keys_key">Volumetoets</string>
-    <string name="volume_keys_help">Hoe de balk, de widget en het stuur het volume veranderen. Verandert het getal maar niet het geluid (bijvoorbeeld als je scherm het volume van je telefoon volgt), kies dan „Volumetoets”: LiteDash drukt de toets in zoals de draaiknop.</string>
+    <string name="volume_keys_help">Geldt voor de balk, de widget en het stuur. Gaat het getal omhoog maar het geluid niet (bijvoorbeeld als je scherm het volume van je telefoon volgt), kies dan „Volumetoets”: LiteDash drukt de toets in zoals de draaiknop.</string>
     <string name="volume_keys_key_blocked">Op Android 14 of nieuwer laat het scherm LiteDash de toets niet indrukken, dus „Volumetoets” verandert hier het volume niet.</string>
 </resources>

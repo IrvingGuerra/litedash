@@ -70,13 +70,14 @@
     <string name="option_phone_screen_fill">Llenar el widget</string>
     <string name="tile_app_window">App en ventana</string>
     <string name="tile_app_window_help">Waze, Maps o cualquier app, viva dentro del widget. Tu pantalla debe permitir ventanas libres</string>
+    <string name="add_app_window_help">Viva en una ventana dentro del widget, sin salir del inicio</string>
     <string name="app_window_open">Toca para abrir %1$s</string>
     <string name="app_window_failed">%1$s no se abrió en ventana. Toca para intentar otra vez</string>
     <string name="app_window_outside">%1$s ya estaba abierta. Ciérrala en Recientes y toca aquí</string>
     <string name="app_window_busy">Ya hay una app en ventana en esta página</string>
     <string name="app_window_small">Haz más grande el widget</string>
     <string name="app_window_off_title">Tu pantalla tiene apagadas las ventanas libres</string>
-    <string name="app_window_off_steps">En Opciones de desarrollador prende «Habilitar ventanas de forma libre» y reinicia la pantalla</string>
+    <string name="app_window_off_steps">En Opciones de desarrollador prende «Habilitar ventanas de forma libre» y reinicia la pantalla. Si no las ves: Ajustes → Acerca del dispositivo → toca 7 veces «Número de compilación»</string>
     <string name="app_window_developer">Opciones de desarrollador</string>
     <string name="app_window_try">Probar de todos modos</string>
     <string name="app_window_needs_android10">Este widget necesita Android 10 o más nuevo</string>

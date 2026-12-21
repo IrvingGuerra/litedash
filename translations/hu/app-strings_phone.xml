@@ -66,13 +66,14 @@
     <string name="option_phone_screen_fill">Widget kitöltése</string>
     <string name="tile_app_window">App ablakban</string>
     <string name="tile_app_window_help">Waze, Maps vagy bármelyik app, élőben a widgetben. A kijelződnek engedélyeznie kell a szabad formájú ablakokat</string>
+    <string name="add_app_window_help">Élőben egy ablakban a widgeten belül, a kezdőképernyő elhagyása nélkül</string>
     <string name="app_window_open">Koppints a(z) %1$s megnyitásához</string>
     <string name="app_window_failed">A(z) %1$s nem nyílt meg ablakban. Koppints az újrapróbáláshoz</string>
     <string name="app_window_outside">A(z) %1$s már nyitva volt. Zárd be a Legutóbbiakban, és koppints ide</string>
     <string name="app_window_busy">Ezen az oldalon már van app ablakban</string>
     <string name="app_window_small">Nagyobbítsd a widgetet</string>
     <string name="app_window_off_title">A kijelződön ki vannak kapcsolva a szabad formájú ablakok</string>
-    <string name="app_window_off_steps">A Fejlesztői beállításokban kapcsold be a „Szabad formájú ablakok engedélyezése” lehetőséget, és indítsd újra a kijelzőt</string>
+    <string name="app_window_off_steps">A Fejlesztői beállításokban kapcsold be a „Szabad formájú ablakok engedélyezése” lehetőséget, és indítsd újra a kijelzőt. Ha nem látod őket: Beállítások → Az eszközről → koppints 7-szer a „Buildszám” elemre</string>
     <string name="app_window_developer">Fejlesztői beállítások</string>
     <string name="app_window_try">Kipróbálom így is</string>
     <string name="app_window_needs_android10">Ehhez a widgethez Android 10 vagy újabb kell</string>

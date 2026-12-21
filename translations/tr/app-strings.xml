@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Park modu</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Ana ekrana %d dakika dokunulmazsa (ve hareket yoksa) büyük bir saat veya görseliniz görünür. Bir dokunuşla gizlenir.</item>
-        <item quantity="other">Ana ekrana %d dakika dokunulmazsa (ve hareket yoksa) büyük bir saat veya görseliniz görünür. Bir dokunuşla gizlenir.</item>
+        <item quantity="one">Ana ekrana %d dakika dokunulmazsa (ve hareket yoksa) büyük bir saat veya görseliniz görünür. Bir dokunuşla gizlenir ve yola çıkınca kendiliğinden kaybolur.</item>
+        <item quantity="other">Ana ekrana %d dakika dokunulmazsa (ve hareket yoksa) büyük bir saat veya görseliniz görünür. Bir dokunuşla gizlenir ve yola çıkınca kendiliğinden kaybolur.</item>
     </plurals>
     <string name="parked_clock">Saat</string>
     <string name="parked_image">Görseliniz</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">%1$s hatırlatıcısı kaldırılsın mı?</string>
     <string name="reminders">Hatırlatıcılar</string>
     <string name="reminders_help">Ana ekranda 7 gün önce uyarı alırsınız. Yapıldı olarak işaretlenince servis ve emisyon 6 ay, tescil ve sigorta bir yıl ileri gider.</string>
+    <string name="reminder_by_hours">Motor saatine göre servis: Ayarlar → Atölye → Yolculuklar ve saatler → Motor saati.</string>
     <string name="remove">Kaldır</string>
     <plurals name="reminder_in_days">
         <item quantity="one">%d gün sonra</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">BU SÜRÜMDE YENİLER</string>
     <string name="apps_section">Uygulamalar</string>
     <string name="tab_navigation">Gezinme</string>
+    <string name="tab_bar_drawer">Çubuk ve çekmece</string>
     <string name="favorites_help">Çubuktaki uygulamalar, sırayla. Kaldırmak için x’e dokunun; eklemek için aşağıda arayın.</string>
     <string name="module_obd">Atölye (OBD)</string>
     <string name="module_notifications">Diğer uygulamaların bildirimleri</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Yakıt tüketimi</string>
     <string name="gauge_consumption_tag">ŞİMDİ</string>
     <string name="gauge_trip_consumption">Yolculuk tüketimi</string>
+    <string name="gauge_trip_consumption_help">Arabayı çalıştırdığınızdan beri ortalama. Motor 30 dk kapalı kalınca yeniden başlar.</string>
     <string name="gauge_trip_consumption_tag">YOLCULUK</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">sa</string>
     <string name="engine_hours">Motor saati</string>
     <string name="engine_hours_count">Motor saatini say</string>
-    <string name="engine_hours_help">Adaptör bağlıyken motorun çalıştığı süreyi toplar.</string>
+    <string name="engine_hours_help">OBD adaptörü bağlıyken motorun çalıştığı süreyi toplar.</string>
     <string name="engine_hours_since">%1$s tarihinden beri</string>
     <string name="engine_service_every">Servis aralığı</string>
+    <string name="engine_service_by_date">Tarihe göre hatırlatma: Ayarlar → Arabanız → Hatırlatıcılar.</string>
     <string name="engine_service_left">Sonraki servise %1$s</string>
-    <string name="engine_service_due">Motor servisi zamanı</string>
+    <string name="engine_service_due">Servis zamanı (motor saati)</string>
     <string name="engine_service_done">Servis yapıldı</string>
     <string name="engine_service_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan saatler sıfırdan başlar.</string>
-    <string name="top_car_data">Üst çubuk</string>
-    <string name="top_car_data_help">Saatin yanında en fazla %1$d araç verisi. Atölyeyi açmak için dokunun.</string>
+    <string name="top_car_data">Saatin yanında araç verileri</string>
+    <string name="top_car_data_help">Ana ekranın üst çubuğunda en fazla %1$d araç verisi. Atölyeyi açmak için dokunun.</string>
+    <string name="tab_adapter">Adaptör</string>
+    <string name="tab_trips_hours">Yolculuklar ve saatler</string>
     <string name="top_car_data_hours_hidden">Motor saati kapalıyken üçüncü bir veri seçmek saatleri çubuktan kaldırır.</string>
     <string name="alert_hot">Motor aşırı ısınıyor (%1$s). Güvenle kenara çekin ve motoru kapatın.</string>
     <string name="alert_not_charging">Akü şarj olmuyor (motor çalışırken %1$s). Alternatörü veya kayışı kontrol edin.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Ses</string>
     <string name="tile_volume_help">Müziğin ses çubuğu, hep görünür; dokunun veya sürükleyin</string>
     <string name="option_volume_buttons">+ ve − düğmeleri</string>
+    <string name="option_volume_no_sound">Sayı artıyor ama ses artmıyor mu? Ayarlar → Uygulamalar → Müzik bölümünden düzeltin:</string>
     <string name="option_volume_number">Ses numarası</string>
     <string name="option_volume_number_start">Başta</string>
     <string name="option_volume_number_end">Sonda</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">Ünitenizle gelen FM radyo uygulaması: LiteDash onu Radyo widget’ından kontrol eder (oynat, sonraki, önceki ve açma).</string>
     <string name="radio_return">Açtıktan sonra LiteDash\'e dön</string>
     <string name="radio_return_help">Radyon yalnızca açıldığında çalıyorsa LiteDash onu açar ve ana ekrana döner. Uygulaman istasyon seçmeni istiyorsa bunu kapat.</string>
-    <string name="play_on_acc">Çalıştırınca müzik</string>
+    <string name="play_on_acc">Araç çalışınca müzik</string>
     <string name="play_on_acc_help">Arabayı çalıştırdığınızda hiçbir şey çalmıyorsa LiteDash müziğinizi başlatır. Ekranın radyosu ve Bluetooth\'u hariç: onlar kendiliğinden devam eder.</string>
     <string name="radio_internet_help">GPS ile yakınınızdaki ve dünya çapındaki istasyonlar, favorilerle. İnternet gerektirir; yoksa ünitenizin radyosunu kullanın.</string>
     <string name="tab_health">Sağlık</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">%1$s’e bağlı · araba kapalı görünüyor</string>
     <string name="option_phone_everywhere">Çubuktaki Telefon düğmesi ve direksiyon aynı uygulamayı açar.</string>
     <string name="precise_location_missing">Hassas konum eksik: o olmadan hız ve yolculuk 0’da kalır.</string>
-    <string name="tab_adapter_trips">Adaptör ve yolculuklar</string>
     <string name="tab_report_problem">Sorun bildir</string>
     <string name="tires_low_percent_help_both">Önde %1$s, arkada %2$s altında uyarır</string>
     <string name="tires_offset_altitude">Yüksek rakımda yaşıyorsanız kendi manometrenizle kalibre edin: bazı Bluetooth sensörleri düşük gösterir.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">Widget\'larda</string>
     <string name="design_christmas">Yılbaşı</string>
     <string name="design_christmas_tagline">Karlı orman, gece ve gündüz.</string>
-    <string name="car_doors">Açık kapılar</string>
+    <string name="car_doors">Açık kapıları göster</string>
     <string name="car_doors_help">Ekranın CAN kutusundan gelen bilgiyle aracında gösterir.</string>
     <string name="car_doors_swap">Ön kapıları değiştir</string>
     <string name="car_doors_swap_help">Açtığın kapı diğer tarafta görünüyorsa (sağdan direksiyon).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Uygulama çekmecesi sütunları</string>
     <string name="drawer_columns_help">Çekmecenin her satırında kaç uygulama olacağı.</string>
     <string name="drawer_columns_auto">Otomatik</string>
-    <string name="volume_keys">Ses düğmeleri</string>
+    <string name="volume_keys">Ses nasıl değişir</string>
     <string name="volume_keys_auto">Otomatik</string>
     <string name="volume_keys_android">Android ses düzeyi</string>
     <string name="volume_keys_key">Ses tuşu</string>
-    <string name="volume_keys_help">Çubuk, widget ve direksiyonun sesi nasıl değiştirdiği. Sayı değişiyor ama ses değişmiyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
+    <string name="volume_keys_help">Çubuk, widget ve direksiyon için geçerlidir. Sayı artıyor ama ses artmıyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
     <string name="volume_keys_key_blocked">Android 14 veya daha yenisinde ekran LiteDash’in tuşa basmasına izin vermez; bu yüzden “Ses tuşu” burada sesi değiştirmez.</string>
 </resources>

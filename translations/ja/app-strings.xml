@@ -305,7 +305,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">駐車モード</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">ホームを %d 分間操作せず（停車中のとき）、大きな時計または画像を表示します。タップすると消えます。</item>
+        <item quantity="other">ホームを %d 分間操作せず（停車中のとき）、大きな時計または画像を表示します。タップすると消え、走り出すと自動で消えます。</item>
     </plurals>
     <string name="parked_clock">時計</string>
     <string name="parked_image">あなたの画像</string>
@@ -327,6 +327,7 @@
     <string name="reminder_remove_question">%1$sのリマインダーを削除しますか？</string>
     <string name="reminders">リマインダー</string>
     <string name="reminders_help">7日前にホームでお知らせします。完了にすると、点検・整備と排ガス検査は6か月後、登録・税と保険は1年後に移ります。</string>
+    <string name="reminder_by_hours">エンジン稼働時間での整備：設定 → 整備 → トリップと時間 → エンジン稼働時間。</string>
     <string name="remove">削除</string>
     <plurals name="reminder_in_days">
         <item quantity="other">あと %d 日</item>
@@ -551,6 +552,7 @@
     <string name="release_notes">このバージョンの新機能</string>
     <string name="apps_section">アプリ</string>
     <string name="tab_navigation">ナビ</string>
+    <string name="tab_bar_drawer">バーとアプリ一覧</string>
     <string name="favorites_help">バーに並ぶアプリ（表示順）。× をタップで外し、下で検索して追加します。</string>
     <string name="module_obd">整備（OBD）</string>
     <string name="module_notifications">他のアプリの通知</string>
@@ -591,6 +593,7 @@
     <string name="gauge_consumption">燃費</string>
     <string name="gauge_consumption_tag">現在</string>
     <string name="gauge_trip_consumption">区間燃費</string>
+    <string name="gauge_trip_consumption_help">車を始動してからの平均です。エンジン停止から 30 分たつとリセットされます。</string>
     <string name="gauge_trip_consumption_tag">区間</string>
     <string name="gauge_boost">ブースト</string>
     <string name="gauge_boost_tag">ブースト</string>
@@ -624,15 +627,18 @@
     <string name="unit_hours">時間</string>
     <string name="engine_hours">エンジン稼働時間</string>
     <string name="engine_hours_count">エンジン稼働時間を記録</string>
-    <string name="engine_hours_help">アダプタの接続中にエンジンが動いている時間を合計します。</string>
+    <string name="engine_hours_help">OBD アダプタの接続中にエンジンが動いている時間を合計します。</string>
     <string name="engine_hours_since">%1$s から</string>
     <string name="engine_service_every">整備の間隔</string>
+    <string name="engine_service_by_date">日付でのお知らせは 設定 → あなたの車 → リマインダー で設定します。</string>
     <string name="engine_service_left">次の整備まで %1$s</string>
-    <string name="engine_service_due">エンジンの整備時期です</string>
+    <string name="engine_service_due">整備の時期です（エンジン稼働時間）</string>
     <string name="engine_service_done">整備済み</string>
     <string name="engine_service_done_question">整備済みにしますか？次の整備までの時間が最初から数え直されます。</string>
-    <string name="top_car_data">上部バー</string>
-    <string name="top_car_data_help">時刻の横に車の情報を最大%1$d個表示。タップすると整備が開きます。</string>
+    <string name="top_car_data">時刻の横に車のデータ</string>
+    <string name="top_car_data_help">ホームの上部バーに車のデータを最大%1$d個表示。タップすると整備が開きます。</string>
+    <string name="tab_adapter">アダプタ</string>
+    <string name="tab_trips_hours">トリップと時間</string>
     <string name="top_car_data_hours_hidden">エンジン稼働時間がオフのときに3つ目のデータを選ぶと、その時間はバーから外れます。</string>
     <string name="alert_hot">エンジンがオーバーヒートしています（%1$s）。安全な場所に停車し、エンジンを切ってください。</string>
     <string name="alert_not_charging">バッテリーが充電されていません（エンジン作動中に %1$s）。オルタネーターかベルトを点検してください。</string>
@@ -735,6 +741,7 @@
     <string name="tile_volume">音量</string>
     <string name="tile_volume_help">音楽の音量バーをいつも表示。タップまたはドラッグ</string>
     <string name="option_volume_buttons">＋と−のボタン</string>
+    <string name="option_volume_no_sound">数字は上がるのに音が変わらない？ 設定 → アプリ → ミュージック で直せます：</string>
     <string name="option_volume_number">音量の数字</string>
     <string name="option_volume_number_start">始めに</string>
     <string name="option_volume_number_end">終わりに</string>
@@ -749,7 +756,7 @@
     <string name="radio_fm_app_help">画面に付属の FM ラジオアプリ。LiteDash がラジオウィジェットから操作します（再生、次へ、前へ、アプリを開く）。</string>
     <string name="radio_return">開いた後に LiteDash に戻る</string>
     <string name="radio_return_help">ラジオが開いたときだけ鳴る場合、LiteDash はそれを開いてホーム画面に戻ります。アプリで局を選ぶ必要がある場合はオフにしてください。</string>
-    <string name="play_on_acc">起動時に音楽</string>
+    <string name="play_on_acc">車の始動時に音楽</string>
     <string name="play_on_acc_help">車を始動して何も再生されていなければ、LiteDashが音楽を再生します。画面のラジオとBluetoothは除きます（自動で再開します）。</string>
     <string name="radio_internet_help">GPS で探した近くの局と世界中の局。お気に入りも使えます。インターネットが必要で、ない場合は画面のラジオを使ってください。</string>
     <string name="tab_health">診断</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">%1$s に接続済み · 車のエンジンが切れているようです</string>
     <string name="option_phone_everywhere">バーの電話ボタンとステアリングは同じアプリを開きます。</string>
     <string name="precise_location_missing">正確な位置情報がありません。これがないと、速度とトリップは 0 のままです。</string>
-    <string name="tab_adapter_trips">アダプターとトリップ</string>
     <string name="tab_report_problem">問題を報告</string>
     <string name="tires_low_percent_help_both">前 %1$s 未満、後 %2$s 未満で警告</string>
     <string name="tires_offset_altitude">標高の高い場所に住んでいる場合は、空気圧ゲージで校正してください。一部の Bluetooth センサーは低めに表示されます。</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">ウィジェット</string>
     <string name="design_christmas">クリスマス</string>
     <string name="design_christmas_tagline">雪の森、夜も昼も。</string>
-    <string name="car_doors">開いているドア</string>
+    <string name="car_doors">開いているドアを表示</string>
     <string name="car_doors_help">画面のCANボックスの情報で車の上に表示します。</string>
     <string name="car_doors_swap">前のドアを入れ替え</string>
     <string name="car_doors_swap_help">開けたドアが反対側に出る場合(右ハンドル)。</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">アプリ一覧の列数</string>
     <string name="drawer_columns_help">アプリ一覧の1行に並べるアプリの数。</string>
     <string name="drawer_columns_auto">自動</string>
-    <string name="volume_keys">音量ボタン</string>
+    <string name="volume_keys">音量の変え方</string>
     <string name="volume_keys_auto">自動</string>
     <string name="volume_keys_android">Android の音量</string>
     <string name="volume_keys_key">音量キー</string>
-    <string name="volume_keys_help">バー、ウィジェット、ハンドルで音量を変える方法です。数字は変わるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
+    <string name="volume_keys_help">バー、ウィジェット、ハンドルに共通です。数字は上がるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
     <string name="volume_keys_key_blocked">Android 14 以降では、画面が LiteDash にキーを押させないため、「音量キー」ではここの音量は変わりません。</string>
 </resources>

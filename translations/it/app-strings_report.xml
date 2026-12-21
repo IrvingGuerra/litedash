@@ -29,5 +29,5 @@
     <string name="report_code">Codice report: %1$s</string>
     <string name="report_error">Invio non riuscito. Controlla la connessione.</string>
     <string name="report_wait">Aspetta un minuto prima di inviarne un altro.</string>
-    <string name="report_can_listen">Mentre scrivi, inserisci la retro, accendi e spegni le luci e apri una portiera: LiteDash annota ciò che invia lo schermo.</string>
+    <string name="report_can_listen">Con l’auto ferma e il freno tirato, mentre scrivi inserisci la retro, accendi e spegni le luci e apri una portiera: LiteDash annota ciò che invia lo schermo.</string>
 </resources>

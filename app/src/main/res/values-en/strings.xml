@@ -311,8 +311,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Parked mode</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">After %d minute without touching home (and not moving), a big clock or your image shows up. One tap hides it.</item>
-        <item quantity="other">After %d minutes without touching home (and not moving), a big clock or your image shows up. One tap hides it.</item>
+        <item quantity="one">After %d minute without touching home (and not moving), a big clock or your image shows up. One tap hides it, and it goes away by itself when you drive off.</item>
+        <item quantity="other">After %d minutes without touching home (and not moving), a big clock or your image shows up. One tap hides it, and it goes away by itself when you drive off.</item>
     </plurals>
     <string name="parked_clock">Clock</string>
     <string name="parked_image">Your image</string>
@@ -334,6 +334,7 @@
     <string name="reminder_remove_question">Remove the %1$s reminder?</string>
     <string name="reminders">Reminders</string>
     <string name="reminders_help">You get a heads-up on home 7 days before. Marked as done, service and emissions move 6 months ahead, and registration and insurance a year.</string>
+    <string name="reminder_by_hours">Service by engine hours: Settings → Workshop → Trips and hours → Engine hours.</string>
     <string name="remove">Remove</string>
     <plurals name="reminder_in_days">
         <item quantity="one">in %d day</item>
@@ -537,11 +538,11 @@
     <string name="drawer_columns">App drawer columns</string>
     <string name="drawer_columns_help">How many apps go in each row of the drawer.</string>
     <string name="drawer_columns_auto">Auto</string>
-    <string name="volume_keys">Volume buttons</string>
+    <string name="volume_keys">How volume changes</string>
     <string name="volume_keys_auto">Auto</string>
     <string name="volume_keys_android">Android volume</string>
     <string name="volume_keys_key">Volume key</string>
-    <string name="volume_keys_help">How the bar, the widget and the steering wheel change the volume. If they move the number but not the sound (for example, if your screen follows your phone’s volume), choose “Volume key”: LiteDash presses the key like the knob does.</string>
+    <string name="volume_keys_help">Applies to the bar, the widget and the steering wheel. If the number goes up but the sound does not (for example, if your screen follows your phone’s volume), choose “Volume key”: LiteDash presses the key, like the knob does.</string>
     <string name="volume_keys_key_blocked">On Android 14 or newer, the screen doesn’t let LiteDash press the key, so “Volume key” won’t change the volume here.</string>
     <string name="bar_hide">Hide the app bar</string>
     <string name="bar_hide_help">Tap any free spot on the home screen (or its edge) to see it for a few seconds; Settings is there.</string>
@@ -577,6 +578,7 @@
     <string name="release_notes">WHAT\'S NEW IN THIS VERSION</string>
     <string name="apps_section">Apps</string>
     <string name="tab_navigation">Navigation</string>
+    <string name="tab_bar_drawer">Bar and drawer</string>
     <string name="favorites_help">Apps on the bar, in order. Tap the x to remove one; search below to add one.</string>
     <string name="module_obd">Workshop (OBD)</string>
     <string name="module_notifications">Other apps\' notifications</string>
@@ -622,6 +624,7 @@
     <string name="gauge_consumption">Fuel economy</string>
     <string name="gauge_consumption_tag">NOW</string>
     <string name="gauge_trip_consumption">Trip economy</string>
+    <string name="gauge_trip_consumption_help">Average since you started the car. Starts over after 30 min with the engine off.</string>
     <string name="gauge_trip_consumption_tag">TRIP</string>
     <string name="gauge_boost">Boost</string>
     <string name="gauge_boost_tag">BOOST</string>
@@ -655,15 +658,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Engine hours</string>
     <string name="engine_hours_count">Count engine hours</string>
-    <string name="engine_hours_help">Adds up the time the engine runs while the scanner is connected.</string>
+    <string name="engine_hours_help">Adds up the time the engine runs while the OBD adapter is connected.</string>
     <string name="engine_hours_since">Since %1$s</string>
     <string name="engine_service_every">Service every</string>
+    <string name="engine_service_by_date">By date it is reminded in Settings → Your car → Reminders.</string>
     <string name="engine_service_left">Next service in %1$s</string>
-    <string name="engine_service_due">Engine service due</string>
+    <string name="engine_service_due">Service is due (engine hours)</string>
     <string name="engine_service_done">Service done</string>
     <string name="engine_service_done_question">Mark the service as done? The hours to the next one start over.</string>
-    <string name="top_car_data">Top bar</string>
-    <string name="top_car_data_help">Up to %1$d car readings next to the time. Tap them to open the Workshop.</string>
+    <string name="top_car_data">Car data next to the clock</string>
+    <string name="top_car_data_help">Up to %1$d car readings in the top bar of home. Tap them to open the Workshop.</string>
+    <string name="tab_adapter">Adapter</string>
+    <string name="tab_trips_hours">Trips and hours</string>
     <string name="top_car_data_hours_hidden">With Engine hours off, picking a third reading removes its hours from the bar.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>
     <string name="alert_not_charging">The battery isn\'t charging (%1$s with the engine running). Check the alternator or belt.</string>
@@ -769,6 +775,7 @@
     <string name="tile_volume">Volume</string>
     <string name="tile_volume_help">The music volume bar, always on screen; tap or drag it</string>
     <string name="option_volume_buttons">Buttons + and −</string>
+    <string name="option_volume_no_sound">Does the number go up but not the sound? Fix it in Settings → Apps → Music:</string>
     <string name="option_volume_number">Volume number</string>
     <string name="option_volume_number_start">At the start</string>
     <string name="option_volume_number_end">At the end</string>
@@ -783,11 +790,10 @@
     <string name="radio_fm_app_help">The FM radio app that comes with your screen: LiteDash controls it from the Radio widget (play, next, previous and opening it).</string>
     <string name="radio_return">Return to LiteDash after opening it</string>
     <string name="radio_return_help">If your radio only plays once it\'s open, LiteDash opens it and comes back to the home screen. Turn this off if your app needs you to pick a station.</string>
-    <string name="play_on_acc">Music on start</string>
+    <string name="play_on_acc">Music when the car starts</string>
     <string name="play_on_acc_help">When you start the car, if nothing is playing, LiteDash presses play on your music. Not the screen\'s own radio or Bluetooth: those resume by themselves.</string>
     <string name="radio_internet_help">Stations near you by GPS and worldwide, with favorites. Needs internet; without it, use your screen\'s radio.</string>
     <string name="tab_health">Health</string>
-    <string name="tab_adapter_trips">Adapter and trips</string>
     <string name="health_title">Car health</string>
     <string name="health_connect">Connect your OBD adapter to see your car\'s health</string>
     <string name="health_all_good">All good</string>
@@ -1008,7 +1014,7 @@
     <string name="host_widget_no_match">No widgets match your search</string>
     <string name="host_widget_settings">Widget settings</string>
     <string name="host_widget_change">Change widget</string>
-    <string name="car_doors">Open doors</string>
+    <string name="car_doors">Show open doors</string>
     <string name="car_doors_help">Shows them on your car using the screen\'s CAN box.</string>
     <string name="car_doors_swap">Swap front doors</string>
     <string name="car_doors_swap_help">If the door you open shows on the other side (right-hand drive).</string>

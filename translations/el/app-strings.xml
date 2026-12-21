@@ -305,8 +305,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Λειτουργία στάθμευσης</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">Μετά από %d λεπτό χωρίς να αγγίξετε την αρχική (και χωρίς κίνηση), εμφανίζεται ένα μεγάλο ρολόι ή η εικόνα σας. Ένα πάτημα το κρύβει.</item>
-        <item quantity="other">Μετά από %d λεπτά χωρίς να αγγίξετε την αρχική (και χωρίς κίνηση), εμφανίζεται ένα μεγάλο ρολόι ή η εικόνα σας. Ένα πάτημα το κρύβει.</item>
+        <item quantity="one">Μετά από %d λεπτό χωρίς να αγγίξετε την αρχική (και χωρίς κίνηση), εμφανίζεται ένα μεγάλο ρολόι ή η εικόνα σας. Ένα πάτημα το κρύβει, και φεύγει μόνο του όταν ξεκινήσετε.</item>
+        <item quantity="other">Μετά από %d λεπτά χωρίς να αγγίξετε την αρχική (και χωρίς κίνηση), εμφανίζεται ένα μεγάλο ρολόι ή η εικόνα σας. Ένα πάτημα το κρύβει, και φεύγει μόνο του όταν ξεκινήσετε.</item>
     </plurals>
     <string name="parked_clock">Ρολόι</string>
     <string name="parked_image">Η εικόνα σας</string>
@@ -328,6 +328,7 @@
     <string name="reminder_remove_question">Κατάργηση της υπενθύμισης %1$s;</string>
     <string name="reminders">Υπενθυμίσεις</string>
     <string name="reminders_help">Λαμβάνετε ειδοποίηση στην αρχική 7 μέρες πριν. Όταν σημειωθούν ως ολοκληρωμένα, το σέρβις και ο έλεγχος καυσαερίων μετακινούνται 6 μήνες μπροστά, τα τέλη και η ασφάλεια ένα χρόνο.</string>
+    <string name="reminder_by_hours">Σέρβις με ώρες κινητήρα: Ρυθμίσεις → Συνεργείο → Διαδρομές και ώρες → Ώρες κινητήρα.</string>
     <string name="remove">Αφαίρεση</string>
     <plurals name="reminder_in_days">
         <item quantity="one">σε %d μέρα</item>
@@ -556,6 +557,7 @@
     <string name="release_notes">ΤΙ ΝΕΟ ΥΠΑΡΧΕΙ ΣΕ ΑΥΤΗ ΤΗΝ ΕΚΔΟΣΗ</string>
     <string name="apps_section">Εφαρμογές</string>
     <string name="tab_navigation">Πλοήγηση</string>
+    <string name="tab_bar_drawer">Γραμμή και λίστα εφαρμογών</string>
     <string name="favorites_help">Οι εφαρμογές της γραμμής, με τη σειρά. Πατήστε το x για να αφαιρέσετε μία· αναζητήστε παρακάτω για να προσθέσετε.</string>
     <string name="module_obd">Συνεργείο (OBD)</string>
     <string name="module_notifications">Ειδοποιήσεις άλλων εφαρμογών</string>
@@ -596,6 +598,7 @@
     <string name="gauge_consumption">Κατανάλωση</string>
     <string name="gauge_consumption_tag">ΤΩΡΑ</string>
     <string name="gauge_trip_consumption">Κατανάλωση διαδρομής</string>
+    <string name="gauge_trip_consumption_help">Μέσος όρος από τότε που ξεκίνησε το αυτοκίνητο. Ξεκινά από την αρχή μετά από 30 λεπτά με σβηστό κινητήρα.</string>
     <string name="gauge_trip_consumption_tag">ΔΙΑΔΡΟΜΗ</string>
     <string name="gauge_boost">Υπερπλήρωση</string>
     <string name="gauge_boost_tag">BOOST</string>
@@ -629,15 +632,18 @@
     <string name="unit_hours">ώ.</string>
     <string name="engine_hours">Ώρες κινητήρα</string>
     <string name="engine_hours_count">Μέτρηση ωρών κινητήρα</string>
-    <string name="engine_hours_help">Αθροίζει τον χρόνο που λειτουργεί ο κινητήρας όσο ο αντάπτορας είναι συνδεδεμένος.</string>
+    <string name="engine_hours_help">Αθροίζει τον χρόνο που λειτουργεί ο κινητήρας όσο ο αντάπτορας OBD είναι συνδεδεμένος.</string>
     <string name="engine_hours_since">Από %1$s</string>
     <string name="engine_service_every">Σέρβις κάθε</string>
+    <string name="engine_service_by_date">Με ημερομηνία, η υπενθύμιση γίνεται στις Ρυθμίσεις → Το αυτοκίνητό σας → Υπενθυμίσεις.</string>
     <string name="engine_service_left">Επόμενο σέρβις σε %1$s</string>
-    <string name="engine_service_due">Ώρα για σέρβις κινητήρα</string>
+    <string name="engine_service_due">Ώρα για σέρβις (ώρες κινητήρα)</string>
     <string name="engine_service_done">Έγινε σέρβις</string>
     <string name="engine_service_done_question">Να σημειωθεί ότι έγινε το σέρβις; Οι ώρες ως το επόμενο ξεκινούν από την αρχή.</string>
-    <string name="top_car_data">Πάνω μπάρα</string>
-    <string name="top_car_data_help">Έως %1$d ενδείξεις του αυτοκινήτου δίπλα στην ώρα. Πατήστε τις για να ανοίξει το Συνεργείο.</string>
+    <string name="top_car_data">Στοιχεία αυτοκινήτου δίπλα στην ώρα</string>
+    <string name="top_car_data_help">Έως %1$d ενδείξεις του αυτοκινήτου στην πάνω μπάρα της αρχικής. Πατήστε τις για να ανοίξει το Συνεργείο.</string>
+    <string name="tab_adapter">Αντάπτορας</string>
+    <string name="tab_trips_hours">Διαδρομές και ώρες</string>
     <string name="top_car_data_hours_hidden">Με τις Ώρες κινητήρα απενεργοποιημένες, αν διαλέξετε τρίτη ένδειξη, οι ώρες φεύγουν από τη μπάρα.</string>
     <string name="alert_hot">Υπερθέρμανση κινητήρα (%1$s). Σταματήστε με ασφάλεια και σβήστε τον.</string>
     <string name="alert_not_charging">Η μπαταρία δεν φορτίζει (%1$s με τον κινητήρα αναμμένο). Ελέγξτε τον εναλλάκτη ή τον ιμάντα.</string>
@@ -740,6 +746,7 @@
     <string name="tile_volume">Ένταση</string>
     <string name="tile_volume_help">Η μπάρα έντασης της μουσικής, πάντα σε θέα· πάτησε ή σύρε την</string>
     <string name="option_volume_buttons">Κουμπιά + και −</string>
+    <string name="option_volume_no_sound">Ο αριθμός ανεβαίνει αλλά ο ήχος όχι; Διορθώνεται στις Ρυθμίσεις → Εφαρμογές → Μουσική:</string>
     <string name="option_volume_number">Αριθμός έντασης</string>
     <string name="option_volume_number_start">Στην αρχή</string>
     <string name="option_volume_number_end">Στο τέλος</string>
@@ -754,7 +761,7 @@
     <string name="radio_fm_app_help">Η εφαρμογή ραδιοφώνου FM της οθόνης σας: το LiteDash την ελέγχει από το widget Ραδιόφωνο (αναπαραγωγή, επόμενο, προηγούμενο και άνοιγμα).</string>
     <string name="radio_return">Επιστροφή στο LiteDash μετά το άνοιγμα</string>
     <string name="radio_return_help">Αν το ραδιόφωνο παίζει μόνο όταν ανοίγει, το LiteDash το ανοίγει και επιστρέφει στην αρχική οθόνη. Απενεργοποίησέ το αν η εφαρμογή σού ζητά να διαλέξεις σταθμό.</string>
-    <string name="play_on_acc">Μουσική στην εκκίνηση</string>
+    <string name="play_on_acc">Μουσική με την εκκίνηση του αυτοκινήτου</string>
     <string name="play_on_acc_help">Όταν βάζετε μπροστά το αυτοκίνητο και δεν παίζει τίποτα, το LiteDash ξεκινά τη μουσική σας. Όχι το ραδιόφωνο ή το Bluetooth της οθόνης: αυτά συνεχίζουν μόνα τους.</string>
     <string name="radio_internet_help">Σταθμοί κοντά σας μέσω GPS και από όλο τον κόσμο, με αγαπημένα. Απαιτεί internet· χωρίς αυτό, χρησιμοποιήστε το ραδιόφωνο της οθόνης σας.</string>
     <string name="tab_health">Υγεία</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">Συνδέθηκε στο %1$s · το αυτοκίνητο μοιάζει σβηστό</string>
     <string name="option_phone_everywhere">Το κουμπί Τηλέφωνο της γραμμής και το τιμόνι ανοίγουν την ίδια εφαρμογή.</string>
     <string name="precise_location_missing">Λείπει η ακριβής τοποθεσία: χωρίς αυτήν η ταχύτητα και η διαδρομή μένουν στο 0.</string>
-    <string name="tab_adapter_trips">Αντάπτορας και διαδρομές</string>
     <string name="tab_report_problem">Αναφορά προβλήματος</string>
     <string name="tires_low_percent_help_both">Ειδοποιεί κάτω από %1$s εμπρός και %2$s πίσω</string>
     <string name="tires_offset_altitude">Αν ζείτε σε μεγάλο υψόμετρο, βαθμονομήστε με το μανόμετρό σας: ορισμένοι αισθητήρες Bluetooth δείχνουν λιγότερο.</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">Στα widget</string>
     <string name="design_christmas">Χριστούγεννα</string>
     <string name="design_christmas_tagline">Χιονισμένο δάσος, νύχτα και μέρα.</string>
-    <string name="car_doors">Ανοιχτές πόρτες</string>
+    <string name="car_doors">Εμφάνιση ανοιχτών θυρών</string>
     <string name="car_doors_help">Τις δείχνει στο αυτοκίνητό σου με τα δεδομένα του κουτιού CAN της οθόνης.</string>
     <string name="car_doors_swap">Αντιστροφή μπροστινών</string>
     <string name="car_doors_swap_help">Αν η πόρτα που ανοίγεις εμφανίζεται από την άλλη πλευρά (δεξιοτίμονο).</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">Στήλες εφαρμογών</string>
     <string name="drawer_columns_help">Πόσες εφαρμογές μπαίνουν σε κάθε σειρά της λίστας εφαρμογών.</string>
     <string name="drawer_columns_auto">Αυτόματα</string>
-    <string name="volume_keys">Κουμπιά έντασης</string>
+    <string name="volume_keys">Πώς αλλάζει η ένταση</string>
     <string name="volume_keys_auto">Αυτόματα</string>
     <string name="volume_keys_android">Ένταση Android</string>
     <string name="volume_keys_key">Πλήκτρο έντασης</string>
-    <string name="volume_keys_help">Πώς αλλάζουν την ένταση η μπάρα, το widget και το τιμόνι. Αν αλλάζει ο αριθμός αλλά όχι ο ήχος (π.χ. αν η οθόνη ακολουθεί την ένταση του κινητού), επιλέξτε «Πλήκτρο έντασης»: το LiteDash πατά το πλήκτρο όπως ο διακόπτης.</string>
+    <string name="volume_keys_help">Ισχύει για τη μπάρα, το widget και το τιμόνι. Αν ανεβαίνει ο αριθμός αλλά όχι ο ήχος (π.χ. αν η οθόνη ακολουθεί την ένταση του κινητού), επιλέξτε «Πλήκτρο έντασης»: το LiteDash πατά το πλήκτρο όπως ο διακόπτης.</string>
     <string name="volume_keys_key_blocked">Σε Android 14 ή νεότερο, η οθόνη δεν αφήνει το LiteDash να πατήσει το πλήκτρο, οπότε το «Πλήκτρο έντασης» δεν αλλάζει την ένταση εδώ.</string>
 </resources>

@@ -68,13 +68,14 @@
     <string name="option_phone_screen_fill">Remplir le widget</string>
     <string name="tile_app_window">Appli en fenêtre</string>
     <string name="tile_app_window_help">Waze, Maps ou n\'importe quelle appli, en direct dans le widget. Votre écran doit autoriser les fenêtres de forme libre</string>
+    <string name="add_app_window_help">En direct dans une fenêtre du widget, sans quitter l’accueil</string>
     <string name="app_window_open">Touchez pour ouvrir %1$s</string>
     <string name="app_window_failed">%1$s ne s\'est pas ouvert en fenêtre. Touchez pour réessayer</string>
     <string name="app_window_outside">%1$s était déjà ouvert. Fermez-le dans Récents et touchez ici</string>
     <string name="app_window_busy">Cette page a déjà une appli en fenêtre</string>
     <string name="app_window_small">Agrandissez le widget</string>
     <string name="app_window_off_title">Les fenêtres de forme libre sont désactivées sur votre écran</string>
-    <string name="app_window_off_steps">Dans Options pour les développeurs, activez « Activer les fenêtres de forme libre » et redémarrez l\'écran</string>
+    <string name="app_window_off_steps">Dans Options pour les développeurs, activez « Activer les fenêtres de forme libre » et redémarrez l\'écran. Si vous ne les voyez pas : Paramètres → À propos de l’appareil → touchez 7 fois « Numéro de build »</string>
     <string name="app_window_developer">Options pour les développeurs</string>
     <string name="app_window_try">Essayer quand même</string>
     <string name="app_window_needs_android10">Ce widget nécessite Android 10 ou plus récent</string>

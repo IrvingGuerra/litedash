@@ -68,13 +68,14 @@
     <string name="option_phone_screen_fill">Wypełnij widżet</string>
     <string name="tile_app_window">Aplikacja w oknie</string>
     <string name="tile_app_window_help">Waze, Mapy lub dowolna aplikacja, na żywo w widżecie. Ekran musi zezwalać na okna o dowolnym kształcie</string>
+    <string name="add_app_window_help">Na żywo w oknie wewnątrz widżetu, bez wychodzenia z ekranu głównego</string>
     <string name="app_window_open">Dotknij, aby otworzyć %1$s</string>
     <string name="app_window_failed">%1$s nie otworzyła się w oknie. Dotknij, aby spróbować ponownie</string>
     <string name="app_window_outside">%1$s była już otwarta. Zamknij ją w Ostatnich i dotknij tutaj</string>
     <string name="app_window_busy">Na tej stronie jest już aplikacja w oknie</string>
     <string name="app_window_small">Powiększ widżet</string>
     <string name="app_window_off_title">Okna o dowolnym kształcie są wyłączone na tym ekranie</string>
-    <string name="app_window_off_steps">W Opcjach programistycznych włącz „Włącz okna o dowolnym kształcie” i uruchom ponownie ekran</string>
+    <string name="app_window_off_steps">W Opcjach programistycznych włącz „Włącz okna o dowolnym kształcie” i uruchom ponownie ekran. Jeśli ich nie widzisz: Ustawienia → Informacje o urządzeniu → dotknij 7 razy „Numer kompilacji”</string>
     <string name="app_window_developer">Opcje programistyczne</string>
     <string name="app_window_try">Spróbuj mimo to</string>
     <string name="app_window_needs_android10">Ten widżet wymaga Androida 10 lub nowszego</string>

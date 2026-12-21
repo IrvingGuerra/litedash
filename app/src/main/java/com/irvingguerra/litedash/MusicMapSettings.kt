@@ -350,20 +350,16 @@ internal fun AppPicker(
 }
 
 /**
- * Ajustes → Apps → Navegación → "Tu app de mapas" (con "App de mapas" elegido): las apps de navegación instaladas
+ * Ajustes → Navegación → "Tu app de mapas" (con "App de mapas" elegido): las apps de navegación instaladas
  * (las conocidas primero y luego cualquiera que abra una dirección) y «Otra app…» para la que no se anuncia; la marcada
  * es la que se abre. Solo se compone con «App de mapas» elegido: con el mapa de LiteDash no se guarda nada al mirar.
  */
 @Composable
 fun MapAppSettings(d: Dependencies) {
-    val context = LocalContext.current
     val apps = rememberApps(d.apps).orEmpty()
-    // Se vuelve a buscar cuando cambian las apps instaladas.
-    val detected by produceState(emptySet<String>(), apps) { value = withContext(Dispatchers.IO) { navigationPackages(context) } }
+    val found = rememberNavigationApps(apps)
     val selected = mapApp(d, apps)
-    val mapApps = remember(apps, detected, selected) {
-        val known = NAVIGATION_PACKAGES.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }
-        val found = known + apps.filter { it.pkg in detected && known.none { k -> k.pkg == it.pkg } }.distinctBy { it.pkg }
+    val mapApps = remember(found, selected) {
         // La elegida (también con «Otra app…») se ve marcada: en su lugar si su app ya está, si no al final.
         if (selected == null) found
         else found.map { if (it.pkg == selected.pkg) selected else it } + listOfNotNull(selected.takeIf { s -> found.none { it.pkg == s.pkg } })
@@ -401,6 +397,18 @@ internal fun AllowNotificationsButton(d: Dependencies, wanted: Boolean) {
 /** El acceso a avisos de Android; donde la pantalla no trae esa pantalla, sus Ajustes para buscarlo (05-A4). */
 internal fun openNotificationAccess(context: Context, d: Dependencies) {
     if (!d.music.requestPermission()) openSystemScreen(context, Intent(Settings.ACTION_SETTINGS))
+}
+
+/** De [apps], las de navegación: las conocidas primero ([NAVIGATION_PACKAGES]) y luego las demás que abren direcciones. */
+@Composable
+internal fun rememberNavigationApps(apps: List<App>): List<App> {
+    val context = LocalContext.current
+    // Se vuelve a buscar cuando cambian las apps instaladas.
+    val detected by produceState(emptySet<String>(), apps) { value = withContext(Dispatchers.IO) { navigationPackages(context) } }
+    return remember(apps, detected) {
+        val known = NAVIGATION_PACKAGES.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }
+        known + apps.filter { it.pkg in detected && known.none { k -> k.pkg == it.pkg } }.distinctBy { it.pkg }
+    }
 }
 
 /** Las apps instaladas que abren una dirección ("geo:") o son de mapas. Consulta a Android: fuera del hilo principal. */

@@ -302,7 +302,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">โหมดจอดรถ</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">หลังจากไม่ได้แตะหน้าหลัก %d นาที (และรถไม่เคลื่อน) จะแสดงนาฬิกาใหญ่หรือรูปของคุณ แตะครั้งเดียวเพื่อซ่อน</item>
+        <item quantity="other">หลังจากไม่ได้แตะหน้าหลัก %d นาที (และรถไม่เคลื่อน) จะแสดงนาฬิกาใหญ่หรือรูปของคุณ แตะครั้งเดียวเพื่อซ่อน และจะหายไปเองเมื่อรถออกตัว</item>
     </plurals>
     <string name="parked_clock">นาฬิกา</string>
     <string name="parked_image">รูปของคุณ</string>
@@ -324,6 +324,7 @@
     <string name="reminder_remove_question">ลบการเตือน %1$s ไหม</string>
     <string name="reminders">การเตือน</string>
     <string name="reminders_help">จะเตือนบนหน้าหลักล่วงหน้า 7 วัน เมื่อทำเครื่องหมายว่าเสร็จ เข้าศูนย์และตรวจไอเสียจะเลื่อนไป 6 เดือน ภาษีและประกันเลื่อนไป 1 ปี</string>
+    <string name="reminder_by_hours">เข้าศูนย์ตามชั่วโมงเครื่องยนต์: การตั้งค่า → อู่ → การเดินทางและชั่วโมง → ชั่วโมงเครื่องยนต์</string>
     <string name="remove">ลบออก</string>
     <plurals name="reminder_in_days">
         <item quantity="other">อีก %d วัน</item>
@@ -548,6 +549,7 @@
     <string name="release_notes">มีอะไรใหม่ในเวอร์ชันนี้</string>
     <string name="apps_section">แอป</string>
     <string name="tab_navigation">การนำทาง</string>
+    <string name="tab_bar_drawer">แถบและลิ้นชักแอป</string>
     <string name="favorites_help">แอปบนแถบตามลำดับ แตะ x เพื่อลบ ค้นหาด้านล่างเพื่อเพิ่ม</string>
     <string name="module_obd">อู่ (OBD)</string>
     <string name="module_notifications">การแจ้งเตือนของแอปอื่น</string>
@@ -588,6 +590,7 @@
     <string name="gauge_consumption">อัตราสิ้นเปลือง</string>
     <string name="gauge_consumption_tag">ตอนนี้</string>
     <string name="gauge_trip_consumption">อัตราสิ้นเปลืองทริป</string>
+    <string name="gauge_trip_consumption_help">ค่าเฉลี่ยตั้งแต่สตาร์ทรถ เริ่มใหม่หลังดับเครื่อง 30 นาที</string>
     <string name="gauge_trip_consumption_tag">ทริป</string>
     <string name="gauge_boost">บูสต์</string>
     <string name="gauge_boost_tag">บูสต์</string>
@@ -621,15 +624,18 @@
     <string name="unit_hours">ชม.</string>
     <string name="engine_hours">ชั่วโมงเครื่องยนต์</string>
     <string name="engine_hours_count">นับชั่วโมงเครื่องยนต์</string>
-    <string name="engine_hours_help">รวมเวลาที่เครื่องยนต์ทำงานขณะเชื่อมต่ออะแดปเตอร์</string>
+    <string name="engine_hours_help">รวมเวลาที่เครื่องยนต์ทำงานขณะเชื่อมต่ออะแดปเตอร์ OBD</string>
     <string name="engine_hours_since">ตั้งแต่ %1$s</string>
     <string name="engine_service_every">เข้าศูนย์บริการทุก</string>
+    <string name="engine_service_by_date">การเตือนตามวันที่อยู่ใน การตั้งค่า → รถของคุณ → การเตือน</string>
     <string name="engine_service_left">เข้าศูนย์บริการครั้งถัดไปในอีก %1$s</string>
-    <string name="engine_service_due">ถึงเวลาเข้าศูนย์บริการเครื่องยนต์</string>
+    <string name="engine_service_due">ถึงเวลาเข้าศูนย์บริการ (ชั่วโมงเครื่องยนต์)</string>
     <string name="engine_service_done">เข้าศูนย์บริการแล้ว</string>
     <string name="engine_service_done_question">ทำเครื่องหมายว่าเข้าศูนย์บริการแล้วไหม ชั่วโมงถึงครั้งถัดไปจะเริ่มนับใหม่</string>
-    <string name="top_car_data">แถบด้านบน</string>
-    <string name="top_car_data_help">ข้อมูลรถได้สูงสุด %1$d รายการข้างเวลา แตะเพื่อเปิดอู่</string>
+    <string name="top_car_data">ข้อมูลรถข้างนาฬิกา</string>
+    <string name="top_car_data_help">ข้อมูลรถได้สูงสุด %1$d รายการในแถบด้านบนของหน้าหลัก แตะเพื่อเปิดอู่</string>
+    <string name="tab_adapter">อะแดปเตอร์</string>
+    <string name="tab_trips_hours">การเดินทางและชั่วโมง</string>
     <string name="top_car_data_hours_hidden">เมื่อปิดชั่วโมงเครื่องยนต์ การเลือกข้อมูลที่สามจะเอาชั่วโมงออกจากแถบ</string>
     <string name="alert_hot">เครื่องยนต์ร้อนจัด (%1$s) จอดข้างทางอย่างปลอดภัยแล้วดับเครื่อง</string>
     <string name="alert_not_charging">แบตเตอรี่ไม่ชาร์จ (%1$s ขณะเครื่องติด) ตรวจไดชาร์จหรือสายพาน</string>
@@ -732,6 +738,7 @@
     <string name="tile_volume">ระดับเสียง</string>
     <string name="tile_volume_help">แถบระดับเสียงเพลง แสดงตลอด แตะหรือลาก</string>
     <string name="option_volume_buttons">ปุ่ม + และ −</string>
+    <string name="option_volume_no_sound">ตัวเลขเพิ่มแต่เสียงไม่ดังขึ้น? แก้ได้ที่ การตั้งค่า → แอป → เพลง:</string>
     <string name="option_volume_number">ตัวเลขระดับเสียง</string>
     <string name="option_volume_number_start">ที่ต้น</string>
     <string name="option_volume_number_end">ที่ท้าย</string>
@@ -746,7 +753,7 @@
     <string name="radio_fm_app_help">แอปวิทยุ FM ที่มากับหน้าจอ: LiteDash ควบคุมได้จากวิดเจ็ตวิทยุ (เล่น ถัดไป ก่อนหน้า และเปิดแอป)</string>
     <string name="radio_return">กลับไป LiteDash หลังเปิด</string>
     <string name="radio_return_help">ถ้าวิทยุของคุณเล่นเฉพาะตอนเปิดแอป LiteDash จะเปิดแล้วกลับไปหน้าหลัก ปิดตัวเลือกนี้ถ้าแอปให้คุณเลือกสถานีเอง</string>
-    <string name="play_on_acc">เพลงเมื่อสตาร์ท</string>
+    <string name="play_on_acc">เพลงเมื่อสตาร์ทรถ</string>
     <string name="play_on_acc_help">เมื่อสตาร์ทรถแล้วไม่มีอะไรเล่น LiteDash จะเล่นเพลงของคุณ ยกเว้นวิทยุและ Bluetooth ของหน้าจอ ซึ่งจะเล่นต่อเอง</string>
     <string name="radio_internet_help">สถานีใกล้คุณตาม GPS และทั่วโลก พร้อมรายการโปรด ต้องใช้อินเทอร์เน็ต ถ้าไม่มีให้ใช้วิทยุของหน้าจอ</string>
     <string name="tab_health">สุขภาพ</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">เชื่อมต่อกับ %1$s แล้ว · ดูเหมือนรถดับเครื่องอยู่</string>
     <string name="option_phone_everywhere">ปุ่มโทรศัพท์บนแถบและพวงมาลัยเปิดแอปเดียวกัน</string>
     <string name="precise_location_missing">ไม่มีตำแหน่งที่แม่นยำ: หากไม่มี ความเร็วและการเดินทางจะอยู่ที่ 0</string>
-    <string name="tab_adapter_trips">อะแดปเตอร์และการเดินทาง</string>
     <string name="tab_report_problem">รายงานปัญหา</string>
     <string name="tires_low_percent_help_both">เตือนเมื่อด้านหน้าต่ำกว่า %1$s และด้านหลังต่ำกว่า %2$s</string>
     <string name="tires_offset_altitude">ถ้าคุณอยู่ในที่สูง ให้ปรับเทียบกับเกจวัดลมของคุณ: เซ็นเซอร์ Bluetooth บางรุ่นอ่านค่าต่ำกว่าจริง</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">บนวิดเจ็ต</string>
     <string name="design_christmas">คริสต์มาส</string>
     <string name="design_christmas_tagline">ป่าหิมะ ทั้งกลางคืนและกลางวัน</string>
-    <string name="car_doors">ประตูที่เปิดอยู่</string>
+    <string name="car_doors">แสดงประตูที่เปิดอยู่</string>
     <string name="car_doors_help">แสดงบนรถของคุณจากข้อมูลกล่อง CAN ของหน้าจอ</string>
     <string name="car_doors_swap">สลับประตูหน้า</string>
     <string name="car_doors_swap_help">ถ้าประตูที่เปิดไปแสดงอีกฝั่ง (พวงมาลัยขวา)</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">จำนวนคอลัมน์ของลิ้นชักแอป</string>
     <string name="drawer_columns_help">จำนวนแอปในแต่ละแถวของลิ้นชัก</string>
     <string name="drawer_columns_auto">อัตโนมัติ</string>
-    <string name="volume_keys">ปุ่มระดับเสียง</string>
+    <string name="volume_keys">วิธีเปลี่ยนระดับเสียง</string>
     <string name="volume_keys_auto">อัตโนมัติ</string>
     <string name="volume_keys_android">ระดับเสียง Android</string>
     <string name="volume_keys_key">กดปุ่มเสียง</string>
-    <string name="volume_keys_help">วิธีที่แถบ วิดเจ็ต และพวงมาลัยเปลี่ยนระดับเสียง ถ้าตัวเลขเปลี่ยนแต่เสียงไม่เปลี่ยน (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
+    <string name="volume_keys_help">ใช้กับแถบ วิดเจ็ต และพวงมาลัย ถ้าตัวเลขเพิ่มแต่เสียงไม่ดังขึ้น (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
     <string name="volume_keys_key_blocked">บน Android 14 ขึ้นไป หน้าจอไม่ยอมให้ LiteDash กดปุ่ม “กดปุ่มเสียง” จึงไม่เปลี่ยนระดับเสียงที่นี่</string>
 </resources>

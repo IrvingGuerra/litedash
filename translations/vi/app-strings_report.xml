@@ -29,5 +29,5 @@
     <string name="report_code">Mã báo cáo: %1$s</string>
     <string name="report_error">Không gửi được. Hãy kiểm tra kết nối.</string>
     <string name="report_wait">Chờ một phút trước khi gửi báo cáo khác.</string>
-    <string name="report_can_listen">Trong khi viết, hãy vào số lùi, bật tắt đèn và mở một cửa: LiteDash ghi lại những gì màn hình gửi.</string>
+    <string name="report_can_listen">Khi xe đứng yên và đã kéo phanh, trong lúc viết hãy vào số lùi, bật tắt đèn và mở một cửa: LiteDash ghi lại những gì màn hình gửi.</string>
 </resources>

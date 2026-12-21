@@ -305,9 +305,9 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">Mod parcat</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">După un minut fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde.</item>
-        <item quantity="few">După %d minute fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde.</item>
-        <item quantity="other">După %d de minute fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde.</item>
+        <item quantity="one">După un minut fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde, iar dispare singur când pornești la drum.</item>
+        <item quantity="few">După %d minute fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde, iar dispare singur când pornești la drum.</item>
+        <item quantity="other">După %d de minute fără să atingi ecranul principal (și fără să te miști), apare un ceas mare sau imaginea ta. O atingere îl ascunde, iar dispare singur când pornești la drum.</item>
     </plurals>
     <string name="parked_clock">Ceas</string>
     <string name="parked_image">Imaginea ta</string>
@@ -329,6 +329,7 @@
     <string name="reminder_remove_question">Elimini mementoul %1$s?</string>
     <string name="reminders">Mementouri</string>
     <string name="reminders_help">Primești un aviz pe ecranul principal cu 7 zile înainte. Marcate ca făcute, revizia și emisiile se mută cu 6 luni înainte, iar înmatricularea și asigurarea cu un an.</string>
+    <string name="reminder_by_hours">Revizia după orele de motor: Setări → Atelier → Călătorii și ore → Ore de motor.</string>
     <string name="remove">Elimină</string>
     <plurals name="reminder_in_days">
         <item quantity="one">într-o zi</item>
@@ -561,6 +562,7 @@
     <string name="release_notes">CE E NOU ÎN ACEASTĂ VERSIUNE</string>
     <string name="apps_section">Aplicații</string>
     <string name="tab_navigation">Navigație</string>
+    <string name="tab_bar_drawer">Bară și sertar</string>
     <string name="favorites_help">Aplicațiile din bară, în ordine. Atinge x ca să elimini una; caută mai jos ca să adaugi.</string>
     <string name="module_obd">Atelier (OBD)</string>
     <string name="module_notifications">Notificările altor aplicații</string>
@@ -601,6 +603,7 @@
     <string name="gauge_consumption">Consum</string>
     <string name="gauge_consumption_tag">ACUM</string>
     <string name="gauge_trip_consumption">Consum pe cursă</string>
+    <string name="gauge_trip_consumption_help">Media de când ai pornit mașina. Începe din nou după 30 min cu motorul oprit.</string>
     <string name="gauge_trip_consumption_tag">CURSĂ</string>
     <string name="gauge_boost">Turbo</string>
     <string name="gauge_boost_tag">TURBO</string>
@@ -634,15 +637,18 @@
     <string name="unit_hours">h</string>
     <string name="engine_hours">Ore de motor</string>
     <string name="engine_hours_count">Numără orele de motor</string>
-    <string name="engine_hours_help">Adună timpul în care motorul merge cât timp adaptorul e conectat.</string>
+    <string name="engine_hours_help">Adună timpul în care motorul merge cât timp adaptorul OBD e conectat.</string>
     <string name="engine_hours_since">Din %1$s</string>
     <string name="engine_service_every">Revizie la fiecare</string>
+    <string name="engine_service_by_date">După dată, mementoul e în Setări → Mașina ta → Mementouri.</string>
     <string name="engine_service_left">Următoarea revizie în %1$s</string>
-    <string name="engine_service_due">E timpul pentru revizia motorului</string>
+    <string name="engine_service_due">E timpul pentru revizie (ore de motor)</string>
     <string name="engine_service_done">Revizie făcută</string>
     <string name="engine_service_done_question">Marchezi revizia ca făcută? Orele până la următoarea pornesc de la zero.</string>
-    <string name="top_car_data">Bara de sus</string>
-    <string name="top_car_data_help">Până la %1$d date ale mașinii lângă oră. Atinge-le pentru a deschide Atelierul.</string>
+    <string name="top_car_data">Datele mașinii lângă oră</string>
+    <string name="top_car_data_help">Până la %1$d date ale mașinii în bara de sus a ecranului principal. Atinge-le pentru a deschide Atelierul.</string>
+    <string name="tab_adapter">Adaptor</string>
+    <string name="tab_trips_hours">Călătorii și ore</string>
     <string name="top_car_data_hours_hidden">Cu Orele de motor oprite, alegerea unei a treia date le scoate orele din bară.</string>
     <string name="alert_hot">Motorul se supraîncălzește (%1$s). Oprește în siguranță și oprește motorul.</string>
     <string name="alert_not_charging">Bateria nu se încarcă (%1$s cu motorul pornit). Verifică alternatorul sau cureaua.</string>
@@ -745,6 +751,7 @@
     <string name="tile_volume">Volum</string>
     <string name="tile_volume_help">Bara de volum a muzicii, mereu la vedere; atinge sau trage</string>
     <string name="option_volume_buttons">Butoane + și −</string>
+    <string name="option_volume_no_sound">Numărul crește, dar sunetul nu? Se rezolvă în Setări → Aplicații → Muzică:</string>
     <string name="option_volume_number">Numărul volumului</string>
     <string name="option_volume_number_start">La început</string>
     <string name="option_volume_number_end">La sfârșit</string>
@@ -759,7 +766,7 @@
     <string name="radio_fm_app_help">Aplicația radio FM care vine cu ecranul: LiteDash o controlează din widgetul Radio (redare, următorul, anteriorul și deschidere).</string>
     <string name="radio_return">Revino la LiteDash după deschidere</string>
     <string name="radio_return_help">Dacă radioul cântă doar după ce îl deschizi, LiteDash îl deschide și revine la ecranul principal. Dezactivează dacă aplicația îți cere să alegi un post.</string>
-    <string name="play_on_acc">Muzică la pornire</string>
+    <string name="play_on_acc">Muzică la pornirea mașinii</string>
     <string name="play_on_acc_help">Când pornești mașina și nu cântă nimic, LiteDash pornește muzica ta. Nu radioul sau Bluetooth-ul ecranului: acestea revin singure.</string>
     <string name="radio_internet_help">Posturi lângă tine prin GPS și din toată lumea, cu favorite. Necesită internet; fără el, folosește radioul ecranului.</string>
     <string name="tab_health">Sănătate</string>
@@ -989,7 +996,6 @@
     <string name="obd_on_car_off">Conectat la %1$s · mașina pare oprită</string>
     <string name="option_phone_everywhere">Butonul Telefon din bară și volanul deschid aceeași aplicație.</string>
     <string name="precise_location_missing">Lipsește locația precisă: fără ea, viteza și călătoria rămân la 0.</string>
-    <string name="tab_adapter_trips">Adaptor și călătorii</string>
     <string name="tab_report_problem">Raportează o problemă</string>
     <string name="tires_low_percent_help_both">Avertizează sub %1$s față și %2$s spate</string>
     <string name="tires_offset_altitude">Dacă locuiești la altitudine, calibrează cu manometrul tău: unii senzori Bluetooth arată mai puțin.</string>
@@ -1004,7 +1010,7 @@
     <string name="holiday_lights_widgets">Pe widgeturi</string>
     <string name="design_christmas">Crăciun</string>
     <string name="design_christmas_tagline">Pădure înzăpezită, noaptea și ziua.</string>
-    <string name="car_doors">Uși deschise</string>
+    <string name="car_doors">Arată ușile deschise</string>
     <string name="car_doors_help">Le arată pe mașina ta cu datele cutiei CAN a ecranului.</string>
     <string name="car_doors_swap">Inversează ușile din față</string>
     <string name="car_doors_swap_help">Dacă ușa pe care o deschizi apare pe cealaltă parte (volan pe dreapta).</string>
@@ -1017,10 +1023,10 @@
     <string name="drawer_columns">Coloanele sertarului de aplicații</string>
     <string name="drawer_columns_help">Câte aplicații sunt pe fiecare rând al sertarului.</string>
     <string name="drawer_columns_auto">Automat</string>
-    <string name="volume_keys">Butoane de volum</string>
+    <string name="volume_keys">Cum se schimbă volumul</string>
     <string name="volume_keys_auto">Automat</string>
     <string name="volume_keys_android">Volumul Android</string>
     <string name="volume_keys_key">Tasta de volum</string>
-    <string name="volume_keys_help">Cum schimbă volumul bara, widgetul și volanul. Dacă se schimbă numărul, dar nu și sunetul (de exemplu, dacă ecranul urmează volumul telefonului), alege „Tasta de volum”: LiteDash apasă tasta ca butonul rotativ.</string>
+    <string name="volume_keys_help">Se aplică barei, widgetului și volanului. Dacă numărul crește, dar sunetul nu (de exemplu, dacă ecranul urmează volumul telefonului), alege „Tasta de volum”: LiteDash apasă tasta ca butonul rotativ.</string>
     <string name="volume_keys_key_blocked">Pe Android 14 sau mai nou, ecranul nu lasă LiteDash să apese tasta, așa că „Tasta de volum” nu schimbă volumul aici.</string>
 </resources>

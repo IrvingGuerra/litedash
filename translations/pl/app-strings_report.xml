@@ -29,5 +29,5 @@
     <string name="report_code">Kod zgłoszenia: %1$s</string>
     <string name="report_error">Nie udało się wysłać. Sprawdź połączenie.</string>
     <string name="report_wait">Poczekaj minutę przed wysłaniem kolejnego.</string>
-    <string name="report_can_listen">Podczas pisania wrzuć wsteczny, włącz i wyłącz światła i otwórz drzwi: LiteDash zapisze, co wysyła ekran.</string>
+    <string name="report_can_listen">Gdy auto stoi, a hamulec jest zaciągnięty, podczas pisania wrzuć wsteczny, włącz i wyłącz światła i otwórz drzwi: LiteDash zapisze, co wysyła ekran.</string>
 </resources>

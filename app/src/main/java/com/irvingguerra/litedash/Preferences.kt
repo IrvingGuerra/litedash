@@ -89,6 +89,7 @@ internal object PrefKeys {
     const val ALERT_STOPS = "alert_stops"
     const val ALERT_BUMPS = "alert_bumps"
     const val ALERT_CAMERAS = "alert_cameras"
+    const val ALERT_CAMERAS_FREE = "alert_cameras_free"
     const val ALERT_TOLLS = "alert_tolls"
     const val VOICE_GUIDE = "voice_guide"
     const val GUIDE_LANES = "guide_lanes"
@@ -712,6 +713,9 @@ class Preferences(context: Context) {
     var alertStops by bool(PrefKeys.ALERT_STOPS, true)
     var alertBumps by bool(PrefKeys.ALERT_BUMPS, true)
     var alertCameras by bool(PrefKeys.ALERT_CAMERAS, false)
+
+    /** Con [alertCameras] y la guía por voz: decir los radares también sin ruta (D#131). Prendido: así era desde la 1.14.9. */
+    var alertCamerasFree by bool(PrefKeys.ALERT_CAMERAS_FREE, true)
     var alertTolls by bool(PrefKeys.ALERT_TOLLS, true)
 
     /** La guía dice las vueltas, la llegada y los avisos con la voz de la pantalla (de fábrica sí). */
@@ -913,7 +917,7 @@ class Preferences(context: Context) {
     var engineServiceH by int(PrefKeys.ENGINE_SERVICE_H, 0)
 
     /**
-     * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Adaptador y viajes): señales de los
+     * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Viajes y horas): señales de los
      * medidores y el horómetro ([TOP_ENGINE_HOURS]), en su orden, hasta [TOP_CAR_DATA_MAX]. Vacía (de fábrica) = ninguno.
      */
     var topCarData by mapped(

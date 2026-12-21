@@ -65,13 +65,14 @@
     <string name="option_phone_screen_fill">填满小组件</string>
     <string name="tile_app_window">窗口中的应用</string>
     <string name="tile_app_window_help">Waze、地图或任意应用，直接在小组件里运行。你的屏幕需要允许自由窗口</string>
+    <string name="add_app_window_help">在小组件内的窗口中实时运行，无需离开主屏幕</string>
     <string name="app_window_open">点按以打开 %1$s</string>
     <string name="app_window_failed">%1$s 没有在窗口中打开。点按重试</string>
     <string name="app_window_outside">%1$s 已经打开了。请在“最近使用”中关闭它，然后点按这里</string>
     <string name="app_window_busy">此页面已有一个窗口中的应用</string>
     <string name="app_window_small">请把小组件调大</string>
     <string name="app_window_off_title">你的屏幕关闭了自由窗口</string>
-    <string name="app_window_off_steps">请在“开发者选项”中开启“启用可自由调整的窗口”，然后重启屏幕</string>
+    <string name="app_window_off_steps">请在“开发者选项”中开启“启用可自由调整的窗口”，然后重启屏幕。如果看不到：设置 → 关于设备 → 连续点按“版本号”7 次</string>
     <string name="app_window_developer">开发者选项</string>
     <string name="app_window_try">仍然尝试</string>
     <string name="app_window_needs_android10">此小组件需要 Android 10 或更高版本</string>

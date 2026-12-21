@@ -31,7 +31,7 @@
     <string name="page_background_title">Hintergrund von Seite %1$d</string>
     <string name="page_background_image">Bild</string>
     <string name="page_background_map">Karte</string>
-    <string name="map_backdrop_help">Die Karte folgt dir hinter deinen Widgets, mit dir im freien Bereich. Ihr Stil ist der aus Einstellungen → Apps → Navigation; ohne Internet nutzt sie deine Offline-Zonen.</string>
+    <string name="map_backdrop_help">Die Karte folgt dir hinter deinen Widgets, mit dir im freien Bereich. Ihr Stil ist der aus Einstellungen → Navigation; ohne Internet nutzt sie deine Offline-Zonen.</string>
     <string name="map_backdrop_has_widget">Diese Seite hat ein Karten-Widget: mit der Karte im Hintergrund siehst du zwei.</string>
     <string name="map_backdrop_remove_widget">Karten-Widget entfernen</string>
     <string name="apps_loading">Apps werden geladen…</string>

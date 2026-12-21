@@ -29,5 +29,5 @@
     <string name="report_code">Codul raportului: %1$s</string>
     <string name="report_error">Nu s-a putut trimite. Verifică conexiunea.</string>
     <string name="report_wait">Așteaptă un minut înainte să trimiți altul.</string>
-    <string name="report_can_listen">În timp ce scrii, bagă în marșarier, aprinde și stinge farurile și deschide o ușă: LiteDash notează ce trimite ecranul.</string>
+    <string name="report_can_listen">Cu mașina oprită și frâna trasă, în timp ce scrii bagă în marșarier, aprinde și stinge farurile și deschide o ușă: LiteDash notează ce trimite ecranul.</string>
 </resources>

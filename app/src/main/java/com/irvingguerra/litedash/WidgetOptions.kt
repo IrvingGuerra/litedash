@@ -127,6 +127,8 @@ fun CustomizeWidgetPanel(
     close: () -> Unit,
     onPickApp: () -> Unit,
     onPickWidget: () -> Unit,
+    /** Ajustes → Apps → Música (desde el widget Volumen: ahí se elige cómo cambia el volumen). */
+    onSound: () -> Unit,
     preview: @Composable (Tile) -> Unit,
 ) {
     val tile = d.dashboard.tile(tileId)
@@ -139,7 +141,7 @@ fun CustomizeWidgetPanel(
     PanelScaffold(stringResource(R.string.widget_customize, stringResource(TileSpecs.first { it.type == tile.type }.name)), close) {
         WidgetPanelLayout(
             preview = { m -> WidgetPreview(tile, cell, m) { preview(tile) } },
-            options = { m -> Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) { WidgetOptionRows(d, tile, apps, onPickApp, onPickWidget) } },
+            options = { m -> Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) { WidgetOptionRows(d, tile, apps, onPickApp, onPickWidget, onSound) } },
         )
     }
 }
@@ -199,7 +201,7 @@ private fun FlagRow(d: Dependencies, tile: Tile, key: String, title: Int) {
 
 /** Las opciones de cada tipo de widget. */
 @Composable
-private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPickApp: () -> Unit, onPickWidget: () -> Unit) {
+private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPickApp: () -> Unit, onPickWidget: () -> Unit, onSound: () -> Unit) {
     val c = LocalColors.current
     when (tile.type) {
         TileTypes.CLOCK -> {
@@ -252,6 +254,9 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
                 WidgetFlags.value(tile.data, WidgetFlags.BAR) ?: WidgetFlags.BAR_NORMAL,
                 { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.BAR, it)) },
             )
+            // Quien ve subir el número sin que suba el sonido lo busca aquí: su ajuste vive en Ajustes → Apps → Música.
+            Label(stringResource(R.string.option_volume_no_sound), Typography.small, c.textMuted)
+            Button(stringResource(R.string.volume_keys), onSound)
         }
         TileTypes.PHONE_SCREEN -> {
             Label(stringResource(R.string.option_phone_screen_view), Typography.label, c.textMuted)

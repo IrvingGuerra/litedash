@@ -496,7 +496,7 @@ internal val LIMIT_SIGN_SMALL = 46.dp
 /** La distancia de la frase de «Probar la voz». */
 private const val VOICE_TEST_M = 200.0
 
-/** Ajustes → Apps → Navegación → Guía: el letrero del límite, cuándo se pone rojo, la voz y los avisos del camino. */
+/** Ajustes → Navegación → Guía: el letrero del límite, cuándo se pone rojo, la voz y los avisos del camino. */
 @Composable
 internal fun GuideSettings(d: Dependencies) {
     SettingsCard(stringResource(R.string.speed_limit_title), stringResource(R.string.speed_limit_help)) {
@@ -540,8 +540,9 @@ internal fun GuideSettings(d: Dependencies) {
             }
         }
     }
-    SettingsCard(stringResource(R.string.voice_guide), stringResource(R.string.voice_guide_help)) {
-        com.irvingguerra.litedash.core.ui.SwitchRow(stringResource(R.string.voice_guide_on), d.prefs.voiceGuide, { d.prefs.voiceGuide = it })
+    // El interruptor se llama como la función («Guía por voz»): también dice los radares sin ruta, no solo «al guiar».
+    SettingsCard {
+        com.irvingguerra.litedash.core.ui.SwitchRow(stringResource(R.string.voice_guide), d.prefs.voiceGuide, { d.prefs.voiceGuide = it }, help = stringResource(R.string.voice_guide_help))
         // Sin motor de voz la guía se queda callada (#88): se dice aquí y se lleva a instalar o elegir uno.
         val context = LocalContext.current
         val engines = remember { mutableStateOf(true) }

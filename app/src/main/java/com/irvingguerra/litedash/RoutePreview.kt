@@ -190,7 +190,7 @@ private const val RECHECK_M = 500f
 /**
  * La tarjeta de la ruta: lo que mide, lo que se tarda (sin tráfico), a qué hora llegas y por dónde va; o, si no salió,
  * por qué y qué hacer (bajar el mapa o las calles de tu estado, o abrir el lugar en tu app de mapas). [onGo] = «Ir» (empezar
- * la guía con esa ruta); [onOpen] = tu app de mapas; [onOffline] = Ajustes → Apps → Navegación → Sin conexión.
+ * la guía con esa ruta); [onOpen] = tu app de mapas; [onOffline] = Ajustes → Navegación → Sin conexión.
  */
 @Composable
 internal fun RouteCard(

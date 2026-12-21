@@ -29,5 +29,5 @@
     <string name="report_code">रिपोर्ट कोड: %1$s</string>
     <string name="report_error">भेजा नहीं जा सका। कनेक्शन देखें।</string>
     <string name="report_wait">दूसरी भेजने से पहले एक मिनट रुकें।</string>
-    <string name="report_can_listen">लिखते समय रिवर्स गियर लगाएँ, लाइटें चालू-बंद करें और एक दरवाज़ा खोलें: LiteDash नोट करेगा कि स्क्रीन क्या भेजती है।</string>
+    <string name="report_can_listen">कार रुकी हो और ब्रेक लगा हो, तब लिखते समय रिवर्स गियर लगाएँ, लाइटें चालू-बंद करें और एक दरवाज़ा खोलें: LiteDash नोट करेगा कि स्क्रीन क्या भेजती है।</string>
 </resources>

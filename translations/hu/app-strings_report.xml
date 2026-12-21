@@ -29,5 +29,5 @@
     <string name="report_code">Jelentés kódja: %1$s</string>
     <string name="report_error">Nem sikerült elküldeni. Nézd meg a kapcsolatot.</string>
     <string name="report_wait">Várj egy percet, mielőtt újat küldesz.</string>
-    <string name="report_can_listen">Írás közben kapcsolj hátramenetbe, kapcsold fel és le a lámpákat, és nyiss ki egy ajtót: a LiteDash feljegyzi, mit küld a kijelző.</string>
+    <string name="report_can_listen">Álló autóval és behúzott fékkel írás közben kapcsolj hátramenetbe, kapcsold fel és le a lámpákat, és nyiss ki egy ajtót: a LiteDash feljegyzi, mit küld a kijelző.</string>
 </resources>

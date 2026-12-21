@@ -302,8 +302,8 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">पार्क मोड</string>
     <plurals name="parked_mode_help">
-        <item quantity="one">होम को %d मिनट न छूने पर (और रुके रहने पर) बड़ी घड़ी या आपकी इमेज दिखती है। एक टैप से छिप जाती है।</item>
-        <item quantity="other">होम को %d मिनट न छूने पर (और रुके रहने पर) बड़ी घड़ी या आपकी इमेज दिखती है। एक टैप से छिप जाती है।</item>
+        <item quantity="one">होम को %d मिनट न छूने पर (और रुके रहने पर) बड़ी घड़ी या आपकी इमेज दिखती है। एक टैप से छिप जाती है, और गाड़ी चलने पर अपने-आप हट जाती है।</item>
+        <item quantity="other">होम को %d मिनट न छूने पर (और रुके रहने पर) बड़ी घड़ी या आपकी इमेज दिखती है। एक टैप से छिप जाती है, और गाड़ी चलने पर अपने-आप हट जाती है।</item>
     </plurals>
     <string name="parked_clock">घड़ी</string>
     <string name="parked_image">आपकी इमेज</string>
@@ -325,6 +325,7 @@
     <string name="reminder_remove_question">%1$s का रिमाइंडर हटाएं?</string>
     <string name="reminders">रिमाइंडर</string>
     <string name="reminders_help">7 दिन पहले होम पर सूचना मिलती है। हो गया करने पर सर्विस और प्रदूषण जाँच 6 महीने आगे, और रजिस्ट्रेशन व इंश्योरेंस एक साल आगे खिसकते हैं।</string>
+    <string name="reminder_by_hours">इंजन घंटों के हिसाब से सर्विस: सेटिंग्स → वर्कशॉप → सफ़र और घंटे → इंजन घंटे।</string>
     <string name="remove">हटाएँ</string>
     <plurals name="reminder_in_days">
         <item quantity="one">%d दिन में</item>
@@ -553,6 +554,7 @@
     <string name="release_notes">इस वर्ज़न में नया क्या है</string>
     <string name="apps_section">ऐप्स</string>
     <string name="tab_navigation">नेविगेशन</string>
+    <string name="tab_bar_drawer">बार और ऐप ड्रॉअर</string>
     <string name="favorites_help">बार में ऐप्स, क्रम से। हटाने के लिए x पर टैप करें; जोड़ने के लिए नीचे खोजें।</string>
     <string name="module_obd">वर्कशॉप (OBD)</string>
     <string name="module_notifications">दूसरे ऐप्स के नोटिफ़िकेशन</string>
@@ -593,6 +595,7 @@
     <string name="gauge_consumption">माइलेज</string>
     <string name="gauge_consumption_tag">अभी</string>
     <string name="gauge_trip_consumption">यात्रा माइलेज</string>
+    <string name="gauge_trip_consumption_help">कार चालू करने के बाद से औसत। इंजन 30 मिनट बंद रहने पर फिर से शुरू होता है।</string>
     <string name="gauge_trip_consumption_tag">यात्रा</string>
     <string name="gauge_boost">बूस्ट</string>
     <string name="gauge_boost_tag">बूस्ट</string>
@@ -626,15 +629,18 @@
     <string name="unit_hours">घं.</string>
     <string name="engine_hours">इंजन घंटे</string>
     <string name="engine_hours_count">इंजन घंटे गिनें</string>
-    <string name="engine_hours_help">अडैप्टर जुड़ा रहने तक इंजन चलने का समय जोड़ता है।</string>
+    <string name="engine_hours_help">OBD अडैप्टर जुड़ा रहने तक इंजन चलने का समय जोड़ता है।</string>
     <string name="engine_hours_since">%1$s से</string>
     <string name="engine_service_every">सर्विस हर</string>
+    <string name="engine_service_by_date">तारीख के हिसाब से याद सेटिंग्स → आपकी कार → रिमाइंडर में दिलाई जाती है।</string>
     <string name="engine_service_left">अगली सर्विस %1$s में</string>
-    <string name="engine_service_due">इंजन की सर्विस का समय</string>
+    <string name="engine_service_due">सर्विस का समय (इंजन घंटे)</string>
     <string name="engine_service_done">सर्विस हो गई</string>
     <string name="engine_service_done_question">सर्विस को हो गई मानें? अगली सर्विस तक के घंटे फिर से शुरू होंगे।</string>
-    <string name="top_car_data">ऊपर की पट्टी</string>
-    <string name="top_car_data_help">समय के पास कार की %1$d तक जानकारी। वर्कशॉप खोलने के लिए उन्हें छुएँ।</string>
+    <string name="top_car_data">घड़ी के पास कार का डेटा</string>
+    <string name="top_car_data_help">होम की ऊपर की पट्टी में कार की %1$d तक जानकारी। वर्कशॉप खोलने के लिए उन्हें छुएँ।</string>
+    <string name="tab_adapter">अडैप्टर</string>
+    <string name="tab_trips_hours">सफ़र और घंटे</string>
     <string name="top_car_data_hours_hidden">इंजन घंटे बंद होने पर तीसरा डेटा चुनने से उसके घंटे पट्टी से हट जाते हैं।</string>
     <string name="alert_hot">इंजन ज़्यादा गरम (%1$s)। सुरक्षित जगह रुकें और बंद करें।</string>
     <string name="alert_not_charging">बैटरी चार्ज नहीं हो रही (इंजन चलते हुए %1$s)। अल्टरनेटर या बेल्ट देखें।</string>
@@ -737,6 +743,7 @@
     <string name="tile_volume">वॉल्यूम</string>
     <string name="tile_volume_help">संगीत की वॉल्यूम पट्टी, हमेशा सामने; टैप करें या खींचें</string>
     <string name="option_volume_buttons">+ और − बटन</string>
+    <string name="option_volume_no_sound">संख्या बढ़ती है पर आवाज़ नहीं? इसे सेटिंग्स → ऐप्स → म्यूज़िक में ठीक करें:</string>
     <string name="option_volume_number">वॉल्यूम संख्या</string>
     <string name="option_volume_number_start">शुरू में</string>
     <string name="option_volume_number_end">अंत में</string>
@@ -751,7 +758,7 @@
     <string name="radio_fm_app_help">आपकी स्क्रीन के साथ आया FM रेडियो ऐप: LiteDash इसे रेडियो विजेट से कंट्रोल करता है (प्ले, अगला, पिछला और खोलना)।</string>
     <string name="radio_return">खोलने के बाद LiteDash पर लौटें</string>
     <string name="radio_return_help">अगर आपका रेडियो खोलने पर ही बजता है, तो LiteDash उसे खोलकर होम स्क्रीन पर लौट आता है। अगर ऐप में स्टेशन चुनना पड़ता है तो इसे बंद करें।</string>
-    <string name="play_on_acc">चालू होने पर संगीत</string>
+    <string name="play_on_acc">कार चालू होने पर संगीत</string>
     <string name="play_on_acc_help">कार चालू करने पर अगर कुछ नहीं बज रहा, तो LiteDash आपका संगीत चला देता है। स्क्रीन का रेडियो और Bluetooth नहीं: वे अपने आप फिर से चलते हैं।</string>
     <string name="radio_internet_help">GPS से आपके पास के और दुनिया भर के स्टेशन, पसंदीदा के साथ। इंटरनेट चाहिए; न हो तो स्क्रीन का रेडियो इस्तेमाल करें।</string>
     <string name="tab_health">सेहत</string>
@@ -980,7 +987,6 @@
     <string name="obd_on_car_off">%1$s से जुड़ा · कार बंद लगती है</string>
     <string name="option_phone_everywhere">बार का फ़ोन बटन और स्टीयरिंग एक ही ऐप खोलते हैं।</string>
     <string name="precise_location_missing">सटीक लोकेशन नहीं है: इसके बिना स्पीड और सफ़र 0 पर रहते हैं।</string>
-    <string name="tab_adapter_trips">अडैप्टर और सफ़र</string>
     <string name="tab_report_problem">समस्या रिपोर्ट करें</string>
     <string name="tires_low_percent_help_both">आगे %1$s और पीछे %2$s से कम होने पर चेतावनी</string>
     <string name="tires_offset_altitude">अगर आप ऊँचाई वाली जगह पर रहते हैं, तो अपने प्रेशर गेज से कैलिब्रेट करें: कुछ Bluetooth सेंसर कम दिखाते हैं।</string>
@@ -995,7 +1001,7 @@
     <string name="holiday_lights_widgets">विजेट पर</string>
     <string name="design_christmas">क्रिसमस</string>
     <string name="design_christmas_tagline">बर्फ़ीला जंगल, रात और दिन।</string>
-    <string name="car_doors">खुले दरवाज़े</string>
+    <string name="car_doors">खुले दरवाज़े दिखाएँ</string>
     <string name="car_doors_help">स्क्रीन के CAN बॉक्स की जानकारी से इन्हें आपकी कार पर दिखाता है।</string>
     <string name="car_doors_swap">आगे के दरवाज़े बदलें</string>
     <string name="car_doors_swap_help">अगर खोला गया दरवाज़ा दूसरी तरफ़ दिखे (दाईं ओर स्टीयरिंग)।</string>
@@ -1008,10 +1014,10 @@
     <string name="drawer_columns">ऐप ड्रॉअर के कॉलम</string>
     <string name="drawer_columns_help">ड्रॉअर की हर पंक्ति में कितने ऐप हों।</string>
     <string name="drawer_columns_auto">अपने-आप</string>
-    <string name="volume_keys">वॉल्यूम बटन</string>
+    <string name="volume_keys">वॉल्यूम कैसे बदलता है</string>
     <string name="volume_keys_auto">अपने आप</string>
     <string name="volume_keys_android">Android वॉल्यूम</string>
     <string name="volume_keys_key">वॉल्यूम कुंजी</string>
-    <string name="volume_keys_help">बार, विजेट और स्टीयरिंग से वॉल्यूम कैसे बदलता है। अगर संख्या बदलती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
+    <string name="volume_keys_help">बार, विजेट और स्टीयरिंग पर लागू होता है। अगर संख्या बढ़ती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
     <string name="volume_keys_key_blocked">Android 14 या नए में स्क्रीन LiteDash को कुंजी दबाने नहीं देती, इसलिए “वॉल्यूम कुंजी” यहाँ वॉल्यूम नहीं बदलती।</string>
 </resources>

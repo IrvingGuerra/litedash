@@ -305,7 +305,7 @@
     <string name="unit_mph">mph</string>
     <string name="parked_mode">주차 모드</string>
     <plurals name="parked_mode_help">
-        <item quantity="other">홈을 %d분 동안 건드리지 않고 (움직이지 않으면) 큰 시계나 내 이미지가 나타나요. 한 번 탭하면 사라져요.</item>
+        <item quantity="other">홈을 %d분 동안 건드리지 않고 (움직이지 않으면) 큰 시계나 내 이미지가 나타나요. 한 번 탭하면 사라지고, 출발하면 저절로 사라져요.</item>
     </plurals>
     <string name="parked_clock">시계</string>
     <string name="parked_image">내 이미지</string>
@@ -327,6 +327,7 @@
     <string name="reminder_remove_question">%1$s 알림을 삭제할까요?</string>
     <string name="reminders">알림</string>
     <string name="reminders_help">7일 전에 홈에서 알려 줘요. 완료로 표시하면 정기 점검과 배출가스 검사는 6개월, 등록과 보험은 1년 뒤로 넘어가요.</string>
+    <string name="reminder_by_hours">엔진 가동 시간별 정비: 설정 → 정비소 → 주행과 시간 → 엔진 가동 시간.</string>
     <string name="remove">삭제</string>
     <plurals name="reminder_in_days">
         <item quantity="other">%d일 후</item>
@@ -551,6 +552,7 @@
     <string name="release_notes">이번 버전의 새로운 기능</string>
     <string name="apps_section">앱</string>
     <string name="tab_navigation">내비게이션</string>
+    <string name="tab_bar_drawer">바와 앱 서랍</string>
     <string name="favorites_help">바에 있는 앱, 순서대로. x를 탭해 지우고, 아래에서 검색해 추가하세요.</string>
     <string name="module_obd">정비소(OBD)</string>
     <string name="module_notifications">다른 앱의 알림</string>
@@ -591,6 +593,7 @@
     <string name="gauge_consumption">연비</string>
     <string name="gauge_consumption_tag">현재</string>
     <string name="gauge_trip_consumption">구간 연비</string>
+    <string name="gauge_trip_consumption_help">시동을 건 뒤의 평균이에요. 엔진을 끄고 30분이 지나면 다시 시작해요.</string>
     <string name="gauge_trip_consumption_tag">구간</string>
     <string name="gauge_boost">부스트</string>
     <string name="gauge_boost_tag">부스트</string>
@@ -624,15 +627,18 @@
     <string name="unit_hours">시간</string>
     <string name="engine_hours">엔진 가동 시간</string>
     <string name="engine_hours_count">엔진 가동 시간 기록</string>
-    <string name="engine_hours_help">어댑터가 연결된 동안 엔진이 돈 시간을 더해요.</string>
+    <string name="engine_hours_help">OBD 어댑터가 연결된 동안 엔진이 돈 시간을 더해요.</string>
     <string name="engine_hours_since">%1$s부터</string>
     <string name="engine_service_every">정비 주기</string>
+    <string name="engine_service_by_date">날짜별 알림은 설정 → 내 차 → 알림에서 해요.</string>
     <string name="engine_service_left">다음 정비까지 %1$s</string>
-    <string name="engine_service_due">엔진 정비 시기예요</string>
+    <string name="engine_service_due">정비 시기예요 (엔진 가동 시간)</string>
     <string name="engine_service_done">정비 완료</string>
     <string name="engine_service_done_question">정비를 완료로 표시할까요? 다음 정비까지의 시간이 처음부터 다시 시작돼요.</string>
-    <string name="top_car_data">상단 바</string>
-    <string name="top_car_data_help">시간 옆에 차량 정보를 최대 %1$d개 표시합니다. 누르면 정비소가 열립니다.</string>
+    <string name="top_car_data">시간 옆 차량 정보</string>
+    <string name="top_car_data_help">홈 상단 바에 차량 정보를 최대 %1$d개 표시합니다. 누르면 정비소가 열립니다.</string>
+    <string name="tab_adapter">어댑터</string>
+    <string name="tab_trips_hours">주행과 시간</string>
     <string name="top_car_data_hours_hidden">엔진 가동 시간이 꺼져 있을 때 세 번째 항목을 고르면 그 시간이 바에서 빠져요.</string>
     <string name="alert_hot">엔진 과열(%1$s). 안전한 곳에 세우고 시동을 끄세요.</string>
     <string name="alert_not_charging">배터리가 충전되지 않아요(엔진 작동 중 %1$s). 발전기나 벨트를 점검하세요.</string>
@@ -735,6 +741,7 @@
     <string name="tile_volume">볼륨</string>
     <string name="tile_volume_help">음악 볼륨 막대를 항상 표시합니다. 탭하거나 끌어서 조절하세요</string>
     <string name="option_volume_buttons">+ 및 − 버튼</string>
+    <string name="option_volume_no_sound">숫자는 올라가는데 소리는 그대로인가요? 설정 → 앱 → 음악에서 고칠 수 있어요:</string>
     <string name="option_volume_number">볼륨 숫자</string>
     <string name="option_volume_number_start">앞쪽</string>
     <string name="option_volume_number_end">뒤쪽</string>
@@ -971,7 +978,6 @@
     <string name="obd_on_car_off">%1$s에 연결됨 · 차가 꺼진 것 같아요</string>
     <string name="option_phone_everywhere">바의 전화 버튼과 스티어링 휠이 같은 앱을 열어요.</string>
     <string name="precise_location_missing">정확한 위치가 없어요. 없으면 속도와 주행이 0으로 남아요.</string>
-    <string name="tab_adapter_trips">어댑터 및 주행</string>
     <string name="tab_report_problem">문제 신고</string>
     <string name="tires_low_percent_help_both">앞 %1$s, 뒤 %2$s 미만이면 알림</string>
     <string name="tires_offset_altitude">고지대에 산다면 공기압 게이지로 보정하세요. 일부 Bluetooth 센서는 낮게 표시돼요.</string>
@@ -986,7 +992,7 @@
     <string name="holiday_lights_widgets">위젯</string>
     <string name="design_christmas">크리스마스</string>
     <string name="design_christmas_tagline">눈 덮인 숲, 밤과 낮.</string>
-    <string name="car_doors">열린 문</string>
+    <string name="car_doors">열린 문 표시</string>
     <string name="car_doors_help">화면의 CAN 박스 정보로 차 위에 표시합니다.</string>
     <string name="car_doors_swap">앞문 좌우 바꾸기</string>
     <string name="car_doors_swap_help">연 문이 반대쪽에 보이면(우핸들).</string>
@@ -999,10 +1005,10 @@
     <string name="drawer_columns">앱 서랍 열 수</string>
     <string name="drawer_columns_help">앱 서랍의 한 줄에 들어갈 앱 수입니다.</string>
     <string name="drawer_columns_auto">자동</string>
-    <string name="volume_keys">볼륨 버튼</string>
+    <string name="volume_keys">볼륨이 바뀌는 방식</string>
     <string name="volume_keys_auto">자동</string>
     <string name="volume_keys_android">Android 볼륨</string>
     <string name="volume_keys_key">볼륨 키</string>
-    <string name="volume_keys_help">바, 위젯, 핸들로 볼륨을 바꾸는 방식입니다. 숫자는 바뀌는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
+    <string name="volume_keys_help">바, 위젯, 핸들에 모두 적용됩니다. 숫자는 올라가는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
     <string name="volume_keys_key_blocked">Android 14 이상에서는 화면이 LiteDash의 키 입력을 막아서 “볼륨 키”로는 여기서 볼륨이 바뀌지 않아요.</string>
 </resources>
