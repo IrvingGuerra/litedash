@@ -7,7 +7,8 @@ import org.junit.Test
 
 /**
  * Reporte 280B82: llanta trasera izquierda con «fuga lenta», lectura cruda 233.9 kPa y calibración +35. La fuga lenta se
- * mide con la presión SIN calibrar: calibrar nunca la crea ni la quita.
+ * mide con la presión SIN calibrar: calibrar nunca la crea ni la quita. Prueba el historial ([TireHistory]); que el
+ * repositorio le pase la lectura cruda no se recorre aquí (necesita un Context).
  */
 class CalibrationSlowLeakTest {
     private val hour = 3_600_000L
