@@ -125,7 +125,7 @@ private fun PlayOnAccCard(d: Dependencies) {
     }
 }
 
-/** «Botones de volumen»: Automático, el volumen de Android o la tecla de volumen como la perilla ([VolumeKeys]). */
+/** «Cómo cambia el volumen»: Automático, el volumen de Android o la tecla de volumen como la perilla ([VolumeKeys]). */
 @Composable
 private fun VolumeKeysCard(d: Dependencies) {
     SettingsCard(stringResource(R.string.volume_keys), stringResource(R.string.volume_keys_help)) {

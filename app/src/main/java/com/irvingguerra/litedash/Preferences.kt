@@ -904,7 +904,7 @@ class Preferences(context: Context) {
     /** Temperatura: automático (según idioma y región), °C o °F. */
     var tempUnits by mapped(PrefKeys.TEMP_UNITS, TempUnits::fromStored) { it.stored }
 
-    /** La gasolina en % (de fábrica) o en volumen con [fuelTankL] (Taller → Adaptador y viajes). */
+    /** La gasolina en % (de fábrica) o en volumen con [fuelTankL] (Taller → Adaptador). */
     var fuelShow by mapped(PrefKeys.FUEL_SHOW, FuelShow::fromStored) { it.stored }
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */

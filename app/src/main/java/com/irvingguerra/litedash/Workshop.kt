@@ -101,7 +101,7 @@ private const val TRIPS_TAB = 5
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
  * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» y «Viajes y horas»
- * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en esa última. Mientras se ve, quiere el escáner y el
+ * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador». Mientras se ve, quiere el escáner y el
  * OBD solo lee lo que hay aquí.
  */
 @Composable

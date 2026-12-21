@@ -27,7 +27,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- Apps de navegación instaladas (Ajustes → Apps → Navegación): las que abren una dirección o son de mapas. -->
+        <!-- Apps de navegación instaladas (Ajustes → Navegación): las que abren una dirección o son de mapas. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />

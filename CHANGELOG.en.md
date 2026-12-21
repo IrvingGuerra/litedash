@@ -3,6 +3,23 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.20] - 2026-12-21
+
+### Added
+- **Your map apps, straight into a widget:** Add widget → Navigation and calls lists your installed map apps. One tap puts that app live in a window on your home screen (where the screen allows freeform windows, Android 10 or newer).
+- **Spoken speed cameras without a route, optional:** with "Speed cameras" and voice guidance on, "Announce speed cameras without a route" shows up. Turn it off to keep the voice for guidance only.
+
+### Changed
+- **Settings → Navigation:** navigation has its own section in the Settings menu, with the tabs Map, Offline and Guidance. It used to live inside Apps.
+- **Workshop:** "Adapter and trips" is now two tabs, "Adapter" and "Trips and hours" (0–60, trips, engine hours and the top bar readings).
+- **"Volume buttons" is now "How volume changes"**, and the Volume widget's gear takes you there when the number goes up but the sound does not.
+- **"Speak while guiding" is now "Voice guidance"**, and its help says when speed cameras are announced.
+- **The Workshop's "Top bar" is now "Car data next to the clock".**
+- **Service:** the reminder by date and the one by engine hours now point to each other, and the hours notice reads "Service is due (engine hours)".
+- **Trip economy:** the gauge explains since when it averages and when it starts over.
+- **Settings menu:** it shows in full without scrolling on more screens.
+- Clearer wording in the CAN box report, parked mode, lanes, open doors and the steps to turn on freeform windows.
+
 ## [1.14.19] - 2026-12-21
 
 ### Fixed

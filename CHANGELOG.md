@@ -4,6 +4,23 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.20] - 2026-12-21
+
+### Nuevo
+- **Tus apps de mapas, directo en un widget:** en Agregar widget → Navegación y llamadas salen tus apps de mapas instaladas. Un toque pone esa app viva en una ventana dentro del inicio (donde la pantalla permite ventanas libres, Android 10 o más nuevo).
+- **Radares por voz sin ruta, opcional:** con «Radares de velocidad» y la guía por voz prendidos sale «Decir los radares sin ruta». Apágalo si quieres la voz solo al guiar.
+
+### Cambiado
+- **Ajustes → Navegación:** la navegación tiene su propia sección en el menú de Ajustes, con las pestañas Mapa, Sin conexión y Guía. Antes estaba dentro de Apps.
+- **Taller:** «Adaptador y viajes» se partió en dos pestañas, «Adaptador» y «Viajes y horas» (0–100, viajes, horómetro y los datos de la barra de arriba).
+- **«Botones de volumen» ahora es «Cómo cambia el volumen»**, y el engrane del widget Volumen te lleva ahí si el número sube pero el sonido no.
+- **«Hablar al guiar» ahora es «Guía por voz»**, y sus ayudas dicen cuándo avisa los radares.
+- **«Barra de arriba» del Taller ahora es «Datos del auto junto a la hora».**
+- **Servicio:** el recordatorio por fecha y el de horas de motor ahora dicen dónde está el otro, y el aviso por horas se llama «Toca el servicio (horas de motor)».
+- **Consumo del viaje:** el medidor explica desde cuándo promedia y cuándo empieza de nuevo.
+- **Menú de Ajustes:** se ve completo sin deslizar en más pantallas.
+- Textos más claros en el reporte de la caja CAN, el modo estacionado, los carriles, las puertas abiertas y los pasos para prender las ventanas libres.
+
 ## [1.14.19] - 2026-12-21
 
 ### Corregido
