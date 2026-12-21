@@ -269,7 +269,10 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.NAME, R.string.option_app_name)
             Button(stringResource(R.string.option_change_app), onPickApp)
         }
-        TileTypes.APP_WINDOW -> Button(stringResource(R.string.option_change_app), onPickApp)
+        TileTypes.APP_WINDOW -> {
+            Button(stringResource(R.string.option_change_app), onPickApp)
+            AppWindowForceOption()
+        }
         TileTypes.PHONE -> {
             // Una sola app de llamadas para toda la app ([Preferences.phoneApp]): el widget, la barra y el volante.
             val chosen = phoneChoice(d, apps)

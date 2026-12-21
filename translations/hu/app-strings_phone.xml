@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">A Fejlesztői beállításokban kapcsold be a „Szabad formájú ablakok engedélyezése” lehetőséget, és indítsd újra a kijelzőt</string>
     <string name="app_window_developer">Fejlesztői beállítások</string>
     <string name="app_window_try">Kipróbálom így is</string>
+    <string name="app_window_needs_android10">Ehhez a widgethez Android 10 vagy újabb kell</string>
+    <string name="app_window_stop_trying">„Kipróbálom így is” kikapcsolása</string>
 </resources>

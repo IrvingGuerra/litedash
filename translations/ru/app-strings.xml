@@ -648,6 +648,7 @@
     <string name="engine_service_done_question">Отметить ТО как сделанное? Часы до следующего начнутся заново.</string>
     <string name="top_car_data">Верхняя панель</string>
     <string name="top_car_data_help">До %1$d показателей автомобиля рядом со временем. Нажмите, чтобы открыть Мастерскую.</string>
+    <string name="top_car_data_hours_hidden">Когда моточасы выключены, выбор третьего показателя убирает их с панели.</string>
     <string name="alert_hot">Двигатель перегревается (%1$s). Безопасно остановись и заглуши его.</string>
     <string name="alert_not_charging">Аккумулятор не заряжается (%1$s при работающем двигателе). Проверь генератор или ремень.</string>
     <string name="alert_overcharging">Слишком высокое напряжение (%1$s). Проверь генератор: это может повредить аккумулятор.</string>
@@ -1030,4 +1031,5 @@
     <string name="volume_keys_android">Громкость Android</string>
     <string name="volume_keys_key">Клавиша громкости</string>
     <string name="volume_keys_help">Как панель, виджет и руль меняют громкость. Если меняется число, но не звук (например, экран следует за громкостью телефона), выберите «Клавиша громкости»: LiteDash нажимает клавишу, как это делает ручка.</string>
+    <string name="volume_keys_key_blocked">На Android 14 и новее экран не даёт LiteDash нажать клавишу, поэтому «Клавиша громкости» здесь не меняет громкость.</string>
 </resources>

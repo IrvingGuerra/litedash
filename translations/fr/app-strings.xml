@@ -634,6 +634,7 @@
     <string name="engine_service_done_question">Marquer l\'entretien comme fait ? Les heures jusqu\'au prochain repartent de zéro.</string>
     <string name="top_car_data">Barre du haut</string>
     <string name="top_car_data_help">Jusqu’à %1$d données de la voiture à côté de l’heure. Touchez-les pour ouvrir l’Atelier.</string>
+    <string name="top_car_data_hours_hidden">Avec Heures moteur désactivé, choisir une troisième donnée retire ses heures de la barre.</string>
     <string name="alert_hot">Moteur en surchauffe (%1$s). Garez-vous en sécurité et coupez-le.</string>
     <string name="alert_not_charging">La batterie ne charge pas (%1$s moteur en marche). Vérifiez l\'alternateur ou la courroie.</string>
     <string name="alert_overcharging">Tension trop élevée (%1$s). Vérifiez l\'alternateur : la batterie peut être endommagée.</string>
@@ -1014,4 +1015,5 @@
     <string name="volume_keys_android">Volume d’Android</string>
     <string name="volume_keys_key">Touche de volume</string>
     <string name="volume_keys_help">Comment la barre, le widget et le volant changent le volume. Si le nombre change mais pas le son (par exemple si l’écran suit le volume du téléphone), choisissez « Touche de volume » : LiteDash appuie sur la touche comme le bouton rotatif.</string>
+    <string name="volume_keys_key_blocked">Sous Android 14 ou plus récent, l’écran ne laisse pas LiteDash appuyer sur la touche : « Touche de volume » ne change pas le volume ici.</string>
 </resources>

@@ -78,4 +78,6 @@
     <string name="app_window_off_steps">In Developer options turn on “Enable freeform windows” and restart the screen</string>
     <string name="app_window_developer">Developer options</string>
     <string name="app_window_try">Try anyway</string>
+    <string name="app_window_needs_android10">This widget needs Android 10 or newer</string>
+    <string name="app_window_stop_trying">Stop trying anyway</string>
 </resources>

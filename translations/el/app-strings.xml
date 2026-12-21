@@ -638,6 +638,7 @@
     <string name="engine_service_done_question">Να σημειωθεί ότι έγινε το σέρβις; Οι ώρες ως το επόμενο ξεκινούν από την αρχή.</string>
     <string name="top_car_data">Πάνω μπάρα</string>
     <string name="top_car_data_help">Έως %1$d ενδείξεις του αυτοκινήτου δίπλα στην ώρα. Πατήστε τις για να ανοίξει το Συνεργείο.</string>
+    <string name="top_car_data_hours_hidden">Με τις Ώρες κινητήρα απενεργοποιημένες, αν διαλέξετε τρίτη ένδειξη, οι ώρες φεύγουν από τη μπάρα.</string>
     <string name="alert_hot">Υπερθέρμανση κινητήρα (%1$s). Σταματήστε με ασφάλεια και σβήστε τον.</string>
     <string name="alert_not_charging">Η μπαταρία δεν φορτίζει (%1$s με τον κινητήρα αναμμένο). Ελέγξτε τον εναλλάκτη ή τον ιμάντα.</string>
     <string name="alert_overcharging">Πολύ υψηλή τάση (%1$s). Ελέγξτε τον εναλλάκτη: μπορεί να βλάψει την μπαταρία.</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Ένταση Android</string>
     <string name="volume_keys_key">Πλήκτρο έντασης</string>
     <string name="volume_keys_help">Πώς αλλάζουν την ένταση η μπάρα, το widget και το τιμόνι. Αν αλλάζει ο αριθμός αλλά όχι ο ήχος (π.χ. αν η οθόνη ακολουθεί την ένταση του κινητού), επιλέξτε «Πλήκτρο έντασης»: το LiteDash πατά το πλήκτρο όπως ο διακόπτης.</string>
+    <string name="volume_keys_key_blocked">Σε Android 14 ή νεότερο, η οθόνη δεν αφήνει το LiteDash να πατήσει το πλήκτρο, οπότε το «Πλήκτρο έντασης» δεν αλλάζει την ένταση εδώ.</string>
 </resources>

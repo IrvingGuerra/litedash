@@ -635,6 +635,7 @@
     <string name="engine_service_done_question">सर्विस को हो गई मानें? अगली सर्विस तक के घंटे फिर से शुरू होंगे।</string>
     <string name="top_car_data">ऊपर की पट्टी</string>
     <string name="top_car_data_help">समय के पास कार की %1$d तक जानकारी। वर्कशॉप खोलने के लिए उन्हें छुएँ।</string>
+    <string name="top_car_data_hours_hidden">इंजन घंटे बंद होने पर तीसरा डेटा चुनने से उसके घंटे पट्टी से हट जाते हैं।</string>
     <string name="alert_hot">इंजन ज़्यादा गरम (%1$s)। सुरक्षित जगह रुकें और बंद करें।</string>
     <string name="alert_not_charging">बैटरी चार्ज नहीं हो रही (इंजन चलते हुए %1$s)। अल्टरनेटर या बेल्ट देखें।</string>
     <string name="alert_overcharging">वोल्टेज बहुत ज़्यादा (%1$s)। अल्टरनेटर देखें: बैटरी खराब हो सकती है।</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Android वॉल्यूम</string>
     <string name="volume_keys_key">वॉल्यूम कुंजी</string>
     <string name="volume_keys_help">बार, विजेट और स्टीयरिंग से वॉल्यूम कैसे बदलता है। अगर संख्या बदलती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
+    <string name="volume_keys_key_blocked">Android 14 या नए में स्क्रीन LiteDash को कुंजी दबाने नहीं देती, इसलिए “वॉल्यूम कुंजी” यहाँ वॉल्यूम नहीं बदलती।</string>
 </resources>

@@ -633,6 +633,7 @@
     <string name="engine_service_done_question">Đánh dấu đã bảo dưỡng? Số giờ đến lần tiếp theo sẽ tính lại từ đầu.</string>
     <string name="top_car_data">Thanh trên cùng</string>
     <string name="top_car_data_help">Tối đa %1$d thông số xe cạnh đồng hồ. Chạm để mở Xưởng.</string>
+    <string name="top_car_data_hours_hidden">Khi tắt Giờ máy, chọn dữ liệu thứ ba sẽ bỏ số giờ khỏi thanh.</string>
     <string name="alert_hot">Động cơ quá nóng (%1$s). Hãy tấp vào nơi an toàn và tắt máy.</string>
     <string name="alert_not_charging">Ắc quy không sạc (%1$s khi máy đang chạy). Kiểm tra máy phát hoặc dây curoa.</string>
     <string name="alert_overcharging">Điện áp quá cao (%1$s). Kiểm tra máy phát: có thể làm hỏng ắc quy.</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">Âm lượng Android</string>
     <string name="volume_keys_key">Phím âm lượng</string>
     <string name="volume_keys_help">Cách thanh, tiện ích và vô lăng thay đổi âm lượng. Nếu số thay đổi nhưng âm thanh thì không (ví dụ màn hình theo âm lượng của điện thoại), hãy chọn “Phím âm lượng”: LiteDash nhấn phím giống như núm xoay.</string>
+    <string name="volume_keys_key_blocked">Trên Android 14 trở lên, màn hình không cho LiteDash bấm phím, nên “Phím âm lượng” không đổi âm lượng ở đây.</string>
 </resources>

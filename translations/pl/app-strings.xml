@@ -648,6 +648,7 @@
     <string name="engine_service_done_question">Oznaczyć przegląd jako zrobiony? Godziny do następnego liczą się od nowa.</string>
     <string name="top_car_data">Górny pasek</string>
     <string name="top_car_data_help">Do %1$d danych auta obok godziny. Dotknij, aby otworzyć Warsztat.</string>
+    <string name="top_car_data_hours_hidden">Przy wyłączonych motogodzinach wybór trzeciej danej usuwa je z paska.</string>
     <string name="alert_hot">Silnik się przegrzewa (%1$s). Zatrzymaj się bezpiecznie i wyłącz go.</string>
     <string name="alert_not_charging">Akumulator się nie ładuje (%1$s przy pracującym silniku). Sprawdź alternator lub pasek.</string>
     <string name="alert_overcharging">Za wysokie napięcie (%1$s). Sprawdź alternator: może uszkodzić akumulator.</string>
@@ -1030,4 +1031,5 @@
     <string name="volume_keys_android">Głośność Androida</string>
     <string name="volume_keys_key">Klawisz głośności</string>
     <string name="volume_keys_help">Jak pasek, widżet i kierownica zmieniają głośność. Jeśli zmienia się liczba, ale nie dźwięk (np. gdy ekran podąża za głośnością telefonu), wybierz „Klawisz głośności”: LiteDash naciska klawisz tak jak pokrętło.</string>
+    <string name="volume_keys_key_blocked">Na Androidzie 14 lub nowszym ekran nie pozwala LiteDash nacisnąć klawisza, więc „Klawisz głośności” nie zmienia tu głośności.</string>
 </resources>

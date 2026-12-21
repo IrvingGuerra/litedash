@@ -44,3 +44,17 @@ internal fun moveSensor(
 
 /** Las últimas [max] ids de [list] con [id] al final (sin repetir). */
 internal fun pushRecent(list: List<String>, id: String, max: Int): List<String> = (list - id + id).takeLast(max)
+
+/** Qué hacer con el historial de una llanta al oír el id de su sensor: [cut] = empezarlo de nuevo; [remember] = id a guardar (null = nada). */
+internal data class HistoryOwnerCheck(val cut: Boolean, val remember: String?)
+
+/**
+ * Reporte 280B82: el historial es por llanta y el id con el que se hizo ([savedId]) queda guardado. Solo con el
+ * receptor USB (el único que da ids por posición): si el sensor de esa llanta ([id]) es otro (se cambió con la app
+ * cerrada), el historial se corta. Sin dato guardado (quien actualiza) no se corta: solo se anota el de ahora.
+ */
+internal fun checkHistoryOwner(source: TpmsSource?, savedId: String?, id: String?): HistoryOwnerCheck = when {
+    source != TpmsSource.USB || id == null || savedId == id -> HistoryOwnerCheck(cut = false, remember = null)
+    savedId == null -> HistoryOwnerCheck(cut = false, remember = id)
+    else -> HistoryOwnerCheck(cut = true, remember = id)
+}

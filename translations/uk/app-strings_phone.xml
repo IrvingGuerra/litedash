@@ -77,4 +77,6 @@
     <string name="app_window_off_steps">У «Параметрах розробника» увімкніть «Увімкнути вікна довільної форми» і перезапустіть екран</string>
     <string name="app_window_developer">Параметри розробника</string>
     <string name="app_window_try">Усе одно спробувати</string>
+    <string name="app_window_needs_android10">Цьому віджету потрібен Android 10 або новіший</string>
+    <string name="app_window_stop_trying">Більше не пробувати примусово</string>
 </resources>

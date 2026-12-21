@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +58,21 @@ val LocalWidgetPreview = compositionLocalOf { false }
 
 private const val KEY_FORCE = "force"
 
+/** Sube al cambiar «Probar de todos modos»: el widget y su engrane lo vuelven a leer. */
+private var forceVersion by mutableIntStateOf(0)
+
+/** «Probar de todos modos»: uno para todos los widgets. */
+@Composable
+private fun rememberForced(): Boolean {
+    val context = LocalContext.current
+    return remember(forceVersion) { context.getSharedPreferences(AppWindow.STORE, Context.MODE_PRIVATE).getBoolean(KEY_FORCE, false) }
+}
+
+private fun setForced(context: Context, on: Boolean) {
+    context.getSharedPreferences(AppWindow.STORE, Context.MODE_PRIVATE).edit { putBoolean(KEY_FORCE, on) }
+    forceVersion++
+}
+
 /**
  * Widget «App en ventana»: [app] viva sobre el widget, en una ventana libre de Android ([AppWindow]). Solo está encima
  * mientras el widget se ve tal cual: al abrir un panel, acomodar el inicio, cambiar de página o salir, se esconde.
@@ -64,8 +80,7 @@ private const val KEY_FORCE = "force"
 @Composable
 fun AppWindowTile(d: Dependencies, id: String, app: App?, editing: Boolean, onPick: () -> Unit) {
     val context = LocalContext.current
-    val store = remember { context.getSharedPreferences(AppWindow.STORE, Context.MODE_PRIVATE) }
-    var forced by remember { mutableStateOf(store.getBoolean(KEY_FORCE, false)) }
+    val forced = rememberForced()
     // Al volver de las opciones de desarrollador se vuelve a mirar.
     var looks by remember { mutableStateOf(0) }
     LifecycleStartEffect(Unit) {
@@ -76,11 +91,8 @@ fun AppWindowTile(d: Dependencies, id: String, app: App?, editing: Boolean, onPi
     Card(Modifier.fillMaxSize(), onClick = if (app == null) onPick else AppWindow::retry) {
         when {
             // Antes de Android 10 no hay nada que prender (un inicio importado puede traer el widget).
-            Build.VERSION.SDK_INT < AppWindow.MIN_SDK -> Message(null, null, stringResource(R.string.app_window_off_title))
-            !supported -> Unsupported(onForce = {
-                store.edit { putBoolean(KEY_FORCE, true) }
-                forced = true
-            })
+            Build.VERSION.SDK_INT < AppWindow.MIN_SDK -> Message(null, null, stringResource(R.string.app_window_needs_android10))
+            !supported -> Unsupported(onForce = { setForced(context, true) })
             app == null -> Message(null, null, stringResource(R.string.pick_app))
             editing || LocalWidgetPreview.current -> Message(d, app, app.name)
             else -> OneWindow(d, id, app) { Window(d, app) }
@@ -144,6 +156,19 @@ private fun Window(d: Dependencies, app: App) {
             if (next != hole) hole = next
         },
     ) { Message(d, app, text) }
+}
+
+/**
+ * En el engrane del widget: regresar «Probar de todos modos» (15-A6). Solo si está puesto y la pantalla sigue sin
+ * ventanas libres; al tocarlo el widget vuelve a decir cómo prenderlas.
+ */
+@Composable
+internal fun AppWindowForceOption() {
+    val context = LocalContext.current
+    val forced = rememberForced()
+    val native = remember { AppWindow.supported(context, forced = false) }
+    if (!forced || native) return
+    Button(stringResource(R.string.app_window_stop_trying), { setForced(context, false) })
 }
 
 /** El ícono de la app (o el de apps) y un renglón: lo que se ve detrás de la ventana o en su lugar. */

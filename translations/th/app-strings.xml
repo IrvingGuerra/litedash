@@ -630,6 +630,7 @@
     <string name="engine_service_done_question">ทำเครื่องหมายว่าเข้าศูนย์บริการแล้วไหม ชั่วโมงถึงครั้งถัดไปจะเริ่มนับใหม่</string>
     <string name="top_car_data">แถบด้านบน</string>
     <string name="top_car_data_help">ข้อมูลรถได้สูงสุด %1$d รายการข้างเวลา แตะเพื่อเปิดอู่</string>
+    <string name="top_car_data_hours_hidden">เมื่อปิดชั่วโมงเครื่องยนต์ การเลือกข้อมูลที่สามจะเอาชั่วโมงออกจากแถบ</string>
     <string name="alert_hot">เครื่องยนต์ร้อนจัด (%1$s) จอดข้างทางอย่างปลอดภัยแล้วดับเครื่อง</string>
     <string name="alert_not_charging">แบตเตอรี่ไม่ชาร์จ (%1$s ขณะเครื่องติด) ตรวจไดชาร์จหรือสายพาน</string>
     <string name="alert_overcharging">แรงดันไฟสูงเกินไป (%1$s) ตรวจไดชาร์จ: อาจทำให้แบตเตอรี่เสียหาย</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">ระดับเสียง Android</string>
     <string name="volume_keys_key">กดปุ่มเสียง</string>
     <string name="volume_keys_help">วิธีที่แถบ วิดเจ็ต และพวงมาลัยเปลี่ยนระดับเสียง ถ้าตัวเลขเปลี่ยนแต่เสียงไม่เปลี่ยน (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
+    <string name="volume_keys_key_blocked">บน Android 14 ขึ้นไป หน้าจอไม่ยอมให้ LiteDash กดปุ่ม “กดปุ่มเสียง” จึงไม่เปลี่ยนระดับเสียงที่นี่</string>
 </resources>

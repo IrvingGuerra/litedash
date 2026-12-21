@@ -633,6 +633,7 @@
     <string name="engine_service_done_question">整備済みにしますか？次の整備までの時間が最初から数え直されます。</string>
     <string name="top_car_data">上部バー</string>
     <string name="top_car_data_help">時刻の横に車の情報を最大%1$d個表示。タップすると整備が開きます。</string>
+    <string name="top_car_data_hours_hidden">エンジン稼働時間がオフのときに3つ目のデータを選ぶと、その時間はバーから外れます。</string>
     <string name="alert_hot">エンジンがオーバーヒートしています（%1$s）。安全な場所に停車し、エンジンを切ってください。</string>
     <string name="alert_not_charging">バッテリーが充電されていません（エンジン作動中に %1$s）。オルタネーターかベルトを点検してください。</string>
     <string name="alert_overcharging">電圧が高すぎます（%1$s）。バッテリーを傷める恐れがあるため、オルタネーターを点検してください。</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">Android の音量</string>
     <string name="volume_keys_key">音量キー</string>
     <string name="volume_keys_help">バー、ウィジェット、ハンドルで音量を変える方法です。数字は変わるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
+    <string name="volume_keys_key_blocked">Android 14 以降では、画面が LiteDash にキーを押させないため、「音量キー」ではここの音量は変わりません。</string>
 </resources>

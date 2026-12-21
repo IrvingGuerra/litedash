@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">Geliştirici seçenekleri’nde “Serbest biçimli pencereleri etkinleştir”i açın ve ekranı yeniden başlatın</string>
     <string name="app_window_developer">Geliştirici seçenekleri</string>
     <string name="app_window_try">Yine de dene</string>
+    <string name="app_window_needs_android10">Bu widget Android 10 veya daha yenisini gerektirir</string>
+    <string name="app_window_stop_trying">Yine de denemeyi bırak</string>
 </resources>

@@ -223,11 +223,14 @@ internal fun EngineHoursCard(d: Dependencies) {
     }
 }
 
+/** ¿Puede salir el aviso del servicio? Con el módulo OBD apagado no (06-A1): su ajuste vive en el Taller, que no se ve. */
+internal fun engineServiceBannerAllowed(obdModule: Boolean, hoursOn: Boolean, every: Int) = obdModule && hoursOn && every > 0
+
 /** Aviso en el inicio cuando toca el servicio por horas; «Hecho» empieza a contar otra vez. */
 @Composable
 fun EngineServiceBanner(d: Dependencies) {
     val every = d.prefs.engineServiceH
-    if (!d.prefs.engineHours || every <= 0) return
+    if (!engineServiceBannerAllowed(d.obdModule, d.prefs.engineHours, every)) return
     val store = rememberEngineHours()
     // Solo se vuelve a dibujar cuando cambia «toca o no», no con cada segundo contado.
     val due by remember(store, every) { derivedStateOf { engineServiceDue(store.ms, store.serviceAtMs, every, store.snoozeUntilMs) } }

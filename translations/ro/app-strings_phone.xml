@@ -76,4 +76,6 @@
     <string name="app_window_off_steps">În Opțiuni pentru dezvoltatori activează „Activați ferestrele cu formă liberă” și repornește ecranul</string>
     <string name="app_window_developer">Opțiuni pentru dezvoltatori</string>
     <string name="app_window_try">Încearcă oricum</string>
+    <string name="app_window_needs_android10">Acest widget are nevoie de Android 10 sau mai nou</string>
+    <string name="app_window_stop_trying">Nu mai încerca oricum</string>
 </resources>

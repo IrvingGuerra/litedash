@@ -74,4 +74,6 @@
     <string name="app_window_off_steps">개발자 옵션에서 “자유 형식 창 사용”을 켜고 화면을 다시 시작하세요</string>
     <string name="app_window_developer">개발자 옵션</string>
     <string name="app_window_try">그래도 시도</string>
+    <string name="app_window_needs_android10">이 위젯은 Android 10 이상이 필요해요</string>
+    <string name="app_window_stop_trying">“그래도 시도” 끄기</string>
 </resources>

@@ -2,8 +2,7 @@ package com.irvingguerra.litedash
 
 /*
  * Quitar el fondo de la foto del auto, sin ML: relleno desde los bordes por píxeles parecidos
- * al color del borde. Portado de CarPhoto.java de StradaOS (launcher abierto, GPL-3.0,
- * https://github.com/lordnordic-debug/StradaOS), adaptado a Kotlin y a funciones puras para probarlo en JUnit.
+ * al color del borde. Funciones puras para probarlo en JUnit.
  */
 
 /** Niveles de intensidad (0 = suave … 3 = máxima). */

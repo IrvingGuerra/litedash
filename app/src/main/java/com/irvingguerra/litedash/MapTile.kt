@@ -87,7 +87,6 @@ import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.snapshot
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
-import com.irvingguerra.litedash.feature.map.rememberSteadyHeading
 import com.irvingguerra.litedash.feature.map.IndexState
 import com.irvingguerra.litedash.feature.map.MapCamera
 import com.irvingguerra.litedash.feature.map.MapCanvas
@@ -195,7 +194,7 @@ fun MapTile(
             )
             // La brújula, también sin ruta (Bastian, Facebook 2026-12-02): debajo de la lupa si cabe.
             if (!editing && withCompass) MapCompass(
-                d, look, Modifier.align(Alignment.TopEnd).padding(top = if (external) 8.dp else 60.dp, end = 8.dp), 44.dp,
+                d, look, sharedMapCamera(tileId), Modifier.align(Alignment.TopEnd).padding(top = if (external) 8.dp else 60.dp, end = 8.dp), 44.dp,
                 c.surface.copy(alpha = 0.85f),
             )
         } }
@@ -402,7 +401,7 @@ fun MapExpanded(
             if (route == null && granted) Column(
                 Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                MapCompass(d, look, Modifier, 48.dp, c.surface.copy(alpha = 0.9f))
+                MapCompass(d, look, camera, Modifier, 48.dp, c.surface.copy(alpha = 0.9f))
                 IconButton(
                     Icons.plus, { camera.zoomBy(1) }, size = 48.dp, background = c.surface.copy(alpha = 0.9f), color = c.text,
                     label = stringResource(R.string.map_zoom_near),
@@ -890,10 +889,11 @@ internal fun MapOfflineSettings(d: Dependencies, requestMap: () -> Unit) {
 /**
  * La brújula de los mapas sin guía, para todos los mapas (lo mismo que Ajustes → Navegación → Aspecto): cada toque pasa
  * de «hacia donde vas» a la vista 3D, de 3D a «siempre al norte» (plano) y de ahí a «hacia donde vas». Con
- * «Automático» el primer toque pone «hacia donde vas».
+ * «Automático» el primer toque pone «hacia donde vas». La aguja gira lo mismo que el mapa de [camera]
+ * ([MapCamera.turn]): marca el norte de verdad también en «Automático» de viaje.
  */
 @Composable
-private fun MapCompass(d: Dependencies, look: MapLook, modifier: Modifier, size: Dp, background: Color) {
+private fun MapCompass(d: Dependencies, look: MapLook, camera: MapCamera, modifier: Modifier, size: Dp, background: Color) {
     // Con tu auto (bajado) el mapa siempre gira hacia donde vas: la aguja lo dice igual.
     val heading = look.tilted || look.orientation == MapOrientation.HEADING || (look.car && d.cars.pkg(d.prefs.carModel) != null)
     val next = when {
@@ -901,10 +901,8 @@ private fun MapCompass(d: Dependencies, look: MapLook, modifier: Modifier, size:
         heading -> look.copy(tilted = true)
         else -> look.copy(orientation = MapOrientation.HEADING)
     }
-    // La aguja con el mismo rumbo quieto con el que gira el mapa.
-    val bearing = rememberSteadyHeading(d.trip.bearing)
     CompassButton(
-        if (heading) -(bearing ?: 0f) else 0f, northUp = !heading,
+        camera.turn, northUp = !heading,
         onClick = { applyMapLook(d, next) },
         modifier = modifier, size = size, background = background, tilted = look.tilted,
         label = stringResource(

@@ -438,26 +438,40 @@ class MusicRepository(internal val context: Context) {
         }
     private var playOnAccState by mutableStateOf(store.getBoolean(KEY_PLAY_ON_ACC, false))
 
-    /** Lo llama el receptor de encendido unos segundos después de prender: play solo si no suena nada. Dice si dio play. */
-    fun playAfterAcc(): Boolean {
-        if (!playOnAcc) return false
+    /**
+     * Lo llama el receptor de encendido unos segundos después de prender: play solo si no suena nada ([accPlay]). [done]
+     * recibe, en el hilo principal, si dio play y por qué no.
+     */
+    fun playAfterAcc(done: (AccPlay) -> Unit) {
+        if (!playOnAcc) return done(AccPlay.OFF)
+        factoryThread.execute {
+            // 08-A1: la FM de fábrica de las NWD se reanuda sola al prender y no se ve (sin sesión): solo el MCU dice si
+            // suena. Bloquea (familia y ajuste del sistema): aquí, no en el principal. Las demás familias: false.
+            val nwdRadio = runCatching { headUnit == HeadUnit.NWD && NwdRadioSource.heard(context) }.getOrDefault(false)
+            mainHandler.post { done(runCatching { decideAfterAcc(nwdRadio) }.getOrDefault(AccPlay.FAILED)) }
+        }
+    }
+
+    private fun decideAfterAcc(nwdRadio: Boolean): AccPlay {
         // El Bluetooth o la FM de fábrica suenan por fuera de Android (sin sesión ni audio que ver): no se sabe si ya
         // suenan, y se reanudan solos al prender. Se dejan en paz.
         val chosen = target(this.music)
-        if (chosen != null && !isOwn(chosen) && chosen != avrcpPackage && sourceOf(chosen) != null) {
-            trace("al encender: la elegida es de fábrica ($chosen), no se toca")
-            return false
+        val factory = chosen != null && !isOwn(chosen) && chosen != avrcpPackage && sourceOf(chosen) != null
+        val music = !factory && music.playingNow()
+        val fm = !factory && radio.playingNow()
+        val audio = !factory && musicActive()
+        val result = accPlay(playOnAcc, factory, music || fm || audio, nwdRadio)
+        when (result) {
+            AccPlay.FACTORY_CHOSEN -> trace("al encender: la elegida es de fábrica ($chosen), no se toca")
+            AccPlay.PLAYING -> trace("al encender: ya suena (música=${yes(music)} radio=${yes(fm)} audio=${yes(audio)})")
+            AccPlay.NWD_RADIO -> trace("al encender: el MCU oye la radio de fábrica (NWD), no se toca")
+            AccPlay.PLAY -> {
+                trace("al encender: play")
+                play(this.music)
+            }
+            else -> Unit
         }
-        val music = music.playingNow()
-        val fm = radio.playingNow()
-        val audio = musicActive()
-        if (music || fm || audio) {
-            trace("al encender: ya suena (música=${yes(music)} radio=${yes(fm)} audio=${yes(audio)})")
-            return false
-        }
-        trace("al encender: play")
-        play(this.music)
-        return true
+        return result
     }
 
     /** Lo pone el app: ¿ese paquete es una app de proyección (Android Auto / CarPlay en la pantalla)? */

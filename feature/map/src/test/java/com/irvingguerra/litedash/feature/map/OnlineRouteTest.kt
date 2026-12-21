@@ -265,4 +265,10 @@ class OnlineRouteTest {
         val q = routeQuery(19.43, -99.14, 19.42, -99.16, null)
         assertTrue(q, "bearings" !in q && "radiuses" !in q)
     }
+
+    /** 11-A2: el pedido sin rumbo solo sale tras un 400; ni con 429, 403, 404 ni sin rechazo (0). */
+    @Test fun retriesWithoutHeadingOnlyOn400_11A2() {
+        assertTrue(retriesWithoutHeading(400))
+        for (code in listOf(0, 401, 403, 404, 429, 499)) assertTrue("$code", !retriesWithoutHeading(code))
+    }
 }

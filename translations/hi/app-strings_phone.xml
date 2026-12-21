@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">डेवलपर विकल्प में “फ़्रीफ़ॉर्म विंडो चालू करें” चालू करें और स्क्रीन को रीस्टार्ट करें</string>
     <string name="app_window_developer">डेवलपर विकल्प</string>
     <string name="app_window_try">फिर भी आज़माएँ</string>
+    <string name="app_window_needs_android10">इस विजेट को Android 10 या नया चाहिए</string>
+    <string name="app_window_stop_trying">फिर भी आज़माना बंद करें</string>
 </resources>

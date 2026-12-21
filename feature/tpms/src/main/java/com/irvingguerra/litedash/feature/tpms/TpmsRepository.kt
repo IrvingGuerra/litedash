@@ -946,6 +946,27 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
         writeOffset(usbSensorId(w), 0f)
     }
 
+    /** Cortes que llegaron antes de leer el historial del disco: se hacen al cargarlo. */
+    private val pendingCuts = mutableSetOf<Wheel>()
+
+    /** Empieza de nuevo el historial de [w] (USB) y lo escribe ya, para que un cierre no deje el viejo. */
+    private fun cutHistory(w: Wheel) {
+        val h = history ?: return run { pendingCuts += w }
+        h.cut(w)
+        updateSlowLeaks()
+        saveHistory(force = true)
+    }
+
+    /** Al intercambiar dos llantas, el sensor anotado de cada historial va con él. */
+    private fun swapHistorySensors(a: Wheel, b: Wheel) {
+        val ia = prefs.getString(KEY_HISTORY_SENSOR + a.key, null)
+        val ib = prefs.getString(KEY_HISTORY_SENSOR + b.key, null)
+        prefs.edit().apply {
+            if (ib == null) remove(KEY_HISTORY_SENSOR + a.key) else putString(KEY_HISTORY_SENSOR + a.key, ib)
+            if (ia == null) remove(KEY_HISTORY_SENSOR + b.key) else putString(KEY_HISTORY_SENSOR + b.key, ia)
+        }.apply()
+    }
+
     private fun onUsbFrame(session: UsbSession, f: UsbFrame) {
         if (usb !== session) return
         val now = System.currentTimeMillis()
@@ -968,8 +989,11 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                 val before = usbIds[w]
                 if (before == newId) return
                 if (newId == null) usbIds.remove(w) else usbIds[w] = newId
+                // El sensor con el que se hizo el historial guardado (reporte 280B82: pudo cambiar con la app cerrada).
+                val owner = checkHistoryOwner(running, prefs.getString(KEY_HISTORY_SENSOR + w.key, null), newId)
+                owner.remember?.let { prefs.edit().putString(KEY_HISTORY_SENSOR + w.key, it).apply() }
                 // Otro sensor en esa llanta (antes tenía un id real distinto, o ya no hay ninguno): su historial no es de este.
-                if (before != null) activeHistory()?.let { h -> h.cut(w); updateSlowLeaks() }
+                if (before != null || owner.cut) cutHistory(w)
                 // El primer id real de esa llanta es el sensor que se llamaba "usb-<llanta>": hereda su ajuste.
                 if (before == null && newId != null) adoptUsbOffset(w, newId)
                 val old = _assignment[w] ?: return
@@ -1010,6 +1034,7 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                     writeOffset(usbSensorId(b), ka)
                 }
                 usbIds.swapKeys(a, b)
+                swapHistorySensors(a, b)
                 swapLocal(a, b)
                 session.send(UsbTpmsProtocol.queryIds())
                 refresh()
@@ -1184,7 +1209,10 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
             refresh()
         }
         scope.launch {
-            history = withContext(Dispatchers.IO) { disk.withLock { TireHistory.decode(runCatching { historyFile().readBytes() }.getOrNull()) } }
+            val loaded = withContext(Dispatchers.IO) { disk.withLock { TireHistory.decode(runCatching { historyFile().readBytes() }.getOrNull()) } }
+            history = loaded
+            pendingCuts.forEach(loaded::cut)
+            pendingCuts.clear()
             if (running != null && running != TpmsSource.DEMO) updateSlowLeaks()
         }
     }
@@ -1206,6 +1234,8 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
         private const val KEY_REMOVED = "removed_sensors"
         private const val MAX_REMOVED = 20
         private const val HISTORY_FILE = "tire_history.bin"
+        /** + llanta: id del sensor USB con el que se hizo su historial (reporte 280B82). */
+        private const val KEY_HISTORY_SENSOR = "usb_history_sensor_"
         private const val ACTION_USB_PERMISSION = "com.irvingguerra.litedash.TPMS_USB_PERMISSION"
         private const val USB_REQUEST = 1
 

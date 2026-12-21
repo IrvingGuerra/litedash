@@ -66,6 +66,9 @@ private const val LANE_GAP = 2.8f
 private const val LANE_NIGHT = 0xCCFFFFFF.toInt()
 private const val LANE_DAY = 0xE6FFFFFF.toInt()
 
+/** Cuánto (fracción del ancho) puede cambiar la ruta antes de rehacer el efecto de las rayas de carril. */
+private const val LANE_EFFECT_SLACK = 0.02f
+
 /** A lo más tantos nombres de calles a la vez (más, es ruido). */
 private const val MAX_LABELS = 14
 
@@ -318,7 +321,9 @@ internal class MapFrame : ScreenPoint {
         }
         // Del plano a la pantalla como relleno (igual que la franja): un trazo con perspectiva más grande que la textura
         // de la GPU no se dibuja en Android ≤ 8.1.
-        if (laneEffectFor != routeWide) {
+        // El efecto de las rayas se rehace solo si el ancho cambió más de 2 % (al acercar cambia cada cuadro); la primera
+        // vez laneEffectFor es NaN y la comparación da false.
+        if (laneEffect == null || !(kotlin.math.abs(laneEffectFor - routeWide) <= routeWide * LANE_EFFECT_SLACK)) {
             laneEffectFor = routeWide
             laneEffect = android.graphics.DashPathEffect(floatArrayOf(routeWide * LANE_DASH, routeWide * LANE_GAP), 0f)
         }

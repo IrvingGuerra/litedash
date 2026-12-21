@@ -77,4 +77,6 @@
     <string name="app_window_off_steps">V Možnostech pro vývojáře zapni „Povolit okna s volným tvarem“ a restartuj displej</string>
     <string name="app_window_developer">Možnosti pro vývojáře</string>
     <string name="app_window_try">Přesto zkusit</string>
+    <string name="app_window_needs_android10">Tento widget potřebuje Android 10 nebo novější</string>
+    <string name="app_window_stop_trying">Přestat přesto zkoušet</string>
 </resources>

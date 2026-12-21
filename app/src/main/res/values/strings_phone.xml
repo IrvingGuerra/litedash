@@ -79,4 +79,6 @@
     <string name="app_window_off_steps">En Opciones de desarrollador prende «Habilitar ventanas de forma libre» y reinicia la pantalla</string>
     <string name="app_window_developer">Opciones de desarrollador</string>
     <string name="app_window_try">Probar de todos modos</string>
+    <string name="app_window_needs_android10">Este widget necesita Android 10 o más nuevo</string>
+    <string name="app_window_stop_trying">Dejar de probar de todos modos</string>
 </resources>

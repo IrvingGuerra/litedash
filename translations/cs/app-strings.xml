@@ -648,6 +648,7 @@
     <string name="engine_service_done_question">Označit servis jako hotový? Hodiny do dalšího se začnou počítat znovu.</string>
     <string name="top_car_data">Horní lišta</string>
     <string name="top_car_data_help">Až %1$d údaje o autě vedle času. Klepnutím otevřete Dílnu.</string>
+    <string name="top_car_data_hours_hidden">S vypnutými motohodinami výběr třetího údaje odebere jejich hodiny z lišty.</string>
     <string name="alert_hot">Motor se přehřívá (%1$s). Bezpečně zastav a vypni ho.</string>
     <string name="alert_not_charging">Baterie se nenabíjí (%1$s při běžícím motoru). Zkontroluj alternátor nebo řemen.</string>
     <string name="alert_overcharging">Příliš vysoké napětí (%1$s). Zkontroluj alternátor: může poškodit baterii.</string>
@@ -1030,4 +1031,5 @@
     <string name="volume_keys_android">Hlasitost Androidu</string>
     <string name="volume_keys_key">Klávesa hlasitosti</string>
     <string name="volume_keys_help">Jak lišta, widget a volant mění hlasitost. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
+    <string name="volume_keys_key_blocked">V Androidu 14 nebo novějším displej nedovolí LiteDash stisknout klávesu, takže „Klávesa hlasitosti“ tu hlasitost nezmění.</string>
 </resources>

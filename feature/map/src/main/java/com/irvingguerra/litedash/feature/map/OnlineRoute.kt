@@ -99,10 +99,10 @@ object OnlineRoute {
         synchronized(cache) { cache[key]?.let { if (now - it.atMs in 0 until CACHE_MS) return it.route } }
         // Si ya se está pidiendo lo mismo (la tarjeta se vuelve a planear al llegar la lista o tu país), se espera ese.
         return inFlight.run(key, TOTAL_MS + RETRY_WAIT_MS) {
-            var rejected = false
-            val body = fetch(context, routeQuery(fromLat, fromLon, toLat, toLon, headingDeg)) { rejected = true }
+            var rejectedCode = 0
+            val body = fetch(context, routeQuery(fromLat, fromLon, toLat, toLon, headingDeg)) { rejectedCode = it }
                 // Con el rumbo el servidor puede no encontrar calle (400 «NoSegment», GPS movido): se pide otra vez sin él.
-                ?: if (headingDeg != null && rejected) fetch(context, routeQuery(fromLat, fromLon, toLat, toLon, null)) else null
+                ?: if (headingDeg != null && retriesWithoutHeading(rejectedCode)) fetch(context, routeQuery(fromLat, fromLon, toLat, toLon, null)) else null
             body?.let(::parseOsrm)?.also { keep(key, it) }
         }
     }
@@ -126,18 +126,18 @@ object OnlineRoute {
      * si se cortó la red, el servidor falló (5xx) o no hubo conexión segura (ese va por el relevo) y queda tiempo.
      * null = no se pudo.
      */
-    private fun fetch(context: Context, query: String, onRejected: () -> Unit = {}): String? =
+    private fun fetch(context: Context, query: String, onRejected: (Int) -> Unit = {}): String? =
         fetchWithin(context, { (if (relayed) RELAY else DIRECT) + query }, USER_AGENT, ::waitTurn, { relayed = true }, onRejected)
 
     /**
      * GET de la [url] que toque en cada intento, todo en [TOTAL_MS]: [TIMEOUT_MS] por intento (conectar o cada lectura)
      * y un solo reintento si se cortó la red, el servidor falló (5xx) o no hubo conexión segura ([onTlsFailure]) y queda
-     * tiempo. [beforeTry] corre antes de cada intento con el límite (false = ya no hay tiempo). Un 4xx o una respuesta de
-     * más de [MAX_BYTES] no se reintentan. null = no se pudo. También lo usa la búsqueda en línea ([OnlineSearch]).
+     * tiempo. [beforeTry] corre antes de cada intento con el límite (false = ya no hay tiempo). Un 4xx (que se pasa a
+     * [onRejected] con su código) o una respuesta de más de [MAX_BYTES] no se reintentan. null = no se pudo. También lo usa la búsqueda en línea ([OnlineSearch]).
      */
     internal fun fetchWithin(
         context: Context, url: () -> String, userAgent: String, beforeTry: (Long) -> Boolean = { true }, onTlsFailure: () -> Unit = {},
-        onRejected: () -> Unit = {},
+        onRejected: (Int) -> Unit = {},
     ): String? {
         val deadline = SystemClock.elapsedRealtime() + TOTAL_MS
         for (attempt in 0..1) {
@@ -157,7 +157,7 @@ object OnlineRoute {
                     val code = c.responseCode
                     // 4xx (sin camino, muchos pedidos): no se reintenta.
                     if (code in 400..499) {
-                        onRejected()
+                        onRejected(code)
                         return null
                     }
                     if (code in 200..299) {
@@ -227,6 +227,12 @@ internal fun routeQuery(fromLat: Double, fromLon: Double, toLat: Double, toLon: 
     append("?overview=full&geometries=polyline6&steps=true")
     headingDeg?.let { append("&bearings=").append(normalized(it).roundToInt() % 360).append(",45;&radiuses=50;") }
 }
+
+/**
+ * Si un rechazo del servidor al pedir con rumbo vale otro pedido sin él: solo el 400 («NoSegment», sin calle cerca con
+ * ese rumbo). Un 429 (demasiados pedidos), 403 u otro 4xx no se vuelve a pedir.
+ */
+internal fun retriesWithoutHeading(code: Int): Boolean = code == 400
 
 /**
  * La llave de una ruta en la caché: desde ~11 m y hasta ~1 m del destino, con el rumbo por octantes (0–7, de cualquier

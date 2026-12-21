@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">Στις Επιλογές για προγραμματιστές ενεργοποιήστε την «Ενεργοποίηση παραθύρων ελεύθερης μορφής» και επανεκκινήστε την οθόνη</string>
     <string name="app_window_developer">Επιλογές για προγραμματιστές</string>
     <string name="app_window_try">Δοκιμή έτσι κι αλλιώς</string>
+    <string name="app_window_needs_android10">Αυτό το widget χρειάζεται Android 10 ή νεότερο</string>
+    <string name="app_window_stop_trying">Διακοπή «Δοκιμή έτσι κι αλλιώς»</string>
 </resources>

@@ -648,6 +648,7 @@
     <string name="engine_service_done_question">Позначити ТО як виконане? Години до наступного почнуться спочатку.</string>
     <string name="top_car_data">Верхня панель</string>
     <string name="top_car_data_help">До %1$d показників авто поруч із часом. Торкніться, щоб відкрити Майстерню.</string>
+    <string name="top_car_data_hours_hidden">Коли мотогодини вимкнено, вибір третього показника прибирає їх із панелі.</string>
     <string name="alert_hot">Двигун перегрівається (%1$s). Безпечно зупиніться та заглушіть його.</string>
     <string name="alert_not_charging">Акумулятор не заряджається (%1$s при працюючому двигуні). Перевірте генератор або ремінь.</string>
     <string name="alert_overcharging">Надто висока напруга (%1$s). Перевірте генератор: це може пошкодити акумулятор.</string>
@@ -1030,4 +1031,5 @@
     <string name="volume_keys_android">Гучність Android</string>
     <string name="volume_keys_key">Клавіша гучності</string>
     <string name="volume_keys_help">Як панель, віджет і кермо змінюють гучність. Якщо змінюється число, але не звук (наприклад, екран стежить за гучністю телефона), оберіть «Клавіша гучності»: LiteDash натискає клавішу, як ручка.</string>
+    <string name="volume_keys_key_blocked">На Android 14 і новіших екран не дає LiteDash натиснути клавішу, тому «Клавіша гучності» тут не змінює гучність.</string>
 </resources>

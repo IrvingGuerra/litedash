@@ -74,4 +74,6 @@
     <string name="app_window_off_steps">Di Opsi developer, aktifkan “Aktifkan jendela bentuk bebas” lalu mulai ulang layar</string>
     <string name="app_window_developer">Opsi developer</string>
     <string name="app_window_try">Tetap coba</string>
+    <string name="app_window_needs_android10">Widget ini butuh Android 10 atau lebih baru</string>
+    <string name="app_window_stop_trying">Berhenti tetap mencoba</string>
 </resources>

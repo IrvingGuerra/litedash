@@ -74,4 +74,6 @@
     <string name="app_window_off_steps">開発者向けオプションで「フリーフォーム ウィンドウを有効にする」をオンにして、画面を再起動してください</string>
     <string name="app_window_developer">開発者向けオプション</string>
     <string name="app_window_try">それでも試す</string>
+    <string name="app_window_needs_android10">このウィジェットには Android 10 以降が必要です</string>
+    <string name="app_window_stop_trying">「それでも試す」をやめる</string>
 </resources>

@@ -418,3 +418,26 @@ internal fun openCandidates(controller: String?, song: String?, modeApp: String?
  * `com.tw.bt` (en una TopWay con AVRCP de Android no se ofrece; riesgo 1 del inventario de perfiles, sin cambiar).
  */
 internal fun bluetoothAppOf(avrcp: String?, linked: String?, known: String?): String? = avrcp ?: linked ?: known
+
+/** Qué hizo «Música al encender» ([played]) y por qué, para el reporte de encendido ([note]). */
+enum class AccPlay(val played: Boolean, val note: String) {
+    PLAY(true, ""),
+    OFF(false, "apagada"),
+    FACTORY_CHOSEN(false, "la elegida es de fábrica"),
+    PLAYING(false, "ya sonaba"),
+    NWD_RADIO(false, "sonaba la radio FM"),
+    FAILED(false, "falló"),
+}
+
+/**
+ * La decisión de «Música al encender»: play solo si está prendida ([on]), la elegida no es Bluetooth/FM de fábrica
+ * ([factoryChosen]) y nada suena ([playing]). [nwdRadio]: en las NWD el MCU oye la radio de fábrica (08-A1: se reanuda
+ * sola al prender, sin sesión ni audio de Android, y el play la callaba); en las demás familias siempre es false.
+ */
+internal fun accPlay(on: Boolean, factoryChosen: Boolean, playing: Boolean, nwdRadio: Boolean): AccPlay = when {
+    !on -> AccPlay.OFF
+    factoryChosen -> AccPlay.FACTORY_CHOSEN
+    playing -> AccPlay.PLAYING
+    nwdRadio -> AccPlay.NWD_RADIO
+    else -> AccPlay.PLAY
+}

@@ -469,4 +469,22 @@ class MusicRulesTest {
         assertEquals(listOf("com.spotify.music"), openCandidates(null, "", "com.spotify.music", null))
         assertTrue(openCandidates(null, null, null, null).isEmpty())
     }
+
+    // —— Música al encender ——
+
+    @Test
+    fun audit08A1_playOnAccLeavesNwdFactoryRadioAlone() {
+        // 08-A1: la FM de fábrica NWD se reanudó sola (el MCU oye la fuente 4): no se da play encima.
+        assertEquals(AccPlay.NWD_RADIO, accPlay(on = true, factoryChosen = false, playing = false, nwdRadio = true))
+        assertFalse(AccPlay.NWD_RADIO.played)
+        // Sin la radio (o fuera de las NWD, donde siempre es false) todo sigue como antes.
+        assertEquals(AccPlay.PLAY, accPlay(on = true, factoryChosen = false, playing = false, nwdRadio = false))
+        assertTrue(AccPlay.PLAY.played)
+        assertEquals(AccPlay.PLAYING, accPlay(on = true, factoryChosen = false, playing = true, nwdRadio = false))
+        assertEquals(AccPlay.FACTORY_CHOSEN, accPlay(on = true, factoryChosen = true, playing = false, nwdRadio = false))
+        assertEquals(AccPlay.OFF, accPlay(on = false, factoryChosen = false, playing = false, nwdRadio = true))
+        // El reporte dice el motivo; «ya sonaba» se queda igual que antes.
+        assertEquals("ya sonaba", AccPlay.PLAYING.note)
+        assertEquals("sonaba la radio FM", AccPlay.NWD_RADIO.note)
+    }
 }

@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">Zet in Ontwikkelaarsopties “Vensters met vrije vorm inschakelen” aan en start het scherm opnieuw op</string>
     <string name="app_window_developer">Ontwikkelaarsopties</string>
     <string name="app_window_try">Toch proberen</string>
+    <string name="app_window_needs_android10">Deze widget heeft Android 10 of nieuwer nodig</string>
+    <string name="app_window_stop_trying">Niet meer toch proberen</string>
 </resources>

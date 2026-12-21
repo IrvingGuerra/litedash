@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">In Opzioni sviluppatore attiva “Attiva finestre a forma libera” e riavvia lo schermo</string>
     <string name="app_window_developer">Opzioni sviluppatore</string>
     <string name="app_window_try">Prova comunque</string>
+    <string name="app_window_needs_android10">Questo widget richiede Android 10 o più recente</string>
+    <string name="app_window_stop_trying">Smetti di provare comunque</string>
 </resources>

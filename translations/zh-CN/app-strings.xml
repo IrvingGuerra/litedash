@@ -633,6 +633,7 @@
     <string name="engine_service_done_question">将保养标记为已完成？距下次保养的时间将重新开始计算。</string>
     <string name="top_car_data">顶部栏</string>
     <string name="top_car_data_help">在时间旁显示最多 %1$d 项车辆数据。点按可打开检修。</string>
+    <string name="top_car_data_hours_hidden">发动机运行时间关闭时，选择第三项数据会把它的时长从栏中移除。</string>
     <string name="alert_hot">发动机过热（%1$s）。请安全靠边停车并熄火。</string>
     <string name="alert_not_charging">电瓶未充电（发动机运转时 %1$s）。请检查发电机或皮带。</string>
     <string name="alert_overcharging">电压过高（%1$s）。请检查发电机：可能损坏电瓶。</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">Android 音量</string>
     <string name="volume_keys_key">音量键</string>
     <string name="volume_keys_help">音量条、小组件和方向盘如何调节音量。如果数字变了但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
+    <string name="volume_keys_key_blocked">在 Android 14 或更高版本上，屏幕不允许 LiteDash 按下按键，所以“音量键”在这里无法调节音量。</string>
 </resources>

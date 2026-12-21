@@ -633,6 +633,7 @@
     <string name="engine_service_done_question">Tandai servis sudah selesai? Jam menuju servis berikutnya dimulai dari awal.</string>
     <string name="top_car_data">Bilah atas</string>
     <string name="top_car_data_help">Hingga %1$d data mobil di samping jam. Ketuk untuk membuka Bengkel.</string>
+    <string name="top_car_data_hours_hidden">Saat Jam mesin mati, memilih data ketiga menghapus jamnya dari bilah.</string>
     <string name="alert_hot">Mesin terlalu panas (%1$s). Menepilah dengan aman dan matikan mesin.</string>
     <string name="alert_not_charging">Aki tidak mengisi (%1$s dengan mesin menyala). Periksa alternator atau sabuk.</string>
     <string name="alert_overcharging">Tegangan terlalu tinggi (%1$s). Periksa alternator: bisa merusak aki.</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">Volume Android</string>
     <string name="volume_keys_key">Tombol volume fisik</string>
     <string name="volume_keys_help">Cara bilah, widget, dan setir mengubah volume. Jika angkanya berubah tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
+    <string name="volume_keys_key_blocked">Di Android 14 atau lebih baru, layar tidak mengizinkan LiteDash menekan tombol, jadi “Tombol volume fisik” tidak mengubah volume di sini.</string>
 </resources>

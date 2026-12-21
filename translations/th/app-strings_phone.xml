@@ -74,4 +74,6 @@
     <string name="app_window_off_steps">ใน ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์ ให้เปิด “เปิดใช้หน้าต่างรูปแบบอิสระ” แล้วรีสตาร์ทหน้าจอ</string>
     <string name="app_window_developer">ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์</string>
     <string name="app_window_try">ลองอยู่ดี</string>
+    <string name="app_window_needs_android10">วิดเจ็ตนี้ต้องใช้ Android 10 ขึ้นไป</string>
+    <string name="app_window_stop_trying">เลิกลองแบบบังคับ</string>
 </resources>

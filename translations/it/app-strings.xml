@@ -638,6 +638,7 @@
     <string name="engine_service_done_question">Segnare il tagliando come fatto? Le ore fino al prossimo ripartono da zero.</string>
     <string name="top_car_data">Barra in alto</string>
     <string name="top_car_data_help">Fino a %1$d dati dell’auto accanto all’ora. Toccali per aprire l’Officina.</string>
+    <string name="top_car_data_hours_hidden">Con Ore motore spento, scegliere un terzo dato toglie le ore dalla barra.</string>
     <string name="alert_hot">Motore surriscaldato (%1$s). Accosta in sicurezza e spegnilo.</string>
     <string name="alert_not_charging">La batteria non si carica (%1$s a motore acceso). Controlla l\'alternatore o la cinghia.</string>
     <string name="alert_overcharging">Tensione troppo alta (%1$s). Controlla l\'alternatore: può danneggiare la batteria.</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Volume di Android</string>
     <string name="volume_keys_key">Tasto volume</string>
     <string name="volume_keys_help">Come la barra, il widget e il volante cambiano il volume. Se cambia il numero ma non il suono (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
+    <string name="volume_keys_key_blocked">Su Android 14 o più recente lo schermo non lascia che LiteDash prema il tasto, quindi «Tasto volume» qui non cambia il volume.</string>
 </resources>

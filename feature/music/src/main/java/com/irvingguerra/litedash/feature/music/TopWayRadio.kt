@@ -12,10 +12,9 @@ import java.lang.reflect.Method
  * La radio FM de las pantallas TopWay (TS7, TS10, TS18; app de fábrica `com.tw.radio`), que no
  * publica sesión ni receptor del botón de play. Se le habla como su propia app: por
  * `android.tw.john.TWUtil`, el enlace del firmware con el sintonizador (por reflexión: en otras
- * pantallas no existe). Códigos de ivvlev/CarRadio y OpenRath (GPL). Da la estación (frecuencia y
- * nombre RDS), siguiente/anterior y play/pausa sin abrir su app: se le pide el audio como lo hace
- * ella al abrirse ("actividad" 0x9E00, fuente de audio 769 y foco 0x9E11, como ivvlev/CarRadio,
- * dipcore/Radio-MST768 y Orbit). Lo que dice el sintonizador va al registro para los reportes.
+ * pantallas no existe). Da la estación (frecuencia y nombre RDS), siguiente/anterior y play/pausa sin
+ * abrir su app: se le pide el audio como lo hace ella al abrirse ("actividad" 0x9E00, fuente de audio
+ * 769 y foco 0x9E11). Lo que dice el sintonizador va al registro para los reportes.
  */
 internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: (String) -> Unit) : BaseFactoryRadio(onState) {
     override val tag = "topway"
@@ -28,7 +27,7 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
     private var band = 0
     /** "FM 91.1"; null si no ha dicho. */
     override val station get() = stationText(band == BAND_AM, frequency)
-    /** El número de la radio en "actividad" y fuente: 1 en las TS18 (ivvlev/CarRadio); se aprende de lo que manda. */
+    /** El número de la radio en "actividad" y fuente: 1 en las TS18; se aprende de lo que manda. */
     private var source = SOURCE_RADIO
     private val seen = HashSet<Int>()
 
@@ -109,7 +108,7 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
     /** Play sin abrir su app: pide el audio para la radio, como ella al abrirse, y la estación. */
     override fun takeAudio() {
         activity(source)
-        // Fuente de audio y foco, como dipcore/Radio-MST768 y Orbit (TS18).
+        // Fuente de audio y foco (TS18).
         write(AUDIO, 0xC0, source)
         write(FOCUS, 0xC0, source)
         refresh()
@@ -176,7 +175,7 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
         private const val ACTIVITY = 0x9E00
         private const val FOCUS = 0x9E11
         private const val SOURCE_RADIO = 1
-        /** El número de la radio en otras TopWay (OpenRath). */
+        /** El número de la radio en otras TopWay. */
         private const val SOURCE_RADIO_ALT = 0x0A
         /** La música del Bluetooth de fábrica (`com.tw.bt`). */
         const val SOURCE_BT = 8

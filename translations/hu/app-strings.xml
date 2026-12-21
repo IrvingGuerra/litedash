@@ -638,6 +638,7 @@
     <string name="engine_service_done_question">Késznek jelölöd a szervizt? A következőig hátralévő órák elölről indulnak.</string>
     <string name="top_car_data">Felső sáv</string>
     <string name="top_car_data_help">Legfeljebb %1$d autóadat az idő mellett. Koppintson rájuk a Műhely megnyitásához.</string>
+    <string name="top_car_data_hours_hidden">Kikapcsolt üzemórával egy harmadik adat kiválasztása leveszi az órákat a sávról.</string>
     <string name="alert_hot">A motor túlmelegszik (%1$s). Állj meg biztonságosan, és állítsd le.</string>
     <string name="alert_not_charging">Az akkumulátor nem töltődik (%1$s járó motorral). Ellenőrizd a generátort vagy a szíjat.</string>
     <string name="alert_overcharging">Túl magas feszültség (%1$s). Ellenőrizd a generátort: károsíthatja az akkumulátort.</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Android hangerő</string>
     <string name="volume_keys_key">Hangerőgomb</string>
     <string name="volume_keys_help">Hogyan állítja a hangerőt a sáv, a widget és a kormány. Ha a szám változik, de a hang nem (például ha a kijelző a telefon hangerejét követi), válaszd a „Hangerőgomb” lehetőséget: a LiteDash úgy nyomja meg a gombot, mint a forgatógomb.</string>
+    <string name="volume_keys_key_blocked">Android 14-en vagy újabbon a kijelző nem engedi, hogy a LiteDash megnyomja a gombot, így a „Hangerőgomb” itt nem változtat a hangerőn.</string>
 </resources>

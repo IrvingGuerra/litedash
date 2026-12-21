@@ -638,6 +638,7 @@
     <string name="engine_service_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan saatler sıfırdan başlar.</string>
     <string name="top_car_data">Üst çubuk</string>
     <string name="top_car_data_help">Saatin yanında en fazla %1$d araç verisi. Atölyeyi açmak için dokunun.</string>
+    <string name="top_car_data_hours_hidden">Motor saati kapalıyken üçüncü bir veri seçmek saatleri çubuktan kaldırır.</string>
     <string name="alert_hot">Motor aşırı ısınıyor (%1$s). Güvenle kenara çekin ve motoru kapatın.</string>
     <string name="alert_not_charging">Akü şarj olmuyor (motor çalışırken %1$s). Alternatörü veya kayışı kontrol edin.</string>
     <string name="alert_overcharging">Voltaj çok yüksek (%1$s). Alternatörü kontrol edin: aküye zarar verebilir.</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Android ses düzeyi</string>
     <string name="volume_keys_key">Ses tuşu</string>
     <string name="volume_keys_help">Çubuk, widget ve direksiyonun sesi nasıl değiştirdiği. Sayı değişiyor ama ses değişmiyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
+    <string name="volume_keys_key_blocked">Android 14 veya daha yenisinde ekran LiteDash’in tuşa basmasına izin vermez; bu yüzden “Ses tuşu” burada sesi değiştirmez.</string>
 </resources>

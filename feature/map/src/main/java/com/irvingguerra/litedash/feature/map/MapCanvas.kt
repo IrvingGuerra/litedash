@@ -67,6 +67,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.log2
 import kotlin.math.pow
+import kotlin.math.round
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
@@ -329,6 +330,13 @@ class MapCamera(
 
     /** De viaje (andando o navegando); se guarda aquí para que el widget y el mapa en grande coincidan. */
     var driving by mutableStateOf(false)
+        internal set
+
+    /**
+     * Cuánto gira el mapa ahora, en grados enteros, tal como lo dibuja `MapCanvas` (hacia donde vas, «Automático» con su
+     * transición o 0 al norte): la aguja de la brújula gira lo mismo y marca siempre el norte de verdad.
+     */
+    var turn by mutableFloatStateOf(0f)
         internal set
 
     /**
@@ -885,6 +893,9 @@ fun MapCanvas(
                     val bearing = if (pose.bearing.isNaN()) 0f else pose.bearing
                     // Hacia donde vas, o al norte; con «Automático» gira de uno a otro por el lado corto.
                     val turn = if (headingUp) -bearing else -shortTurn(0f, bearing) * autoTurn
+                    // Para la brújula, en grados enteros (no se rehace por décimas); sin suscribirse, como [youAt].
+                    val shownTurn = round(turn)
+                    if (Snapshot.withoutReadObservation { camera.turn } != shownTurn) camera.turn = shownTurn
                     // Inclinado, tu posición va más abajo: se ve más camino adelante (dentro de [focus], si lo hay).
                     val f = focus ?: WHOLE
                     val atX = size.width * f.center.x

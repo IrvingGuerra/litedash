@@ -633,6 +633,7 @@
     <string name="engine_service_done_question">정비를 완료로 표시할까요? 다음 정비까지의 시간이 처음부터 다시 시작돼요.</string>
     <string name="top_car_data">상단 바</string>
     <string name="top_car_data_help">시간 옆에 차량 정보를 최대 %1$d개 표시합니다. 누르면 정비소가 열립니다.</string>
+    <string name="top_car_data_hours_hidden">엔진 가동 시간이 꺼져 있을 때 세 번째 항목을 고르면 그 시간이 바에서 빠져요.</string>
     <string name="alert_hot">엔진 과열(%1$s). 안전한 곳에 세우고 시동을 끄세요.</string>
     <string name="alert_not_charging">배터리가 충전되지 않아요(엔진 작동 중 %1$s). 발전기나 벨트를 점검하세요.</string>
     <string name="alert_overcharging">전압이 너무 높아요(%1$s). 발전기를 점검하세요: 배터리가 손상될 수 있어요.</string>
@@ -1003,4 +1004,5 @@
     <string name="volume_keys_android">Android 볼륨</string>
     <string name="volume_keys_key">볼륨 키</string>
     <string name="volume_keys_help">바, 위젯, 핸들로 볼륨을 바꾸는 방식입니다. 숫자는 바뀌는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
+    <string name="volume_keys_key_blocked">Android 14 이상에서는 화면이 LiteDash의 키 입력을 막아서 “볼륨 키”로는 여기서 볼륨이 바뀌지 않아요.</string>
 </resources>

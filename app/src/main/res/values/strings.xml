@@ -551,6 +551,7 @@
     <string name="volume_keys_android">Volumen de Android</string>
     <string name="volume_keys_key">Tecla de volumen</string>
     <string name="volume_keys_help">Cómo cambian el volumen la barra, el widget y el volante. Si mueven el número pero no el sonido (por ejemplo, si tu pantalla sigue el volumen del celular), elige «Tecla de volumen»: LiteDash aprieta la tecla como la perilla.</string>
+    <string name="volume_keys_key_blocked">En Android 14 o más nuevo, la pantalla no deja que LiteDash apriete la tecla: «Tecla de volumen» no cambia el volumen aquí.</string>
     <string name="bar_hide">Ocultar la barra de apps</string>
     <string name="bar_hide_help">Toca un espacio libre del inicio (o su orilla) para verla unos segundos; ahí está Ajustes.</string>
     <string name="hide_status_bar">Ocultar la barra de Android (la de arriba)</string>
@@ -685,6 +686,7 @@
     <string name="engine_service_done_question">¿Marcar el servicio como hecho? Las horas para el siguiente empiezan de nuevo.</string>
     <string name="top_car_data">Barra de arriba</string>
     <string name="top_car_data_help">Hasta %1$d datos del auto junto a la hora. Tócalos para abrir el Taller.</string>
+    <string name="top_car_data_hours_hidden">Con el horómetro apagado, elegir un tercer dato quita sus horas de la barra.</string>
     <string name="alert_hot">Motor muy caliente (%1$s). Oríllate con cuidado y apágalo.</string>
     <string name="alert_not_charging">La batería no está cargando (%1$s con el motor encendido). Revisa el alternador o la banda.</string>
     <string name="alert_overcharging">Voltaje muy alto (%1$s). Revisa el alternador: puede dañar la batería.</string>

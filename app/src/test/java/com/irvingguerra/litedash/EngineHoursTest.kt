@@ -43,4 +43,13 @@ class EngineHoursTest {
         assertEquals(40 * hour, engineServiceLeftMs(60 * hour, 0, 100))
         assertEquals(0L, engineServiceLeftMs(130 * hour, 0, 100))
     }
+
+    @Test
+    fun audit06A1_avisoSoloConElModuloObdPrendido() {
+        assertTrue(engineServiceBannerAllowed(obdModule = true, hoursOn = true, every = 100))
+        // Módulo apagado: el aviso se va; al prenderlo vuelve (los datos no se tocan).
+        assertFalse(engineServiceBannerAllowed(obdModule = false, hoursOn = true, every = 100))
+        assertFalse(engineServiceBannerAllowed(obdModule = true, hoursOn = false, every = 100))
+        assertFalse(engineServiceBannerAllowed(obdModule = true, hoursOn = true, every = 0))
+    }
 }

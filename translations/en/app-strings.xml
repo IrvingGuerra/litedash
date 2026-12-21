@@ -541,6 +541,7 @@
     <string name="volume_keys_android">Android volume</string>
     <string name="volume_keys_key">Volume key</string>
     <string name="volume_keys_help">How the bar, the widget and the steering wheel change the volume. If they move the number but not the sound (for example, if your screen follows your phone’s volume), choose “Volume key”: LiteDash presses the key like the knob does.</string>
+    <string name="volume_keys_key_blocked">On Android 14 or newer, the screen doesn’t let LiteDash press the key, so “Volume key” won’t change the volume here.</string>
     <string name="bar_hide">Hide the app bar</string>
     <string name="bar_hide_help">Tap any free spot on the home screen (or its edge) to see it for a few seconds; Settings is there.</string>
     <string name="hide_status_bar">Hide the Android bar (the top one)</string>
@@ -662,6 +663,7 @@
     <string name="engine_service_done_question">Mark the service as done? The hours to the next one start over.</string>
     <string name="top_car_data">Top bar</string>
     <string name="top_car_data_help">Up to %1$d car readings next to the time. Tap them to open the Workshop.</string>
+    <string name="top_car_data_hours_hidden">With Engine hours off, picking a third reading removes its hours from the bar.</string>
     <string name="alert_hot">Engine overheating (%1$s). Pull over safely and turn it off.</string>
     <string name="alert_not_charging">The battery isn\'t charging (%1$s with the engine running). Check the alternator or belt.</string>
     <string name="alert_overcharging">Voltage too high (%1$s). Check the alternator: it can damage the battery.</string>

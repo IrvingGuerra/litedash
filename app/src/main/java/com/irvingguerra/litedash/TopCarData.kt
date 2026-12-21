@@ -129,6 +129,19 @@ internal fun TopDatum(icon: ImageVector, number: String, unit: String, hot: Bool
 /** Entre un dato y otro. */
 private val DATUM_GAP = 16.dp
 
+/**
+ * Lo que queda en la barra al tocar [key], en el orden de los medidores. Con el horómetro apagado sus horas siguen
+ * guardadas sin ocupar lugar; si al elegir un dato ya no caben, se quitan (02-A2: antes se perdían al leer, sin aviso).
+ */
+internal fun toggleTopCarData(chosen: List<String>, key: String, hoursOn: Boolean): List<String> {
+    var next = if (key in chosen) chosen - key else chosen + key
+    if (!hoursOn && TOP_ENGINE_HOURS in next && next.size > TOP_CAR_DATA_MAX) next = next - TOP_ENGINE_HOURS
+    return TOP_CAR_DATA_ORDER.filter { it in next }
+}
+
+/** ¿Avisar que elegir otro dato quita las horas escondidas? Solo con el horómetro apagado y sus horas aún guardadas. */
+internal fun topHoursHidden(chosen: List<String>, hoursOn: Boolean) = !hoursOn && TOP_ENGINE_HOURS in chosen
+
 /** Taller → Adaptador y viajes: qué datos del auto van en la barra de arriba (hasta [TOP_CAR_DATA_MAX]). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -138,6 +151,9 @@ internal fun TopCarDataCard(prefs: Preferences) {
     val used = chosen.count { it != TOP_ENGINE_HOURS || prefs.engineHours }
     SettingsCard(stringResource(R.string.top_car_data)) {
         Label(stringResource(R.string.top_car_data_help, TOP_CAR_DATA_MAX), Typography.small, LocalColors.current.textMuted)
+        if (topHoursHidden(chosen, prefs.engineHours)) {
+            Label(stringResource(R.string.top_car_data_hours_hidden), Typography.small, LocalColors.current.textMuted)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (key in TOP_CAR_DATA_ORDER) {
                 val on = key in chosen
@@ -145,11 +161,7 @@ internal fun TopCarDataCard(prefs: Preferences) {
                 if (key == TOP_ENGINE_HOURS && !on && !prefs.engineHours) continue
                 Button(
                     stringResource(gaugeOf(key)?.name ?: R.string.engine_hours),
-                    {
-                        val next = if (on) chosen - key else chosen + key
-                        // En el orden de los medidores, no en el de los toques.
-                        prefs.topCarData = TOP_CAR_DATA_ORDER.filter { it in next }
-                    },
+                    { prefs.topCarData = toggleTopCarData(chosen, key, prefs.engineHours) },
                     primary = on,
                     enabled = on || used < TOP_CAR_DATA_MAX,
                 )

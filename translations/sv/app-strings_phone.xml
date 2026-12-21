@@ -75,4 +75,6 @@
     <string name="app_window_off_steps">Slå på ”Aktivera fönster i fritt format” i Utvecklaralternativ och starta om skärmen</string>
     <string name="app_window_developer">Utvecklaralternativ</string>
     <string name="app_window_try">Försök ändå</string>
+    <string name="app_window_needs_android10">Den här widgeten kräver Android 10 eller senare</string>
+    <string name="app_window_stop_trying">Sluta försöka ändå</string>
 </resources>

@@ -638,6 +638,7 @@
     <string name="engine_service_done_question">Wartung als erledigt markieren? Die Stunden bis zur nächsten beginnen von vorn.</string>
     <string name="top_car_data">Obere Leiste</string>
     <string name="top_car_data_help">Bis zu %1$d Fahrzeugwerte neben der Uhrzeit. Antippen öffnet die Werkstatt.</string>
+    <string name="top_car_data_hours_hidden">Bei ausgeschalteten Betriebsstunden entfernt ein dritter Wert deren Stunden aus der Leiste.</string>
     <string name="alert_hot">Motor überhitzt (%1$s). Halte sicher an und stell ihn ab.</string>
     <string name="alert_not_charging">Die Batterie lädt nicht (%1$s bei laufendem Motor). Prüfe Lichtmaschine oder Riemen.</string>
     <string name="alert_overcharging">Spannung zu hoch (%1$s). Prüfe die Lichtmaschine: das kann die Batterie schädigen.</string>
@@ -1012,4 +1013,5 @@
     <string name="volume_keys_android">Android-Lautstärke</string>
     <string name="volume_keys_key">Lautstärketaste</string>
     <string name="volume_keys_help">Wie Leiste, Widget und Lenkrad die Lautstärke ändern. Ändert sich die Zahl, aber nicht der Ton (z. B. wenn dein Bildschirm der Lautstärke des Handys folgt), wähle „Lautstärketaste“: LiteDash drückt die Taste wie der Drehknopf.</string>
+    <string name="volume_keys_key_blocked">Ab Android 14 lässt das Display LiteDash die Taste nicht drücken, deshalb ändert „Lautstärketaste“ hier die Lautstärke nicht.</string>
 </resources>

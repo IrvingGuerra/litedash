@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.irvingguerra.litedash.feature.music.AccPlay
 import com.irvingguerra.litedash.feature.music.playsOnAcc
 import kotlinx.coroutines.sync.Mutex
 import java.util.concurrent.LinkedBlockingQueue
@@ -66,9 +67,14 @@ class BootReceiver : BroadcastReceiver() {
         // «Música al encender»: cuando la pantalla ya terminó de arrancar sus cosas, play si nada suena. Una sola vez: el
         // play ya despierta la app si hace falta, y una segunda vuelta prendía lo que la persona pausó en esos segundos.
         if (plays) main.postDelayed({
+            val note = { result: AccPlay ->
+                log.edit {
+                    putLong(KEY_PLAYED_AT, System.currentTimeMillis()).putBoolean(KEY_PLAYED, result.played).putString(KEY_PLAY_NOTE, result.note)
+                }
+            }
             // Una falla aquí no debe cerrar la app al prender el auto.
-            val played = runCatching { (app as? LiteDashApp)?.dependencies?.music?.playAfterAcc() == true }.getOrDefault(false)
-            log.edit { putLong(KEY_PLAYED_AT, System.currentTimeMillis()).putBoolean(KEY_PLAYED, played) }
+            runCatching { (app as? LiteDashApp)?.dependencies?.music?.playAfterAcc(note) ?: note(AccPlay.FAILED) }
+                .onFailure { note(AccPlay.FAILED) }
         }, PLAY_DELAY_MS)
     }
 
@@ -118,6 +124,8 @@ class BootReceiver : BroadcastReceiver() {
         internal const val KEY_OK = "opened_ok"
         internal const val KEY_PLAYED_AT = "played_at"
         internal const val KEY_PLAYED = "played"
+        /** Por qué no dio play ([AccPlay.note]); sin ella (versiones de antes), «ya sonaba». */
+        internal const val KEY_PLAY_NOTE = "play_note"
     }
 }
 
@@ -234,7 +242,7 @@ object BootLaunch {
         val last = if (at == 0L) "nunca" else "${log.getString(BootReceiver.KEY_ACTION, "?")} hace ${(System.currentTimeMillis() - at) / 60_000} min, abrió=${if (log.getBoolean(BootReceiver.KEY_OK, false)) "sí" else "no"}"
         appendLine("Abrir al encender: ${if (enabled(context)) "sí" else "no"}; permiso=${if (allowed(context)) "sí" else "no"}; último=$last")
         val playedAt = log.getLong(BootReceiver.KEY_PLAYED_AT, 0L)
-        val played = if (playedAt == 0L) "nunca" else "hace ${(System.currentTimeMillis() - playedAt) / 60_000} min, play=${if (log.getBoolean(BootReceiver.KEY_PLAYED, false)) "sí" else "no (ya sonaba)"}"
+        val played = if (playedAt == 0L) "nunca" else "hace ${(System.currentTimeMillis() - playedAt) / 60_000} min, play=${if (log.getBoolean(BootReceiver.KEY_PLAYED, false)) "sí" else "no (${log.getString(BootReceiver.KEY_PLAY_NOTE, null) ?: "ya sonaba"})"}"
         append("Música al encender: ${if (playsOnAcc(context)) "sí" else "no"}; último=$played")
     }
 }

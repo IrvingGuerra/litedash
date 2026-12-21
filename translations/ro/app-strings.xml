@@ -643,6 +643,7 @@
     <string name="engine_service_done_question">Marchezi revizia ca făcută? Orele până la următoarea pornesc de la zero.</string>
     <string name="top_car_data">Bara de sus</string>
     <string name="top_car_data_help">Până la %1$d date ale mașinii lângă oră. Atinge-le pentru a deschide Atelierul.</string>
+    <string name="top_car_data_hours_hidden">Cu Orele de motor oprite, alegerea unei a treia date le scoate orele din bară.</string>
     <string name="alert_hot">Motorul se supraîncălzește (%1$s). Oprește în siguranță și oprește motorul.</string>
     <string name="alert_not_charging">Bateria nu se încarcă (%1$s cu motorul pornit). Verifică alternatorul sau cureaua.</string>
     <string name="alert_overcharging">Tensiune prea mare (%1$s). Verifică alternatorul: poate strica bateria.</string>
@@ -1021,4 +1022,5 @@
     <string name="volume_keys_android">Volumul Android</string>
     <string name="volume_keys_key">Tasta de volum</string>
     <string name="volume_keys_help">Cum schimbă volumul bara, widgetul și volanul. Dacă se schimbă numărul, dar nu și sunetul (de exemplu, dacă ecranul urmează volumul telefonului), alege „Tasta de volum”: LiteDash apasă tasta ca butonul rotativ.</string>
+    <string name="volume_keys_key_blocked">Pe Android 14 sau mai nou, ecranul nu lasă LiteDash să apese tasta, așa că „Tasta de volum” nu schimbă volumul aici.</string>
 </resources>

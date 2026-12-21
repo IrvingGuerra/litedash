@@ -77,4 +77,6 @@
     <string name="app_window_off_steps">Dans Options pour les développeurs, activez « Activer les fenêtres de forme libre » et redémarrez l\'écran</string>
     <string name="app_window_developer">Options pour les développeurs</string>
     <string name="app_window_try">Essayer quand même</string>
+    <string name="app_window_needs_android10">Ce widget nécessite Android 10 ou plus récent</string>
+    <string name="app_window_stop_trying">Ne plus essayer quand même</string>
 </resources>

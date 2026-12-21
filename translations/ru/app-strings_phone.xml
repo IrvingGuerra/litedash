@@ -77,4 +77,6 @@
     <string name="app_window_off_steps">В разделе «Для разработчиков» включи «Включить окна произвольной формы» и перезапусти экран</string>
     <string name="app_window_developer">Для разработчиков</string>
     <string name="app_window_try">Всё равно попробовать</string>
+    <string name="app_window_needs_android10">Этому виджету нужен Android 10 или новее</string>
+    <string name="app_window_stop_trying">Больше не пробовать принудительно</string>
 </resources>

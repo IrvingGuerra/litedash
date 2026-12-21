@@ -3,6 +3,7 @@ package com.irvingguerra.litedash
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -137,6 +138,10 @@ private fun VolumeKeysCard(d: Dependencies) {
             d.prefs.volumeKeys,
             { d.prefs.volumeKeys = it; VolumeKeys.changed() },
         )
+        // Android 14+ no deja apretar la tecla (SecurityException): la opción se queda, pero se dice (B2).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Label(stringResource(R.string.volume_keys_key_blocked), Typography.small, LocalColors.current.textMuted)
+        }
     }
 }
 
