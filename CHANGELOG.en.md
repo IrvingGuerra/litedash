@@ -3,6 +3,20 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.18] - 2026-12-21
+
+### Fixed
+- **Volume on Autochips screens (8227L and similar):** the + and − buttons on the bar, the widget and the steering
+  wheel raised the number but not the sound. Now they set the level the same way dragging the bar does.
+- **Speed limit beep with the factory radio playing (NWD screens):** on some of them you heard silence instead of the
+  beep, because the screen took a while to let go of the radio. Now LiteDash waits for it and beeps again.
+- **Your car with the system in Arabic, Persian and other languages with their own digits:** the 3D car didn't show
+  up. Now it does.
+- **"Choose LiteDash" as home:** on screens where Android fails to ask, the app no longer closes.
+
+### Changed
+- Problem reports carry more data about tires, the CAN box and Z-Link, so we can help you faster.
+
 ## [1.14.17] - 2026-12-20
 
 ### Changed

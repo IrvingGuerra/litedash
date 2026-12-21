@@ -4,6 +4,19 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.18] - 2026-12-21
+
+### Corregido
+- **Volumen en pantallas Autochips (8227L y parecidas):** los botones + y − de la barra, del widget y del volante subían
+  el número pero no el sonido. Ahora ponen el nivel igual que al arrastrar la barra.
+- **Pitido del límite con la radio de fábrica sonando (pantallas NWD):** en algunas se oía un silencio en vez del
+  pitido, porque la pantalla tardaba en soltar la radio. Ahora LiteDash espera a que la suelte y vuelve a pitar.
+- **Tu auto con el sistema en árabe, persa y otros idiomas con sus propios números:** el auto 3D no aparecía. Ya sale.
+- **«Elegir LiteDash» como inicio:** en pantallas donde Android falla al preguntar, la app ya no se cierra.
+
+### Cambiado
+- Los reportes de un problema traen más datos de las llantas, de la caja CAN y de Z-Link, para ayudarte más rápido.
+
 ## [1.14.17] - 2026-12-20
 
 ### Cambiado
