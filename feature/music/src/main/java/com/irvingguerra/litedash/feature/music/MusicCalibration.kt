@@ -8,6 +8,9 @@ private const val ASKED_MS = 2_000L
 /** Pospuesta con el aviso «Controla la música desde tu celular» a la vista: cada cuánto se vuelve a pedir y cuántas veces. */
 private const val POSTPONED_RETRY_MS = 20_000L
 private const val POSTPONED_RETRIES = 9
+/** Tras ceder a lo que suena en Android ([yieldsToAndroidAudio]): cada cuánto se vuelve a mirar y cuántas veces. */
+private const val YIELD_RECHECK_MS = 5_000L
+private const val YIELD_RECHECKS = 6
 
 internal fun MusicRepository.showCheck(piece: SoundPiece, check: SoundCheck?) {
     if (check != null || soundCheck?.piece == piece) soundCheck = check
@@ -40,6 +43,7 @@ internal fun MusicRepository.calibrateBluetooth() {
  */
 internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
     mainHandler.removeCallbacks(phoneOnlyRetry)
+    mainHandler.removeCallbacks(phoneOnlyYield)
     if (!on) {
         phoneOnlyAsked = false
         return
@@ -48,10 +52,31 @@ internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
     phoneOnlyAsked = true
     phoneOnlyRetries = 0
     if (radio.song?.playing == true || factoryFor(radio)?.on == true) return trace("bluetooth sin canal: la radio suena, no se pide la entrada")
-    if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) return trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
+    phoneOnlyYields = 0
+    askOrYield()
+}
+
+/**
+ * Pide la entrada de audio por el aviso, salvo que toque ceder ([yieldsToAndroidAudio]). Al ceder se vuelve a mirar
+ * cada [YIELD_RECHECK_MS], unas cuantas veces: lo que sonaba pudo ser algo que ya iba de salida (la app que se pausa
+ * al cambiar a Bluetooth, un pitido, la voz) y sin esto nadie pediría la entrada hasta tocar el aviso.
+ */
+private fun MusicRepository.askOrYield() {
+    if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) {
+        if (phoneOnlyYields == 0) trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
+        if (phoneOnlyYields++ < YIELD_RECHECKS) mainHandler.postDelayed(phoneOnlyYield, YIELD_RECHECK_MS)
+        return
+    }
     trace("bluetooth sin canal: se pide la entrada de audio")
     calibrateBluetooth()
     if (btCalibration.postponed) mainHandler.postDelayed(phoneOnlyRetry, POSTPONED_RETRY_MS)
+}
+
+/** Se cedió hace [YIELD_RECHECK_MS] y el aviso sigue a la vista: si Android ya calló (y la radio no suena), se pide. */
+internal fun MusicRepository.recheckYield() {
+    if (!phoneOnly || !phoneOnlyAsked) return
+    if (radio.song?.playing == true || factoryFor(radio)?.on == true) return
+    askOrYield()
 }
 
 /**
@@ -74,6 +99,7 @@ fun MusicRepository.askBluetoothSound() {
     // el toque no contaba y la receta de abrir la app de fábrica seguía pospuesta (visto con una imitación en Android 6).
     calibrationAsked = true
     phoneOnlyAsked = true
+    mainHandler.removeCallbacks(phoneOnlyYield)
     btApplied?.renew()
     calibrateBluetooth()
 }
@@ -94,6 +120,7 @@ internal fun MusicRepository.phoneStarted(was: Boolean?, now: Boolean?) {
 /** Al dejar el método Bluetooth o irse el celular: se suelta la receta (y lo pendiente se deja). */
 internal fun MusicRepository.releaseBluetoothRecipe() {
     mainHandler.removeCallbacks(phoneOnlyRetry)
+    mainHandler.removeCallbacks(phoneOnlyYield)
     btCalibration.abort()
     useBluetooth(null)
     // Lo que se pidió ya no está: al volver al aviso se pide otra vez.

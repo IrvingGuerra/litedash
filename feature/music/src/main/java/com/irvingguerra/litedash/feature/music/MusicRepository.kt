@@ -326,6 +326,10 @@ class MusicRepository(internal val context: Context) {
     internal var phoneOnlyRetries = 0
     internal val phoneOnlyRetry = Runnable { retryPostponed() }
 
+    /** Veces que se cedió a lo que suena en Android en esta vuelta del aviso ([recheckYield]). */
+    internal var phoneOnlyYields = 0
+    internal val phoneOnlyYield = Runnable { recheckYield() }
+
     /**
      * Cuándo tocó la persona el aviso «Controla la música desde tu celular» ([askBluetoothSound]) o el ▶ de la pieza
      * Música en la pantalla ([Lens.toggle]), en [SystemClock.elapsedRealtime]. El volante y la barra no cuentan. El ▶

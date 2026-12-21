@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.21] - 2026-12-21
+
+### Fixed
+- **Android Auto / CarPlay without pauses on TopWay head units**: with the Bluetooth method, LiteDash asked for the Bluetooth audio input every time the "Control the music from your phone" notice showed up, taking the sound away from whatever was already playing on the unit (Z-Link with Android Auto or CarPlay). Now it leaves the output alone while the unit is playing; to hear Bluetooth, tap the notice (#87).
+
 ## [1.14.20] - 2026-12-21
 
 ### Added

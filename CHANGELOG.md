@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.21] - 2026-12-21
+
+### Arreglado
+- **Android Auto / CarPlay sin pausas en pantallas TopWay**: con el método Bluetooth, LiteDash pedía la entrada de audio del Bluetooth cada vez que salía el aviso «Controla la música desde tu celular» y le quitaba el sonido a lo que ya sonaba en la pantalla (Z-Link con Android Auto o CarPlay). Ahora, si la pantalla ya suena, no la toca; si quieres oír el Bluetooth, toca el aviso (#87).
+
 ## [1.14.20] - 2026-12-21
 
 ### Nuevo
