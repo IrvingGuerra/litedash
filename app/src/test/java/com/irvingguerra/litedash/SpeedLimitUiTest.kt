@@ -213,10 +213,12 @@ class SpeedLimitUiTest {
     @Test
     fun issue134_report78E675_waitsForTheRadioToLetGo() = runBlocking {
         var asked = 0
-        assertTrue(leftWithin(capMs = 300, pollMs = 10) { ++asked <= 5 })
+        // Seguía oyendo la radio: se espera hasta que la suelta (se pita otra vez).
+        assertEquals(50L, leftWithin(capMs = 300, pollMs = 10) { ++asked <= 5 })
         assertEquals(6, asked)
-        assertFalse(leftWithin(capMs = 50, pollMs = 10) { true })
-        // Sin radio que soltar regresa al momento, sin esperar.
-        assertTrue(leftWithin(capMs = 300, pollMs = 10) { false })
+        // No la soltó a tiempo: no se pita de nuevo.
+        assertNull(leftWithin(capMs = 50, pollMs = 10) { true })
+        // Ya la había soltado al acabar el primer tono (se oyó): cero espera, sin segundo pitido.
+        assertEquals(0L, leftWithin(capMs = 300, pollMs = 10) { false })
     }
 }

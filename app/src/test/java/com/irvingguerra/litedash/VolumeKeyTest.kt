@@ -58,5 +58,11 @@ class VolumeKeyTest {
         assertNull(steppedLevel(AudioManager.ADJUST_RAISE, before = 30, max = 30))
         assertNull(steppedLevel(AudioManager.ADJUST_LOWER, before = 0, max = 30))
         assertNull(steppedLevel(AudioManager.ADJUST_TOGGLE_MUTE, before = 4, max = 30))
+        // Solo en esa familia, sin ir por tecla y sin estar silenciado (ahí «subir uno» regresa al volumen que había).
+        assertEquals(true, setsLevel("autochips", byKey = false, muted = false))
+        assertEquals(false, setsLevel("autochips", byKey = true, muted = false))
+        assertEquals(false, setsLevel("autochips", byKey = false, muted = true))
+        assertEquals(false, setsLevel("nwd", byKey = false, muted = false))
+        assertEquals(false, setsLevel("generic", byKey = false, muted = false))
     }
 }

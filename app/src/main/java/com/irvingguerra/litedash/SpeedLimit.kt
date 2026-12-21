@@ -381,7 +381,8 @@ internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCance
  * le devuelve como al dar play (se revisa dos veces aparte, sin detener al que pita: el MCU tarda en cambiar).
  *
  * Con la radio sonando ese primer pitido no se oye (reporte 78E675: un segundo de silencio): el MCU tarda más en pasar a
- * Android que lo que dura el tono. Se espera a que suelte la radio ([leftWithin]) y se pita otra vez; si no la suelta, nada.
+ * Android que lo que dura el tono. Si al acabar el tono sigue oyendo la radio, se espera a que la suelte ([leftWithin])
+ * y se pita otra vez; si no la suelta, nada.
  * Todo dentro de [wholeBeep]: la consulta de antes del pitido se podía cancelar con otra lectura y el pitido ya contado
  * por [OverBeep] no sonaba.
  */
@@ -389,7 +390,10 @@ private suspend fun BeepSound.beepKeepingRadio(context: Context) = wholeBeep {
     val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
     beep()
     if (!radio) return@wholeBeep
-    if (withContext(Dispatchers.IO) { leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) } }) beep()
+    // Que acabe el primer tono: si para entonces el MCU ya soltó la radio, se oyó (o casi) y no se repite.
+    delay(BEEP_MS.toLong())
+    val waited = withContext(Dispatchers.IO) { leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) } }
+    if (waited != null && waited > 0) beep()
     radioGuard.launch {
         for (wait in RADIO_CHECKS_MS) {
             delay(wait)
@@ -398,15 +402,18 @@ private suspend fun BeepSound.beepKeepingRadio(context: Context) = wholeBeep {
     }
 }
 
-/** Espera a que [heard] deje de ser cierto, preguntando cada [pollMs] y a lo más [capMs]. true si dejó de serlo a tiempo. */
-internal suspend fun leftWithin(capMs: Long, pollMs: Long, heard: () -> Boolean): Boolean {
+/**
+ * Espera a que [heard] deje de ser cierto, preguntando cada [pollMs] y a lo más [capMs]. Lo que esperó (0 si ya no lo
+ * era al llegar), o null si no dejó de serlo a tiempo.
+ */
+internal suspend fun leftWithin(capMs: Long, pollMs: Long, heard: () -> Boolean): Long? {
     var waited = 0L
     while (heard()) {
-        if (waited >= capMs) return false
+        if (waited >= capMs) return null
         delay(pollMs)
         waited += pollMs
     }
-    return true
+    return waited
 }
 
 /** Cuánto se espera a que el MCU de las NWD suelte la radio tras el primer pitido, y cada cuánto se pregunta. */

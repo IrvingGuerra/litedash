@@ -525,7 +525,7 @@ object SystemVolume {
             val byKey = byKey(app)
             val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             val flags = if (ui) AudioManager.FLAG_SHOW_UI else 0
-            val step = if (byKey || family(app) != AUTOCHIPS_FAMILY) null
+            val step = if (!setsLevel(family(app), byKey, audio.isStreamMute(AudioManager.STREAM_MUSIC))) null
             else steppedLevel(direction, before, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
             if (!byKey) runCatching {
                 if (step != null) audio.setStreamVolume(AudioManager.STREAM_MUSIC, step, flags)
@@ -600,7 +600,6 @@ object SystemVolume {
     fun describe(): String = "Volumen: modo=$mode; último=$last"
 
     private const val NWD_FAMILY = "nwd"
-    private const val AUTOCHIPS_FAMILY = "autochips"
     /** Cuándo revisar si la tecla llegó y leer otra vez el volumen del MCU (el kernel lo anota con retraso). */
     private const val MCU_CHECK_MS = 700L
     private const val NO_LEVEL = -1
@@ -637,6 +636,15 @@ internal fun steppedLevel(direction: Int, before: Int, max: Int): Int? = when (d
     AudioManager.ADJUST_LOWER -> (before - 1).takeIf { it >= 0 }
     else -> null
 }
+
+/**
+ * ¿El + y el − ponen el nivel ([steppedLevel])? Solo en la familia Autochips y sin ir por tecla. Silenciado no: Android
+ * dice nivel 0 y «subir uno» de siempre es lo que regresa al volumen que había.
+ */
+internal fun setsLevel(family: String, byKey: Boolean, muted: Boolean): Boolean =
+    family == AUTOCHIPS_FAMILY && !byKey && !muted
+
+private const val AUTOCHIPS_FAMILY = "autochips"
 
 /**
  * Cómo cambian el volumen los botones de LiteDash (barra, widget y volante). Automático = como siempre ([SystemVolume]);
