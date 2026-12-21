@@ -171,6 +171,16 @@ internal fun phoneStartAsks(
 internal const val PHONE_START_GAP_MS = 60_000L
 
 /**
+ * ¿Se deja en paz la salida de audio aunque toque pedir la entrada del Bluetooth por el aviso «Controla la música desde
+ * tu celular»? En TopWay, si Android ya suena ([androidAudio]): es otra app de la pantalla (Z-Link con Android Auto o
+ * CarPlay, que no publica sesión) y pedir la fuente 8 al MCU le quitaba el sonido cada vez que el aviso volvía a salir
+ * (#87; reporte BC03AA: fuente 8 a los 30 s y otra vez a los 134 s con Z-Link vivo). La música del chip Bluetooth no
+ * pasa por Android, así que con solo el celular sonando esto es falso. Solo esa familia (regla 3) y nunca cuando la
+ * persona toca el aviso ([askBluetoothSound]).
+ */
+internal fun yieldsToAndroidAudio(family: HeadUnit, androidAudio: Boolean): Boolean = family == HeadUnit.TOPWAY && androidAudio
+
+/**
  * ¿Se pospone abrir la app de fábrica encima de LiteDash? Con el auto en movimiento, siempre. Sin dato de velocidad
  * ([speedUnknown]: ningún widget usa el GPS ni hay OBD) también, salvo que la persona acabe de tocar el aviso «Controla
  * la música desde tu celular» o el ▶ de la pieza en la pantalla ([asked]): está viendo la pantalla y pide justo eso

@@ -35,7 +35,8 @@ internal fun MusicRepository.calibrateBluetooth() {
  * Bluetooth de marca no tiene por dónde recibir play y no hay Connect (TopWay `com.tw.bt`, reporte E48170). Sin ▶,
  * nada más pediría la entrada de audio al MCU: al entrar se aplica la receta UNA vez (no en cada repintado; otra vez
  * solo al salir y volver a entrar, al sonar la radio ([pause] de la radio) o si la persona toca el aviso
- * ([askBluetoothSound])). Si la radio de la pantalla suena, no se le quita la salida.
+ * ([askBluetoothSound])). Si la radio de la pantalla suena, no se le quita la salida; en TopWay tampoco si Android ya
+ * suena ([yieldsToAndroidAudio], #87).
  */
 internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
     mainHandler.removeCallbacks(phoneOnlyRetry)
@@ -47,6 +48,7 @@ internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
     phoneOnlyAsked = true
     phoneOnlyRetries = 0
     if (radio.song?.playing == true || factoryFor(radio)?.on == true) return trace("bluetooth sin canal: la radio suena, no se pide la entrada")
+    if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) return trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
     trace("bluetooth sin canal: se pide la entrada de audio")
     calibrateBluetooth()
     if (btCalibration.postponed) mainHandler.postDelayed(phoneOnlyRetry, POSTPONED_RETRY_MS)
@@ -59,6 +61,7 @@ internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
 internal fun MusicRepository.retryPostponed() {
     if (!phoneOnly || !phoneOnlyAsked || !btCalibration.postponed || !retriesPostponed(speedUnknown(), calibrationAsked)) return
     if (phoneOnlyRetries++ >= POSTPONED_RETRIES) return
+    if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) return trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
     calibrateBluetooth()
     if (btCalibration.postponed) mainHandler.postDelayed(phoneOnlyRetry, POSTPONED_RETRY_MS)
 }
