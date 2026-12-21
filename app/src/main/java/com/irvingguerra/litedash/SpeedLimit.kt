@@ -379,17 +379,37 @@ internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCance
  * El pitido sin dejar callada la radio de fábrica de las NWD (#134, reporte 43BF29): su MCU le quita la fuente a la radio
  * para que suene Android y no se la devuelve. Solo en la familia NWD: si oía la radio antes del pitido y después ya no, se
  * le devuelve como al dar play (se revisa dos veces aparte, sin detener al que pita: el MCU tarda en cambiar).
+ *
+ * Con la radio sonando ese primer pitido no se oye (reporte 78E675: un segundo de silencio): el MCU tarda más en pasar a
+ * Android que lo que dura el tono. Se espera a que suelte la radio ([leftWithin]) y se pita otra vez; si no la suelta, nada.
  */
 private suspend fun BeepSound.beepKeepingRadio(context: Context) {
     val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
     beep()
-    if (radio) radioGuard.launch {
+    if (!radio) return
+    if (withContext(Dispatchers.IO) { leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) } }) beep()
+    radioGuard.launch {
         for (wait in RADIO_CHECKS_MS) {
             delay(wait)
             if (NwdRadioSource.giveBackIfTaken(context)) return@launch
         }
     }
 }
+
+/** Espera a que [heard] deje de ser cierto, preguntando cada [pollMs] y a lo más [capMs]. true si dejó de serlo a tiempo. */
+internal suspend fun leftWithin(capMs: Long, pollMs: Long, heard: () -> Boolean): Boolean {
+    var waited = 0L
+    while (heard()) {
+        if (waited >= capMs) return false
+        delay(pollMs)
+        waited += pollMs
+    }
+    return true
+}
+
+/** Cuánto se espera a que el MCU de las NWD suelte la radio tras el primer pitido, y cada cuánto se pregunta. */
+private const val RADIO_LEAVE_MS = 1_500L
+private const val RADIO_POLL_MS = 100L
 
 /** Donde corre la revisión de la fuente tras el pitido (unos segundos, en otro hilo). */
 private val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)

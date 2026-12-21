@@ -472,7 +472,8 @@ private val VOLUME_BAR_LENGTH = 160.dp
  * El volumen de la música, uno solo para la barra y el volante. Muchas pantallas lo manejan con su propio chip
  * (Android lo tiene fijo, o no lo deja cambiar: NWD, reporte 895416): ahí va por tecla, como el botón físico, que
  * el sistema lleva a ese chip (y muestra su barra). En las demás, el nivel de Android y, si no cambió (en el tope,
- * en 0 o la pantalla no lo deja), la tecla igual ([volumeKey]).
+ * en 0 o la pantalla no lo deja), la tecla igual ([volumeKey]). En las Autochips el + y el − ponen el nivel que sigue,
+ * como al arrastrar la barra: ahí «subir uno» mueve el número y no el sonido ([steppedLevel]).
  */
 object SystemVolume {
     /** Las teclas que LiteDash aprieta (por su hora de apretar): [WheelKeys] las deja pasar al sistema. */
@@ -480,7 +481,7 @@ object SystemVolume {
     // Todo en un solo hilo y en orden: Instrumentation no se puede usar en el principal y la familia de la pantalla
     // se busca con varias consultas al sistema.
     private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, "volume") }
-    @Volatile private var nwd: Boolean? = null
+    @Volatile private var family: String? = null
     @Volatile private var mode = "-"
     @Volatile private var last = "-"
 
@@ -492,26 +493,29 @@ object SystemVolume {
         val choice = VolumeKeys.chosen(context)
         val fixed = context.getSystemService(AudioManager::class.java).isVolumeFixed
         // La familia se busca siempre: en NWD el widget lee el nivel de su MCU aunque el usuario elija otra cosa.
-        val family = nwd(context)
+        val nwd = nwd(context)
         mode = when {
             choice == VolumeKeys.KEY -> "tecla (elegida)"
             choice == VolumeKeys.ANDROID -> "stream (elegido)"
             fixed -> "tecla (fijo)"
-            family -> "tecla (nwd)"
+            nwd -> "tecla (nwd)"
             else -> "stream"
         }
-        return volumeByKey(choice, fixed, family)
+        return volumeByKey(choice, fixed, nwd)
     }
 
     /** ¿Pantalla NWD? Se busca una vez (varias consultas al sistema): no en el hilo principal. */
-    fun nwd(context: Context): Boolean = nwd ?: (FactoryAudio.family(context) == NWD_FAMILY).also { nwd = it }
+    fun nwd(context: Context): Boolean = family(context) == NWD_FAMILY
+
+    /** La familia de la pantalla; se busca una vez (varias consultas al sistema): no en el hilo principal. */
+    private fun family(context: Context): String = family ?: FactoryAudio.family(context).also { family = it }
 
     /** Pantalla NWD (ya buscada por [byKey]); false si aún no se sabe. */
-    fun nwdNow(): Boolean = nwd == true
+    fun nwdNow(): Boolean = family == NWD_FAMILY
 
     /** [byKey] sin bloquear: si la familia aún no se sabe, solo el volumen fijo. */
     fun byKeyNow(context: Context): Boolean =
-        volumeByKey(VolumeKeys.chosen(context), context.getSystemService(AudioManager::class.java).isVolumeFixed, nwd == true)
+        volumeByKey(VolumeKeys.chosen(context), context.getSystemService(AudioManager::class.java).isVolumeFixed, family == NWD_FAMILY)
 
     /** Sube, baja o silencia ([direction] de AudioManager); [ui] = la barra de Android (el volante). En su hilo. */
     fun adjust(context: Context, direction: Int, ui: Boolean = false) {
@@ -520,13 +524,19 @@ object SystemVolume {
             val audio = app.getSystemService(AudioManager::class.java)
             val byKey = byKey(app)
             val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-            if (!byKey) runCatching { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, if (ui) AudioManager.FLAG_SHOW_UI else 0) }
+            val flags = if (ui) AudioManager.FLAG_SHOW_UI else 0
+            val step = if (byKey || family(app) != AUTOCHIPS_FAMILY) null
+            else steppedLevel(direction, before, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+            if (!byKey) runCatching {
+                if (step != null) audio.setStreamVolume(AudioManager.STREAM_MUSIC, step, flags)
+                else audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, flags)
+            }
             val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             val key = volumeKey(direction, byKey, before, after)
             val sign = when (direction) { AudioManager.ADJUST_RAISE -> "+"; AudioManager.ADJUST_LOWER -> "−"; else -> "silencio" }
             val mcu = McuVolume.read(app)
             val down = key?.let(::press)
-            val note = "$sign $before→$after, tecla=${keySent(key != null, down)}"
+            val note = "$sign $before→$after${if (step != null) " (nivel)" else ""}, tecla=${keySent(key != null, down)}"
             last = note
             // Si la tecla no regresó a la ventana, Android la rechazó (Android 14+ sin INJECT_EVENTS); el volumen real
             // de las NWD es el del MCU: si la tecla no lo mueve, que el reporte lo diga (87765A).
@@ -590,6 +600,7 @@ object SystemVolume {
     fun describe(): String = "Volumen: modo=$mode; último=$last"
 
     private const val NWD_FAMILY = "nwd"
+    private const val AUTOCHIPS_FAMILY = "autochips"
     /** Cuándo revisar si la tecla llegó y leer otra vez el volumen del MCU (el kernel lo anota con retraso). */
     private const val MCU_CHECK_MS = 700L
     private const val NO_LEVEL = -1
@@ -613,6 +624,16 @@ internal fun volumeKey(direction: Int, byKey: Boolean, before: Int, after: Int):
         AudioManager.ADJUST_LOWER -> KeyEvent.KEYCODE_VOLUME_DOWN
         else -> KeyEvent.KEYCODE_VOLUME_MUTE
     }
+}
+
+/**
+ * El nivel que sigue al subir o bajar uno desde [before] (tope [max]); null si no hay (silenciar, ya en el tope o en 0):
+ * ahí se sigue como siempre. Para las Autochips (#136, reporte E0CFB3: «subir uno» no cambia el sonido y poner el nivel sí).
+ */
+internal fun steppedLevel(direction: Int, before: Int, max: Int): Int? = when (direction) {
+    AudioManager.ADJUST_RAISE -> (before + 1).takeIf { it <= max }
+    AudioManager.ADJUST_LOWER -> (before - 1).takeIf { it >= 0 }
+    else -> null
 }
 
 /**

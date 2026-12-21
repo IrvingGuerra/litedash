@@ -205,4 +205,18 @@ class SpeedLimitUiTest {
         assertEquals(0, finished.first())
         assertFalse(overlapped)
     }
+
+    /**
+     * #134 (78E675, NWD con la radio sonando): el primer pitido no se oye porque el MCU aún no pasa a Android. Se espera
+     * a que suelte la radio para pitar otra vez; si no la suelta a tiempo, no se pita de nuevo.
+     */
+    @Test
+    fun issue134_report78E675_waitsForTheRadioToLetGo() = runBlocking {
+        var asked = 0
+        assertTrue(leftWithin(capMs = 300, pollMs = 10) { ++asked <= 5 })
+        assertEquals(6, asked)
+        assertFalse(leftWithin(capMs = 50, pollMs = 10) { true })
+        // Sin radio que soltar regresa al momento, sin esperar.
+        assertTrue(leftWithin(capMs = 300, pollMs = 10) { false })
+    }
 }

@@ -46,4 +46,17 @@ class VolumeKeyTest {
         assertEquals("llegó", keyArrival(true))
         assertEquals("NO llegó (Android la rechazó)", keyArrival(false))
     }
+
+    /**
+     * #136 (E0CFB3, Autochips 8227L): con + y − el número sube y el sonido no; arrastrar la barra (poner el nivel) sí lo
+     * cambia. Ahí el + y el − ponen el nivel que sigue; en el tope, en 0 o al silenciar se sigue como siempre.
+     */
+    @Test
+    fun issue136_reportE0CFB3_plusAndMinusSetTheNextLevel() {
+        assertEquals(5, steppedLevel(AudioManager.ADJUST_RAISE, before = 4, max = 30))
+        assertEquals(3, steppedLevel(AudioManager.ADJUST_LOWER, before = 4, max = 30))
+        assertNull(steppedLevel(AudioManager.ADJUST_RAISE, before = 30, max = 30))
+        assertNull(steppedLevel(AudioManager.ADJUST_LOWER, before = 0, max = 30))
+        assertNull(steppedLevel(AudioManager.ADJUST_TOGGLE_MUTE, before = 4, max = 30))
+    }
 }
