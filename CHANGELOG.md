@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.27] - 2026-12-22
+
+### Cambiado
+- **Reportes de Música más útiles:** el reporte ahora dice qué tiene conectado el celular por Bluetooth (música, control y llamadas) y si cada aviso de la canción decía «sonando» o «en pausa». Sirve para entender los casos donde se ve la canción pero no se oye.
+
 ## [1.14.26] - 2026-12-22
 
 ### Arreglado

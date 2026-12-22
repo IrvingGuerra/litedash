@@ -589,13 +589,16 @@ class MusicRepository(internal val context: Context) {
             if (isInitialStickyBroadcast) return
             val extras = i.extras.toMap()
             // Algunos (el AVRCP de Android) llegan cada dos segundos: repetido no se anota, o llena el registro del reporte.
-            val line = "aviso ${i.action} [${extras.keys.joinToString()}]"
+            val action = i.action
+            val projection = action in ProjectionClues.ACTIONS
+            val meta = if (action == null || projection) null else BroadcastMeta.parse(action, extras)
+            // Con lo que se leyó (C1E951: llegaban avisos y el reporte no decía si eran «sonando» o «en pausa»).
+            val line = "aviso $action [${extras.keys.joinToString()}]" + if (action == null || projection) "" else " → ${broadcastRead(meta)}"
             if (line != lastBroadcastLine) trace(line)
             lastBroadcastLine = line
-            val action = i.action ?: return
             // Z-Link / NowaLink: solo para el reporte.
-            if (action in ProjectionClues.ACTIONS) return ProjectionClues.cast(action, extras)
-            hear(BroadcastMeta.parse(action, extras) ?: return)
+            if (action != null && projection) return ProjectionClues.cast(action, extras)
+            hear(meta ?: return)
         }
     }
 

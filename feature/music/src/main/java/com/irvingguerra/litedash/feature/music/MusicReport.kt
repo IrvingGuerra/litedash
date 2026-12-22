@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.music
 
 import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
 import android.media.session.PlaybackState
 
 /** Para el reporte: la familia, la receta de cada pieza (y quién la confirmó) y los "no" seguidos de la señal. */
@@ -22,6 +23,11 @@ internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: Str
     val adapter = runCatching { context.getSystemService(BluetoothManager::class.java)?.adapter }.getOrNull()
     val service = bluetoothService
     appendLine("Bluetooth de Android: AVRCP=${service?.let { "${it.packageName}/${it.name}" } ?: "no"}; adaptador=${adapter?.let { if (it.isEnabled) "encendido" else "apagado" } ?: "no"}")
+    // Qué tiene conectado el celular (C1E951: avisos de la canción sin sonido; con «solo llamadas» la música no entra).
+    val profiles = BT_PROFILES.joinToString { (name, id) ->
+        "$name=${profileState(adapter?.let { a -> runCatching { a.getProfileConnectionState(id) }.getOrNull() })}"
+    }
+    appendLine("Perfiles Bluetooth: $profiles")
     val brand = HeadUnit.bluetoothApps.filter(context::hasPackage)
     // Las instaladas a mano cuentan para el motor ([HeadUnit.of]) pero no para las estadísticas ([HeadUnit.ofSystem]): se marcan.
     val present = brand.associateWith { isSystemApp(context, it) }
@@ -31,6 +37,25 @@ internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: Str
     nwdBluetooth?.let { appendLine(it.describe()) }
     qfBluetooth?.let { appendLine(it.describe()) }
     if (context.hasPackage(HeadUnit.TOPWAY_BLUETOOTH)) appendLine(topWayKeys.describe())
+}
+
+/** Los perfiles del lado de la pantalla (los números son los de BluetoothProfile; A2DP_SINK y HEADSET_CLIENT están ocultos). */
+private val BT_PROFILES = listOf("música (A2DP)" to 11, "control (AVRCP)" to 12, "llamadas (HFP)" to 16)
+
+/** Un estado de BluetoothProfile para el reporte; null = no se pudo leer (sin permiso o sin adaptador). */
+internal fun profileState(state: Int?): String = when (state) {
+    null -> "sin leer"
+    BluetoothProfile.STATE_CONNECTED -> "conectado"
+    BluetoothProfile.STATE_CONNECTING -> "conectando"
+    BluetoothProfile.STATE_DISCONNECTING -> "desconectando"
+    BluetoothProfile.STATE_DISCONNECTED -> "no"
+    else -> state.toString()
+}
+
+/** Lo que se leyó de un aviso, para el registro del reporte: si suena y si trae canción (nunca sus textos). */
+internal fun broadcastRead(meta: BroadcastMeta?): String = if (meta == null) "nada útil" else {
+    val playing = when (meta.playing) { true -> "sí"; false -> "no"; null -> "?" }
+    "sonando=$playing, canción=${if (meta.title != null || meta.artist != null) "sí" else "no"}"
 }
 
 internal fun MusicRepository.actionNames(actions: Long): String = listOf(

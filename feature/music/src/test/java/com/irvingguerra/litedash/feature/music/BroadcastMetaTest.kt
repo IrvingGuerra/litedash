@@ -185,4 +185,15 @@ class BroadcastMetaTest {
     fun everyActionIsUnique() {
         assertEquals(BroadcastMeta.ACTIONS.size, BroadcastMeta.ACTIONS.toSet().size)
     }
+
+    @Test
+    fun reportC1E951_theReportSaysWhatEachBroadcastSaid() {
+        assertEquals("nada útil", broadcastRead(null))
+        assertEquals("sonando=sí, canción=no", broadcastRead(BroadcastMeta(null, null, true, null, true)))
+        assertEquals("sonando=no, canción=sí", broadcastRead(BroadcastMeta("t", null, false, null, true)))
+        assertEquals("sonando=?, canción=sí", broadcastRead(BroadcastMeta(null, "a", null, null, true)))
+        assertEquals("conectado", profileState(2))
+        assertEquals("no", profileState(0))
+        assertEquals("sin leer", profileState(null))
+    }
 }

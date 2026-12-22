@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.27] - 2026-12-22
+
+### Changed
+- **More useful Music reports:** the report now says what the phone has connected over Bluetooth (music, control and calls) and whether each song notice said "playing" or "paused". It helps with the cases where the song shows but there is no sound.
+
 ## [1.14.26] - 2026-12-22
 
 ### Fixed
