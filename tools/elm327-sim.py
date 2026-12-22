@@ -34,6 +34,8 @@ parser.add_argument("--sin-carga", action="store_true", help="alternador sin car
 parser.add_argument("--sin-tpms", action="store_true", help="sin presión de llantas de fábrica")
 parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
                     help="un Jeep (VIN 1C4…) con su módulo de llantas (740; el Renegade en la red B, 18DAC7F1) en vez del Lancer")
+parser.add_argument("--dos-computadoras", action="store_true",
+                    help="la caja contesta las páginas de PIDs antes que el motor (solo rpm, velocidad y temperatura)")
 parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8" y el largo (ignora ATH0)')
 parser.add_argument("--drop-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas sin ">"')
 parser.add_argument("--late-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas con el ">" 3.5 s tarde')
@@ -241,7 +243,10 @@ def reply(cmd, session):
 def mode01(cmd):
     pid = int(cmd[2:], 16)
     if pid in (0x00, 0x20, 0x40, 0x60):
-        return "41%02X%s" % (pid, bitmap(pid))
+        engine = "41%02X%s" % (pid, bitmap(pid))
+        if ARGS.dos_computadoras:
+            return "41%02X%s\r%s" % (pid, "88180001" if pid == 0 else "00000000", engine)
+        return engine
     if pid == 0x01:
         a = (0x80 if mil else 0) | len(codes["03"])
         # B: los tres continuos soportados y listos. C: catalizador, EVAP, O2, calentador. D: EVAP pendiente.

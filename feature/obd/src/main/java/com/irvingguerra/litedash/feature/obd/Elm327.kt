@@ -118,6 +118,19 @@ class Elm327(
         return null
     }
 
+    /**
+     * Una página de PIDs soportados ([base] = 00, 20, 40…). La contesta cada computadora del auto por su lado
+     * (motor, caja…), cada una con lo suyo: se suman todas. Con solo la primera, un auto cuya caja contesta antes
+     * que el motor se quedaba sin presión de admisión, carga, acelerador y demás (reporte E48743).
+     */
+    private fun supportPage(base: Int): IntArray? {
+        retryRestore()
+        val lines = command("01%02X".format(base))
+        supportBits("41%02X".format(base), lines)?.let { return it }
+        if (afterHead("41", lines) != null) resync()
+        return null
+    }
+
     /** Resincronizaciones de esta conexión (para el reporte). */
     @Volatile var resyncs = 0
         private set
@@ -233,7 +246,7 @@ class Elm327(
         while (base <= 0xA0) {
             // Hay adaptadores que tardan o no contestan las páginas altas: se queda con lo que haya.
             val bits = try {
-                pid(base)
+                supportPage(base)
             } catch (x: ObdException) {
                 if (x.kind != ObdError.ADAPTER_SILENT) throw x
                 log("página ${"%02X".format(base)} de PIDs: ${x.message}")
@@ -325,6 +338,13 @@ internal fun afterHead(head: String, lines: List<String>): String? {
         }
     }
     return null
+}
+
+/** Los cuatro bytes de una página de PIDs soportados, sumando lo que contestó cada computadora; null si ninguna. */
+internal fun supportBits(head: String, lines: List<String>): IntArray? {
+    val replies = lines.mapNotNull { line -> afterHead(head, listOf(line))?.let(::hexBytes) }
+    if (replies.isEmpty()) return null
+    return IntArray(4) { i -> replies.fold(0) { all, bytes -> all or (bytes.getOrNull(i) ?: 0) } }
 }
 
 /** Largo (en hex) del encabezado CAN que algunos clones no quitan: 11 y 29 bits. */

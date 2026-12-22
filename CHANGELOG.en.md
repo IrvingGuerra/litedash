@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.23] - 2026-12-21
+
+### Fixed
+- **Workshop (OBD): readings were missing on cars with more than one computer.** If the transmission or another module answered before the engine, LiteDash only took its list and was left with rpm, speed and temperature. It now adds up what all of them offer: intake pressure, load, throttle, fuel trims and, if your car gives it, fuel economy are back.
+
+### Changed
+- **Engine hours in the top bar:** tapping them without the adapter connected opens "Trips and hours" with the hour meter and "Service done" already in view.
+
 ## [1.14.22] - 2026-12-21
 
 ### Changed

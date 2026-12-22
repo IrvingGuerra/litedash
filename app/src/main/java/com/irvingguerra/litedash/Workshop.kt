@@ -162,6 +162,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
     // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris. Si llegaron tocando las horas
     // del motor, en «Viajes y horas»: ahí están el horómetro y «Servicio hecho».
     val onTrips = remember { openOnTrips.also { openOnTrips = false } }
+    var showHours by remember { mutableStateOf(onTrips) }
     val tab = tabs(
         listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours),
         WORKSHOP_TABS,
@@ -178,7 +179,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
         tab == TRIPS_TAB -> {
             AccelTimerCard(d)
             TripsCard(d)
-            EngineHoursCard(d)
+            EngineHoursCard(d, show = showHours) { showHours = false }
             // Debajo del horómetro: al prenderlo, su botón aparece justo aquí, a la vista.
             TopCarDataCard(d.prefs)
         }

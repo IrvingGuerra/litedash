@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.23] - 2026-12-21
+
+### Arreglado
+- **Taller (OBD): faltaban datos en autos con más de una computadora.** Si la caja u otro módulo contestaba antes que el motor, LiteDash solo tomaba su lista y se quedaba con rpm, velocidad y temperatura. Ahora suma lo que ofrecen todas: vuelven presión de admisión, carga, acelerador, ajustes de mezcla y, si tu auto lo da, el consumo.
+
+### Cambiado
+- **Horas del motor en la barra de arriba:** al tocarlas sin el adaptador conectado, «Viajes y horas» abre ya con el horómetro y «Servicio hecho» a la vista.
+
 ## [1.14.22] - 2026-12-21
 
 ### Cambiado

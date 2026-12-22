@@ -108,6 +108,23 @@ class Elm327Test {
         }
     }
 
+    @Test fun reportE48743_los_pids_soportados_suman_todas_las_computadoras() {
+        // RAV4: la caja contesta antes que el motor; con solo el primer renglón faltaban 0B, 0F, 11…
+        val e = Scripted { cmd ->
+            when (cmd) {
+                "0100" -> "410088180001\r4100BE3EB813\r>"
+                "0120" -> "7E906412080000000\r7E8064120A0000000\r>"
+                else -> "NO DATA\r>"
+            }
+        }.elm()
+        val pids = e.supportedPids()
+        assertTrue(pids.containsAll(listOf(0x04, 0x05, 0x0B, 0x0C, 0x0D, 0x0F, 0x11, 0x20, 0x21, 0x23)))
+        assertFalse(0x10 in pids)
+        // Una sola computadora: igual que siempre.
+        assertArrayEquals(intArrayOf(0xBE, 0x1F, 0xA8, 0x13), supportBits("4100", listOf("4100BE1FA813")))
+        assertNull(supportBits("4100", listOf("NODATA")))
+    }
+
     @Test fun atz_lento_no_da_un_falso_el_auto_no_contesta() {
         // Clon que tarda 5 s en mandar su versión: su ">" tardío ya no desfasa la preparación.
         val link = timedElm { if (it == "ATZ") listOf(5_000L to "\r\rELM327 v1.5\r\r>") else null }

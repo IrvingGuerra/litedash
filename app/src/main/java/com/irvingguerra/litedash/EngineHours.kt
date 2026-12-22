@@ -3,7 +3,10 @@ package com.irvingguerra.litedash
 import android.content.Context
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -182,7 +187,20 @@ internal fun EngineHoursDatum(d: Dependencies) {
 
 /** Taller → Viajes y horas: prender el horómetro, ver las horas y el servicio cada N horas. */
 @Composable
-internal fun EngineHoursCard(d: Dependencies) {
+internal fun EngineHoursCard(d: Dependencies, show: Boolean = false, onShown: () -> Unit = {}) {
+    // Llegaron tocando las horas de la barra de arriba: la tarjeta (queda debajo de los viajes) se trae a la vista una vez.
+    val intoView = remember { BringIntoViewRequester() }
+    if (show) LaunchedEffect(Unit) {
+        // Un cuadro después: la tarjeta ya tiene su lugar en la lista.
+        withFrameNanos { }
+        intoView.bringIntoView()
+        onShown()
+    }
+    Box(Modifier.bringIntoViewRequester(intoView)) { EngineHoursCardBody(d) }
+}
+
+@Composable
+private fun EngineHoursCardBody(d: Dependencies) {
     val c = LocalColors.current
     val prefs = d.prefs
     SettingsCard(stringResource(R.string.engine_hours)) {
