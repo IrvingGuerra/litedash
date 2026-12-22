@@ -485,6 +485,7 @@
     <string name="sensor_load">Motorbelastning</string>
     <string name="sensor_map">Insugstryck</string>
     <string name="sensor_maf">Luftflöde (MAF)</string>
+    <string name="sensor_maf_estimated">Luftflöde (uppskattat)</string>
     <string name="sensor_coolant">Kylvätsketemperatur</string>
     <string name="sensor_intake">Insugstemperatur</string>
     <string name="sensor_fuel">Bränsle</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">För att läsa bilens fabriksmonterade däcksensorer. Bara med adaptrar som byter nätverk, som vLinker MC eller OBDLink MX: en vanlig ELM327 klarar det inte.</string>
     <string name="fuel_volume_help">En uppskattning utifrån procenten bilen anger och tankens storlek. Utan storlek visas procent.</string>
     <string name="engine_size">Motorstorlek</string>
-    <string name="engine_size_help">Din bil rapporterar inte luftflödet. Skriv motorns liter (till exempel 2.0) så uppskattar LiteDash förbrukningen utifrån insugstrycket.</string>
+    <string name="engine_size_help">Din bil rapporterar inte luftflödet. Skriv motorns liter (till exempel 2.0) så uppskattar LiteDash förbrukningen utifrån insugstrycket. Det är en uppskattning, tänkt för bensinmotorer.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motortimmar</string>
     <string name="engine_hours_count">Räkna motortimmar</string>

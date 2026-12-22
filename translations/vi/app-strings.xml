@@ -480,6 +480,7 @@
     <string name="sensor_load">Tải động cơ</string>
     <string name="sensor_map">Áp suất khí nạp</string>
     <string name="sensor_maf">Lưu lượng khí (MAF)</string>
+    <string name="sensor_maf_estimated">Lưu lượng khí (ước tính)</string>
     <string name="sensor_coolant">Nhiệt độ nước làm mát</string>
     <string name="sensor_intake">Nhiệt độ khí nạp</string>
     <string name="sensor_fuel">Nhiên liệu</string>
@@ -625,7 +626,7 @@
     <string name="obd_body_network_help">Để đọc cảm biến lốp nguyên bản của xe. Chỉ với bộ chuyển đổi đổi được mạng, như vLinker MC hoặc OBDLink MX: ELM327 thông thường không làm được.</string>
     <string name="fuel_volume_help">Ước tính từ phần trăm xe báo và dung tích bình. Nếu chưa nhập dung tích, vẫn hiển thị phần trăm.</string>
     <string name="engine_size">Dung tích động cơ</string>
-    <string name="engine_size_help">Xe của bạn không báo lưu lượng khí nạp. Nhập số lít của động cơ (ví dụ 2.0) và LiteDash ước tính mức tiêu hao từ áp suất đường nạp.</string>
+    <string name="engine_size_help">Xe của bạn không báo lưu lượng khí nạp. Nhập số lít của động cơ (ví dụ 2.0) và LiteDash ước tính mức tiêu hao từ áp suất đường nạp. Đây là ước tính, dành cho động cơ xăng.</string>
     <string name="unit_hours">giờ</string>
     <string name="engine_hours">Giờ máy</string>
     <string name="engine_hours_count">Đếm giờ máy</string>

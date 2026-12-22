@@ -494,6 +494,7 @@
     <string name="sensor_load">Engine load</string>
     <string name="sensor_map">Intake pressure</string>
     <string name="sensor_maf">Air flow (MAF)</string>
+    <string name="sensor_maf_estimated">Air flow (estimated)</string>
     <string name="sensor_coolant">Coolant temperature</string>
     <string name="sensor_intake">Intake temperature</string>
     <string name="sensor_fuel">Fuel</string>
@@ -655,7 +656,7 @@
     <string name="obd_body_network_help">To read your car\'s factory tire sensors. Only with adapters that switch networks, like vLinker MC or OBDLink MX: a regular ELM327 can\'t.</string>
     <string name="fuel_volume_help">An estimate from the percentage your car reports and the tank size. Without a size, it stays in percent.</string>
     <string name="engine_size">Engine size</string>
-    <string name="engine_size_help">Your car doesn\'t report air flow. Enter your engine\'s liters (for example 2.0) and LiteDash estimates fuel economy from intake pressure.</string>
+    <string name="engine_size_help">Your car doesn\'t report air flow. Enter your engine\'s liters (for example 2.0) and LiteDash estimates fuel economy from intake pressure. It is an estimate, meant for gasoline engines.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Engine hours</string>
     <string name="engine_hours_count">Count engine hours</string>

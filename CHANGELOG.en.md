@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.26] - 2026-12-22
+
+### Fixed
+- **TopWay screens with Android Auto or CarPlay (ZLink):** pressing play from the steering wheel with the Bluetooth method no longer takes the sound away from what is playing.
+
+### Changed
+- **Estimated fuel economy with "Engine size":** its help now says it is an estimate meant for gasoline engines, and in the Workshop the reading is called **"Air flow (estimated)"** so it isn't mistaken for a sensor's.
+
 ## [1.14.25] - 2026-12-21
 
 ### Changed

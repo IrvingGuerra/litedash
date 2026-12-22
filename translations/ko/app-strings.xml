@@ -480,6 +480,7 @@
     <string name="sensor_load">엔진 부하</string>
     <string name="sensor_map">흡기 압력</string>
     <string name="sensor_maf">공기 유량(MAF)</string>
+    <string name="sensor_maf_estimated">공기 유량(추정)</string>
     <string name="sensor_coolant">냉각수 온도</string>
     <string name="sensor_intake">흡기 온도</string>
     <string name="sensor_fuel">연료</string>
@@ -625,7 +626,7 @@
     <string name="obd_body_network_help">차량의 순정 타이어 센서를 읽기 위한 설정입니다. vLinker MC나 OBDLink MX처럼 네트워크를 전환하는 어댑터에서만 됩니다. 일반 ELM327로는 안 됩니다.</string>
     <string name="fuel_volume_help">차량이 알려 주는 퍼센트와 탱크 용량으로 계산한 추정치입니다. 용량이 없으면 퍼센트로 표시됩니다.</string>
     <string name="engine_size">엔진 배기량</string>
-    <string name="engine_size_help">이 차는 공기 유량을 알려 주지 않습니다. 엔진 배기량을 리터로 입력하면(예: 2.0) LiteDash가 흡기 압력으로 연비를 추정합니다.</string>
+    <string name="engine_size_help">이 차는 공기 유량을 알려 주지 않습니다. 엔진 배기량을 리터로 입력하면(예: 2.0) LiteDash가 흡기 압력으로 연비를 추정합니다. 추정치이며 가솔린 엔진을 기준으로 합니다.</string>
     <string name="unit_hours">시간</string>
     <string name="engine_hours">엔진 가동 시간</string>
     <string name="engine_hours_count">엔진 가동 시간 기록</string>

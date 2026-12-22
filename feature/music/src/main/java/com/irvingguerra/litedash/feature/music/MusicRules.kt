@@ -181,6 +181,14 @@ internal const val PHONE_START_GAP_MS = 60_000L
 internal fun yieldsToAndroidAudio(family: HeadUnit, androidAudio: Boolean): Boolean = family == HeadUnit.TOPWAY && androidAudio
 
 /**
+ * ¿Un play sin canal (la música se controla desde el celular) deja en paz la salida de audio? Como en el aviso
+ * ([yieldsToAndroidAudio], #87), pero solo si llega a ciegas (el volante): el ▶ tocado en la pantalla hace menos de
+ * [ASKED_MS] ([sinceAskedMs]) es la persona pidiéndolo y siempre pide, igual que el toque al aviso.
+ */
+internal fun blindPlayYields(family: HeadUnit, androidAudio: Boolean, sinceAskedMs: Long): Boolean =
+    sinceAskedMs >= ASKED_MS && yieldsToAndroidAudio(family, androidAudio)
+
+/**
  * ¿Se pospone abrir la app de fábrica encima de LiteDash? Con el auto en movimiento, siempre. Sin dato de velocidad
  * ([speedUnknown]: ningún widget usa el GPS ni hay OBD) también, salvo que la persona acabe de tocar el aviso «Controla
  * la música desde tu celular» o el ▶ de la pieza en la pantalla ([asked]): está viendo la pantalla y pide justo eso

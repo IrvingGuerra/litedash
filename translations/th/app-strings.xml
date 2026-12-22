@@ -477,6 +477,7 @@
     <string name="sensor_load">ภาระเครื่องยนต์</string>
     <string name="sensor_map">แรงดันท่อไอดี</string>
     <string name="sensor_maf">การไหลของอากาศ (MAF)</string>
+    <string name="sensor_maf_estimated">การไหลของอากาศ (ประมาณ)</string>
     <string name="sensor_coolant">อุณหภูมิน้ำหล่อเย็น</string>
     <string name="sensor_intake">อุณหภูมิอากาศเข้า</string>
     <string name="sensor_fuel">น้ำมัน</string>
@@ -622,7 +623,7 @@
     <string name="obd_body_network_help">สำหรับอ่านเซ็นเซอร์ยางจากโรงงานของรถ ใช้ได้เฉพาะอะแดปเตอร์ที่สลับเครือข่ายได้ เช่น vLinker MC หรือ OBDLink MX: ELM327 ทั่วไปเข้าถึงไม่ได้</string>
     <string name="fuel_volume_help">ค่าประมาณจากเปอร์เซ็นต์ที่รถแจ้งและขนาดถัง หากไม่ระบุขนาด จะแสดงเป็นเปอร์เซ็นต์ต่อไป</string>
     <string name="engine_size">ขนาดเครื่องยนต์</string>
-    <string name="engine_size_help">รถของคุณไม่ส่งค่าการไหลของอากาศ ใส่ขนาดเครื่องยนต์เป็นลิตร (เช่น 2.0) แล้ว LiteDash จะประมาณอัตราสิ้นเปลืองจากแรงดันท่อไอดี</string>
+    <string name="engine_size_help">รถของคุณไม่ส่งค่าการไหลของอากาศ ใส่ขนาดเครื่องยนต์เป็นลิตร (เช่น 2.0) แล้ว LiteDash จะประมาณอัตราสิ้นเปลืองจากแรงดันท่อไอดี เป็นค่าประมาณ ออกแบบมาสำหรับเครื่องยนต์เบนซิน</string>
     <string name="unit_hours">ชม.</string>
     <string name="engine_hours">ชั่วโมงเครื่องยนต์</string>
     <string name="engine_hours_count">นับชั่วโมงเครื่องยนต์</string>

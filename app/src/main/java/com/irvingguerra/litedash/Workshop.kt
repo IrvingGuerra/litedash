@@ -736,7 +736,7 @@ private fun SensorTile(d: Dependencies, signal: String, units: UnitChoice, local
     val value = d.bus.watch(signal)
     val series = rememberSeries(d, signal)
     StatTile(
-        name = stringResource(sensorName(signal)),
+        name = stringResource(sensorName(signal, d.obd.airEstimated)),
         value = value?.let { sensorText(signal, it, units, locale) } ?: "—",
         modifier = modifier,
         series = series,
@@ -744,12 +744,12 @@ private fun SensorTile(d: Dependencies, signal: String, units: UnitChoice, local
     )
 }
 
-internal fun sensorName(signal: String) = when (signal) {
+internal fun sensorName(signal: String, airEstimated: Boolean = false) = when (signal) {
     Signal.SPEED -> R.string.sensor_speed
     Signal.RPM -> R.string.sensor_rpm
     Signal.LOAD -> R.string.sensor_load
     Signal.MAP -> R.string.sensor_map
-    Signal.MAF -> R.string.sensor_maf
+    Signal.MAF -> if (airEstimated) R.string.sensor_maf_estimated else R.string.sensor_maf
     Signal.COOLANT -> R.string.sensor_coolant
     Signal.INTAKE -> R.string.sensor_intake
     Signal.FUEL -> R.string.sensor_fuel

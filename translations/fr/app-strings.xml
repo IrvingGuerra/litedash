@@ -487,6 +487,7 @@
     <string name="sensor_load">Charge moteur</string>
     <string name="sensor_map">Pression d\'admission</string>
     <string name="sensor_maf">Débit d\'air (MAF)</string>
+    <string name="sensor_maf_estimated">Débit d\'air (estimé)</string>
     <string name="sensor_coolant">Température du liquide de refroidissement</string>
     <string name="sensor_intake">Température d\'admission</string>
     <string name="sensor_fuel">Carburant</string>
@@ -626,7 +627,7 @@
     <string name="obd_body_network_help">Pour lire les capteurs de pneus d\'origine de votre voiture. Uniquement avec les adaptateurs qui changent de réseau, comme vLinker MC ou OBDLink MX : un ELM327 classique n\'y arrive pas.</string>
     <string name="fuel_volume_help">Une estimation à partir du pourcentage donné par ta voiture et de la taille du réservoir. Sans taille, ça reste en pourcentage.</string>
     <string name="engine_size">Cylindrée du moteur</string>
-    <string name="engine_size_help">Ta voiture ne donne pas le débit d\'air. Saisis la cylindrée en litres (par exemple 2.0) et LiteDash estime la consommation à partir de la pression d\'admission.</string>
+    <string name="engine_size_help">Ta voiture ne donne pas le débit d\'air. Saisis la cylindrée en litres (par exemple 2.0) et LiteDash estime la consommation à partir de la pression d\'admission. C\'est une estimation, pensée pour les moteurs essence.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Heures moteur</string>
     <string name="engine_hours_count">Compter les heures moteur</string>

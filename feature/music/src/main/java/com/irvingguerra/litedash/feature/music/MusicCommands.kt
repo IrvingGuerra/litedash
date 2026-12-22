@@ -87,6 +87,9 @@ internal fun MusicRepository.play(lens: Lens, onIdle: () -> Unit = {}) {
     if (silent) {
         // Nada por dónde darle play: la música se pone desde el celular. Solo que la pantalla deje pasar su sonido.
         trace("play $pkg: sin receptor, sesión ni servicio (se controla desde el celular)")
+        if (blindPlayYields(bluetoothKind.family, musicActive(), SystemClock.elapsedRealtime() - askedAt)) {
+            return trace("play $pkg: Android ya suena, no se pide la entrada")
+        }
         return calibrateBluetooth()
     }
     if (plan.route.isEmpty()) return onIdle()

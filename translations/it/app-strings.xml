@@ -485,6 +485,7 @@
     <string name="sensor_load">Carico motore</string>
     <string name="sensor_map">Pressione di aspirazione</string>
     <string name="sensor_maf">Flusso d\'aria (MAF)</string>
+    <string name="sensor_maf_estimated">Flusso d\'aria (stimato)</string>
     <string name="sensor_coolant">Temperatura liquido refrigerante</string>
     <string name="sensor_intake">Temperatura di aspirazione</string>
     <string name="sensor_fuel">Carburante</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">Per leggere i sensori delle gomme di fabbrica della tua auto. Solo con adattatori che cambiano rete, come vLinker MC o OBDLink MX: un ELM327 comune non ci arriva.</string>
     <string name="fuel_volume_help">Una stima dalla percentuale che dà la tua auto e dalla capacità del serbatoio. Senza capacità, resta in percentuale.</string>
     <string name="engine_size">Cilindrata del motore</string>
-    <string name="engine_size_help">La tua auto non fornisce il flusso d\'aria. Scrivi i litri del motore (ad esempio 2.0) e LiteDash stima il consumo dalla pressione di aspirazione.</string>
+    <string name="engine_size_help">La tua auto non fornisce il flusso d\'aria. Scrivi i litri del motore (ad esempio 2.0) e LiteDash stima il consumo dalla pressione di aspirazione. È una stima, pensata per i motori a benzina.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Ore motore</string>
     <string name="engine_hours_count">Conta le ore motore</string>

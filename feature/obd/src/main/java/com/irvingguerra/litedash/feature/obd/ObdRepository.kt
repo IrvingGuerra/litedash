@@ -152,7 +152,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     val airNeedsEngineSize: Boolean
         get() = MAF_PID !in supported && FUEL_RATE_PID !in supported && MAP_PID in supported && RPM_PID in supported
 
-    private val estimatesAir get() = engineLiters > 0f && airNeedsEngineSize
+    /** El flujo de aire no lo da el auto: se estima con el tamaño del motor. */
+    val airEstimated: Boolean get() = engineLiters > 0f && airNeedsEngineSize
     /**
      * Conectado pero el auto no da ningún dato desde hace [ObdTiming.CAR_SILENT_MS] (contacto apagado: el conector
      * OBD tiene corriente siempre y el ELM contesta "NO DATA"). El enlace NO se corta; quien lo use (el registro de
@@ -843,7 +844,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         DerivedSignals.firstOrNull { it.signal == signal }?.let { d ->
             return d.needs.all(::canRead) && (d.anyOf.isEmpty() || d.anyOf.any(::canRead))
         }
-        if (signal == Signal.MAF && estimatesAir) return true
+        if (signal == Signal.MAF && airEstimated) return true
         return Pids.any { it.signal == signal && it.code in supported }
     }
 
@@ -889,7 +890,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             val wanted = shown + derived.flatMap { d -> d.needs + listOfNotNull(d.anyOf.firstOrNull(::canRead)) + d.extras }
             // Sin MAF, el flujo de aire se estima con rpm, presión y temperatura de admisión (y el tamaño del motor).
             val liters = engineLiters
-            val estimateAir = Signal.MAF in wanted && estimatesAir
+            val estimateAir = Signal.MAF in wanted && airEstimated
             val pids = Pids.filter { (it.signal in wanted || estimateAir && it.signal in AIR_ESTIMATE_NEEDS) && it.code in supported }
             // Sin el PID 42 el voltaje lo mide el adaptador (ATRV), con lo lento.
             val adapterVoltage = Signal.VOLTAGE in wanted && VOLTAGE_PID !in supported

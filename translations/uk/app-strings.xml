@@ -495,6 +495,7 @@
     <string name="sensor_load">Навантаження двигуна</string>
     <string name="sensor_map">Тиск на впуску</string>
     <string name="sensor_maf">Витрата повітря (MAF)</string>
+    <string name="sensor_maf_estimated">Витрата повітря (оцінка)</string>
     <string name="sensor_coolant">Температура ОР</string>
     <string name="sensor_intake">Температура на впуску</string>
     <string name="sensor_fuel">Пальне</string>
@@ -640,7 +641,7 @@
     <string name="obd_body_network_help">Щоб читати заводські датчики шин авто. Лише з адаптерами, що перемикають мережу, як-от vLinker MC або OBDLink MX: звичайний ELM327 туди не дістає.</string>
     <string name="fuel_volume_help">Оцінка за відсотком, який повідомляє авто, та об\'ємом бака. Без об\'єму залишається у відсотках.</string>
     <string name="engine_size">Об\'єм двигуна</string>
-    <string name="engine_size_help">Ваше авто не повідомляє витрату повітря. Введіть об\'єм двигуна в літрах (наприклад, 2.0), і LiteDash оцінить витрату пального за тиском у впуску.</string>
+    <string name="engine_size_help">Ваше авто не повідомляє витрату повітря. Введіть об\'єм двигуна в літрах (наприклад, 2.0), і LiteDash оцінить витрату пального за тиском у впуску. Це оцінка, розрахована на бензинові двигуни.</string>
     <string name="unit_hours">год</string>
     <string name="engine_hours">Мотогодини</string>
     <string name="engine_hours_count">Рахувати мотогодини</string>

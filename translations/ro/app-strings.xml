@@ -490,6 +490,7 @@
     <string name="sensor_load">Sarcina motorului</string>
     <string name="sensor_map">Presiunea la admisie</string>
     <string name="sensor_maf">Debit de aer (MAF)</string>
+    <string name="sensor_maf_estimated">Debit de aer (estimat)</string>
     <string name="sensor_coolant">Temperatura lichidului de răcire</string>
     <string name="sensor_intake">Temperatura la admisie</string>
     <string name="sensor_fuel">Combustibil</string>
@@ -635,7 +636,7 @@
     <string name="obd_body_network_help">Pentru a citi senzorii de anvelope din fabrică ai mașinii. Doar cu adaptoare care schimbă rețeaua, ca vLinker MC sau OBDLink MX: un ELM327 obișnuit nu ajunge.</string>
     <string name="fuel_volume_help">O estimare din procentul dat de mașină și capacitatea rezervorului. Fără capacitate, rămâne în procente.</string>
     <string name="engine_size">Capacitatea motorului</string>
-    <string name="engine_size_help">Mașina ta nu dă debitul de aer. Scrie litrii motorului (de exemplu 2.0) și LiteDash estimează consumul din presiunea de admisie.</string>
+    <string name="engine_size_help">Mașina ta nu dă debitul de aer. Scrie litrii motorului (de exemplu 2.0) și LiteDash estimează consumul din presiunea de admisie. Este o estimare, gândită pentru motoarele pe benzină.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Ore de motor</string>
     <string name="engine_hours_count">Numără orele de motor</string>

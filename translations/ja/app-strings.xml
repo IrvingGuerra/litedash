@@ -480,6 +480,7 @@
     <string name="sensor_load">エンジン負荷</string>
     <string name="sensor_map">吸気圧</string>
     <string name="sensor_maf">吸入空気量（MAF）</string>
+    <string name="sensor_maf_estimated">吸入空気量（推定）</string>
     <string name="sensor_coolant">冷却水温</string>
     <string name="sensor_intake">吸気温</string>
     <string name="sensor_fuel">燃料</string>
@@ -625,7 +626,7 @@
     <string name="obd_body_network_help">車の純正タイヤセンサーを読み取るための設定です。vLinker MC や OBDLink MX のようにネットワークを切り替えられるアダプターのみ対応。一般的な ELM327 では届きません。</string>
     <string name="fuel_volume_help">車が示すパーセントとタンク容量から計算した目安です。容量が未入力ならパーセントのままです。</string>
     <string name="engine_size">エンジンの排気量</string>
-    <string name="engine_size_help">この車は吸入空気量を出しません。エンジンの排気量をリットルで入力すると(例: 2.0)、LiteDash が吸気圧から燃費を推定します。</string>
+    <string name="engine_size_help">この車は吸入空気量を出しません。エンジンの排気量をリットルで入力すると(例: 2.0)、LiteDash が吸気圧から燃費を推定します。推定値で、ガソリンエンジン向けです。</string>
     <string name="unit_hours">時間</string>
     <string name="engine_hours">エンジン稼働時間</string>
     <string name="engine_hours_count">エンジン稼働時間を記録</string>

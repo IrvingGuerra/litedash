@@ -485,6 +485,7 @@
     <string name="sensor_load">Motor yükü</string>
     <string name="sensor_map">Emme basıncı</string>
     <string name="sensor_maf">Hava akışı (MAF)</string>
+    <string name="sensor_maf_estimated">Hava akışı (tahmini)</string>
     <string name="sensor_coolant">Soğutma sıvısı sıcaklığı</string>
     <string name="sensor_intake">Emme sıcaklığı</string>
     <string name="sensor_fuel">Yakıt</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">Aracın fabrika lastik sensörlerini okumak için. Yalnızca ağ değiştirebilen adaptörlerle, örneğin vLinker MC veya OBDLink MX: sıradan bir ELM327 erişemez.</string>
     <string name="fuel_volume_help">Aracın bildirdiği yüzde ve depo hacminden bir tahmin. Hacim girilmezse yüzde olarak kalır.</string>
     <string name="engine_size">Motor hacmi</string>
-    <string name="engine_size_help">Arabanız hava akışını bildirmiyor. Motorunuzun litresini yazın (örneğin 2.0), LiteDash tüketimi emme basıncından tahmin eder.</string>
+    <string name="engine_size_help">Arabanız hava akışını bildirmiyor. Motorunuzun litresini yazın (örneğin 2.0), LiteDash tüketimi emme basıncından tahmin eder. Bu bir tahmindir, benzinli motorlar için tasarlanmıştır.</string>
     <string name="unit_hours">sa</string>
     <string name="engine_hours">Motor saati</string>
     <string name="engine_hours_count">Motor saatini say</string>

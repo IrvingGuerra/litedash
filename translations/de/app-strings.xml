@@ -485,6 +485,7 @@
     <string name="sensor_load">Motorlast</string>
     <string name="sensor_map">Ansaugdruck</string>
     <string name="sensor_maf">Luftmasse (MAF)</string>
+    <string name="sensor_maf_estimated">Luftmasse (geschätzt)</string>
     <string name="sensor_coolant">Kühlmitteltemperatur</string>
     <string name="sensor_intake">Ansauglufttemperatur</string>
     <string name="sensor_fuel">Kraftstoff</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">Um die werkseitigen Reifensensoren deines Autos zu lesen. Nur mit Adaptern, die das Netz wechseln, wie vLinker MC oder OBDLink MX: Ein normaler ELM327 schafft das nicht.</string>
     <string name="fuel_volume_help">Ein Schätzwert aus dem Prozentwert deines Autos und der Tankgröße. Ohne Größe bleibt es in Prozent.</string>
     <string name="engine_size">Hubraum</string>
-    <string name="engine_size_help">Dein Auto meldet keinen Luftmassenstrom. Gib den Hubraum in Litern ein (zum Beispiel 2.0), dann schätzt LiteDash den Verbrauch über den Saugrohrdruck.</string>
+    <string name="engine_size_help">Dein Auto meldet keinen Luftmassenstrom. Gib den Hubraum in Litern ein (zum Beispiel 2.0), dann schätzt LiteDash den Verbrauch über den Saugrohrdruck. Das ist eine Schätzung, gedacht für Benzinmotoren.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Betriebsstunden</string>
     <string name="engine_hours_count">Betriebsstunden zählen</string>

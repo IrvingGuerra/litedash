@@ -485,6 +485,7 @@
     <string name="sensor_load">Φορτίο κινητήρα</string>
     <string name="sensor_map">Πίεση εισαγωγής</string>
     <string name="sensor_maf">Ροή αέρα (MAF)</string>
+    <string name="sensor_maf_estimated">Ροή αέρα (εκτίμηση)</string>
     <string name="sensor_coolant">Θερμοκρασία ψυκτικού</string>
     <string name="sensor_intake">Θερμοκρασία εισαγωγής</string>
     <string name="sensor_fuel">Καύσιμο</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">Για να διαβάζονται οι εργοστασιακοί αισθητήρες ελαστικών του αυτοκινήτου σας. Μόνο με αντάπτορες που αλλάζουν δίκτυο, όπως vLinker MC ή OBDLink MX: ένας κοινός ELM327 δεν φτάνει.</string>
     <string name="fuel_volume_help">Εκτίμηση από το ποσοστό που δίνει το αυτοκίνητο και τη χωρητικότητα του ρεζερβουάρ. Χωρίς χωρητικότητα, μένει σε ποσοστό.</string>
     <string name="engine_size">Κυβισμός κινητήρα</string>
-    <string name="engine_size_help">Το αυτοκίνητό σου δεν δίνει τη ροή αέρα. Γράψε τα λίτρα του κινητήρα σου (για παράδειγμα 2.0) και το LiteDash εκτιμά την κατανάλωση από την πίεση εισαγωγής.</string>
+    <string name="engine_size_help">Το αυτοκίνητό σου δεν δίνει τη ροή αέρα. Γράψε τα λίτρα του κινητήρα σου (για παράδειγμα 2.0) και το LiteDash εκτιμά την κατανάλωση από την πίεση εισαγωγής. Είναι εκτίμηση, σχεδιασμένη για βενζινοκινητήρες.</string>
     <string name="unit_hours">ώ.</string>
     <string name="engine_hours">Ώρες κινητήρα</string>
     <string name="engine_hours_count">Μέτρηση ωρών κινητήρα</string>

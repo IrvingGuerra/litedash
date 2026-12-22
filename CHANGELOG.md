@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.26] - 2026-12-22
+
+### Arreglado
+- **Pantallas TopWay con Android Auto o CarPlay (ZLink):** dar play desde el volante con el método Bluetooth ya no le quita el sonido a lo que está sonando.
+
+### Cambiado
+- **Consumo estimado con «Tamaño del motor»:** su ayuda ya dice que es un estimado pensado para motores de gasolina, y en el Taller el dato se llama **«Flujo de aire (estimado)»** para que no se confunda con el de un sensor.
+
 ## [1.14.25] - 2026-12-21
 
 ### Cambiado

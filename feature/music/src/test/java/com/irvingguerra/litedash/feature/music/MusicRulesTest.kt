@@ -498,4 +498,13 @@ class MusicRulesTest {
         assertEquals("ya sonaba", AccPlay.PLAYING.note)
         assertEquals("sonaba la radio FM", AccPlay.NWD_RADIO.note)
     }
+
+    @Test
+    fun issue87_blindPlayYieldsToAndroidAudioOnTopWay() {
+        // El play del volante con Z-Link sonando no pide la fuente 8; el ▶ recién tocado en pantalla sí.
+        assertTrue(blindPlayYields(HeadUnit.TOPWAY, androidAudio = true, sinceAskedMs = 60_000))
+        assertFalse(blindPlayYields(HeadUnit.TOPWAY, androidAudio = true, sinceAskedMs = 100))
+        assertFalse(blindPlayYields(HeadUnit.TOPWAY, androidAudio = false, sinceAskedMs = 60_000))
+        for (other in HeadUnit.entries.filter { it != HeadUnit.TOPWAY }) assertFalse(other.name, blindPlayYields(other, true, 60_000))
+    }
 }

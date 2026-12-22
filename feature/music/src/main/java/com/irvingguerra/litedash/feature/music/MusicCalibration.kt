@@ -4,7 +4,7 @@ import android.media.session.PlaybackState
 import android.os.SystemClock
 
 /** Un toque al aviso «Controla la música desde tu celular» cuenta para la calibración que empieza en este rato. */
-private const val ASKED_MS = 2_000L
+internal const val ASKED_MS = 2_000L
 /** Pospuesta con el aviso «Controla la música desde tu celular» a la vista: cada cuánto se vuelve a pedir y cuántas veces. */
 private const val POSTPONED_RETRY_MS = 20_000L
 private const val POSTPONED_RETRIES = 9

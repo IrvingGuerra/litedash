@@ -495,6 +495,7 @@
     <string name="sensor_load">Zatížení motoru</string>
     <string name="sensor_map">Tlak v sání</string>
     <string name="sensor_maf">Průtok vzduchu (MAF)</string>
+    <string name="sensor_maf_estimated">Průtok vzduchu (odhad)</string>
     <string name="sensor_coolant">Teplota chladicí kapaliny</string>
     <string name="sensor_intake">Teplota nasávaného vzduchu</string>
     <string name="sensor_fuel">Palivo</string>
@@ -640,7 +641,7 @@
     <string name="obd_body_network_help">Pro čtení továrních snímačů pneumatik tvého auta. Jen s adaptéry, které přepínají síť, jako vLinker MC nebo OBDLink MX: běžný ELM327 to nezvládne.</string>
     <string name="fuel_volume_help">Odhad podle procent, která hlásí auto, a objemu nádrže. Bez objemu zůstává v procentech.</string>
     <string name="engine_size">Objem motoru</string>
-    <string name="engine_size_help">Tvoje auto neudává průtok vzduchu. Zadej objem motoru v litrech (například 2.0) a LiteDash odhadne spotřebu z tlaku v sání.</string>
+    <string name="engine_size_help">Tvoje auto neudává průtok vzduchu. Zadej objem motoru v litrech (například 2.0) a LiteDash odhadne spotřebu z tlaku v sání. Je to odhad, určený pro benzinové motory.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motohodiny</string>
     <string name="engine_hours_count">Počítat motohodiny</string>

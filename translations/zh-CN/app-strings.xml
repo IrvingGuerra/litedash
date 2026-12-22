@@ -480,6 +480,7 @@
     <string name="sensor_load">发动机负荷</string>
     <string name="sensor_map">进气压力</string>
     <string name="sensor_maf">空气流量（MAF）</string>
+    <string name="sensor_maf_estimated">空气流量（估算）</string>
     <string name="sensor_coolant">冷却液温度</string>
     <string name="sensor_intake">进气温度</string>
     <string name="sensor_fuel">燃油</string>
@@ -625,7 +626,7 @@
     <string name="obd_body_network_help">用于读取车辆原厂胎压传感器。仅支持可切换网络的适配器，如 vLinker MC 或 OBDLink MX：普通 ELM327 连不到。</string>
     <string name="fuel_volume_help">根据车辆报告的百分比和油箱容量估算。未填写容量时仍显示百分比。</string>
     <string name="engine_size">发动机排量</string>
-    <string name="engine_size_help">你的车不提供进气流量。输入发动机排量（升，例如 2.0），LiteDash 会根据进气压力估算油耗。</string>
+    <string name="engine_size_help">你的车不提供进气流量。输入发动机排量（升，例如 2.0），LiteDash 会根据进气压力估算油耗。这是估算值，适用于汽油发动机。</string>
     <string name="unit_hours">小时</string>
     <string name="engine_hours">发动机运行时间</string>
     <string name="engine_hours_count">记录发动机运行时间</string>

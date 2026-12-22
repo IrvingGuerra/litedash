@@ -485,6 +485,7 @@
     <string name="sensor_load">Motorbelasting</string>
     <string name="sensor_map">Inlaatdruk</string>
     <string name="sensor_maf">Luchtstroom (MAF)</string>
+    <string name="sensor_maf_estimated">Luchtstroom (geschat)</string>
     <string name="sensor_coolant">Koelvloeistoftemperatuur</string>
     <string name="sensor_intake">Inlaattemperatuur</string>
     <string name="sensor_fuel">Brandstof</string>
@@ -630,7 +631,7 @@
     <string name="obd_body_network_help">Om de fabrieksbandensensoren van je auto uit te lezen. Alleen met adapters die van netwerk wisselen, zoals vLinker MC of OBDLink MX: een gewone ELM327 kan dat niet.</string>
     <string name="fuel_volume_help">Een schatting op basis van het percentage dat je auto geeft en de tankinhoud. Zonder inhoud blijft het in procenten.</string>
     <string name="engine_size">Motorinhoud</string>
-    <string name="engine_size_help">Je auto geeft geen luchtstroom door. Vul de liters van je motor in (bijvoorbeeld 2.0) en LiteDash schat het verbruik op basis van de inlaatdruk.</string>
+    <string name="engine_size_help">Je auto geeft geen luchtstroom door. Vul de liters van je motor in (bijvoorbeeld 2.0) en LiteDash schat het verbruik op basis van de inlaatdruk. Het is een schatting, bedoeld voor benzinemotoren.</string>
     <string name="unit_hours">u</string>
     <string name="engine_hours">Motoruren</string>
     <string name="engine_hours_count">Motoruren tellen</string>
