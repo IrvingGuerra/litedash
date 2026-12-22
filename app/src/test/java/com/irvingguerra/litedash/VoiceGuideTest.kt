@@ -44,10 +44,11 @@ class VoiceGuideTest {
         // «la próxima», luego la que sigue (2), y otra vez la 1… Antes cada regreso la decía de nuevo («Toma la salida 2» ×4).
         val cues = VoiceCues()
         assertEquals(VoiceCue.Turn(1, null), cues.next(route, state(1, 30.0), 3f, null))
-        assertNull(cues.next(route, state(2, 900.0), 3f, null))
+        // La que sigue queda cerca: su aviso de lejos se dice una vez, no en cada regreso.
+        assertEquals(VoiceCue.Turn(2, 200.0), cues.next(route, state(2, 200.0), 3f, null))
         repeat(3) {
             assertNull(cues.next(route, state(1, 0.0), 3f, null))
-            assertNull(cues.next(route, state(2, 900.0), 3f, null))
+            assertNull(cues.next(route, state(2, 200.0), 3f, null))
         }
         // La que sigue se dice normal, y los avisos del camino también mientras baila.
         val bump = RoadAlert(400.0, AlertKind.BUMP)
@@ -86,6 +87,7 @@ class VoiceGuideTest {
             if (cues.next(r, s, 2f, null) is VoiceCue.Turn) said++
         }
         assertTrue("la próxima debe regresar: $seen", seen.zipWithNext().any { (a, b) -> b < a })
+        // La vuelta se dice una sola vez (antes, 3).
         assertEquals(1, said)
     }
 

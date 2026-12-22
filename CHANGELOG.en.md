@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.28] - 2026-12-22
+
+### Fixed
+- **Voice guidance:** an instruction is no longer repeated several times when you enter a roundabout slowly or wait to turn (like "Take exit 2 at the roundabout" four times in a row). Each turn is said once from afar and once right at it.
+
 ## [1.14.27] - 2026-12-22
 
 ### Changed

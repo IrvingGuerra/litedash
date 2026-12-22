@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.28] - 2026-12-22
+
+### Corregido
+- **Guía por voz:** una indicación ya no se repite varias veces al entrar despacio a una glorieta o al esperar para dar vuelta (como «Toma la salida 2 en la glorieta» cuatro veces seguidas). Cada vuelta se dice una vez de lejos y una vez encima.
+
 ## [1.14.27] - 2026-12-22
 
 ### Cambiado
