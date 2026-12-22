@@ -58,4 +58,17 @@ class DerivedTest {
         assertNull(engineAlert(90f, 14.1f, 800f))
         assertNull(engineAlert(null, 12.5f, 0f))
     }
+
+    @Test fun reportE48743_flujo_de_aire_estimado_sin_maf() {
+        // 2.0 L a 2000 rpm, 50 kPa y 27 °C: unos 16 g/s (lo que mediría un MAF en crucero).
+        assertEquals(16.4f, estimatedAirFlow(2000f, 50f, 26.85f, 2.0f)!!, 0.3f)
+        // Sin temperatura del aire se toman 25 °C; el doble de motor, el doble de aire.
+        assertEquals(estimatedAirFlow(2000f, 50f, 25f, 2.0f)!!, estimatedAirFlow(2000f, 50f, null, 2.0f)!!, 0.001f)
+        assertEquals(2 * estimatedAirFlow(2000f, 50f, 25f, 2.0f)!!, estimatedAirFlow(2000f, 50f, 25f, 4.0f)!!, 0.001f)
+        // Motor parado = sin aire; sin rpm, sin presión o sin tamaño no hay estimado.
+        assertEquals(0f, estimatedAirFlow(0f, 100f, 25f, 2.0f)!!, 0f)
+        assertNull(estimatedAirFlow(null, 50f, 25f, 2.0f))
+        assertNull(estimatedAirFlow(2000f, null, 25f, 2.0f))
+        assertNull(estimatedAirFlow(2000f, 50f, 25f, 0f))
+    }
 }

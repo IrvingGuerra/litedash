@@ -34,6 +34,7 @@ parser.add_argument("--sin-carga", action="store_true", help="alternador sin car
 parser.add_argument("--sin-tpms", action="store_true", help="sin presión de llantas de fábrica")
 parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
                     help="un Jeep (VIN 1C4…) con su módulo de llantas (740; el Renegade en la red B, 18DAC7F1) en vez del Lancer")
+parser.add_argument("--sin-maf", action="store_true", help="sin flujo de aire (10) ni gasto de gasolina (5E)")
 parser.add_argument("--dos-computadoras", action="store_true",
                     help="la caja contesta las páginas de PIDs antes que el motor (solo rpm, velocidad y temperatura)")
 parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8" y el largo (ignora ATH0)')
@@ -131,6 +132,8 @@ VIN = {"wrangler": "1C4HJXDG5JW000123", "gc": "1C4RJFBG0LC000123", "renegade": "
 
 # PIDs del modo 01 que "tiene" este auto.
 PIDS = {0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x21, 0x2F, 0x33, 0x42, 0x46, 0x5C, 0x5E}
+if ARGS.sin_maf:
+    PIDS -= {0x10, 0x5E}
 # Cuándo "arrancó el motor" (para el PID 1F, tiempo con el motor encendido).
 START = time.time()
 codes = {"03": ["P0420", "P0133"], "07": ["P0171"], "0A": []}

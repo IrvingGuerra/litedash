@@ -639,6 +639,8 @@
     <string name="obd_body_network">Мой адаптер достаёт до сети кузова</string>
     <string name="obd_body_network_help">Чтобы читать заводские датчики шин автомобиля. Только с адаптерами, которые переключают сеть, например vLinker MC или OBDLink MX: обычный ELM327 туда не достаёт.</string>
     <string name="fuel_volume_help">Оценка по проценту, который сообщает автомобиль, и объёму бака. Без объёма остаётся в процентах.</string>
+    <string name="engine_size">Объём двигателя</string>
+    <string name="engine_size_help">Твой автомобиль не сообщает расход воздуха. Введи объём двигателя в литрах (например, 2.0), и LiteDash оценит расход топлива по давлению во впуске.</string>
     <string name="unit_hours">ч</string>
     <string name="engine_hours">Моточасы</string>
     <string name="engine_hours_count">Считать моточасы</string>

@@ -639,6 +639,8 @@
     <string name="obd_body_network">Můj adaptér dosáhne na síť karoserie</string>
     <string name="obd_body_network_help">Pro čtení továrních snímačů pneumatik tvého auta. Jen s adaptéry, které přepínají síť, jako vLinker MC nebo OBDLink MX: běžný ELM327 to nezvládne.</string>
     <string name="fuel_volume_help">Odhad podle procent, která hlásí auto, a objemu nádrže. Bez objemu zůstává v procentech.</string>
+    <string name="engine_size">Objem motoru</string>
+    <string name="engine_size_help">Tvoje auto neudává průtok vzduchu. Zadej objem motoru v litrech (například 2.0) a LiteDash odhadne spotřebu z tlaku v sání.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motohodiny</string>
     <string name="engine_hours_count">Počítat motohodiny</string>

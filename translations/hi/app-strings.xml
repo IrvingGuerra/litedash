@@ -626,6 +626,8 @@
     <string name="obd_body_network">मेरा एडैप्टर बॉडी नेटवर्क तक पहुँचता है</string>
     <string name="obd_body_network_help">आपकी कार के फ़ैक्टरी टायर सेंसर पढ़ने के लिए। सिर्फ़ नेटवर्क बदलने वाले एडैप्टर के साथ, जैसे vLinker MC या OBDLink MX: आम ELM327 वहाँ तक नहीं पहुँचता।</string>
     <string name="fuel_volume_help">आपकी कार के बताए प्रतिशत और टैंक के आकार से एक अनुमान। आकार के बिना यह प्रतिशत में ही रहता है।</string>
+    <string name="engine_size">इंजन का आकार</string>
+    <string name="engine_size_help">आपकी कार हवा का प्रवाह नहीं बताती। अपने इंजन के लीटर लिखें (उदाहरण के लिए 2.0) और LiteDash इनटेक प्रेशर से खपत का अनुमान लगाएगा।</string>
     <string name="unit_hours">घं.</string>
     <string name="engine_hours">इंजन घंटे</string>
     <string name="engine_hours_count">इंजन घंटे गिनें</string>

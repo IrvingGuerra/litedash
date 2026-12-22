@@ -19,6 +19,7 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -140,6 +141,18 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     /** PIDs que contesta este auto (vacío hasta conectar). */
     var supported by mutableStateOf<Set<Int>>(emptySet())
         private set
+
+    /**
+     * Cilindrada del motor en litros (0 = sin escribir; Taller → Adaptador). Solo se usa si [airNeedsEngineSize]:
+     * con ella el flujo de aire se estima ([estimatedAirFlow]) y de ahí sale el consumo.
+     */
+    var engineLiters by mutableFloatStateOf(0f)
+
+    /** El auto no da flujo de aire (MAF) ni gasto de gasolina, pero sí rpm y presión de admisión para estimarlo (reporte E48743). */
+    val airNeedsEngineSize: Boolean
+        get() = MAF_PID !in supported && FUEL_RATE_PID !in supported && MAP_PID in supported && RPM_PID in supported
+
+    private val estimatesAir get() = engineLiters > 0f && airNeedsEngineSize
     /**
      * Conectado pero el auto no da ningún dato desde hace [ObdTiming.CAR_SILENT_MS] (contacto apagado: el conector
      * OBD tiene corriente siempre y el ELM contesta "NO DATA"). El enlace NO se corta; quien lo use (el registro de
@@ -830,6 +843,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         DerivedSignals.firstOrNull { it.signal == signal }?.let { d ->
             return d.needs.all(::canRead) && (d.anyOf.isEmpty() || d.anyOf.any(::canRead))
         }
+        if (signal == Signal.MAF && estimatesAir) return true
         return Pids.any { it.signal == signal && it.code in supported }
     }
 
@@ -839,7 +853,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      */
     private suspend fun poll(e: Elm327) {
         val reader = Reader(e)
-        snapshotFlow { bus.wanted }.distinctUntilChanged().collectLatest { shown -> reader.read(shown) }
+        // También al escribir el tamaño del motor: cambia lo que se pide.
+        snapshotFlow { bus.wanted to engineLiters }.distinctUntilChanged().collectLatest { (shown, _) -> reader.read(shown) }
     }
 
     private inner class Reader(private val e: Elm327) {
@@ -872,11 +887,19 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             val derived = DerivedSignals.filter { it.signal in shown }
             // De anyOf solo el primero que dé el auto: compute ignora los demás si está ese.
             val wanted = shown + derived.flatMap { d -> d.needs + listOfNotNull(d.anyOf.firstOrNull(::canRead)) + d.extras }
-            val pids = Pids.filter { it.signal in wanted && it.code in supported }
+            // Sin MAF, el flujo de aire se estima con rpm, presión y temperatura de admisión (y el tamaño del motor).
+            val liters = engineLiters
+            val estimateAir = Signal.MAF in wanted && estimatesAir
+            val pids = Pids.filter { (it.signal in wanted || estimateAir && it.signal in AIR_ESTIMATE_NEEDS) && it.code in supported }
             // Sin el PID 42 el voltaje lo mide el adaptador (ATRV), con lo lento.
             val adapterVoltage = Signal.VOLTAGE in wanted && VOLTAGE_PID !in supported
             // Lo que dejó de mostrarse no suaviza con un valor viejo al volver.
             smoothed.keys.retainAll(derived.map { it.signal }.toSet())
+            // Un estimado que ya no se calcula (se borró el tamaño del motor o nadie lo pide) no se queda como dato vivo:
+            // el consumo y el viaje seguirían sumando con ese valor fijo. Un MAF real no se toca.
+            if (!estimateAir && MAF_PID !in supported && last.remove(Signal.MAF) != null) {
+                withContext(Dispatchers.Main) { bus.publish(Signal.MAF, null, Source.OBD) }
+            }
             // Sin PIDs no se le pregunta nada al auto: no se sabe si está apagado (el Taller no lo dice con algo viejo).
             if (pids.isEmpty()) {
                 silence.unknown()
@@ -900,6 +923,11 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                     values += Signal.VOLTAGE to lock.withLock { if (pids.isEmpty()) guard.ask { e.voltage() } else optionalVoltage(e) }
                 }
                 for ((signal, value) in values) if (value == null) last.remove(signal) else last[signal] = value
+                if (estimateAir) {
+                    val air = estimatedAirFlow(last[Signal.RPM], last[Signal.MAP], last[Signal.INTAKE], liters)
+                    if (air == null) last.remove(Signal.MAF) else last[Signal.MAF] = air
+                    values += Signal.MAF to air
+                }
                 for (d in derived) {
                     val raw = d.compute(last)
                     val prev = smoothed[d.signal]
@@ -1033,6 +1061,11 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         private const val USB_REQUEST = 0
         /** Voltaje del módulo de control (el de la batería con el motor andando). */
         private const val VOLTAGE_PID = 0x42
+        private const val RPM_PID = 0x0C
+        private const val MAP_PID = 0x0B
+        private const val MAF_PID = 0x10
+        private const val FUEL_RATE_PID = 0x5E
+        private val AIR_ESTIMATE_NEEDS = setOf(Signal.RPM, Signal.MAP, Signal.INTAKE)
         private const val KEY_TIRE_PROFILE = "tire_profile"
         private const val KEY_BODY_NETWORK = "body_network"
         private const val KEY_BODY_NETWORK_CAR = "body_network_car"

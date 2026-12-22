@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.24] - 2026-12-21
+
+### Added
+- **Fuel economy on cars without an air flow sensor.** If your car reports neither air flow nor fuel rate, Workshop → Adapter now shows **"Engine size"**: enter its liters and LiteDash estimates fuel economy (instant and trip) from intake pressure. It is an estimate, meant for gasoline engines.
+
 ## [1.14.23] - 2026-12-21
 
 ### Fixed

@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.24] - 2026-12-21
+
+### Nuevo
+- **Consumo en autos sin sensor de flujo de aire.** Si tu auto no da el flujo de aire ni el gasto de gasolina, en Taller → Adaptador aparece **«Tamaño del motor»**: escribe sus litros y LiteDash estima el consumo (al momento y del viaje) con la presión de admisión. Es un estimado, pensado para motores de gasolina.
+
 ## [1.14.23] - 2026-12-21
 
 ### Arreglado

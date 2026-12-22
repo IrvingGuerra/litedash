@@ -624,6 +624,8 @@
     <string name="obd_body_network">Adaptor saya menjangkau jaringan bodi</string>
     <string name="obd_body_network_help">Untuk membaca sensor ban bawaan pabrik mobil Anda. Hanya dengan adaptor yang bisa berpindah jaringan, seperti vLinker MC atau OBDLink MX: ELM327 biasa tidak bisa.</string>
     <string name="fuel_volume_help">Perkiraan dari persentase yang diberikan mobil dan ukuran tangki. Tanpa ukuran, tetap dalam persen.</string>
+    <string name="engine_size">Ukuran mesin</string>
+    <string name="engine_size_help">Mobilmu tidak melaporkan aliran udara. Tulis liter mesinmu (misalnya 2.0) dan LiteDash memperkirakan konsumsi dari tekanan intake.</string>
     <string name="unit_hours">j</string>
     <string name="engine_hours">Jam mesin</string>
     <string name="engine_hours_count">Hitung jam mesin</string>

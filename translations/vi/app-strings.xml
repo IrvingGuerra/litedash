@@ -624,6 +624,8 @@
     <string name="obd_body_network">Bộ chuyển đổi của tôi kết nối được mạng thân xe</string>
     <string name="obd_body_network_help">Để đọc cảm biến lốp nguyên bản của xe. Chỉ với bộ chuyển đổi đổi được mạng, như vLinker MC hoặc OBDLink MX: ELM327 thông thường không làm được.</string>
     <string name="fuel_volume_help">Ước tính từ phần trăm xe báo và dung tích bình. Nếu chưa nhập dung tích, vẫn hiển thị phần trăm.</string>
+    <string name="engine_size">Dung tích động cơ</string>
+    <string name="engine_size_help">Xe của bạn không báo lưu lượng khí nạp. Nhập số lít của động cơ (ví dụ 2.0) và LiteDash ước tính mức tiêu hao từ áp suất đường nạp.</string>
     <string name="unit_hours">giờ</string>
     <string name="engine_hours">Giờ máy</string>
     <string name="engine_hours_count">Đếm giờ máy</string>

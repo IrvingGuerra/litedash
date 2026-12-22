@@ -624,6 +624,8 @@
     <string name="obd_body_network">我的适配器能连到车身网络</string>
     <string name="obd_body_network_help">用于读取车辆原厂胎压传感器。仅支持可切换网络的适配器，如 vLinker MC 或 OBDLink MX：普通 ELM327 连不到。</string>
     <string name="fuel_volume_help">根据车辆报告的百分比和油箱容量估算。未填写容量时仍显示百分比。</string>
+    <string name="engine_size">发动机排量</string>
+    <string name="engine_size_help">你的车不提供进气流量。输入发动机排量（升，例如 2.0），LiteDash 会根据进气压力估算油耗。</string>
     <string name="unit_hours">小时</string>
     <string name="engine_hours">发动机运行时间</string>
     <string name="engine_hours_count">记录发动机运行时间</string>

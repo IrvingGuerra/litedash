@@ -120,6 +120,7 @@ internal object PrefKeys {
     const val ENGINE_ALERTS = "engine_alerts"
     const val FUEL_SHOW = "fuel_show"
     const val FUEL_TANK_L = "fuel_tank_l"
+    const val ENGINE_LITERS = "engine_liters"
     const val TOP_CAR_DATA = "top_car_data"
     const val ENGINE_HOURS = "engine_hours"
     const val ENGINE_SERVICE_H = "engine_service_h"
@@ -909,6 +910,9 @@ class Preferences(context: Context) {
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
     var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /** Cilindrada del motor en litros (0 = sin escribir): para estimar el consumo en autos sin sensor de flujo de aire. */
+    var engineLiters by float(PrefKeys.ENGINE_LITERS, 0f)
 
     /** Horómetro del Taller: cuenta las horas con el motor encendido (apagado de fábrica). */
     var engineHours by bool(PrefKeys.ENGINE_HOURS, false)

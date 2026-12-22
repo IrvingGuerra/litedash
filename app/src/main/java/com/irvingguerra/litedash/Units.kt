@@ -70,6 +70,14 @@ fun parseTank(text: String, miles: Boolean): Float? {
     return liters.takeIf { it in TANK_MIN_L..TANK_MAX_L }
 }
 
+/** Cilindradas creíbles en litros: de una moto chica a un camión. */
+private const val ENGINE_MIN_L = 0.05f
+private const val ENGINE_MAX_L = 20f
+
+/** Lo escrito en el campo del tamaño del motor, en litros ("1,6" o "1.6"); null si no es un número o no es creíble. */
+fun parseEngine(text: String): Float? =
+    text.filterNot { it.isWhitespace() }.replace(',', '.').replace('\u066B', '.').toFloatOrNull()?.takeIf { it in ENGINE_MIN_L..ENGINE_MAX_L }
+
 /**
  * Los litros guardados del tanque como se escriben en el campo (litros o galones), sin ceros de más y con el separador
  * decimal de [locale] ("45,5" en alemán); "" sin tamaño.

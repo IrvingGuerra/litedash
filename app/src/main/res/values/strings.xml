@@ -677,6 +677,8 @@
     <string name="obd_body_network">Mi adaptador llega a la red de carrocería</string>
     <string name="obd_body_network_help">Para leer las llantas de fábrica de tu auto. Solo con adaptadores que cambian de red, como vLinker MC u OBDLink MX: un ELM327 común no llega.</string>
     <string name="fuel_volume_help">Un estimado con el porcentaje que da tu auto y el tamaño del tanque. Sin tamaño, sigue en porcentaje.</string>
+    <string name="engine_size">Tamaño del motor</string>
+    <string name="engine_size_help">Tu auto no da el flujo de aire. Escribe los litros de tu motor (por ejemplo 2.0) y LiteDash estima el consumo con la presión de admisión.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Horómetro</string>
     <string name="engine_hours_count">Contar las horas del motor</string>

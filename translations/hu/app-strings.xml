@@ -629,6 +629,8 @@
     <string name="obd_body_network">Az adapterem eléri a karosszéria-hálózatot</string>
     <string name="obd_body_network_help">Az autó gyári abroncsérzékelőinek olvasásához. Csak hálózatot váltó adapterekkel, mint a vLinker MC vagy az OBDLink MX: egy átlagos ELM327 nem éri el.</string>
     <string name="fuel_volume_help">Becslés az autó által jelzett százalékból és a tank méretéből. Méret nélkül százalékban marad.</string>
+    <string name="engine_size">Motor mérete</string>
+    <string name="engine_size_help">Az autód nem ad légtömegáram-adatot. Írd be a motor literét (például 2.0), és a LiteDash a szívócsőnyomásból becsüli a fogyasztást.</string>
     <string name="unit_hours">ó</string>
     <string name="engine_hours">Üzemóra</string>
     <string name="engine_hours_count">Üzemórák számlálása</string>

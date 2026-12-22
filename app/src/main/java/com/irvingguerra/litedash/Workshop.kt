@@ -174,6 +174,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             Connection(d, permitted) { permitted = it }
             alerts()
             FuelCard(d.prefs)
+            EngineSizeCard(d.prefs, obd)
         }
         // Lo que se lleva la cuenta (tampoco necesita adaptador conectado para verse).
         tab == TRIPS_TAB -> {
@@ -244,6 +245,44 @@ private fun FuelCard(prefs: Preferences) {
         Label(stringResource(R.string.fuel_volume_help), Typography.small, c.textMuted)
     }
 }
+
+/**
+ * El tamaño del motor, para estimar el consumo en autos que no dan flujo de aire ni gasto (reporte E48743). Solo sale
+ * si el auto conectado lo necesita o si ya se escribió uno (así se puede corregir o borrar).
+ */
+@Composable
+private fun EngineSizeCard(prefs: Preferences, obd: ObdRepository) {
+    // Se decide al entrar: si se escondiera al vaciar el campo, no se podría corregir el número sin ese auto conectado.
+    val written = remember { prefs.engineLiters > 0f }
+    if (!written && !obd.airNeedsEngineSize) return
+    val c = LocalColors.current
+    val locale = currentLocale()
+    SettingsCard(stringResource(R.string.engine_size)) {
+        var text by remember { mutableStateOf(tankText(prefs.engineLiters, miles = false, locale)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextInput(
+                text,
+                { t ->
+                    val cut = t.take(ENGINE_TEXT_MAX)
+                    text = cut
+                    val liters = parseEngine(cut) ?: 0f
+                    prefs.engineLiters = liters
+                    obd.engineLiters = liters
+                },
+                // El mismo ejemplo que la ayuda, con el separador decimal del idioma.
+                "2${java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator}0",
+                Modifier.width(160.dp),
+                number = true,
+            )
+            Spacer(Modifier.width(12.dp))
+            Label(stringResource(R.string.unit_l), Typography.body, c.text)
+        }
+        Label(stringResource(R.string.engine_size_help), Typography.small, c.textMuted)
+    }
+}
+
+/** Lo más que se escribe en el campo del motor ("12.5"). */
+private const val ENGINE_TEXT_MAX = 4
 
 /** Lo más que se escribe en el campo del tanque ("1234.5"). */
 private const val TANK_TEXT_MAX = 6

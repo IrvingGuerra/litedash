@@ -629,6 +629,8 @@
     <string name="obd_body_network">Mijn adapter bereikt het carrosserienetwerk</string>
     <string name="obd_body_network_help">Om de fabrieksbandensensoren van je auto uit te lezen. Alleen met adapters die van netwerk wisselen, zoals vLinker MC of OBDLink MX: een gewone ELM327 kan dat niet.</string>
     <string name="fuel_volume_help">Een schatting op basis van het percentage dat je auto geeft en de tankinhoud. Zonder inhoud blijft het in procenten.</string>
+    <string name="engine_size">Motorinhoud</string>
+    <string name="engine_size_help">Je auto geeft geen luchtstroom door. Vul de liters van je motor in (bijvoorbeeld 2.0) en LiteDash schat het verbruik op basis van de inlaatdruk.</string>
     <string name="unit_hours">u</string>
     <string name="engine_hours">Motoruren</string>
     <string name="engine_hours_count">Motoruren tellen</string>

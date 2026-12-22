@@ -32,6 +32,21 @@ fun consumption(mafGramsPerSecond: Float, speedKmh: Float): Float? {
     return speedKmh / litersPerHour
 }
 
+/** Constante del aire en kPa·L/(g·K), lo que llena un motor de gasolina sin turbo (0.85 es lo típico) y el aire si el auto no da su temperatura. */
+private const val AIR_GAS_CONSTANT = 0.28705f
+private const val VOLUMETRIC_EFFICIENCY = 0.85f
+private const val DEFAULT_INTAKE_C = 25f
+
+/**
+ * Flujo de aire (g/s) estimado para autos sin sensor MAF: el motor de [liters] aspira su volumen cada dos vueltas, a la
+ * presión de admisión [mapKpa] y la temperatura [intakeC]. Un estimado (±15 %); null si falta rpm o presión.
+ */
+fun estimatedAirFlow(rpm: Float?, mapKpa: Float?, intakeC: Float?, liters: Float): Float? {
+    if (rpm == null || mapKpa == null || liters <= 0f) return null
+    val kelvin = (intakeC ?: DEFAULT_INTAKE_C) + 273.15f
+    return (rpm / 120f * liters * mapKpa / (AIR_GAS_CONSTANT * kelvin) * VOLUMETRIC_EFFICIENCY).coerceAtLeast(0f)
+}
+
 val DerivedSignals = listOf(
     // Consumo: con el gasto de gasolina (PID 5E) si el auto lo da, que es más exacto; si no, con el MAF
     // (por eso FUEL_RATE va primero: es el único de los dos que se pide).

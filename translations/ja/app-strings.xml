@@ -624,6 +624,8 @@
     <string name="obd_body_network">アダプターがボディネットワークに届く</string>
     <string name="obd_body_network_help">車の純正タイヤセンサーを読み取るための設定です。vLinker MC や OBDLink MX のようにネットワークを切り替えられるアダプターのみ対応。一般的な ELM327 では届きません。</string>
     <string name="fuel_volume_help">車が示すパーセントとタンク容量から計算した目安です。容量が未入力ならパーセントのままです。</string>
+    <string name="engine_size">エンジンの排気量</string>
+    <string name="engine_size_help">この車は吸入空気量を出しません。エンジンの排気量をリットルで入力すると(例: 2.0)、LiteDash が吸気圧から燃費を推定します。</string>
     <string name="unit_hours">時間</string>
     <string name="engine_hours">エンジン稼働時間</string>
     <string name="engine_hours_count">エンジン稼働時間を記録</string>

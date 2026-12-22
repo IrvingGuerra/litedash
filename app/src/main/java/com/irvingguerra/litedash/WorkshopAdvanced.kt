@@ -87,7 +87,7 @@ private fun hueDistance(a: Color, b: Color): Float {
 /** Las señales que da este auto (las calculadas y el voltaje incluidos). */
 @Composable
 internal fun readableSignals(d: Dependencies): List<String> =
-    remember(d.obd.supported) { (Pids.map { it.signal } + DerivedSignals.map { it.signal }).distinct().filter(d.obd::canRead) }
+    remember(d.obd.supported, d.obd.engineLiters) { (Pids.map { it.signal } + DerivedSignals.map { it.signal }).distinct().filter(d.obd::canRead) }
 
 /**
  * Gráficas en vivo: una o dos señales de los últimos [SERIES_SECONDS] segundos. Al tocar

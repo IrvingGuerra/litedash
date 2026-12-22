@@ -639,6 +639,8 @@
     <string name="obd_body_network">Mój adapter sięga do sieci nadwozia</string>
     <string name="obd_body_network_help">Do odczytu fabrycznych czujników opon auta. Tylko z adapterami, które przełączają sieć, jak vLinker MC czy OBDLink MX: zwykły ELM327 tam nie sięga.</string>
     <string name="fuel_volume_help">Szacunek na podstawie procentu podawanego przez auto i pojemności zbiornika. Bez pojemności zostaje w procentach.</string>
+    <string name="engine_size">Pojemność silnika</string>
+    <string name="engine_size_help">Twoje auto nie podaje przepływu powietrza. Wpisz pojemność silnika w litrach (na przykład 2.0), a LiteDash oszacuje spalanie z ciśnienia w dolocie.</string>
     <string name="unit_hours">h</string>
     <string name="engine_hours">Motogodziny</string>
     <string name="engine_hours_count">Licz motogodziny</string>
