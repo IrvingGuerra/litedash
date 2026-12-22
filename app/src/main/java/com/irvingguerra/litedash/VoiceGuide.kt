@@ -44,7 +44,8 @@ internal sealed interface VoiceCue {
 
 /**
  * Cuándo hablar, con cada lectura del GPS: cada vuelta dos veces (de lejos con la distancia, ~[FAR_S] s antes, y ya
- * encima, ~[NEAR_S] s antes), la llegada una vez y cada aviso del camino una vez. Fuera de la ruta, nada. Sin Android:
+ * encima, ~[NEAR_S] s antes), la llegada una vez y cada aviso del camino una vez. Fuera de la ruta, nada; una vuelta
+ * ya dicha encima tampoco, aunque la guía regrese a ella. Sin Android:
  * se prueba en la JVM.
  */
 internal class VoiceCues {
@@ -52,6 +53,8 @@ internal class VoiceCues {
     private var maneuver = -1
     private var farSaid = false
     private var nearSaid = false
+    /** La última vuelta de esta ruta que ya se dijo encima (-1 = ninguna). */
+    private var saidUpTo = -1
     private var arrivedSaid = false
     private var alertSaid: RoadAlert? = null
 
@@ -59,6 +62,7 @@ internal class VoiceCues {
         if (route !== this.route) {
             this.route = route
             maneuver = -1
+            saidUpTo = -1
             alertSaid = null
         }
         if (s.offRoute) return null
@@ -68,10 +72,13 @@ internal class VoiceCues {
             return VoiceCue.Arrive
         }
         arrivedSaid = false
+        // Una vuelta ya dicha no se repite: entrando despacio a una glorieta (o esperando para dar vuelta) el GPS baila
+        // alrededor del punto y «la próxima» regresa a la anterior una y otra vez (reporte 46DF96: la salida se decía 4 veces).
         if (s.next != maneuver) {
             maneuver = s.next
-            farSaid = false
-            nearSaid = false
+            // Solo las que ya se dijeron encima: si el GPS brincó adelante sin que se dijera, al volver sí se dice.
+            farSaid = maneuver <= saidUpTo
+            nearSaid = farSaid
         }
         val v = maxOf(speedMps ?: 0f, MIN_SPEED_MPS).toDouble()
         val near = maxOf(NEAR_MIN_M, v * NEAR_S)
@@ -79,6 +86,7 @@ internal class VoiceCues {
         if (!nearSaid && s.toNextM <= near) {
             nearSaid = true
             farSaid = true
+            saidUpTo = maneuver
             return VoiceCue.Turn(maneuver, null)
         }
         // De lejos solo si falta bastante para el «ya» (si no, se encimarían).

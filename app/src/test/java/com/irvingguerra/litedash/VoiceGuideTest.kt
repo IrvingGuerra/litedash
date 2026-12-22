@@ -39,6 +39,57 @@ class VoiceGuideTest {
     }
 
     @Test
+    fun report46DF96_aTurnAlreadyPassedIsNotSaidAgainWhenTheGpsStepsBack() {
+        // Entrando despacio a una glorieta el GPS baila alrededor del punto de la vuelta: la guía da la glorieta (1) como
+        // «la próxima», luego la que sigue (2), y otra vez la 1… Antes cada regreso la decía de nuevo («Toma la salida 2» ×4).
+        val cues = VoiceCues()
+        assertEquals(VoiceCue.Turn(1, null), cues.next(route, state(1, 30.0), 3f, null))
+        assertNull(cues.next(route, state(2, 900.0), 3f, null))
+        repeat(3) {
+            assertNull(cues.next(route, state(1, 0.0), 3f, null))
+            assertNull(cues.next(route, state(2, 900.0), 3f, null))
+        }
+        // La que sigue se dice normal, y los avisos del camino también mientras baila.
+        val bump = RoadAlert(400.0, AlertKind.BUMP)
+        assertEquals(VoiceCue.Alert(bump), cues.next(route, state(1, 0.0), 3f, bump))
+        assertEquals(VoiceCue.Turn(2, null), cues.next(route, state(2, 50.0), 3f, null))
+        // Una ruta nueva (recalculada) empieza de cero.
+        val other = Route(intArrayOf(0, 0, 1000, 1000), 1500.0, 120.0, "", emptyList())
+        assertEquals(VoiceCue.Turn(1, null), cues.next(other, state(1, 30.0), 3f, null))
+    }
+
+    @Test
+    fun report46DF96_theGuidanceReallyStepsBackAtASlowTurn() {
+        // La causa, con el seguimiento de verdad: 300 m al norte, vuelta y 300 m al este. Con lecturas que bailan ±8 m
+        // junto a la vuelta, «la próxima» regresa de la llegada a la vuelta.
+        val pts = intArrayOf(0, 0, 2700, 0, 2700, 2700)
+        val turn = com.irvingguerra.litedash.feature.map.Maneuver(com.irvingguerra.litedash.feature.map.ManeuverType.RIGHT, 90f, "", 1, 300.0)
+        val r = Route(
+            pts, 600.0, 60.0, "",
+            listOf(
+                com.irvingguerra.litedash.feature.map.Maneuver(com.irvingguerra.litedash.feature.map.ManeuverType.DEPART, 0f, "", 0, 0.0),
+                turn,
+                com.irvingguerra.litedash.feature.map.Maneuver(com.irvingguerra.litedash.feature.map.ManeuverType.ARRIVE, 0f, "", 2, 600.0),
+            ),
+            doubleArrayOf(0.0, 300.0, 600.0), doubleArrayOf(0.0, 30.0, 60.0),
+        )
+        val g = com.irvingguerra.litedash.feature.map.Guidance(r)
+        val cues = VoiceCues()
+        val m = 1.0 / 111_195.0
+        var said = 0
+        val seen = ArrayList<Int>()
+        // Llega, y luego baila: 8 m pasada la vuelta, 4 m antes, 8 m pasada…
+        val fixes = listOf(0.0 to 250.0, 0.0 to 296.0, 8.0 to 300.0, 0.0 to 296.0, 8.0 to 300.0, 0.0 to 296.0, 8.0 to 300.0, 40.0 to 300.0)
+        for ((east, north) in fixes) {
+            val s = g.update(north * m, east * m, 5f, 2f)
+            seen += s.next
+            if (cues.next(r, s, 2f, null) is VoiceCue.Turn) said++
+        }
+        assertTrue("la próxima debe regresar: $seen", seen.zipWithNext().any { (a, b) -> b < a })
+        assertEquals(1, said)
+    }
+
+    @Test
     fun arrivalOnceAndNothingOffRoute() {
         val cues = VoiceCues()
         assertNull(cues.next(route, state(1, 50.0, off = true), 10f, null))
