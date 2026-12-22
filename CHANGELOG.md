@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.25] - 2026-12-21
+
+### Cambiado
+- **Volumen con «Tecla de volumen»:** la barra y el widget ya muestran el número del volumen (antes solo + y −) y traen un botón de **silencio**, que aprieta la tecla de silenciar igual que tu pantalla.
+
 ## [1.14.24] - 2026-12-21
 
 ### Nuevo

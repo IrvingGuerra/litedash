@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.25] - 2026-12-21
+
+### Changed
+- **Volume with "Volume key":** the bar and the widget now show the volume number (before, only + and −) and add a **mute** button, which presses the mute key just like your screen does.
+
 ## [1.14.24] - 2026-12-21
 
 ### Added

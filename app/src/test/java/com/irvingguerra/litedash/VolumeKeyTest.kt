@@ -4,6 +4,8 @@ import android.media.AudioManager
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class VolumeKeyTest {
@@ -64,5 +66,16 @@ class VolumeKeyTest {
         assertEquals(false, setsLevel("autochips", byKey = false, muted = true))
         assertEquals(false, setsLevel("nwd", byKey = false, muted = false))
         assertEquals(false, setsLevel("generic", byKey = false, muted = false))
+    }
+
+    @Test
+    fun issue136_chosenKeyShowsTheAndroidLevel() {
+        // Tecla elegida a mano: el número de Android sigue a la tecla (la perilla lo mueve), se enseña.
+        assertTrue(showsAndroidLevel(VolumeKeys.KEY, volumeFixed = false, nwd = false))
+        // Donde Android no lleva nivel o lo lleva el MCU, como antes; y en Automático o Android nada cambia.
+        assertFalse(showsAndroidLevel(VolumeKeys.KEY, volumeFixed = true, nwd = false))
+        assertFalse(showsAndroidLevel(VolumeKeys.KEY, volumeFixed = false, nwd = true))
+        assertFalse(showsAndroidLevel(VolumeKeys.AUTO, volumeFixed = false, nwd = false))
+        assertFalse(showsAndroidLevel(VolumeKeys.ANDROID, volumeFixed = false, nwd = false))
     }
 }
