@@ -1041,4 +1041,13 @@
     <string name="volume_keys_key">Клавиша громкости</string>
     <string name="volume_keys_help">Для панели, виджета и руля. Если число растёт, а звук нет (например, экран следует за громкостью телефона), выберите «Клавиша громкости»: LiteDash нажимает клавишу, как это делает ручка.</string>
     <string name="volume_keys_key_blocked">На Android 14 и новее экран не даёт LiteDash нажать клавишу, поэтому «Клавиша громкости» здесь не меняет громкость.</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="backup_help">Сохраняет главный экран, оформление и настройки в файл, чтобы потом вернуть их или перенести на другой экран. Скачанные карты и машины, а также связь с телефоном в неё не входят.</string>
+    <string name="backup_save">Сохранить копию</string>
+    <string name="backup_restore">Восстановить</string>
+    <string name="backup_restore_question">Восстановить эту копию?</string>
+    <string name="backup_restore_message">Она от %1$s (LiteDash %2$s). Она заменит текущие настройки, и LiteDash перезапустится.</string>
+    <string name="backup_not_valid">Этот файл не резервная копия LiteDash.</string>
+    <string name="backup_newer">Эта копия из более новой версии. Сначала обнови LiteDash.</string>
+    <string name="backup_local_note">Она в папке LiteDash, которая удаляется при удалении приложения. Если собираешься переустановить, сначала скопируй её на флешку.</string>
 </resources>

@@ -86,6 +86,7 @@ internal fun SystemSettings(d: Dependencies, openMaps: (String) -> Unit) {
         SystemTab.ABOUT -> {
             About(d)
             d.updates?.Card()
+            BackupCard()
             SettingsCard(stringResource(R.string.stats_title)) {
                 SwitchRow(stringResource(R.string.stats_switch), d.prefs.stats, { d.prefs.stats = it }, stringResource(R.string.stats_help))
             }

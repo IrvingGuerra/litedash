@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.35] - 2026-12-23
+
+### Agregado
+- **Respaldo de tus ajustes:** en Ajustes → Acerca de y ayuda → Respaldo, «Guardar respaldo» deja en un archivo tu inicio (widgets y páginas), tu apariencia, tus fondos, imágenes y diseños, y los ajustes de cada sección; «Restaurar» los regresa, en la misma pantalla o en otra. Sirve antes de reinstalar o para pasar todo a una pantalla nueva. No lleva lo que se baja (mapas, autos, idiomas) ni el enlace con tu celular; los ajustes del sonido de fábrica solo se restauran en la misma pantalla. Los widgets de otras apps hay que volver a ponerlos si reinstalaste.
+
 ## [1.14.34] - 2026-12-23
 
 ### Cambiado

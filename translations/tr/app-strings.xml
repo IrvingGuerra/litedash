@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">Ses tuşu</string>
     <string name="volume_keys_help">Çubuk, widget ve direksiyon için geçerlidir. Sayı artıyor ama ses artmıyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
     <string name="volume_keys_key_blocked">Android 14 veya daha yenisinde ekran LiteDash’in tuşa basmasına izin vermez; bu yüzden “Ses tuşu” burada sesi değiştirmez.</string>
+    <string name="backup_title">Yedek</string>
+    <string name="backup_help">Ana ekranınızı, görünümü ve ayarları bir dosyaya kaydeder; böylece daha sonra geri alabilir veya başka bir ekrana taşıyabilirsiniz. İndirilen haritalar ve arabalar ile telefonunuzla olan bağlantı dahil değildir.</string>
+    <string name="backup_save">Yedeği kaydet</string>
+    <string name="backup_restore">Geri yükle</string>
+    <string name="backup_restore_question">Bu yedek geri yüklensin mi?</string>
+    <string name="backup_restore_message">%1$s tarihli (LiteDash %2$s). Mevcut ayarlarınızın yerini alır ve LiteDash yeniden başlar.</string>
+    <string name="backup_not_valid">Bu dosya bir LiteDash yedeği değil.</string>
+    <string name="backup_newer">Bu yedek daha yeni bir sürümden. Önce LiteDash’i güncelleyin.</string>
+    <string name="backup_local_note">Yedek, uygulamayı kaldırırsanız silinen LiteDash klasöründe. Yeniden yüklemeyi düşünüyorsanız önce bir USB belleğe kopyalayın.</string>
 </resources>

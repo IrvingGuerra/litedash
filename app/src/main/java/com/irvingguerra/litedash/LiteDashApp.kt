@@ -7,6 +7,8 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.StatusBarNotification
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -134,6 +136,11 @@ class LiteDashApp : Application() {
         super.onCreate()
         // Primero: guarda el último cierre por error para el reporte.
         AppHealth.install(this)
+        // Un respaldo que se pidió restaurar se pone aquí, antes de que nadie lea un ajuste.
+        if (Backup.applyPending(this)) {
+            // Duró abierta con el respaldo puesto: se da por bueno (si se cierra antes, el siguiente arranque lo deshace).
+            Handler(Looper.getMainLooper()).postDelayed({ thread(name = "backup-settled") { Backup.settled(this) } }, Backup.SETTLE_MS)
+        }
         HostWidgets.init(this)
         // Los autos instalados se leen en otro hilo mientras Android arma la pantalla.
         CarRepository.prefetch(this)

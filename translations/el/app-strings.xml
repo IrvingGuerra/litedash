@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">Πλήκτρο έντασης</string>
     <string name="volume_keys_help">Ισχύει για τη μπάρα, το widget και το τιμόνι. Αν ανεβαίνει ο αριθμός αλλά όχι ο ήχος (π.χ. αν η οθόνη ακολουθεί την ένταση του κινητού), επιλέξτε «Πλήκτρο έντασης»: το LiteDash πατά το πλήκτρο όπως ο διακόπτης.</string>
     <string name="volume_keys_key_blocked">Σε Android 14 ή νεότερο, η οθόνη δεν αφήνει το LiteDash να πατήσει το πλήκτρο, οπότε το «Πλήκτρο έντασης» δεν αλλάζει την ένταση εδώ.</string>
+    <string name="backup_title">Αντίγραφο ασφαλείας</string>
+    <string name="backup_help">Αποθηκεύει την αρχική σας, την εμφάνιση και τις ρυθμίσεις σε ένα αρχείο, για να τις επαναφέρετε αργότερα ή να τις μεταφέρετε σε άλλη οθόνη. Δεν περιλαμβάνει τους χάρτες ή τα αυτοκίνητα που έχετε κατεβάσει, ούτε τη σύνδεση με το τηλέφωνό σας.</string>
+    <string name="backup_save">Αποθήκευση αντιγράφου</string>
+    <string name="backup_restore">Επαναφορά</string>
+    <string name="backup_restore_question">Επαναφορά αυτού του αντιγράφου;</string>
+    <string name="backup_restore_message">Είναι από %1$s (LiteDash %2$s). Αντικαθιστά τις τρέχουσες ρυθμίσεις σας και το LiteDash επανεκκινείται.</string>
+    <string name="backup_not_valid">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του LiteDash.</string>
+    <string name="backup_newer">Αυτό το αντίγραφο είναι από νεότερη έκδοση. Ενημερώστε πρώτα το LiteDash.</string>
+    <string name="backup_local_note">Βρίσκεται στον φάκελο του LiteDash, που διαγράφεται αν απεγκαταστήσετε την εφαρμογή. Αν σκοπεύετε να την επανεγκαταστήσετε, αντιγράψτε το πρώτα σε ένα USB stick.</string>
 </resources>

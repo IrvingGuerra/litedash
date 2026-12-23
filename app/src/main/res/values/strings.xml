@@ -1057,4 +1057,13 @@
     <string name="door_rear_left">trasera izq.</string>
     <string name="door_rear_right">trasera der.</string>
     <string name="door_trunk">cajuela</string>
+    <string name="backup_title">Respaldo</string>
+    <string name="backup_help">Guarda tu inicio, tu apariencia y tus ajustes en un archivo, para recuperarlos después o pasarlos a otra pantalla. No lleva los mapas ni los autos descargados, ni el enlace con tu celular.</string>
+    <string name="backup_save">Guardar respaldo</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_restore_question">¿Restaurar este respaldo?</string>
+    <string name="backup_restore_message">Es del %1$s (LiteDash %2$s). Reemplaza tus ajustes de ahora y LiteDash se reinicia.</string>
+    <string name="backup_not_valid">Ese archivo no es un respaldo de LiteDash.</string>
+    <string name="backup_newer">Ese respaldo es de una versión más nueva. Actualiza LiteDash primero.</string>
+    <string name="backup_local_note">Quedó en la carpeta de LiteDash, que se borra si desinstalas la app. Si vas a reinstalar, cópialo antes a una USB.</string>
 </resources>

@@ -57,8 +57,8 @@ object HostWidgets {
     const val REQUEST_CONFIGURE = 0x11D1
     /** El de «Ajustes del widget» de uno ya puesto: al regresar no se pone ni se suelta nada. */
     const val REQUEST_RECONFIGURE = 0x11D2
-    private const val PREFS = "host_widgets"
-    private const val KEY_READY = "ready"
+    const val PREFS = "host_widgets"
+    const val KEY_READY = "ready"
     private const val KEY_PENDING_ID = "pending_id"
     private const val KEY_PENDING_PROVIDER = "pending_provider"
     private const val KEY_PENDING_TILE = "pending_tile"

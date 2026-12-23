@@ -245,7 +245,7 @@ private fun BluetoothExportCard(d: Dependencies) {
 }
 
 /** El nombre con que quedó el archivo elegido (el usuario pudo cambiarlo); null si no se sabe. */
-private fun displayName(context: Context, uri: Uri): String? = runCatching {
+internal fun displayName(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
 }.getOrNull()
 

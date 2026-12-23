@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">Volymknapp</string>
     <string name="volume_keys_help">Gäller fältet, widgeten och ratten. Om siffran går upp men inte ljudet (till exempel om skärmen följer telefonens volym), välj ”Volymknapp”: LiteDash trycker på knappen som vredet gör.</string>
     <string name="volume_keys_key_blocked">På Android 14 eller senare låter skärmen inte LiteDash trycka på knappen, så ”Volymknapp” ändrar inte volymen här.</string>
+    <string name="backup_title">Säkerhetskopia</string>
+    <string name="backup_help">Sparar din startskärm, ditt utseende och dina inställningar i en fil, så att du kan hämta tillbaka dem senare eller flytta dem till en annan skärm. Nedladdade kartor och bilar ingår inte, inte heller kopplingen till din telefon.</string>
+    <string name="backup_save">Spara säkerhetskopia</string>
+    <string name="backup_restore">Återställ</string>
+    <string name="backup_restore_question">Återställa den här säkerhetskopian?</string>
+    <string name="backup_restore_message">Den är från %1$s (LiteDash %2$s). Den ersätter dina nuvarande inställningar och LiteDash startar om.</string>
+    <string name="backup_not_valid">Filen är ingen säkerhetskopia av LiteDash.</string>
+    <string name="backup_newer">Säkerhetskopian är från en nyare version. Uppdatera LiteDash först.</string>
+    <string name="backup_local_note">Den ligger i LiteDashs mapp, som raderas om du avinstallerar appen. Om du tänker installera om, kopiera den först till ett USB-minne.</string>
 </resources>

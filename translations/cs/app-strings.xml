@@ -1041,4 +1041,13 @@
     <string name="volume_keys_key">Klávesa hlasitosti</string>
     <string name="volume_keys_help">Platí pro lištu, widget i volant. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
     <string name="volume_keys_key_blocked">V Androidu 14 nebo novějším displej nedovolí LiteDash stisknout klávesu, takže „Klávesa hlasitosti“ tu hlasitost nezmění.</string>
+    <string name="backup_title">Záloha</string>
+    <string name="backup_help">Uloží tvoji plochu, vzhled a nastavení do souboru, abys je mohl později obnovit nebo přenést na jinou obrazovku. Nezahrnuje stažené mapy ani auta, ani propojení s telefonem.</string>
+    <string name="backup_save">Uložit zálohu</string>
+    <string name="backup_restore">Obnovit</string>
+    <string name="backup_restore_question">Obnovit tuto zálohu?</string>
+    <string name="backup_restore_message">Je z %1$s (LiteDash %2$s). Nahradí tvoje současné nastavení a LiteDash se restartuje.</string>
+    <string name="backup_not_valid">Tento soubor není záloha LiteDash.</string>
+    <string name="backup_newer">Tato záloha je z novější verze. Nejdřív aktualizuj LiteDash.</string>
+    <string name="backup_local_note">Je ve složce LiteDash, která se při odinstalaci aplikace smaže. Pokud ji chceš přeinstalovat, zkopíruj si ji nejdřív na USB disk.</string>
 </resources>

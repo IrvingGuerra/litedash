@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">กดปุ่มเสียง</string>
     <string name="volume_keys_help">ใช้กับแถบ วิดเจ็ต และพวงมาลัย ถ้าตัวเลขเพิ่มแต่เสียงไม่ดังขึ้น (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
     <string name="volume_keys_key_blocked">บน Android 14 ขึ้นไป หน้าจอไม่ยอมให้ LiteDash กดปุ่ม “กดปุ่มเสียง” จึงไม่เปลี่ยนระดับเสียงที่นี่</string>
+    <string name="backup_title">สำรองข้อมูล</string>
+    <string name="backup_help">บันทึกหน้าหลัก รูปลักษณ์ และการตั้งค่าของคุณลงไฟล์ เพื่อเรียกคืนภายหลังหรือย้ายไปยังหน้าจออื่น ไม่รวมแผนที่หรือรถที่ดาวน์โหลด และการเชื่อมต่อกับโทรศัพท์ของคุณ</string>
+    <string name="backup_save">บันทึกข้อมูลสำรอง</string>
+    <string name="backup_restore">คืนค่า</string>
+    <string name="backup_restore_question">คืนค่าข้อมูลสำรองนี้หรือไม่</string>
+    <string name="backup_restore_message">สร้างเมื่อ %1$s (LiteDash %2$s) จะแทนที่การตั้งค่าปัจจุบันของคุณ และ LiteDash จะเริ่มใหม่</string>
+    <string name="backup_not_valid">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ LiteDash</string>
+    <string name="backup_newer">ข้อมูลสำรองนี้มาจากเวอร์ชันที่ใหม่กว่า โปรดอัปเดต LiteDash ก่อน</string>
+    <string name="backup_local_note">ข้อมูลสำรองอยู่ในโฟลเดอร์ของ LiteDash ซึ่งจะถูกลบหากถอนการติดตั้งแอป หากจะติดตั้งใหม่ โปรดคัดลอกไปยังแฟลชไดรฟ์ USB ก่อน</string>
 </resources>

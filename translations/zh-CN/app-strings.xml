@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">音量键</string>
     <string name="volume_keys_help">适用于栏、小组件和方向盘。如果数字变大但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
     <string name="volume_keys_key_blocked">在 Android 14 或更高版本上，屏幕不允许 LiteDash 按下按键，所以“音量键”在这里无法调节音量。</string>
+    <string name="backup_title">备份</string>
+    <string name="backup_help">将你的主屏幕、外观和设置保存到文件中，以便日后恢复或转移到另一块屏幕。不包括已下载的地图和车辆，也不包括与手机的连接。</string>
+    <string name="backup_save">保存备份</string>
+    <string name="backup_restore">恢复</string>
+    <string name="backup_restore_question">要恢复此备份吗？</string>
+    <string name="backup_restore_message">此备份来自 %1$s（LiteDash %2$s）。它会替换你当前的设置，LiteDash 将重新启动。</string>
+    <string name="backup_not_valid">该文件不是 LiteDash 备份。</string>
+    <string name="backup_newer">该备份来自更新的版本。请先更新 LiteDash。</string>
+    <string name="backup_local_note">它保存在 LiteDash 的文件夹中，卸载应用时该文件夹会被删除。如果打算重新安装，请先将它复制到 U 盘。</string>
 </resources>

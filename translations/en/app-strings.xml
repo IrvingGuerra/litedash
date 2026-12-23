@@ -1025,4 +1025,13 @@
     <string name="door_rear_left">rear left</string>
     <string name="door_rear_right">rear right</string>
     <string name="door_trunk">trunk</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_help">Saves your home screen, look and settings to a file, to get them back later or move them to another screen. It doesn\'t include downloaded maps or cars, or the link with your phone.</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_restore_question">Restore this backup?</string>
+    <string name="backup_restore_message">It\'s from %1$s (LiteDash %2$s). It replaces your current settings and LiteDash restarts.</string>
+    <string name="backup_not_valid">That file isn\'t a LiteDash backup.</string>
+    <string name="backup_newer">That backup is from a newer version. Update LiteDash first.</string>
+    <string name="backup_local_note">It\'s in LiteDash\'s folder, which is erased if you uninstall the app. If you plan to reinstall, copy it to a USB drive first.</string>
 </resources>

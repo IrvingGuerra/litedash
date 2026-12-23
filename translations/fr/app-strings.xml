@@ -1025,4 +1025,13 @@
     <string name="volume_keys_key">Touche de volume</string>
     <string name="volume_keys_help">Vaut pour la barre, le widget et le volant. Si le nombre monte mais pas le son (par exemple si l’écran suit le volume du téléphone), choisissez « Touche de volume » : LiteDash appuie sur la touche comme le bouton rotatif.</string>
     <string name="volume_keys_key_blocked">Sous Android 14 ou plus récent, l’écran ne laisse pas LiteDash appuyer sur la touche : « Touche de volume » ne change pas le volume ici.</string>
+    <string name="backup_title">Sauvegarde</string>
+    <string name="backup_help">Enregistre votre accueil, votre apparence et vos réglages dans un fichier, pour les récupérer plus tard ou les transférer sur un autre écran. Les cartes et voitures téléchargées, ainsi que la liaison avec votre téléphone, ne sont pas incluses.</string>
+    <string name="backup_save">Enregistrer la sauvegarde</string>
+    <string name="backup_restore">Restaurer</string>
+    <string name="backup_restore_question">Restaurer cette sauvegarde ?</string>
+    <string name="backup_restore_message">Elle date du %1$s (LiteDash %2$s). Elle remplace vos réglages actuels et LiteDash redémarre.</string>
+    <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde LiteDash.</string>
+    <string name="backup_newer">Cette sauvegarde vient d\'une version plus récente. Mettez d\'abord LiteDash à jour.</string>
+    <string name="backup_local_note">Elle se trouve dans le dossier de LiteDash, qui est effacé si vous désinstallez l\'app. Si vous comptez la réinstaller, copiez-la d\'abord sur une clé USB.</string>
 </resources>

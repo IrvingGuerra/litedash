@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">Tombol volume fisik</string>
     <string name="volume_keys_help">Berlaku untuk bilah, widget, dan setir. Jika angkanya naik tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
     <string name="volume_keys_key_blocked">Di Android 14 atau lebih baru, layar tidak mengizinkan LiteDash menekan tombol, jadi “Tombol volume fisik” tidak mengubah volume di sini.</string>
+    <string name="backup_title">Cadangan</string>
+    <string name="backup_help">Menyimpan beranda, tampilan, dan setelan Anda ke sebuah file, untuk dipulihkan nanti atau dipindahkan ke layar lain. Tidak termasuk peta atau mobil yang diunduh, maupun tautan dengan ponsel Anda.</string>
+    <string name="backup_save">Simpan cadangan</string>
+    <string name="backup_restore">Pulihkan</string>
+    <string name="backup_restore_question">Pulihkan cadangan ini?</string>
+    <string name="backup_restore_message">Dibuat pada %1$s (LiteDash %2$s). Cadangan ini menggantikan setelan Anda saat ini dan LiteDash akan dimulai ulang.</string>
+    <string name="backup_not_valid">File itu bukan cadangan LiteDash.</string>
+    <string name="backup_newer">Cadangan itu dari versi yang lebih baru. Perbarui LiteDash dulu.</string>
+    <string name="backup_local_note">Cadangan ada di folder LiteDash, yang terhapus jika aplikasinya dicopot. Jika ingin memasang ulang, salin dulu ke flashdisk USB.</string>
 </resources>

@@ -1025,4 +1025,13 @@
     <string name="volume_keys_key">Tecla de volume</string>
     <string name="volume_keys_help">Vale para a barra, o widget e o volante. Se o número sobe mas o som não (por exemplo, se a central segue o volume do celular), escolha «Tecla de volume»: o LiteDash aperta a tecla como o botão giratório.</string>
     <string name="volume_keys_key_blocked">No Android 14 ou mais novo, a tela não deixa o LiteDash apertar a tecla, então “Tecla de volume” não muda o volume aqui.</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_help">Salva sua tela inicial, a aparência e as configurações em um arquivo, para recuperá-las depois ou levá-las para outra tela. Não inclui os mapas ou carros baixados, nem a conexão com seu celular.</string>
+    <string name="backup_save">Salvar backup</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_restore_question">Restaurar este backup?</string>
+    <string name="backup_restore_message">É de %1$s (LiteDash %2$s). Ele substitui suas configurações atuais e o LiteDash reinicia.</string>
+    <string name="backup_not_valid">Esse arquivo não é um backup do LiteDash.</string>
+    <string name="backup_newer">Esse backup é de uma versão mais nova. Atualize o LiteDash primeiro.</string>
+    <string name="backup_local_note">Ele ficou na pasta do LiteDash, que é apagada se você desinstalar o app. Se for reinstalar, copie-o antes para um pen drive.</string>
 </resources>
