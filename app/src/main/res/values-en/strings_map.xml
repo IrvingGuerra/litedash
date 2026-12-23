@@ -147,6 +147,12 @@
     <string name="route_via">via %1$s</string>
     <string name="route_no_traffic">without traffic</string>
     <string name="route_need_routes">To plan the route, the streets of %1$s are missing (%2$s).</string>
+    <string name="route_need_roads">To drive to another state without internet, the country\'s main roads are missing (%1$s).</string>
+    <string name="route_download_roads">Download roads</string>
+    <string name="map_roads_title">Country\'s main roads</string>
+    <string name="map_roads_help">For routes from one state to another without internet.</string>
+    <string name="map_roads_delete_question">Delete the country\'s main roads?</string>
+    <string name="map_roads_delete_message">Without internet you won\'t be able to plan routes from one state to another.</string>
     <string name="route_download">Download streets</string>
     <string name="route_download_failed">Couldn\'t download them. Check your internet and try again.</string>
     <string name="route_other_state">That place is in %1$s. Without internet, the route also needs that map: download it or open the place in your maps app.</string>

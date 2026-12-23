@@ -101,6 +101,8 @@ internal fun RunRoute(d: Dependencies, request: RouteRequest) {
     // Al terminar de bajar las calles de tu estado cambia su huella: se vuelve a intentar.
     val installed = packs.installed
     val routesReady = remember(installed) { installed.joinToString { it.routesSha } }
+    // Igual con las carreteras del país (para ir de un estado a otro), al bajarlas o al saberse que existen.
+    val roadsReady = packs.savedRoads to packs.roads.size
     // Sin la lista de estados (sin red al abrir) no se sabe de dónde bajar las calles: al llegar, otra vez.
     val regionsReady = packs.catalog.isNotEmpty()
     // Con el índice por país, al llegar (o fallar) el país que faltaba: otra vez.
@@ -121,7 +123,7 @@ internal fun RunRoute(d: Dependencies, request: RouteRequest) {
             request.again()
         }
     }
-    LaunchedEffect(request, here == null, routesReady, regionsReady, loadedRegions, countries, request.moved, request.round) {
+    LaunchedEffect(request, here == null, routesReady, roadsReady, regionsReady, loadedRegions, countries, request.moved, request.round) {
         val redo = request.moved && !request.redone
         // Ya encontrada, perder la señal un momento no la tapa.
         if (request.plan is RoutePlan.Found && !redo) return@LaunchedEffect
@@ -228,6 +230,10 @@ internal fun RouteCard(
                             }
                         }
                     }
+                    plan is RoutePlan.NeedsRoads -> {
+                        Message(stringResource(R.string.route_need_roads, Formatter.formatShortFileSize(context, plan.size)))
+                        RoadsProgress(packs, plan.country)
+                    }
                     plan is RoutePlan.OtherState -> Message(
                         when {
                             plan.online == OnlineMiss.FAILED -> onlineFailed(plan.region)
@@ -277,7 +283,16 @@ internal fun RouteCard(
                 val job = packs.routesJob?.takeIf { it.id == plan.region.id }
                 if (job == null || job.failed) Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.region) }, primary = true)
             }
+            if (plan is RoutePlan.NeedsRoads && !roadsLoading(packs, plan.country)) {
+                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.country) }, primary = plan.online != OnlineMiss.FAILED)
+            }
             if (plan is RoutePlan.Found) Button(stringResource(R.string.guide_go), { onGo(plan.route) }, primary = true)
+            // En línea aunque los dos estados están bajados: las carreteras del país, para la próxima sin internet.
+            if (plan is RoutePlan.Found && plan.roadsOf != null && packs.savedRoads[plan.roadsOf!!.country] == null &&
+                !roadsLoading(packs, plan.roadsOf!!.country)
+            ) {
+                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.roadsOf!!.country) })
+            }
             // En línea aunque tu estado está bajado: sus calles, para la próxima sin internet.
             if (plan is RoutePlan.Found && plan.routesOf != null && packs.routesJob?.takeIf { it.id == plan.routesOf!!.id && !it.failed } == null) {
                 Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.routesOf!!) })
@@ -298,8 +313,28 @@ internal fun RouteCard(
             if (noMap) Button(stringResource(R.string.route_see_maps), onOffline, primary = !failed)
             // Sin «Navegar con: App de mapas» ([appName] null), otra app solo como salida cuando LiteDash no pudo trazar la ruta.
             if (appName != null || (plan != null && plan !is RoutePlan.Found)) {
-                Button(openLabel, onOpen, primary = plan !is RoutePlan.NeedsRoutes && plan !is RoutePlan.Found && !getMap && !noMap && !failed)
+                Button(openLabel, onOpen, primary = plan !is RoutePlan.NeedsRoutes && plan !is RoutePlan.NeedsRoads && plan !is RoutePlan.Found && !getMap && !noMap && !failed)
             }
+        }
+    }
+}
+
+/** ¿Se están bajando las carreteras del país [code]? */
+internal fun roadsLoading(packs: MapPacks, code: String): Boolean = packs.roadsJob?.let { it.id == code && !it.failed } == true
+
+/** El avance de la descarga de las carreteras del país [code] o por qué falló; nada si no se están bajando. */
+@Composable
+internal fun RoadsProgress(packs: MapPacks, code: String) {
+    val c = LocalColors.current
+    val job = packs.roadsJob?.takeIf { it.id == code } ?: return
+    if (job.failed) {
+        Label(
+            if (job.error == PackError.SPACE) stringResource(R.string.map_pack_no_room) else downloadError(R.string.route_download_failed),
+            Typography.small, c.warning, modifier = Modifier.padding(top = 6.dp),
+        )
+    } else {
+        Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.surfaceHigh)) {
+            Box(Modifier.fillMaxWidth(job.progress).fillMaxHeight().background(c.accent))
         }
     }
 }

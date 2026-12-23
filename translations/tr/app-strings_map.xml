@@ -130,6 +130,12 @@
     <string name="route_via">%1$s üzerinden</string>
     <string name="route_no_traffic">trafik hariç</string>
     <string name="route_need_routes">Rota oluşturmak için %1$s sokakları eksik (%2$s).</string>
+    <string name="route_need_roads">İnternet olmadan başka bir ile gitmek için ülkenin ana yolları eksik (%1$s).</string>
+    <string name="route_download_roads">Yolları indir</string>
+    <string name="map_roads_title">Ülkenin ana yolları</string>
+    <string name="map_roads_help">İnternet olmadan iller arası rotalar için.</string>
+    <string name="map_roads_delete_question">Ülkenin ana yolları silinsin mi?</string>
+    <string name="map_roads_delete_message">İnternet olmadan artık iller arası rota oluşturamazsınız.</string>
     <string name="route_download">Sokakları indir</string>
     <string name="route_download_failed">İndirilemedi. İnternetinizi kontrol edip tekrar deneyin.</string>
     <string name="route_other_state">Bu yer %1$s içinde. İnternet yokken rota o haritaya da ihtiyaç duyar: indirin veya yeri harita uygulamanızda açın.</string>

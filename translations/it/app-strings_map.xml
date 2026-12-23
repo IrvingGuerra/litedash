@@ -131,6 +131,12 @@
     <string name="route_via">via %1$s</string>
     <string name="route_no_traffic">senza traffico</string>
     <string name="route_need_routes">Per calcolare il percorso mancano le strade di %1$s (%2$s).</string>
+    <string name="route_need_roads">Per andare in un\'altra regione senza internet mancano le strade principali del Paese (%1$s).</string>
+    <string name="route_download_roads">Scarica strade principali</string>
+    <string name="map_roads_title">Strade principali del Paese</string>
+    <string name="map_roads_help">Per i percorsi tra regioni senza internet.</string>
+    <string name="map_roads_delete_question">Eliminare le strade principali del Paese?</string>
+    <string name="map_roads_delete_message">Senza internet non potrai più calcolare percorsi tra regioni.</string>
     <string name="route_download">Scarica strade</string>
     <string name="route_download_failed">Download non riuscito. Controlla internet e riprova.</string>
     <string name="route_other_state">Quel luogo è in %1$s. Senza internet, il percorso ha bisogno anche di quella mappa: scaricala o apri il luogo nella tua app di mappe.</string>

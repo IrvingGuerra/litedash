@@ -1035,10 +1035,16 @@ internal class Heap(private val room: Room) {
 /** Lo que se puede hacer para ir a un lugar con lo bajado. */
 sealed interface RoutePlan {
     /** La ruta; [routesOf] = salió en línea aunque tu estado está bajado: le faltan sus calles (se pueden bajar). */
-    class Found(val route: Route, val routesOf: MapRegion? = null) : RoutePlan
+    class Found(val route: Route, val routesOf: MapRegion? = null, val roadsOf: RoutePlan.NeedsRoads? = null) : RoutePlan
 
     /** Tu estado está bajado pero sin sus calles para la ruta: hay que bajarlas ([MapPacks.downloadRoutes]). */
     class NeedsRoutes(val region: MapRegion) : RoutePlan
+
+    /**
+     * Los dos estados están bajados y faltan las carreteras del país [country] para ir de uno a otro ([size] bytes de
+     * descarga): se ofrece bajarlas.
+     */
+    class NeedsRoads(val country: String, val size: Long, val online: OnlineMiss? = null) : RoutePlan
 
     /** Tu estado y el del destino están bajados, pero las rutas entre estados aún no. [online] = por qué no salió en línea. */
     class TwoStates(val online: OnlineMiss? = null) : RoutePlan
@@ -1069,6 +1075,7 @@ val RoutePlan.onlineMiss: OnlineMiss?
         is RoutePlan.NoState -> online
         is RoutePlan.OtherState -> online
         is RoutePlan.TwoStates -> online
+        is RoutePlan.NeedsRoads -> online
         else -> null
     }
 
@@ -1077,6 +1084,7 @@ internal fun RoutePlan.missed(miss: OnlineMiss): RoutePlan = when (this) {
     is RoutePlan.NoState -> RoutePlan.NoState(region, miss)
     is RoutePlan.OtherState -> RoutePlan.OtherState(region, miss)
     is RoutePlan.TwoStates -> RoutePlan.TwoStates(miss)
+    is RoutePlan.NeedsRoads -> RoutePlan.NeedsRoads(country, size, miss)
     else -> this
 }
 

@@ -132,6 +132,12 @@
     <string name="route_via">přes %1$s</string>
     <string name="route_no_traffic">bez provozu</string>
     <string name="route_need_routes">Pro trasu chybí ulice: %1$s (%2$s).</string>
+    <string name="route_need_roads">Pro cestu do jiného kraje bez internetu chybí hlavní silnice země (%1$s).</string>
+    <string name="route_download_roads">Stáhnout silnice</string>
+    <string name="map_roads_title">Silnice země</string>
+    <string name="map_roads_help">Pro trasy mezi kraji bez internetu.</string>
+    <string name="map_roads_delete_question">Smazat silnice země?</string>
+    <string name="map_roads_delete_message">Bez internetu už nenaplánuješ trasy mezi kraji.</string>
     <string name="route_download">Stáhnout ulice</string>
     <string name="route_download_failed">Nepodařilo se je stáhnout. Zkontroluj internet a zkus to znovu.</string>
     <string name="route_other_state">To místo je v kraji %1$s. Bez internetu potřebuje trasa i tuto mapu: stáhni ji, nebo místo otevři v aplikaci s mapami.</string>

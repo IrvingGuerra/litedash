@@ -129,6 +129,12 @@
     <string name="route_via">途经 %1$s</string>
     <string name="route_no_traffic">未计路况</string>
     <string name="route_need_routes">规划路线还缺少 %1$s 的道路数据（%2$s）。</string>
+    <string name="route_need_roads">没有网络时去其他省份，还缺少全国主要道路数据（%1$s）。</string>
+    <string name="route_download_roads">下载主要道路</string>
+    <string name="map_roads_title">全国主要道路</string>
+    <string name="map_roads_help">没有网络时也能规划跨省路线。</string>
+    <string name="map_roads_delete_question">删除全国主要道路？</string>
+    <string name="map_roads_delete_message">没有网络时将无法规划跨省路线。</string>
     <string name="route_download">下载道路</string>
     <string name="route_download_failed">下载失败。请检查网络后重试。</string>
     <string name="route_other_state">该地点在 %1$s。没有网络时，路线也需要那里的地图：请下载，或在你的地图应用中打开。</string>

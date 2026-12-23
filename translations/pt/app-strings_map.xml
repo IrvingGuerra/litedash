@@ -133,6 +133,12 @@
     <string name="route_via">pela %1$s</string>
     <string name="route_no_traffic">sem contar o trânsito</string>
     <string name="route_need_routes">Para traçar a rota faltam as ruas de %1$s (%2$s).</string>
+    <string name="route_need_roads">Para ir a outro estado sem internet, faltam as rodovias do país (%1$s).</string>
+    <string name="route_download_roads">Baixar rodovias</string>
+    <string name="map_roads_title">Rodovias do país</string>
+    <string name="map_roads_help">Para rotas de um estado a outro sem internet.</string>
+    <string name="map_roads_delete_question">Excluir as rodovias do país?</string>
+    <string name="map_roads_delete_message">Sem internet, você não poderá mais traçar rotas de um estado a outro.</string>
     <string name="route_download">Baixar ruas</string>
     <string name="route_download_failed">Não foi possível baixar. Verifique sua internet e tente de novo.</string>
     <string name="route_other_state">Esse lugar fica em %1$s. Sem internet, a rota também precisa desse mapa: baixe-o ou abra o lugar no seu app de mapas.</string>

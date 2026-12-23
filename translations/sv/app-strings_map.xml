@@ -130,6 +130,12 @@
     <string name="route_via">via %1$s</string>
     <string name="route_no_traffic">utan trafik</string>
     <string name="route_need_routes">För rutten saknas gatorna i %1$s (%2$s).</string>
+    <string name="route_need_roads">För att köra till ett annat län utan internet saknas landets huvudvägar (%1$s).</string>
+    <string name="route_download_roads">Ladda ner vägar</string>
+    <string name="map_roads_title">Landets huvudvägar</string>
+    <string name="map_roads_help">För rutter mellan län utan internet.</string>
+    <string name="map_roads_delete_question">Radera landets huvudvägar?</string>
+    <string name="map_roads_delete_message">Utan internet kan du inte längre planera rutter mellan län.</string>
     <string name="route_download">Ladda ner gator</string>
     <string name="route_download_failed">Det gick inte att ladda ner. Kontrollera internet och försök igen.</string>
     <string name="route_other_state">Platsen ligger i %1$s. Utan internet behöver rutten också den kartan: ladda ner den eller öppna platsen i din kartapp.</string>

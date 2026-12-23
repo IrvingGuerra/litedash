@@ -129,6 +129,12 @@
     <string name="route_via">qua %1$s</string>
     <string name="route_no_traffic">chưa tính kẹt xe</string>
     <string name="route_need_routes">Để lập lộ trình, cần tải đường phố của %1$s (%2$s).</string>
+    <string name="route_need_roads">Để đi sang tỉnh khác khi không có internet, cần tải đường chính của cả nước (%1$s).</string>
+    <string name="route_download_roads">Tải đường chính</string>
+    <string name="map_roads_title">Đường chính cả nước</string>
+    <string name="map_roads_help">Để lập lộ trình giữa các tỉnh khi không có internet.</string>
+    <string name="map_roads_delete_question">Xóa đường chính cả nước?</string>
+    <string name="map_roads_delete_message">Khi không có internet, bạn sẽ không lập được lộ trình giữa các tỉnh nữa.</string>
     <string name="route_download">Tải đường phố</string>
     <string name="route_download_failed">Không tải được. Hãy kiểm tra internet và thử lại.</string>
     <string name="route_other_state">Nơi đó thuộc %1$s. Khi không có internet, lộ trình cũng cần bản đồ đó: hãy tải về hoặc mở nơi đó trong ứng dụng bản đồ của bạn.</string>
