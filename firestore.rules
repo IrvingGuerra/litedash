@@ -7,7 +7,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /screens/{id} {
       allow create, update: if id.matches('^[0-9a-f]{32}$')
-        && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'language', 'screen', 'since', 'seen', 'radio', 'bluetooth', 'ble', 'btRecipe', 'fmRecipe', 'appWidgets', 'freeform'])
+        && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'language', 'screen', 'since', 'seen', 'radio', 'bluetooth', 'ble', 'btRecipe', 'fmRecipe', 'appWidgets', 'freeform', 'cameras', 'dvrApp', 'aroundApp'])
         && request.resource.data.version is int && request.resource.data.version < 1000000000
         && request.resource.data.channel in ['play', 'github']
         && request.resource.data.android is int && request.resource.data.android < 1000
@@ -25,6 +25,10 @@ service cloud.firestore {
         && (!('appWidgets' in request.resource.data) || request.resource.data.appWidgets is bool)
         // Si la pantalla deja abrir apps en ventana libre ('old', 'feature', 'on', 'off', 'unknown'); desde la 1.14.12, opcional.
         && (!('freeform' in request.resource.data) || request.resource.data.freeform in ['old', 'feature', 'on', 'off', 'unknown'])
+        // Cámaras de la pantalla ('c2=2,ext=1,usb=0') y sus apps de fábrica de DVR y de vista 360 (paquetes del sistema); desde la 1.14.31, opcionales.
+        && (!('cameras' in request.resource.data) || (request.resource.data.cameras is string && request.resource.data.cameras.size() <= 32))
+        && (!('dvrApp' in request.resource.data) || (request.resource.data.dvrApp is string && request.resource.data.dvrApp.size() <= 64))
+        && (!('aroundApp' in request.resource.data) || (request.resource.data.aroundApp is string && request.resource.data.aroundApp.size() <= 64))
         && request.resource.data.seen == request.time;
     }
     match /reports/{id} {

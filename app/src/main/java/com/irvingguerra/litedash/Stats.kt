@@ -18,7 +18,8 @@ import java.io.IOException
  * azar de esta instalación; se manda solo la versión, el canal (GitHub o Play), Android, el idioma en que se ve LiteDash,
  * el tamaño de pantalla, desde qué día se usa, la radio y el Bluetooth DE FÁBRICA de la pantalla ([FactoryAudio]: solo
  * apps del sistema, para saber qué familias soportar; nada de ubicación ni del usuario), si la pantalla trae el servicio
- * de widgets de Android (`appWidgets`), si deja abrir apps en ventana libre (`freeform`, [FreeformSupport]) y, si ya se calibró, la receta de
+ * de widgets de Android (`appWidgets`), si deja abrir apps en ventana libre (`freeform`, [FreeformSupport]),
+ * qué cámaras tiene y sus apps de fábrica de DVR y de vista 360 (`cameras`, `dvrApp`, `aroundApp`, [CameraProbe]) y, si ya se calibró, la receta de
  * sonido que le funcionó a cada uno (`btRecipe`, `fmRecipe`: para el catálogo compartido de recetas). Las reglas de Firestore solo dejan escribir
  * esos campos y nadie puede leerlos desde la app. Se apaga en Ajustes → Acerca de y ayuda → Acerca de → Estadísticas.
  */
@@ -75,6 +76,10 @@ class Stats(private val context: Context, private val enabled: () -> Boolean) {
             .put("appWidgets", Firestore.bool(runCatching { HostWidgets.available }.getOrDefault(false)))
             // Si la pantalla deja abrir apps en ventana libre (para saber en cuántas cabría otra app dentro del inicio).
             .put("freeform", Firestore.text(FreeformSupport.state(context)))
+            // Qué cámaras tiene (cuántas enseña Android, cuántas USB de video) y sus apps de fábrica de DVR y de vista 360.
+            .put("cameras", Firestore.text(CameraProbe.summary(context)))
+            .put("dvrApp", Firestore.text(CameraProbe.dvrApp(context)))
+            .put("aroundApp", Firestore.text(CameraProbe.aroundApp(context)))
         // Solo si hay receta guardada: sin calibrar, el campo no va.
         FactoryAudio.bluetoothRecipe(context)?.let { fields.put("btRecipe", Firestore.text(it.take(RECIPE_MAX))) }
         FactoryAudio.radioRecipe(context)?.let { fields.put("fmRecipe", Firestore.text(it.take(RECIPE_MAX))) }

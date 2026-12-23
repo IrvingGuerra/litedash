@@ -457,6 +457,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine("Pantalla dividida: ${if (SplitScreen.supported()) "sí" else "no"}")
         appendLine(FreeformSupport.describe(context))
         AppWindow.describe()?.let(::appendLine)
+        appendLine(CameraProbe.describe(context))
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
         appendLine("Código de desarrollador: ${if (pro) "sí" else "no"}")

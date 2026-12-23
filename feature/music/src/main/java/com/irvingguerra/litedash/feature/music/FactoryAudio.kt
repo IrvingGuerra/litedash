@@ -77,7 +77,7 @@ object FactoryAudio {
     fun ble(context: Context): Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)
 
     /** Apps del sistema con ícono en el cajón (sin LiteDash). */
-    private fun systemLaunchable(context: Context): Set<String> = runCatching {
+    fun systemLaunchable(context: Context): Set<String> = runCatching {
         context.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .map { it.activityInfo.applicationInfo }
             .filter { it.packageName != context.packageName && it.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
