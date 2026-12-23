@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.35] - 2026-12-23
+
+### Added
+- **Backup of your settings:** in Settings → About & help → Backup, "Save backup" puts your home screen (widgets and pages), your look, your wallpapers, images and designs, and the settings of every section into one file; "Restore" brings them back, on the same screen or on another one. Useful before reinstalling or to move everything to a new screen. It doesn't include downloads (maps, cars, languages) or the link with your phone; factory sound settings are only restored on the same screen. Widgets from other apps have to be added again if you reinstalled.
+
 ## [1.14.34] - 2026-12-23
 
 ### Changed

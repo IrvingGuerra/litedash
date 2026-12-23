@@ -1032,4 +1032,13 @@
     <string name="volume_keys_key">Tasta de volum</string>
     <string name="volume_keys_help">Se aplică barei, widgetului și volanului. Dacă numărul crește, dar sunetul nu (de exemplu, dacă ecranul urmează volumul telefonului), alege „Tasta de volum”: LiteDash apasă tasta ca butonul rotativ.</string>
     <string name="volume_keys_key_blocked">Pe Android 14 sau mai nou, ecranul nu lasă LiteDash să apese tasta, așa că „Tasta de volum” nu schimbă volumul aici.</string>
+    <string name="backup_title">Copie de rezervă</string>
+    <string name="backup_help">Salvează ecranul principal, aspectul și setările într-un fișier, ca să le recuperezi mai târziu sau să le muți pe alt ecran. Nu include hărțile sau mașinile descărcate, nici legătura cu telefonul.</string>
+    <string name="backup_save">Salvează copia</string>
+    <string name="backup_restore">Restaurează</string>
+    <string name="backup_restore_question">Restaurezi această copie?</string>
+    <string name="backup_restore_message">Este din %1$s (LiteDash %2$s). Îți înlocuiește setările actuale și LiteDash repornește.</string>
+    <string name="backup_not_valid">Fișierul nu este o copie de rezervă LiteDash.</string>
+    <string name="backup_newer">Copia este dintr-o versiune mai nouă. Actualizează mai întâi LiteDash.</string>
+    <string name="backup_local_note">Este în dosarul LiteDash, care se șterge dacă dezinstalezi aplicația. Dacă vrei s-o reinstalezi, copiaz-o mai întâi pe un stick USB.</string>
 </resources>

@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">वॉल्यूम कुंजी</string>
     <string name="volume_keys_help">बार, विजेट और स्टीयरिंग पर लागू होता है। अगर संख्या बढ़ती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
     <string name="volume_keys_key_blocked">Android 14 या नए में स्क्रीन LiteDash को कुंजी दबाने नहीं देती, इसलिए “वॉल्यूम कुंजी” यहाँ वॉल्यूम नहीं बदलती।</string>
+    <string name="backup_title">बैकअप</string>
+    <string name="backup_help">आपकी होम स्क्रीन, लुक और सेटिंग्स को एक फ़ाइल में सहेजता है, ताकि बाद में वापस ला सकें या दूसरी स्क्रीन पर ले जा सकें। इसमें डाउनलोड किए गए मैप या कारें, और आपके फ़ोन से जुड़ाव शामिल नहीं हैं।</string>
+    <string name="backup_save">बैकअप सहेजें</string>
+    <string name="backup_restore">वापस लाएँ</string>
+    <string name="backup_restore_question">यह बैकअप वापस लाएँ?</string>
+    <string name="backup_restore_message">यह %1$s का है (LiteDash %2$s)। यह आपकी मौजूदा सेटिंग्स बदल देगा और LiteDash फिर से शुरू होगा।</string>
+    <string name="backup_not_valid">यह फ़ाइल LiteDash का बैकअप नहीं है।</string>
+    <string name="backup_newer">यह बैकअप नए वर्ज़न का है। पहले LiteDash अपडेट करें।</string>
+    <string name="backup_local_note">यह LiteDash के फ़ोल्डर में है, जो ऐप अनइंस्टॉल करने पर मिट जाता है। अगर दोबारा इंस्टॉल करना है, तो पहले इसे USB ड्राइव में कॉपी कर लें।</string>
 </resources>

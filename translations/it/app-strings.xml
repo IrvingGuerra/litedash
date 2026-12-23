@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">Tasto volume</string>
     <string name="volume_keys_help">Vale per la barra, il widget e il volante. Se il numero sale ma il suono no (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
     <string name="volume_keys_key_blocked">Su Android 14 o più recente lo schermo non lascia che LiteDash prema il tasto, quindi «Tasto volume» qui non cambia il volume.</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_help">Salva la Home, l\'aspetto e le impostazioni in un file, per recuperarli in seguito o portarli su un altro schermo. Non include le mappe o le auto scaricate, né il collegamento con il telefono.</string>
+    <string name="backup_save">Salva backup</string>
+    <string name="backup_restore">Ripristina</string>
+    <string name="backup_restore_question">Ripristinare questo backup?</string>
+    <string name="backup_restore_message">È del %1$s (LiteDash %2$s). Sostituisce le impostazioni attuali e LiteDash si riavvia.</string>
+    <string name="backup_not_valid">Quel file non è un backup di LiteDash.</string>
+    <string name="backup_newer">Quel backup è di una versione più recente. Aggiorna prima LiteDash.</string>
+    <string name="backup_local_note">Si trova nella cartella di LiteDash, che viene cancellata se disinstalli l\'app. Se pensi di reinstallarla, copialo prima su una chiavetta USB.</string>
 </resources>

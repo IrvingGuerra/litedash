@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">볼륨 키</string>
     <string name="volume_keys_help">바, 위젯, 핸들에 모두 적용됩니다. 숫자는 올라가는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
     <string name="volume_keys_key_blocked">Android 14 이상에서는 화면이 LiteDash의 키 입력을 막아서 “볼륨 키”로는 여기서 볼륨이 바뀌지 않아요.</string>
+    <string name="backup_title">백업</string>
+    <string name="backup_help">홈 화면, 모양, 설정을 파일로 저장해 나중에 되돌리거나 다른 화면으로 옮길 수 있어요. 다운로드한 지도와 차, 휴대폰 연결은 포함되지 않아요.</string>
+    <string name="backup_save">백업 저장</string>
+    <string name="backup_restore">복원</string>
+    <string name="backup_restore_question">이 백업을 복원할까요?</string>
+    <string name="backup_restore_message">%1$s에 만든 백업이에요(LiteDash %2$s). 지금 설정을 바꾸고 LiteDash가 다시 시작돼요.</string>
+    <string name="backup_not_valid">이 파일은 LiteDash 백업이 아니에요.</string>
+    <string name="backup_newer">이 백업은 더 새로운 버전에서 만들었어요. 먼저 LiteDash를 업데이트하세요.</string>
+    <string name="backup_local_note">LiteDash 폴더에 저장됐어요. 앱을 삭제하면 이 폴더도 지워져요. 다시 설치할 계획이라면 먼저 USB 드라이브에 복사하세요.</string>
 </resources>

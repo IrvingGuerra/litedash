@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">Phím âm lượng</string>
     <string name="volume_keys_help">Áp dụng cho thanh, tiện ích và vô lăng. Nếu số tăng nhưng âm thanh thì không (ví dụ màn hình theo âm lượng của điện thoại), hãy chọn “Phím âm lượng”: LiteDash nhấn phím giống như núm xoay.</string>
     <string name="volume_keys_key_blocked">Trên Android 14 trở lên, màn hình không cho LiteDash bấm phím, nên “Phím âm lượng” không đổi âm lượng ở đây.</string>
+    <string name="backup_title">Sao lưu</string>
+    <string name="backup_help">Lưu màn hình chính, giao diện và cài đặt của bạn vào một tệp, để khôi phục sau này hoặc chuyển sang màn hình khác. Không bao gồm bản đồ hay xe đã tải về, cũng như liên kết với điện thoại của bạn.</string>
+    <string name="backup_save">Lưu bản sao lưu</string>
+    <string name="backup_restore">Khôi phục</string>
+    <string name="backup_restore_question">Khôi phục bản sao lưu này?</string>
+    <string name="backup_restore_message">Bản này từ %1$s (LiteDash %2$s). Nó sẽ thay thế cài đặt hiện tại và LiteDash sẽ khởi động lại.</string>
+    <string name="backup_not_valid">Tệp đó không phải bản sao lưu của LiteDash.</string>
+    <string name="backup_newer">Bản sao lưu đó từ phiên bản mới hơn. Hãy cập nhật LiteDash trước.</string>
+    <string name="backup_local_note">Bản sao lưu nằm trong thư mục của LiteDash, thư mục này sẽ bị xóa nếu bạn gỡ ứng dụng. Nếu định cài lại, hãy sao chép nó sang USB trước.</string>
 </resources>

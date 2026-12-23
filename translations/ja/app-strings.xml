@@ -1014,4 +1014,13 @@
     <string name="volume_keys_key">音量キー</string>
     <string name="volume_keys_help">バー、ウィジェット、ハンドルに共通です。数字は上がるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
     <string name="volume_keys_key_blocked">Android 14 以降では、画面が LiteDash にキーを押させないため、「音量キー」ではここの音量は変わりません。</string>
+    <string name="backup_title">バックアップ</string>
+    <string name="backup_help">ホーム画面、見た目、設定をファイルに保存し、あとで元に戻したり別の画面に移したりできます。ダウンロードした地図や車、スマホとの連携は含まれません。</string>
+    <string name="backup_save">バックアップを保存</string>
+    <string name="backup_restore">復元</string>
+    <string name="backup_restore_question">このバックアップを復元しますか？</string>
+    <string name="backup_restore_message">%1$s のバックアップです（LiteDash %2$s）。現在の設定が置き換わり、LiteDash が再起動します。</string>
+    <string name="backup_not_valid">このファイルは LiteDash のバックアップではありません。</string>
+    <string name="backup_newer">このバックアップは新しいバージョンのものです。先に LiteDash を更新してください。</string>
+    <string name="backup_local_note">LiteDash のフォルダーに保存されました。アプリをアンインストールするとこのフォルダーは消去されます。再インストールする場合は、先に USB メモリーにコピーしてください。</string>
 </resources>

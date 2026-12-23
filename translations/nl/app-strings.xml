@@ -1023,4 +1023,13 @@
     <string name="volume_keys_key">Volumetoets</string>
     <string name="volume_keys_help">Geldt voor de balk, de widget en het stuur. Gaat het getal omhoog maar het geluid niet (bijvoorbeeld als je scherm het volume van je telefoon volgt), kies dan „Volumetoets”: LiteDash drukt de toets in zoals de draaiknop.</string>
     <string name="volume_keys_key_blocked">Op Android 14 of nieuwer laat het scherm LiteDash de toets niet indrukken, dus „Volumetoets” verandert hier het volume niet.</string>
+    <string name="backup_title">Back-up</string>
+    <string name="backup_help">Slaat je startscherm, uiterlijk en instellingen op in een bestand, om ze later terug te zetten of naar een ander scherm over te zetten. Gedownloade kaarten en auto\'s en de koppeling met je telefoon horen er niet bij.</string>
+    <string name="backup_save">Back-up opslaan</string>
+    <string name="backup_restore">Terugzetten</string>
+    <string name="backup_restore_question">Deze back-up terugzetten?</string>
+    <string name="backup_restore_message">Hij is van %1$s (LiteDash %2$s). Hij vervangt je huidige instellingen en LiteDash start opnieuw.</string>
+    <string name="backup_not_valid">Dat bestand is geen LiteDash-back-up.</string>
+    <string name="backup_newer">Die back-up komt van een nieuwere versie. Werk LiteDash eerst bij.</string>
+    <string name="backup_local_note">Hij staat in de map van LiteDash, die wordt gewist als je de app verwijdert. Wil je opnieuw installeren, kopieer hem dan eerst naar een USB-stick.</string>
 </resources>
