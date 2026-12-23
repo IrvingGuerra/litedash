@@ -297,8 +297,9 @@ internal class NwdRadio(
             runCatching { context.sendBroadcast(intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) }.isSuccess
 
         /** Lo que oye el MCU: true = la radio (fuente 4), false = otra, null = la pantalla no anota la fuente. */
-        internal fun radioHeard(context: Context): Boolean? =
-            isRadio(runCatching { Settings.System.getInt(context.contentResolver, SOURCE) }.getOrNull())
+        internal fun radioHeard(context: Context): Boolean? = isRadio(source(context))
+
+        internal fun source(context: Context): Int? = runCatching { Settings.System.getInt(context.contentResolver, SOURCE) }.getOrNull()
 
         /** De la fuente anotada (`mcu_current_source`): 4 = la radio; null = la pantalla no la anota. */
         internal fun isRadio(source: Int?): Boolean? = source?.let { it == SOURCE_RADIO }
@@ -340,6 +341,9 @@ internal class NwdRadio(
 object NwdRadioSource {
     /** ¿El MCU oye la radio ahora? false también si la pantalla no anota la fuente (no es NWD). */
     fun heard(context: Context): Boolean = NwdRadio.radioHeard(context) == true
+
+    /** La fuente que anota el MCU, tal cual (para el reporte); null si la pantalla no la anota. */
+    fun source(context: Context): Int? = NwdRadio.source(context)
 
     /** Si el MCU ya no oye la radio, se le devuelve como al dar play. true si se devolvió. */
     fun giveBackIfTaken(context: Context): Boolean {
