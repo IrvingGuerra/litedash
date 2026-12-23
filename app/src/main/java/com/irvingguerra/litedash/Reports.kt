@@ -460,6 +460,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine(CameraProbe.describe(context))
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
+        BeepTrace.describe()?.let(::appendLine)
         appendLine("Código de desarrollador: ${if (pro) "sí" else "no"}")
         appendLine(lights)
         appendLine(locationInfo(context))

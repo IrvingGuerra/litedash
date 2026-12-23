@@ -278,6 +278,8 @@ private const val BEEP_MS = 250
 
 /** Un pitido que se puede tocar varias veces y se suelta al final. */
 private interface BeepSound {
+    /** Por dónde suena, para el reporte. */
+    val path: BeepPath
     suspend fun beep()
     fun release()
 }
@@ -289,6 +291,7 @@ private fun beepSound(context: Context, path: BeepPath): BeepSound? = when (path
 
 /** Por la salida de la música y sin pedir el foco (así se oye hoy en todas las pantallas). */
 private class MusicBeep(private val tone: ToneGenerator) : BeepSound {
+    override val path get() = BeepPath.MUSIC
     override suspend fun beep() {
         tone.startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS)
     }
@@ -304,6 +307,7 @@ private class MusicBeep(private val tone: ToneGenerator) : BeepSound {
 private class NavigationBeep(context: Context) : BeepSound {
     private val focus = NavigationFocus(context, AudioAttributes.CONTENT_TYPE_SONIFICATION)
     private var track: AudioTrack? = null
+    override val path get() = BeepPath.NAVIGATION
 
     override suspend fun beep() = wholeBeep {
         val t = withContext(Dispatchers.Default) { track ?: navigationTrack(focus.attributes)?.also { track = it } } ?: return@wholeBeep
@@ -387,18 +391,80 @@ internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCance
  * por [OverBeep] no sonaba.
  */
 private suspend fun BeepSound.beepKeepingRadio(context: Context) = wholeBeep {
-    val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
+    val trace = BeepTrace(path, SystemClock.elapsedRealtime())
+    BeepTrace.last = trace
+    val radio = withContext(Dispatchers.IO) {
+        trace.nwd = SystemVolume.nwd(context)
+        trace.before = NwdRadioSource.source(context)
+        trace.nwd && NwdRadioSource.heard(context)
+    }
     beep()
     if (!radio) return@wholeBeep
     // Que acabe el primer tono: si para entonces el MCU ya soltó la radio, se oyó (o casi) y no se repite.
     delay(BEEP_MS.toLong())
-    val waited = withContext(Dispatchers.IO) { leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) } }
-    if (waited != null && waited > 0) beep()
+    val waited = withContext(Dispatchers.IO) {
+        trace.afterTone = NwdRadioSource.source(context)
+        leftWithin(RADIO_LEAVE_MS, RADIO_POLL_MS) { NwdRadioSource.heard(context) }.also { trace.afterWait = NwdRadioSource.source(context) }
+    }
+    trace.leftMs = waited ?: BeepTrace.NEVER
+    if (waited != null && waited > 0) {
+        beep()
+        trace.second = true
+    }
     radioGuard.launch {
+        var sinceMs = 0L
         for (wait in RADIO_CHECKS_MS) {
             delay(wait)
-            if (NwdRadioSource.giveBackIfTaken(context)) return@launch
+            sinceMs += wait
+            trace.checks += "${sinceMs} ms: fuente ${NwdRadioSource.source(context) ?: "?"}"
+            if (NwdRadioSource.giveBackIfTaken(context)) {
+                trace.gaveBackMs = sinceMs
+                return@launch
+            }
         }
+    }
+}
+
+/**
+ * Lo que pasó con el último pitido, para el reporte (#134, reporte C82622: en una NWD con la FM sonando el pitido sigue
+ * sin oírse y el reporte no decía nada de él): por dónde sonó, qué fuente oía el MCU antes y después, cuánto tardó en
+ * soltar la radio, si hubo segundo pitido y cuándo se le devolvió. Solo se anota; no cambia nada de cómo suena.
+ */
+internal class BeepTrace(val path: BeepPath, val atMs: Long) {
+    @Volatile var nwd = false
+    @Volatile var before: Int? = null
+    @Volatile var afterTone: Int? = null
+    @Volatile var afterWait: Int? = null
+    /** Lo que tardó el MCU en soltar la radio tras el primer tono; [NEVER] = no la soltó; null = no se esperó. */
+    @Volatile var leftMs: Long? = null
+    @Volatile var second = false
+    @Volatile var gaveBackMs: Long? = null
+    val checks = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    fun describe(nowMs: Long): String = buildString {
+        append("Pitido: último hace ${(nowMs - atMs) / 1000} s, como ${if (path == BeepPath.MUSIC) "música" else "navegación"}")
+        if (!nwd) return@buildString
+        append("; NWD, fuente antes=${before ?: "?"}")
+        val left = leftMs ?: return@buildString
+        append(", al acabar el tono=${afterTone ?: "?"}; ")
+        append(
+            when (left) {
+                NEVER -> "no soltó la radio en $RADIO_LEAVE_MS ms"
+                0L -> "ya había soltado la radio"
+                else -> "soltó la radio a los $left ms (fuente ${afterWait ?: "?"})"
+            },
+        )
+        append("; segundo pitido=${if (second) "sí" else "no"}")
+        if (checks.isNotEmpty()) append("; después: ${checks.joinToString(", ")}")
+        append("; radio devuelta=${gaveBackMs?.let { "a los $it ms" } ?: "no"}")
+    }
+
+    companion object {
+        const val NEVER = -1L
+        @Volatile var last: BeepTrace? = null
+
+        /** El renglón del reporte; null si no ha pitado en esta sesión. */
+        fun describe(): String? = last?.describe(SystemClock.elapsedRealtime())
     }
 }
 

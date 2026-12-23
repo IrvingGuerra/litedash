@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.34] - 2026-12-23
+
+### Cambiado
+- **Reportes más útiles:** el reporte ahora dice qué pasó con el último pitido del límite de velocidad (por dónde sonó y, en pantallas con la radio de fábrica sonando, si la pantalla la soltó a tiempo y si se le devolvió), para encontrar por qué en algunas no se oye.
+
 ## [1.14.33] - 2026-12-23
 
 ### Arreglado

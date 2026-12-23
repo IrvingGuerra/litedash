@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.34] - 2026-12-23
+
+### Changed
+- **More useful reports:** the report now says what happened with the last speed limit beep (how it played and, on screens with the factory radio playing, whether the screen let go of it in time and whether it was given back), to find out why it can't be heard on some of them.
+
 ## [1.14.33] - 2026-12-23
 
 ### Fixed
