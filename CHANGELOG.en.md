@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.29] - 2026-12-22
+
+### Fixed
+- **"App in a window" widget:** on screens that claim to have free-form windows but open the app full screen, the app no longer takes over the screen again every time you go back home. LiteDash comes back on its own, the widget says it could not do it and does not try again until you tap it; if it happens twice in a row, it does not try when the car starts either.
+
 ## [1.14.28] - 2026-12-22
 
 ### Fixed

@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
@@ -78,6 +79,7 @@ object AppWindow {
     internal const val STORE = "app_window"
     private const val KEY_LOW = "low:"
     private const val KEY_HIGH = "high:"
+    private const val KEY_FAILED = "failed:"
 
     private val scope = MainScope()
     private var job: Job? = null
@@ -90,6 +92,12 @@ object AppWindow {
     private var homeAt = 0L
     /** El widget la quiere a la vista (si no, al terminar de abrirse se esconde). */
     private var wanted = false
+    /** Una orden de mover espera su veredicto (¿quedó en ventana o tapó a LiteDash?): no se corta ([cutsPlacing]). */
+    private var placing = false
+    /** Otro widget pidió su app mientras esta esperaba su veredicto: se le avisa al terminar ([nudge]). */
+    private var waiting = false
+    /** Veces seguidas que una app debe abrirse completa para recordarlo tras reiniciar (una sola puede ser casualidad). */
+    private const val FAILS_TO_KEEP = 2
     /** Para el reporte: lo último que se pidió. */
     private var last = "nada"
 
@@ -115,16 +123,39 @@ object AppWindow {
         return r.takeIf { it.width() >= min && it.height() >= min }
     }
 
+    /**
+     * ¿Esconder corta la orden en curso? No mientras se abre ni mientras una orden de mover espera su veredicto: en las
+     * pantallas que abren la app completa aunque digan tener ventanas libres, LiteDash deja de verse, el widget pide
+     * esconder y, si eso cortara la orden, nunca se sabría que falló y la app se abriría completa en cada regreso al
+     * inicio (reporte AF3C06).
+     */
+    fun cutsPlacing(state: State, placing: Boolean): Boolean = state != State.OPENING && !placing
+
+    /**
+     * Cómo quedó una orden de mover: FAILED si la app tapó a LiteDash entero (esta pantalla la abre completa), SHOWN si
+     * quedó encima sin taparlo, null si nada quedó encima (ese número de tarea ya no existe) e IDLE si no se puede saber:
+     * con la pantalla apagada ([interactive] = false) LiteDash tampoco se ve y no es un fallo.
+     */
+    fun verdict(anyVisible: Boolean, topResumed: Boolean, interactive: Boolean): State? = when {
+        !anyVisible -> if (interactive) State.FAILED else State.IDLE
+        !topResumed -> State.SHOWN
+        else -> null
+    }
+
     /** Pone la ventana de [app] sobre [rect] (la abre si hace falta). Solo con LiteDash a la vista. */
     @RequiresApi(MIN_SDK)
     fun show(activity: Activity, app: String, rect: Rect) {
         if (app != pkg) {
-            // La otra termina de abrirse primero; al acabar avisa ([nudge]) y este widget vuelve a pedir.
+            // La otra termina de abrirse (o de acomodarse) primero; al acabar avisa ([nudge]) y este widget vuelve a pedir.
             if (state == State.OPENING) return
+            if (placing) {
+                waiting = true
+                return
+            }
             hide(activity)
             pkg = app
             tasks = null
-            state = stuck[app] ?: State.IDLE
+            state = stuck[app] ?: if (keepsFailing(activity, app)) State.FAILED.also { stuck[app] = it } else State.IDLE
         }
         wanted = true
         // Abriéndose: no se corta (al terminar queda en su hueco; el widget la reacomoda si se movió).
@@ -138,25 +169,28 @@ object AppWindow {
                 last = "mover $rect"
                 // Tras el botón de inicio Android detiene unos segundos los cambios de app: se insiste antes de darla por cerrada.
                 val tries = if (homeRecent()) MOVE_TRIES else 1
-                repeat(tries) { attempt ->
-                    move(activity, known, rect, WINDOWING_FREEFORM)
-                    if (!wasShown) {
-                        delay(AGAIN_MS)
-                        move(activity, known, rect, WINDOWING_FREEFORM)
+                val settled = try { settle(activity, known, rect, wasShown, tries) } finally {
+                    placing = false
+                    if (waiting) {
+                        waiting = false
+                        nudge++
                     }
-                    delay(SETTLE_MS)
-                    if (!MainActivity.anyVisible) {
-                        // Tapó a LiteDash entero: esta pantalla la abre completa. De vuelta al inicio y ya no se insiste.
-                        stick(app, State.FAILED)
-                        cover(activity)
-                        return@launch
-                    }
-                    if (!MainActivity.topResumed) {
-                        seen += app
-                        state = State.SHOWN
-                        return@launch
-                    }
-                    if (attempt < tries - 1) delay(RETRY_MS)
+                }
+                // No se pudo saber (pantalla apagada): se queda como estaba y se vuelve a pedir al regresar.
+                if (settled == State.IDLE) return@launch
+                if (settled == State.FAILED) {
+                    // Tapó a LiteDash entero: esta pantalla la abre completa. De vuelta al inicio y ya no se insiste.
+                    fail(activity, app)
+                    cover(activity)
+                    return@launch
+                }
+                if (settled == State.SHOWN) {
+                    worked(activity, app)
+                    seen += app
+                    state = State.SHOWN
+                    // El widget dejó de quererla mientras se acomodaba (un panel, otra página): se esconde ya.
+                    if (!wanted) hide(activity)
+                    return@launch
                 }
                 // Nada quedó encima de LiteDash: ese número ya no existe.
                 forget(activity, app)
@@ -165,9 +199,30 @@ object AppWindow {
                     stick(app, State.CLOSED)
                     return@launch
                 }
+                // Ya nadie la quiere a la vista (un panel, otra página): no se abre para esconderla enseguida.
+                if (!wanted) return@launch
             }
             open(activity, app, rect)
         }
+    }
+
+    /** Mueve la tarea a [rect] y dice cómo quedó: SHOWN, FAILED (tapó a LiteDash entero) o null (nada quedó encima). */
+    @RequiresApi(MIN_SDK)
+    private suspend fun settle(activity: Activity, known: IntRange, rect: Rect, wasShown: Boolean, tries: Int): State? {
+        repeat(tries) { attempt ->
+            // Solo entre la orden y su veredicto: en la espera entre intentos, esconder sí corta.
+            placing = true
+            move(activity, known, rect, WINDOWING_FREEFORM)
+            if (!wasShown) {
+                delay(AGAIN_MS)
+                move(activity, known, rect, WINDOWING_FREEFORM)
+            }
+            delay(SETTLE_MS)
+            placing = false
+            verdict(MainActivity.anyVisible, MainActivity.topResumed, interactive(activity))?.let { return it }
+            if (attempt < tries - 1) delay(RETRY_MS)
+        }
+        return null
     }
 
     @RequiresApi(MIN_SDK)
@@ -205,12 +260,18 @@ object AppWindow {
             move(activity, range, rect, WINDOWING_FREEFORM)
             delay(SETTLE_MS)
             if (!MainActivity.anyVisible) {
-                stick(app, State.FAILED)
-                cover(activity)
+                // Con la pantalla apagada no se sabe: queda sin intentar y se pide otra vez al regresar.
+                if (interactive(activity)) {
+                    fail(activity, app)
+                    cover(activity)
+                } else {
+                    state = State.IDLE
+                }
                 nudge++
                 return
             }
         }
+        worked(activity, app)
         seen += app
         // Si quedaba una tarea vieja de la app con los mismos límites, Android abre la nueva corrida: se acomoda por su número.
         // Solo obedece el tamaño una tarea que viene de atrás: LiteDash al frente un instante y de vuelta.
@@ -231,8 +292,8 @@ object AppWindow {
     @RequiresApi(MIN_SDK)
     fun hide(activity: Activity) {
         wanted = false
-        // A media apertura no se corta (quedaría sin número): se esconde al terminar.
-        if (state == State.OPENING) return
+        // A media apertura no se corta (quedaría sin número) ni antes del veredicto de una orden: se esconde al terminar.
+        if (!cutsPlacing(state, placing)) return
         job?.cancel()
         job = null
         val known = tasks
@@ -268,9 +329,12 @@ object AppWindow {
     }
 
     /** Un toque al widget: otra oportunidad tras cerrarla o fallar. */
-    fun retry() {
+    fun retry(context: Context) {
         if (state == State.OPENING) return
-        pkg?.let(stuck::remove)
+        pkg?.let {
+            stuck -= it
+            context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { remove(KEY_FAILED + it) }
+        }
         state = State.IDLE
         nudge++
     }
@@ -303,6 +367,29 @@ object AppWindow {
         stuck[app] = to
         if (app == pkg) state = to
     }
+
+    /**
+     * Se abrió completa: no se insiste en este arranque y, si pasa [FAILS_TO_KEEP] veces seguidas, tampoco tras reiniciar
+     * (si no, en cada encendido taparía el inicio una vez). Una sola puede ser casualidad (el usuario abrió otra app justo
+     * entonces): esa no se guarda como definitiva.
+     */
+    private fun fail(context: Context, app: String) {
+        stick(app, State.FAILED)
+        val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        store.edit { putInt(KEY_FAILED + app, store.getInt(KEY_FAILED + app, 0) + 1) }
+    }
+
+    /** Quedó en ventana: lo que hubiera fallado antes fue casualidad. */
+    private fun worked(context: Context, app: String) {
+        val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        if (store.contains(KEY_FAILED + app)) store.edit { remove(KEY_FAILED + app) }
+    }
+
+    private fun keepsFailing(context: Context, app: String): Boolean =
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getInt(KEY_FAILED + app, 0) >= FAILS_TO_KEEP
+
+    private fun interactive(context: Context): Boolean =
+        runCatching { context.getSystemService(PowerManager::class.java).isInteractive }.getOrDefault(true)
 
     /** Renglón del reporte; null si nunca se usó en este arranque. */
     fun describe(): String? {

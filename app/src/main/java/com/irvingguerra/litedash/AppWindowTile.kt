@@ -88,7 +88,7 @@ fun AppWindowTile(d: Dependencies, id: String, app: App?, editing: Boolean, onPi
         onStopOrDispose { }
     }
     val supported = remember(looks, forced) { AppWindow.supported(context, forced) }
-    Card(Modifier.fillMaxSize(), onClick = if (app == null) onPick else AppWindow::retry) {
+    Card(Modifier.fillMaxSize(), onClick = if (app == null) onPick else ({ AppWindow.retry(context) })) {
         when {
             // Antes de Android 10 no hay nada que prender (un inicio importado puede traer el widget).
             Build.VERSION.SDK_INT < AppWindow.MIN_SDK -> Message(null, null, stringResource(R.string.app_window_needs_android10))

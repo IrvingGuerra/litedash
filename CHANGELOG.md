@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.29] - 2026-12-22
+
+### Corregido
+- **Widget «App en ventana»:** en las pantallas que dicen tener ventanas libres pero abren la app completa, la app ya no vuelve a taparlo todo cada vez que regresas al inicio. LiteDash regresa solo, el widget avisa que no se pudo y no lo intenta otra vez hasta que lo toques; si le pasa dos veces seguidas, tampoco lo intenta al encender el auto.
+
 ## [1.14.28] - 2026-12-22
 
 ### Corregido
