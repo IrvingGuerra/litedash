@@ -136,6 +136,54 @@ class GraphTilesTest {
         assertTrue(z13.names.isEmpty())
     }
 
+    private fun farAt(z: Int, budget: Long): GraphTiles.Roads {
+        val tx = tileX(-103.73, z).toInt()
+        val ty = tileY(19.24, z).toInt()
+        return GraphTiles.far(graph, z, tx, ty, 4096, tileLat(ty + 1.03, z), tileLat(ty - 0.03, z), tileLon(tx - 0.03, z), tileLon(tx + 1.03, z), budget)
+    }
+
+    private fun points(r: GraphTiles.Roads) = r.roads.sumOf { tier -> tier.sumOf { it.points.size } }
+
+    /** Con memoria de sobra, la vista lejana sale igual que siempre (el tope solo aprieta cuando no cabe). */
+    @Test
+    fun farViewIsTheSameWhenItFits() {
+        for (z in listOf(8, 10, 12)) {
+            val whole = GraphTiles.roads(graph, tileKey(z, tileX(-103.73, z).toInt(), tileY(19.24, z).toInt()), 4096)
+            val roomy = farAt(z, Long.MAX_VALUE / 2)
+            assertEquals(points(whole), points(roomy))
+            for (t in RoadTier.entries) assertEquals(whole.roads[t.ordinal].size, roomy.roads[t.ordinal].size)
+        }
+    }
+
+    /**
+     * Sin memoria para todo (un viaje largo visto entero: California en el zoom 5 pedía 145 MB y la app se cerraba en
+     * pantallas de 1 GB), la tesela lejana sale con menos calles en vez de tronar: primero se van las menos importantes.
+     */
+    @Test
+    fun farViewShrinksInsteadOfRunningOutOfMemory() {
+        val whole = farAt(12, Long.MAX_VALUE / 2)
+        val tight = farAt(12, 20_000)
+        val none = farAt(12, 0)
+        assertTrue(points(whole) > 0)
+        assertTrue(points(tight) < points(whole))
+        assertTrue(points(none) <= points(tight))
+        // Apretada ya no trae la trama de calles chicas.
+        assertTrue(tight.roads[RoadTier.MINOR.ordinal].sumOf { it.points.size } < whole.roads[RoadTier.MINOR.ordinal].sumOf { it.points.size })
+    }
+
+    @Test
+    fun tighterLevelsKeepOnlyBiggerRoads() {
+        // Clases: 0 autopista, 1 troncal, 2 primaria, 3 secundaria, 8–10 sus enlaces.
+        assertTrue((0..14).all { GraphTiles.farKeeps(0, it) })
+        assertEquals(listOf(0, 1, 2, 8, 9, 10), (0..14).filter { GraphTiles.farKeeps(1, it) })
+        assertEquals(listOf(0, 1, 8, 9), (0..14).filter { GraphTiles.farKeeps(2, it) })
+        assertEquals(listOf(0, 1), (0..14).filter { GraphTiles.farKeeps(3, it) })
+        assertEquals(listOf(0), (0..14).filter { GraphTiles.farKeeps(4, it) })
+        // Nunca menos de medio MB para armar; con memoria, una sexta parte de lo libre.
+        assertEquals(512L * 1024, GraphTiles.farBudget(1_000_000))
+        assertEquals(8L * 1024 * 1024, GraphTiles.farBudget(48L * 1024 * 1024))
+    }
+
     @Test
     fun farViewHasMinorStreetsOnlyAtZoom12() {
         val z = 12
