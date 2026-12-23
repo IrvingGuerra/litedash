@@ -131,6 +131,11 @@ class RouteLanes private constructor(private val startsM: DoubleArray, private v
 
     internal fun scaled(k: Double) = if (counts.isEmpty() || k == 1.0) this else RouteLanes(DoubleArray(startsM.size) { startsM[it] * k }, counts)
 
+    /** Estos carriles y, desde [atM] metros, los de [next] (una ruta detrás de otra). */
+    internal fun then(next: RouteLanes, atM: Double): RouteLanes =
+        of((if (counts.isEmpty()) doubleArrayOf(0.0) else startsM) + (if (next.counts.isEmpty()) doubleArrayOf(atM) else DoubleArray(next.startsM.size) { next.startsM[it] + atM }),
+            (if (counts.isEmpty()) intArrayOf(1) else counts) + (if (next.counts.isEmpty()) intArrayOf(1) else next.counts))
+
     companion object {
         val NONE = RouteLanes(DoubleArray(0), IntArray(0))
 
