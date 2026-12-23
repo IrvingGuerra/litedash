@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.31] - 2026-12-22
+
+### Cambiado
+- **Reportes más útiles:** el reporte ahora dice qué cámaras tiene tu pantalla (las que enseña Android, las USB conectadas y sus apps de DVR o de vista 360), para preparar lo que viene de cámaras. LiteDash solo las cuenta: no abre ninguna cámara ni pide ese permiso. Con las estadísticas anónimas prendidas se manda el mismo resumen (cuántas hay y el nombre técnico de esas apps de fábrica).
+
 ## [1.14.30] - 2026-12-22
 
 ### Agregado

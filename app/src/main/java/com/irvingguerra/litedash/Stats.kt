@@ -76,10 +76,14 @@ class Stats(private val context: Context, private val enabled: () -> Boolean) {
             .put("appWidgets", Firestore.bool(runCatching { HostWidgets.available }.getOrDefault(false)))
             // Si la pantalla deja abrir apps en ventana libre (para saber en cuántas cabría otra app dentro del inicio).
             .put("freeform", Firestore.text(FreeformSupport.state(context)))
-            // Qué cámaras tiene (cuántas enseña Android, cuántas USB de video) y sus apps de fábrica de DVR y de vista 360.
-            .put("cameras", Firestore.text(CameraProbe.summary(context)))
-            .put("dvrApp", Firestore.text(CameraProbe.dvrApp(context)))
-            .put("aroundApp", Firestore.text(CameraProbe.aroundApp(context)))
+        // Qué cámaras tiene (cuántas enseña Android, cuántas USB de video) y sus apps de fábrica de DVR y de vista 360.
+        // Opcionales: si algo falla al medirlas, lo demás se manda igual.
+        runCatching {
+            val system = FactoryAudio.systemLaunchable(context)
+            fields.put("cameras", Firestore.text(CameraProbe.summary(context)))
+                .put("dvrApp", Firestore.text(CameraProbe.dvrApp(system)))
+                .put("aroundApp", Firestore.text(CameraProbe.aroundApp(system)))
+        }
         // Solo si hay receta guardada: sin calibrar, el campo no va.
         FactoryAudio.bluetoothRecipe(context)?.let { fields.put("btRecipe", Firestore.text(it.take(RECIPE_MAX))) }
         FactoryAudio.radioRecipe(context)?.let { fields.put("fmRecipe", Firestore.text(it.take(RECIPE_MAX))) }

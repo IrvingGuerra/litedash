@@ -14,35 +14,44 @@ import android.media.MediaRecorder
 import android.net.wifi.WifiManager
 import android.os.Build
 import com.irvingguerra.litedash.feature.music.FactoryAudio
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 /**
  * Qué cámaras tiene esta pantalla, para saber qué le serviría a la mayoría antes de hacer la DVR o abrir la vista 360:
  * las que Android enseña (integradas, AHD o USB si el fabricante las expone), las USB de video conectadas y las apps de
  * fábrica de DVR y de vista 360. Solo se mide (reporte y estadísticas): no pide el permiso de cámara, no abre ninguna
- * cámara ni pide permiso de USB. Bloquea (consultas al sistema): se llama fuera del hilo principal.
+ * cámara ni pide permiso de USB. Bloquea hasta [WAIT_MS]: se llama fuera del hilo principal.
  */
 object CameraProbe {
     const val NONE = "none"
     private const val APP_MAX = 64
 
-    /** Lo que Android enseña: cuántas cámaras y cuántas de ellas son externas (USB o entrada de video). */
-    private class Seen(val cameras: Int, val external: Int, val lines: List<String>)
+    /** Lo más que se espera al sistema: un servicio de cámaras trabado no debe detener el reporte ni las estadísticas. */
+    private const val WAIT_MS = 2_000L
 
-    /** Para las estadísticas: «c2=2,ext=1,usb=1» (cámaras de Android, cuántas son externas, USB de video conectadas). */
-    fun summary(context: Context): String {
-        val seen = android(context)
-        return code(seen?.cameras, seen?.external, usbVideo(context)?.size)
-    }
+    /**
+     * Desde Android 9 leer los datos de una cámara no la toca; antes, con cámaras viejas, el sistema podía abrirla por
+     * dentro (y quitársela a la DVR de fábrica que graba): ahí solo se cuentan.
+     */
+    private const val DETAILS_MIN_SDK = Build.VERSION_CODES.P
+
+    /** Una consulta que no contestó sigue viva en su hilo: mientras tanto no se lanza otra. */
+    private val busy = AtomicBoolean(false)
+
+    /** Para las estadísticas: «c2=2,usb=1» (cámaras que enseña Android y USB de video conectadas); solo se cuentan. */
+    fun summary(context: Context): String =
+        within { code(cameraIds(context)?.size, usbVideo(context)?.size) } ?: code(null, null)
 
     /** Un número que Android no dejó leer va como «?». */
-    internal fun code(cameras: Int?, external: Int?, usb: Int?): String =
-        "c2=${cameras ?: "?"},ext=${external ?: "?"},usb=${usb ?: "?"}"
+    internal fun code(cameras: Int?, usb: Int?): String = "c2=${cameras ?: "?"},usb=${usb ?: "?"}"
 
-    /** La app de DVR de fábrica ("com.xx.dvr"…) o [NONE]. */
-    fun dvrApp(context: Context): String = pick(FactoryAudio.systemLaunchable(context), DVR_WORDS).take(APP_MAX)
+    /** La app de DVR de fábrica ("com.xx.dvr"…) entre las apps del sistema [system], o [NONE]. */
+    fun dvrApp(system: Set<String>): String = pick(system, DVR_WORDS).take(APP_MAX)
 
-    /** La app de vista 360 de fábrica ("com.xx.avm"…) o [NONE]. */
-    fun aroundApp(context: Context): String = pick(FactoryAudio.systemLaunchable(context), AROUND_WORDS).take(APP_MAX)
+    /** La app de vista 360 de fábrica ("com.xx.avm"…) entre las apps del sistema [system], o [NONE]. */
+    fun aroundApp(system: Set<String>): String = pick(system, AROUND_WORDS).take(APP_MAX)
 
     /** De las apps del sistema, la primera (por orden alfabético) que lleva alguna de [words] en su nombre técnico. */
     internal fun pick(system: Set<String>, words: List<String>): String =
@@ -52,44 +61,62 @@ object CameraProbe {
     internal fun candidates(system: Set<String>): List<String> =
         system.filter { matches(it, DVR_WORDS + AROUND_WORDS + OTHER_WORDS) }.sorted()
 
-    // Sin el prefijo ("com."): si no, «com» daría por buena cualquier palabra corta. «qihoo360» no es una vista 360.
+    // Por partes del nombre ("com.car.avm_view" → car, avm, view) y solo al principio o al final de una parte: «avm»
+    // suelto dentro de "navmanager" o «avin» dentro de "navinfo" no cuentan. El prefijo ("com") tampoco, ni el antivirus
+    // «qihoo360», que no es una vista 360.
     private fun matches(pkg: String, words: List<String>): Boolean {
-        val name = pkg.lowercase().substringAfter('.')
-        return "qihoo" !in name && words.any { it in name }
+        val name = pkg.lowercase()
+        if ("qihoo" in name) return false
+        return name.split('.', '_').drop(1).any { part -> words.any { part.startsWith(it) || part.endsWith(it) } }
     }
 
-    /** Renglones del reporte. */
-    fun describe(context: Context): String = buildString {
-        val seen = android(context)
+    /** Renglones del reporte. Nunca falla: lo que no se pudo leer se dice. */
+    fun describe(context: Context): String = runCatching {
+        within { read(context) } ?: "Cámaras: el sistema no contestó en ${WAIT_MS / 1000} s"
+    }.getOrElse { "Cámaras: no se pudo leer (${it.javaClass.simpleName})" }
+
+    private fun read(context: Context): String = buildString {
+        val ids = cameraIds(context)
         val usb = usbVideo(context)
-        append("Cámaras: ").append(code(seen?.cameras, seen?.external, usb?.size))
+        append("Cámaras: ").append(code(ids?.size, usb?.size))
         append(", acelerómetro=").append(yes(accelerometer(context)))
         append(", dos Wi‑Fi a la vez=").append(twoWifi(context))
         val apps = candidates(FactoryAudio.systemLaunchable(context))
         append("\nApps de cámara de fábrica: ").append(apps.joinToString().ifEmpty { "ninguna" })
-        seen?.lines?.forEach { append("\n  cámara ").append(it) }
+        if (Build.VERSION.SDK_INT >= DETAILS_MIN_SDK) ids?.forEach { append("\n  cámara ").append(details(context, it)) }
+        else if (!ids.isNullOrEmpty()) append("\n  cámaras ").append(ids.joinToString()).append(" (sin detalle en este Android)")
         usb?.forEach { append("\n  USB de video ").append(it) }
     }
 
-    private fun android(context: Context): Seen? = runCatching {
-        val manager = context.getSystemService(CameraManager::class.java) ?: return null
-        val ids = manager.cameraIdList
-        var external = 0
-        val lines = ids.map { id ->
-            runCatching {
-                val c = manager.getCameraCharacteristics(id)
-                val facing = c.get(CameraCharacteristics.LENS_FACING)
-                if (facing == CameraCharacteristics.LENS_FACING_EXTERNAL) external++
-                val sizes = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                val video = sizes?.getOutputSizes(MediaRecorder::class.java)?.maxByOrNull { it.width * it.height }
-                val photo = sizes?.getOutputSizes(ImageFormat.JPEG)?.maxByOrNull { it.width * it.height }
-                val fps = c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.maxOfOrNull { it.upper }
-                "$id: ${facing(facing)}, nivel=${level(c.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL))}, " +
-                    "video=${video ?: "?"}, foto=${photo ?: "?"}, fps=${fps ?: "?"}, giro=${c.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: "?"}"
-            }.getOrElse { "$id: sin leer (${it.javaClass.simpleName})" }
+    /** Corre [block] en un hilo desechable y espera a lo más [WAIT_MS]; null si no contestó, falló o hay otro colgado. */
+    private fun <T : Any> within(block: () -> T): T? {
+        if (!busy.compareAndSet(false, true)) return null
+        val result = AtomicReference<T?>()
+        val worker = thread(isDaemon = true, name = "camera-probe") {
+            try {
+                result.set(runCatching(block).getOrNull())
+            } finally {
+                busy.set(false)
+            }
         }
-        Seen(ids.size, external, lines)
+        runCatching { worker.join(WAIT_MS) }
+        return result.get()
+    }
+
+    /** Los ids de las cámaras que Android enseña (pedir la lista no toca ninguna cámara); null si no se pudo leer. */
+    private fun cameraIds(context: Context): List<String>? = runCatching {
+        context.getSystemService(CameraManager::class.java)?.cameraIdList?.toList()
     }.getOrNull()
+
+    private fun details(context: Context, id: String): String = runCatching {
+        val c = context.getSystemService(CameraManager::class.java).getCameraCharacteristics(id)
+        val sizes = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+        val video = sizes?.getOutputSizes(MediaRecorder::class.java)?.maxByOrNull { it.width * it.height }
+        val photo = sizes?.getOutputSizes(ImageFormat.JPEG)?.maxByOrNull { it.width * it.height }
+        val fps = c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.maxOfOrNull { it.upper }
+        "$id: ${facing(c.get(CameraCharacteristics.LENS_FACING))}, nivel=${level(c.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL))}, " +
+            "video=${video ?: "?"}, foto=${photo ?: "?"}, fps=${fps ?: "?"}, giro=${c.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: "?"}"
+    }.getOrElse { "$id: sin leer (${it.javaClass.simpleName})" }
 
     private fun facing(value: Int?) = when (value) {
         CameraCharacteristics.LENS_FACING_FRONT -> "frente"
@@ -109,8 +136,7 @@ object CameraProbe {
 
     /** Los aparatos USB con alguna interfaz de video (UVC): «1234:abcd, isócrona» (cómo manda el video decide si se puede leer). */
     private fun usbVideo(context: Context): List<String>? = runCatching {
-        val manager = context.getSystemService(UsbManager::class.java) ?: return null
-        manager.deviceList.values.mapNotNull(::videoLine)
+        context.getSystemService(UsbManager::class.java)?.deviceList?.values?.mapNotNull(::videoLine)
     }.getOrNull()
 
     private fun videoLine(device: UsbDevice): String? {
@@ -131,8 +157,10 @@ object CameraProbe {
     /** Si puede estar en dos redes Wi‑Fi a la vez (la de una dashcam Wi‑Fi sin perder el internet); Android 12+. */
     private fun twoWifi(context: Context): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "no (Android viejo)"
-        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)) return "no (sin Wi‑Fi)"
-        return yes(runCatching { context.applicationContext.getSystemService(WifiManager::class.java)?.isStaConcurrencyForLocalOnlyConnectionsSupported }.getOrNull())
+        return yes(runCatching {
+            if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)) false
+            else context.applicationContext.getSystemService(WifiManager::class.java)?.isStaConcurrencyForLocalOnlyConnectionsSupported
+        }.getOrNull())
     }
 
     private fun yes(value: Boolean?) = when (value) {
@@ -142,6 +170,6 @@ object CameraProbe {
     }
 
     private val DVR_WORDS = listOf("dvr", "dashcam", "carcorder", "carrecord", "drivingrecord")
-    private val AROUND_WORDS = listOf("avm", "360", "panoram", "aroundview", "surround", "birdview")
+    private val AROUND_WORDS = listOf("avm", "360", "panoram", "aroundview", "surroundview", "birdview")
     private val OTHER_WORDS = listOf("camera", "avin", "backcar", "reverse", "cvbs")
 }

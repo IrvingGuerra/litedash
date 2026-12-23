@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.31] - 2026-12-22
+
+### Changed
+- **More useful reports:** the report now says which cameras your screen has (the ones Android shows, the USB ones plugged in and its DVR or 360° view apps), to prepare what is coming for cameras. LiteDash only counts them: it does not open any camera or ask for that permission. With anonymous statistics on, the same summary is sent (how many there are and the technical name of those built-in apps).
+
 ## [1.14.30] - 2026-12-22
 
 ### Added
