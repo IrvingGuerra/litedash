@@ -517,6 +517,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // La sección que se ve en Ajustes (la elija el menú o el widget que lo abrió): Taller y Llantas no vuelven solos al inicio.
     var settingsSection by remember { mutableStateOf<SettingsSection?>(null) }
     var editing by remember { mutableStateOf(false) }
+    // Al acomodar: el widget que espera que le elijan página (su id) y si la que se tocó no tenía lugar.
+    var moving by remember { mutableStateOf<String?>(null) }
+    var moveFailed by remember { mutableStateOf(false) }
     // LiteDash puede estar abierto dos veces (como inicio y como app) y el estado es uno solo por proceso. Una sola
     // regla: solo la ventana al frente decide la cuadrícula (la de atrás no se vuelve a medir y deshacía lo que se
     // movía) y atiende lo que llega de fuera (volante, aviso de la calibración, play sin nada con Archivos).
@@ -991,6 +994,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 onWallpaper = { panel = Panel.Wallpaper },
                                 onFinish = { editing = false },
                                 pages = d.dashboard,
+                                moving = moving.takeIf { editing },
+                                moveFailed = moveFailed,
+                                onMoved = { ok -> if (ok) moving = null else moveFailed = true },
                                 guide = guidePill,
                                 carData = if (carData) ({
                                     TopCarData(d) {
@@ -1036,6 +1042,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         onSettings = { optionsPanelOf(it.type, it.id)?.let { p -> panel = p } },
                                         // Los que tienen opciones (el auto 3D siempre: su tarjeta de fondo).
                                         hasSettings = { optionsPanelOf(it.type, it.id) != null },
+                                        movingId = moving,
+                                        onMove = { moving = it?.id; moveFailed = false },
                                         onTapEmpty = { if (!barShown) barPeek++ },
                                     ) { p -> TileContent(d, p, loaded, car, revision, actions) }
                                 }
@@ -1412,6 +1420,10 @@ private fun TopBar(
     onWallpaper: () -> Unit,
     onFinish: () -> Unit,
     pages: DashboardState,
+    /** Al acomodar: el widget que espera su página (null = ninguno), si la que se tocó no tenía lugar y el aviso de cada intento. */
+    moving: String?,
+    moveFailed: Boolean,
+    onMoved: (Boolean) -> Unit,
     /** La pastilla de la guía, en lugar de la fecha (null = la fecha). */
     guide: (@Composable () -> Unit)?,
     /** Los datos del auto, antes del clima (null = ninguno). Con la hora en una pieza la barra lleva solo esto. */
@@ -1426,15 +1438,17 @@ private fun TopBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (editing) {
-            val title = stringResource(R.string.arrange_your_home)
-            val hint = stringResource(R.string.arrange_hint)
+            // Con un widget esperando su página, el título lo dice y las páginas de al lado lo mueven.
+            val title = stringResource(if (moving == null) R.string.arrange_your_home else if (moveFailed) R.string.page_no_room else R.string.page_move_to)
+            val hint = if (moving == null) stringResource(R.string.arrange_hint) else ""
+            val titleColor = if (moving != null && moveFailed) c.danger else c.text
             val measurer = rememberTextMeasurer()
             val short = isShortScreen()
             // La ayuda va junto al título si cabe; si no (pantallas de pie), debajo de él, en la misma barra: su alto no
             // cambia (de él sale la cuadrícula del inicio). En pantallas bajas no hay lugar debajo: solo el título.
             BoxWithConstraints(Modifier.weight(1f)) {
                 // Las páginas van junto al título (y la ayuda, si aún cabe).
-                val bar = pageBarWidth(pages) + 14.dp
+                val bar = pageBarWidth(pages, moving != null) + 14.dp
                 val needed = with(LocalDensity.current) {
                     remember(title, hint, this) {
                         measurer.measure(title, Typography.subtitle).size.width + measurer.measure(hint, Typography.small).size.width
@@ -1443,15 +1457,16 @@ private fun TopBar(
                 val fits = needed + bar <= maxWidth
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (fits) {
-                        Label(title, Typography.subtitle, maxLines = 1)
-                        Label(hint, Typography.small, c.textMuted, maxLines = 1)
+                        Label(title, Typography.subtitle, titleColor, maxLines = 1)
+                        if (hint.isNotEmpty()) Label(hint, Typography.small, c.textMuted, maxLines = 1)
                     } else {
                         Column(Modifier.weight(1f, fill = false)) {
-                            Label(title, Typography.subtitle, maxLines = 1)
-                            if (!short) Label(hint, Typography.small, c.textMuted, maxLines = 2)
+                            // Al mover no hay ayuda debajo: el título usa ese renglón en vez de cortarse.
+                            Label(title, Typography.subtitle, titleColor, maxLines = if (moving != null && !short) 2 else 1)
+                            if (!short && hint.isNotEmpty()) Label(hint, Typography.small, c.textMuted, maxLines = 2)
                         }
                     }
-                    PageBar(pages)
+                    PageBar(pages, moving, onMoved)
                 }
             }
             Button(stringResource(R.string.wallpaper_button), onWallpaper)

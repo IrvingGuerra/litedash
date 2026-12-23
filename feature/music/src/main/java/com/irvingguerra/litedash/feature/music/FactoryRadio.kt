@@ -261,6 +261,13 @@ internal abstract class BinderFactoryRadio(
         bind(create = true)
     }
 
+    /** Deshace un [wake] que no conectó: queda como recién abierto (conecta si el servicio aparece; un botón lo arranca). */
+    protected fun unwake() {
+        if (!open || service != null) return
+        started = false
+        bind(create = false)
+    }
+
     /** Sin servicio que conteste: el perfil se cierra y la radio se maneja como antes (teclas y abrir la app). */
     protected open fun lost() {
         if (!open) return

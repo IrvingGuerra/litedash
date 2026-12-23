@@ -25,6 +25,8 @@
     <string name="page_n">Сторінка %1$d</string>
     <string name="page_add">Додати сторінку</string>
     <string name="page_remove">Видалити сторінку</string>
+    <string name="page_move_to">Перемістити на сторінку</string>
+    <string name="page_no_room">Не вміщується на цій сторінці</string>
     <string name="page_remove_question">Видалити сторінку %1$d?</string>
     <string name="page_remove_message">Її віджети зникнуть; ваша перша сторінка та інші залишаться.</string>
     <string name="page_background_title">Фон сторінки %1$d</string>

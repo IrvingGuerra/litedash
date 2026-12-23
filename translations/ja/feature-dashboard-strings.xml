@@ -3,5 +3,6 @@
     <string name="dashboard_remove">ウィジェットを削除</string>
     <string name="dashboard_card">カードのオン/オフ</string>
     <string name="dashboard_settings">ウィジェットの設定</string>
+    <string name="dashboard_move">別のページに移動</string>
     <string name="dashboard_resize">サイズ変更</string>
 </resources>

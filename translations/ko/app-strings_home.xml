@@ -25,6 +25,8 @@
     <string name="page_n">%1$d페이지</string>
     <string name="page_add">페이지 추가</string>
     <string name="page_remove">페이지 제거</string>
+    <string name="page_move_to">이동할 페이지</string>
+    <string name="page_no_room">그 페이지에는 자리가 없어요</string>
     <string name="page_remove_question">%1$d페이지를 제거할까요?</string>
     <string name="page_remove_message">이 페이지의 위젯은 사라지고, 첫 페이지와 다른 페이지는 그대로예요.</string>
     <string name="page_background_title">%1$d페이지 배경</string>

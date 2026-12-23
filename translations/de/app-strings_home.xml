@@ -26,6 +26,8 @@
     <string name="page_n">Seite %1$d</string>
     <string name="page_add">Seite hinzufügen</string>
     <string name="page_remove">Seite entfernen</string>
+    <string name="page_move_to">Auf Seite verschieben</string>
+    <string name="page_no_room">Passt nicht auf diese Seite</string>
     <string name="page_remove_question">Seite %1$d entfernen?</string>
     <string name="page_remove_message">Ihre Widgets verschwinden; deine erste Seite und die anderen bleiben.</string>
     <string name="page_background_title">Hintergrund von Seite %1$d</string>

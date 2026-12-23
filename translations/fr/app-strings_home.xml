@@ -28,6 +28,8 @@
     <string name="page_n">Page %1$d</string>
     <string name="page_add">Ajouter une page</string>
     <string name="page_remove">Retirer la page</string>
+    <string name="page_move_to">Déplacer vers la page</string>
+    <string name="page_no_room">Ne tient pas sur cette page</string>
     <string name="page_remove_question">Retirer la page %1$d ?</string>
     <string name="page_remove_message">Ses widgets disparaissent ; votre première page et les autres restent.</string>
     <string name="page_background_title">Fond de la page %1$d</string>

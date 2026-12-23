@@ -3,5 +3,6 @@
     <string name="dashboard_remove">Odebrat widget</string>
     <string name="dashboard_card">Karta zap./vyp.</string>
     <string name="dashboard_settings">Nastavení widgetu</string>
+    <string name="dashboard_move">Přesunout na jinou stránku</string>
     <string name="dashboard_resize">Změnit velikost</string>
 </resources>

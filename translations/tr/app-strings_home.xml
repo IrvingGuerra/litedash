@@ -25,6 +25,8 @@
     <string name="page_n">Sayfa %1$d</string>
     <string name="page_add">Sayfa ekle</string>
     <string name="page_remove">Sayfayı kaldır</string>
+    <string name="page_move_to">Sayfaya taşı</string>
+    <string name="page_no_room">O sayfaya sığmıyor</string>
     <string name="page_remove_question">%1$d. sayfa kaldırılsın mı?</string>
     <string name="page_remove_message">Widget’ları kaldırılır; ilk sayfanız ve diğerleri kalır.</string>
     <string name="page_background_title">%1$d. sayfanın arka planı</string>

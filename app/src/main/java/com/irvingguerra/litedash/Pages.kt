@@ -153,10 +153,18 @@ private val DOT_TOUCH_HEIGHT = 32.dp
  * primera, que es tu inicio de siempre; con confirmación).
  */
 @Composable
-internal fun PageBar(pages: DashboardState, modifier: Modifier = Modifier) {
+internal fun PageBar(pages: DashboardState, moving: String? = null, onMoved: (Boolean) -> Unit = {}, modifier: Modifier = Modifier) {
     val c = LocalColors.current
     val alerts = LocalAlerts.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Con un widget esperando su página ([moving]): las otras páginas y «+» lo pasan ahí; [onMoved] dice si cupo.
+        if (moving != null) {
+            for (i in 0 until pages.pageCount) if (i != pages.page) {
+                PageChip(c.accent, stringResource(R.string.page_n, i + 1), { onMoved(pages.moveToPage(moving, i)) }) { Label("${i + 1}", Typography.subtitle, c.onPrimary) }
+            }
+            if (pages.pageCount < MAX_PAGES) PageChip(c.accent, stringResource(R.string.page_add), { onMoved(pages.moveToNewPage(moving)) }) { Icon(Icons.plus, c.onPrimary, 20.dp) }
+            return@Row
+        }
         // Con una sola página, solo «+» (la «1» sola no dice nada).
         if (pages.pageCount > 1) for (i in 0 until pages.pageCount) {
             val on = i == pages.page
@@ -177,8 +185,9 @@ internal fun PageBar(pages: DashboardState, modifier: Modifier = Modifier) {
 }
 
 /** Lo que ocupa [PageBar] con [pages] (para saber si cabe la ayuda junto al título). */
-internal fun pageBarWidth(pages: DashboardState): Dp {
-    val chips = (if (pages.pageCount > 1) pages.pageCount else 0) + (if (pages.pageCount < MAX_PAGES) 1 else 0) + (if (pages.page > 0) 1 else 0)
+internal fun pageBarWidth(pages: DashboardState, moving: Boolean = false): Dp {
+    val chips = if (moving) pages.pageCount - 1 + (if (pages.pageCount < MAX_PAGES) 1 else 0)
+    else (if (pages.pageCount > 1) pages.pageCount else 0) + (if (pages.pageCount < MAX_PAGES) 1 else 0) + (if (pages.page > 0) 1 else 0)
     return CHIP * chips + 6.dp * (chips - 1).coerceAtLeast(0)
 }
 

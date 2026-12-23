@@ -25,6 +25,8 @@
     <string name="page_n">Sida %1$d</string>
     <string name="page_add">Lägg till sida</string>
     <string name="page_remove">Ta bort sida</string>
+    <string name="page_move_to">Flytta till sida</string>
+    <string name="page_no_room">Får inte plats på den sidan</string>
     <string name="page_remove_question">Ta bort sida %1$d?</string>
     <string name="page_remove_message">Dess widgetar försvinner; din första sida och de andra blir kvar.</string>
     <string name="page_background_title">Bakgrund för sida %1$d</string>

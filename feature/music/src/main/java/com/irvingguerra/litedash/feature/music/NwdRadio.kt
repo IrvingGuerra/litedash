@@ -25,7 +25,8 @@ import android.provider.Settings
  *   (`nwd_radio_current_freq` en decenas de kHz, `_band`, `_ps_data` en hex) y los avisos sueltos
  *   `com.nwd.action.ACTION_SEARCH_UP/DOWN`. `mcu_current_source` (4 = radio) dice si suena, si existe.
  * Ver la pieza solo se conecta al sintonizador si ya está corriendo; se arranca al tocar un botón (arrancarlo
- * podría tomar el audio). Si no conecta y no hay ajustes, el perfil se cierra y la radio se abre como antes.
+ * podría tomar el audio) o si la radio ya suena y la pantalla no da la estación en sus ajustes (reporte 0DE168).
+ * Si no conecta y no hay ajustes, el perfil se cierra y la radio se abre como antes.
  */
 internal class NwdRadio(
     context: Context,
@@ -69,7 +70,25 @@ internal class NwdRadio(
 
     override fun connectedDetail() = "tipo=$tunerType"
 
-    override fun ready() = readTuner()
+    override fun ready() {
+        wokeToRead = false
+        readTuner(if (created) FRESH_READS else 0)
+    }
+
+    /** Se arrancó el sintonizador solo para leer la estación y aún no conecta ([wakeToRead]). */
+    @Volatile private var wokeToRead = false
+    /** Ese arranque ya falló una vez: no se repite (un botón aún lo arranca). */
+    private var readGaveUp = false
+
+    /**
+     * La radio ya suena y no hay a quién preguntarle la estación: se arranca el sintonizador, una vez. Con retraso: quien
+     * abre el perfil solo para callar la radio lo cierra enseguida y no debe arrancar nada.
+     */
+    private val wakeToRead = Runnable {
+        if (!open || readGaveUp || !wakesToRead(on, service != null, settingsKeys)) return@Runnable
+        wokeToRead = true
+        wake()
+    }
 
     override fun open(): Boolean {
         if (open) return true
@@ -96,6 +115,13 @@ internal class NwdRadio(
     /** Sin sintonizador: con los ajustes aún se ve y se controla; si tampoco hay, se cierra y la radio se abre como antes. */
     override fun lost() {
         if (!open || settingsKeys) return
+        // El arranque solo para leer no conectó: el perfil sigue como antes de intentarlo (sabe si suena, sirve para callarla).
+        if (wokeToRead) {
+            wokeToRead = false
+            readGaveUp = true
+            trace("nwd sin sintonizador para leer la estación: el perfil sigue")
+            return unwake()
+        }
         super.lost()
     }
 
@@ -113,17 +139,28 @@ internal class NwdRadio(
             if (radio && on != true) audioAt = SystemClock.elapsedRealtime()
             on = radio
         }
+        main.removeCallbacks(wakeToRead)
+        if (!readGaveUp && wakesToRead(on, service != null, settingsKeys)) main.postDelayed(wakeToRead, WAKE_TO_READ_MS)
         publish()
-        if (service != null) worker?.execute(::readTuner)
+        if (service != null) worker?.execute { readTuner(0) }
     }
 
-    /** La estación del sintonizador (en [worker]); se publica en el hilo principal. */
-    private fun readTuner() {
+    /**
+     * La estación del sintonizador (en [worker]); se publica en el hilo principal. Recién arrancado por un botón puede
+     * contestar sin estación un momento (reporte 0DE168: suena y la pieza sin estación): se vuelve a leer [again] veces.
+     */
+    private fun readTuner(again: Int) {
         if (service == null) return
         val tuned = runCatching { call(CODE_FREQUENCY, read = ::readFrequency) }
             .onFailure { trace("nwd no dio la estación: ${it.javaClass.simpleName}") }
-            .getOrNull() ?: return
-        main.post { if (open) show(tuned) }
+            .getOrNull()
+        if (readsAgain(tuned?.frequency, again)) {
+            if (again == FRESH_READS) trace("nwd aún sin estación: se vuelve a leer")
+            main.postDelayed({ if (open) worker?.execute { readTuner(again - 1) } }, FRESH_READ_MS)
+        } else if (again in 1 until FRESH_READS) {
+            trace("nwd estación tras releer")
+        }
+        if (tuned != null) main.post { if (open) show(tuned) }
     }
 
     private fun show(tuned: Tuned) {
@@ -213,6 +250,19 @@ internal class NwdRadio(
         private const val CALLBACK_FREQUENCY = 2
         private const val CALLBACK_LAST = 14
         private const val TYPE_MCU = 0
+        /** Relecturas de la estación tras arrancar el sintonizador, y cada cuánto. */
+        private const val FRESH_READS = 5
+        private const val FRESH_READ_MS = 1_000L
+        private const val WAKE_TO_READ_MS = 600L
+
+        /**
+         * ¿Se arranca el sintonizador solo para leer la estación? Solo si la radio suena, no está conectado y la pantalla
+         * no da la estación en sus ajustes ([settings]: ahí ya se lee de ellos y no hace falta arrancar nada).
+         */
+        internal fun wakesToRead(radioOn: Boolean?, connected: Boolean, settings: Boolean): Boolean = radioOn == true && !connected && !settings
+
+        /** ¿Se vuelve a leer la estación? Solo si no la dio ([frequency] null o 0) y quedan intentos ([left]). */
+        internal fun readsAgain(frequency: Int?, left: Int): Boolean = left > 0 && (frequency == null || frequency <= 0)
 
         private const val FREQ = "nwd_radio_current_freq"
         private const val BAND = "nwd_radio_current_band"

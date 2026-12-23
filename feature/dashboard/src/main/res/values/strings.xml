@@ -4,5 +4,6 @@
     <string name="dashboard_remove">Quitar widget</string>
     <string name="dashboard_card">Con o sin tarjeta</string>
     <string name="dashboard_settings">Ajustes del widget</string>
+    <string name="dashboard_move">Mover a otra página</string>
     <string name="dashboard_resize">Cambiar tamaño</string>
 </resources>

@@ -3,5 +3,6 @@
     <string name="dashboard_remove">Elimină widgetul</string>
     <string name="dashboard_card">Card pornit sau oprit</string>
     <string name="dashboard_settings">Setările widgetului</string>
+    <string name="dashboard_move">Mută pe altă pagină</string>
     <string name="dashboard_resize">Redimensionează</string>
 </resources>

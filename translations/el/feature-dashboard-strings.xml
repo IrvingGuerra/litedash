@@ -3,5 +3,6 @@
     <string name="dashboard_remove">Αφαίρεση widget</string>
     <string name="dashboard_card">Κάρτα ναι ή όχι</string>
     <string name="dashboard_settings">Ρυθμίσεις widget</string>
+    <string name="dashboard_move">Μετακίνηση σε άλλη σελίδα</string>
     <string name="dashboard_resize">Αλλαγή μεγέθους</string>
 </resources>

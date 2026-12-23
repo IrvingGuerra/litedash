@@ -26,6 +26,8 @@
     <string name="page_n">Strona %1$d</string>
     <string name="page_add">Dodaj stronę</string>
     <string name="page_remove">Usuń stronę</string>
+    <string name="page_move_to">Przenieś na stronę</string>
+    <string name="page_no_room">Nie mieści się na tej stronie</string>
     <string name="page_remove_question">Usunąć stronę %1$d?</string>
     <string name="page_remove_message">Jej widżety znikną; twoja pierwsza strona i pozostałe zostają.</string>
     <string name="page_background_title">Tło strony %1$d</string>

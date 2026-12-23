@@ -25,6 +25,8 @@
     <string name="page_n">第 %1$d 页</string>
     <string name="page_add">添加页面</string>
     <string name="page_remove">移除页面</string>
+    <string name="page_move_to">移到页面</string>
+    <string name="page_no_room">该页面放不下</string>
     <string name="page_remove_question">移除第 %1$d 页？</string>
     <string name="page_remove_message">该页的小组件会被移除；你的第一页和其他页会保留。</string>
     <string name="page_background_title">第 %1$d 页背景</string>

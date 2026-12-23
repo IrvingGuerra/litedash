@@ -3,5 +3,6 @@
     <string name="dashboard_remove">ลบวิดเจ็ต</string>
     <string name="dashboard_card">เปิดหรือปิดการ์ด</string>
     <string name="dashboard_settings">ตั้งค่าวิดเจ็ต</string>
+    <string name="dashboard_move">ย้ายไปหน้าอื่น</string>
     <string name="dashboard_resize">ปรับขนาด</string>
 </resources>

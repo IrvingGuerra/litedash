@@ -92,6 +92,12 @@ fun Dashboard(
     /** Editando, las piezas que se personalizan ([hasSettings]) llevan un botón que hace esto. */
     onSettings: ((Tile) -> Unit)? = null,
     hasSettings: (Tile) -> Boolean = { false },
+    /**
+     * Editando, el widget elegido lleva un botón para pasarlo a otra página: [onMove] con él (o null al soltarlo o elegir
+     * otro); [movingId] = el id del que espera su página.
+     */
+    movingId: String? = null,
+    onMove: ((Tile?) -> Unit)? = null,
     /** Con varias páginas: deslizar a lo ancho en un hueco o sobre un widget que no use el gesto (fuera del modo edición). */
     swipe: PageSwipe? = null,
     /** Un toque en un hueco (fuera del modo edición; los widgets tienen su propia acción). */
@@ -125,6 +131,10 @@ fun Dashboard(
         // La pieza tocada al acomodar: solo ella lleva botones (las demás, su borde), así no tapan todo.
         var selected by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(editing) { if (!editing) selected = null }
+        // Elegir otro (o ninguno) suelta el que esperaba su página; también si ya no está (se quitó).
+        LaunchedEffect(selected, movingId, tiles) {
+            if (movingId != null && (movingId != selected || tiles.none { it.id == movingId })) onMove?.invoke(null)
+        }
 
         // Fondo: dejar presionado entra al modo edición y un toque hace [onTapEmpty]; editando, se ven las celdas.
         Box(
@@ -261,7 +271,18 @@ fun Dashboard(
                         color = if (p.plain) c.onPrimary else c.text,
                         label = stringResource(R.string.dashboard_card),
                     )
-                    if (chosen && onSettings != null && hasSettings(p)) IconButton(
+                    val withSettings = onSettings != null && hasSettings(p)
+                    if (chosen && onMove != null) IconButton(
+                        Icons.toPage,
+                        onClick = { onMove(if (movingId == p.id) null else p) },
+                        // El último de la fila, sin hueco en medio.
+                        modifier = Modifier.align(Alignment.TopStart).padding(start = editButtonStart(1 + (if (p.cardless) 0 else 1) + (if (withSettings) 1 else 0)), top = EDIT_MARGIN),
+                        size = EDIT_BUTTON,
+                        background = if (movingId == p.id) c.accent else c.surfaceHigh,
+                        color = if (movingId == p.id) c.onPrimary else c.text,
+                        label = stringResource(R.string.dashboard_move),
+                    )
+                    if (chosen && onSettings != null && withSettings) IconButton(
                         Icons.settings,
                         onClick = { onSettings(p) },
                         // Junto a la ✕ si no lleva el de "sin tarjeta" (auto, carretera, imagen): sin hueco en medio.

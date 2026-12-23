@@ -25,6 +25,8 @@
     <string name="page_n">Pagina %1$d</string>
     <string name="page_add">Adaugă pagină</string>
     <string name="page_remove">Elimină pagina</string>
+    <string name="page_move_to">Mută pe pagina</string>
+    <string name="page_no_room">Nu încape pe acea pagină</string>
     <string name="page_remove_question">Elimini pagina %1$d?</string>
     <string name="page_remove_message">Widgeturile ei dispar; prima ta pagină și celelalte rămân.</string>
     <string name="page_background_title">Fundalul paginii %1$d</string>

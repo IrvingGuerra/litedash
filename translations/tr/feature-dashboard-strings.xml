@@ -3,5 +3,6 @@
     <string name="dashboard_remove">Widget’ı kaldır</string>
     <string name="dashboard_card">Kart açık/kapalı</string>
     <string name="dashboard_settings">Widget ayarları</string>
+    <string name="dashboard_move">Başka sayfaya taşı</string>
     <string name="dashboard_resize">Boyutlandır</string>
 </resources>

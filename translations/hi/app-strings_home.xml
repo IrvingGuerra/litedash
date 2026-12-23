@@ -25,6 +25,8 @@
     <string name="page_n">पेज %1$d</string>
     <string name="page_add">पेज जोड़ें</string>
     <string name="page_remove">पेज हटाएँ</string>
+    <string name="page_move_to">पेज पर ले जाएँ</string>
+    <string name="page_no_room">उस पेज पर जगह नहीं है</string>
     <string name="page_remove_question">पेज %1$d हटाएँ?</string>
     <string name="page_remove_message">इसके विजेट हट जाएँगे; आपका पहला पेज और बाकी पेज रहेंगे।</string>
     <string name="page_background_title">पेज %1$d का बैकग्राउंड</string>

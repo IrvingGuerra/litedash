@@ -33,6 +33,8 @@
     <string name="page_n">Página %1$d</string>
     <string name="page_add">Agregar página</string>
     <string name="page_remove">Quitar página</string>
+    <string name="page_move_to">Mover a la página</string>
+    <string name="page_no_room">No cabe en esa página</string>
     <string name="page_remove_question">¿Quitar la página %1$d?</string>
     <string name="page_remove_message">Se van sus widgets; tu primera página y las demás se quedan.</string>
     <string name="page_background_title">Fondo de la página %1$d</string>

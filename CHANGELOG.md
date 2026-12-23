@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.30] - 2026-12-22
+
+### Agregado
+- **Mover un widget a otra página:** en «Acomodar inicio», toca el widget y luego el botón nuevo «Mover a otra página»; arriba eliges a cuál página va (o «+» para ponerlo en una página nueva). Se acomoda en el primer lugar libre y, si no cabe con su tamaño, se hace más chico; si la página está llena, te lo dice.
+
+### Corregido
+- **Radio en pantallas NWD:** el widget de Radio ya muestra la estación cuando la radio de la pantalla está sonando aunque no hayas abierto su app; antes podía quedarse sin estación.
+
 ## [1.14.29] - 2026-12-22
 
 ### Corregido

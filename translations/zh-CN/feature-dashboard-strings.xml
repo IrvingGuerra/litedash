@@ -3,5 +3,6 @@
     <string name="dashboard_remove">移除小组件</string>
     <string name="dashboard_card">开关卡片背景</string>
     <string name="dashboard_settings">小组件设置</string>
+    <string name="dashboard_move">移到其他页面</string>
     <string name="dashboard_resize">调整大小</string>
 </resources>

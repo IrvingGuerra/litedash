@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.30] - 2026-12-22
+
+### Added
+- **Move a widget to another page:** in "Arrange home", tap the widget and then the new "Move to another page" button; at the top you pick which page it goes to (or "+" to put it on a new page). It lands in the first free spot and, if it does not fit at its size, it gets smaller; if the page is full, it tells you.
+
+### Fixed
+- **Radio on NWD screens:** the Radio widget now shows the station when the screen's radio is playing even if you have not opened its app; before, it could stay without a station.
+
 ## [1.14.29] - 2026-12-22
 
 ### Fixed

@@ -25,6 +25,8 @@
     <string name="page_n">Pagina %1$d</string>
     <string name="page_add">Aggiungi pagina</string>
     <string name="page_remove">Rimuovi pagina</string>
+    <string name="page_move_to">Sposta nella pagina</string>
+    <string name="page_no_room">Non entra in quella pagina</string>
     <string name="page_remove_question">Rimuovere la pagina %1$d?</string>
     <string name="page_remove_message">I suoi widget spariscono; la tua prima pagina e le altre restano.</string>
     <string name="page_background_title">Sfondo della pagina %1$d</string>

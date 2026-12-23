@@ -26,6 +26,8 @@
     <string name="page_n">Stránka %1$d</string>
     <string name="page_add">Přidat stránku</string>
     <string name="page_remove">Odebrat stránku</string>
+    <string name="page_move_to">Přesunout na stránku</string>
+    <string name="page_no_room">Na tuto stránku se nevejde</string>
     <string name="page_remove_question">Odebrat stránku %1$d?</string>
     <string name="page_remove_message">Její widgety zmizí; tvoje první stránka a ostatní zůstanou.</string>
     <string name="page_background_title">Pozadí stránky %1$d</string>

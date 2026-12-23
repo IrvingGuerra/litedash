@@ -25,6 +25,8 @@
     <string name="page_n">Pagina %1$d</string>
     <string name="page_add">Pagina toevoegen</string>
     <string name="page_remove">Pagina verwijderen</string>
+    <string name="page_move_to">Verplaatsen naar pagina</string>
+    <string name="page_no_room">Past niet op die pagina</string>
     <string name="page_remove_question">Pagina %1$d verwijderen?</string>
     <string name="page_remove_message">De widgets erop verdwijnen; je eerste pagina en de andere blijven.</string>
     <string name="page_background_title">Achtergrond van pagina %1$d</string>

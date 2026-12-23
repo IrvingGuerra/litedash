@@ -25,6 +25,8 @@
     <string name="page_n">หน้า %1$d</string>
     <string name="page_add">เพิ่มหน้า</string>
     <string name="page_remove">ลบหน้า</string>
+    <string name="page_move_to">ย้ายไปหน้า</string>
+    <string name="page_no_room">หน้านั้นมีที่ไม่พอ</string>
     <string name="page_remove_question">ลบหน้า %1$d ไหม</string>
     <string name="page_remove_message">วิดเจ็ตในหน้านี้จะหายไป หน้าแรกและหน้าอื่นยังอยู่</string>
     <string name="page_background_title">พื้นหลังหน้า %1$d</string>
