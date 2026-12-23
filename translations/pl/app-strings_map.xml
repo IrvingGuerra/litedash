@@ -132,6 +132,12 @@
     <string name="route_via">przez %1$s</string>
     <string name="route_no_traffic">bez ruchu drogowego</string>
     <string name="route_need_routes">Do wyznaczenia trasy brakuje ulic: %1$s (%2$s).</string>
+    <string name="route_need_roads">Aby bez internetu dojechać do innego województwa, brakuje głównych dróg kraju (%1$s).</string>
+    <string name="route_download_roads">Pobierz drogi</string>
+    <string name="map_roads_title">Główne drogi kraju</string>
+    <string name="map_roads_help">Do tras między województwami bez internetu.</string>
+    <string name="map_roads_delete_question">Usunąć główne drogi kraju?</string>
+    <string name="map_roads_delete_message">Bez internetu nie wyznaczysz już tras między województwami.</string>
     <string name="route_download">Pobierz ulice</string>
     <string name="route_download_failed">Nie udało się pobrać. Sprawdź internet i spróbuj ponownie.</string>
     <string name="route_other_state">To miejsce jest w: %1$s. Bez internetu trasa potrzebuje też tej mapy: pobierz ją albo otwórz miejsce w aplikacji z mapami.</string>

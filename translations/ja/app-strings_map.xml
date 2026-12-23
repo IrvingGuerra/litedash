@@ -129,6 +129,12 @@
     <string name="route_via">%1$s 経由</string>
     <string name="route_no_traffic">渋滞を考慮しない</string>
     <string name="route_need_routes">ルートには %1$s の道路データが必要です（%2$s）。</string>
+    <string name="route_need_roads">インターネットなしで別の都道府県へ行くには、国の主要道路データが必要です（%1$s）。</string>
+    <string name="route_download_roads">主要道路をダウンロード</string>
+    <string name="map_roads_title">国の主要道路</string>
+    <string name="map_roads_help">インターネットなしで都道府県をまたぐルート用です。</string>
+    <string name="map_roads_delete_question">国の主要道路を削除しますか？</string>
+    <string name="map_roads_delete_message">インターネットなしでは都道府県をまたぐルートを作れなくなります。</string>
     <string name="route_download">道路をダウンロード</string>
     <string name="route_download_failed">ダウンロードできませんでした。インターネットを確認して、もう一度お試しください。</string>
     <string name="route_other_state">その場所は %1$s にあります。インターネットがないときは、その地図もルートに必要です。ダウンロードするか、地図アプリで開いてください。</string>

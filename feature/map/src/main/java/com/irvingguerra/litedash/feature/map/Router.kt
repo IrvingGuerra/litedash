@@ -90,6 +90,11 @@ class SpeedLimits private constructor(private val startsM: DoubleArray, private 
     /** Lo mismo con las distancias multiplicadas por [k] (la ruta con las esquinas redondeadas es un poco más corta). */
     internal fun scaled(k: Double) = if (kmh.isEmpty() || k == 1.0) this else SpeedLimits(DoubleArray(startsM.size) { startsM[it] * k }, kmh)
 
+    /** Estos límites y, desde [atM] metros, los de [next] (una ruta detrás de otra). */
+    internal fun then(next: SpeedLimits, atM: Double): SpeedLimits =
+        of((if (kmh.isEmpty()) doubleArrayOf(0.0) else startsM) + (if (next.kmh.isEmpty()) doubleArrayOf(atM) else DoubleArray(next.startsM.size) { next.startsM[it] + atM }),
+            (if (kmh.isEmpty()) intArrayOf(0) else kmh) + (if (next.kmh.isEmpty()) intArrayOf(0) else next.kmh))
+
     companion object {
         val NONE = SpeedLimits(DoubleArray(0), IntArray(0))
 
@@ -128,7 +133,7 @@ enum class RouteError { FROM_OFF_ROAD, TO_OFF_ROAD, NO_PATH, TOO_BIG }
  * al terminar. Si no cabe en la memoria de la app, la ruta dice [RouteError.TOO_BIG] en vez de tumbarla.
  */
 class Router internal constructor(
-    private val graph: RoadGraph, dense: Boolean, sparseStart: Int,
+    internal val graph: RoadGraph, dense: Boolean, sparseStart: Int,
     /** Solo pruebas: false = la tabla nunca se pasa a la lista (para probar que crezca muchas veces). */
     switchToDense: Boolean = true,
 ) {
@@ -199,6 +204,53 @@ class Router internal constructor(
     } catch (_: RuntimeException) {
         // Un archivo dañado por dentro (pasó la revisión de la cabecera): sin ruta, sin tumbar la app.
         Result.failure(RouteException(RouteError.NO_PATH))
+    }
+
+    /**
+     * La ruta entre dos puntos ya pegados a sus calles, tal cual (sin moverlos de islas ni rincones): para los tramos de
+     * un viaje entre regiones ([LongRouter]), que empiezan o terminan justo en un cruce.
+     */
+    internal fun between(a: Snap, b: Snap, headingDeg: Float? = null): Result<Route> = try {
+        shaped = true
+        // El mismo punto (la salida o el destino están justo en el cruce): un tramo de cero metros, sin buscar.
+        (if (a.edge == b.edge && a.from == b.from && a.alongM == b.alongM) still(a) else search(a, b, headingDeg))
+            ?.let { Result.success(it) } ?: Result.failure(RouteException(RouteError.NO_PATH))
+    } catch (e: RouteException) {
+        Result.failure(e)
+    } catch (_: OutOfMemoryError) {
+        Result.failure(RouteException(RouteError.TOO_BIG))
+    } catch (_: RuntimeException) {
+        Result.failure(RouteException(RouteError.NO_PATH))
+    } finally {
+        shaped = false
+    }
+
+    /** ¿La ruta dentro de un mismo tramo lleva sus puntos de forma? Solo para [between]: [route] sigue como siempre. */
+    private var shaped = false
+
+    /** La ruta que no se mueve del punto [a]. */
+    private fun still(a: Snap): Route {
+        val name = graph.name(a.edge)
+        val p = intArrayOf(e6(a.lat), e6(a.lon), e6(a.lat), e6(a.lon))
+        return Route(
+            p, 0.0, 0.0, name, listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", 1, 0.0)),
+            DoubleArray(2), DoubleArray(2), limits = SpeedLimits.of(doubleArrayOf(0.0), intArrayOf(graph.maxKmh(a.edge))),
+        )
+    }
+
+    /**
+     * Dónde pegar ([lat], [lon]) para salir a la red: fuera de su isla si cayó en una y, si [stuck] (desde ahí no se
+     * llegó a nada), fuera del rincón sin salida ([forward]) o sin entrada. [skip] junta los tramos ya descartados.
+     * null = no hay calle cerca o ya no queda a dónde moverlo.
+     */
+    internal fun anchor(lat: Double, lon: Double, forward: Boolean, stuck: Snap?, skip: MutableSet<Int>): Snap? {
+        if (stuck == null) {
+            val s = graph.snap(lat, lon) ?: return null
+            val around = island(s) ?: return s
+            return graph.snap(lat, lon, ISLAND_SNAP_M, around) ?: s
+        }
+        skip += trapped(stuck, forward) ?: return null
+        return graph.snap(lat, lon, ISLAND_SNAP_M, skip)
     }
 
     /**
@@ -297,16 +349,24 @@ class Router internal constructor(
             if (if (forward) graph.canLeave(a.half) else back >= 0 && graph.canLeave(back)) {
                 val pts = PointList()
                 pts.add(e6(a.lat), e6(a.lon))
+                // Entre regiones un tramo de carretera puede medir kilómetros: va con sus curvas, no en línea recta.
+                if (shaped) partial(a, a.alongM, b.alongM, pts)
                 pts.add(e6(b.lat), e6(b.lon))
                 val d = kotlin.math.abs(b.alongM - a.alongM)
                 // Con su salida, su llegada y su avance, como cualquier ruta (la guía los usa).
                 val name = graph.name(a.edge)
+                val points = pts.toArray()
+                val last = pts.size - 1
+                val atM = DoubleArray(pts.size)
+                for (i in 1..last) atM[i] = atM[i - 1] + flatMeters(points, i - 1, i)
+                val k = if (atM[last] > 0.0) d / atM[last] else 0.0
+                for (i in 1..last) atM[i] = if (i == last) d else atM[i] * k
                 return Route(
-                    pts.toArray(), d, d / aSpeed, name,
-                    listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", 1, d)),
-                    doubleArrayOf(0.0, d), doubleArrayOf(0.0, d / aSpeed),
+                    points, d, d / aSpeed, name,
+                    listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", last, d)),
+                    atM, DoubleArray(pts.size) { atM[it] / aSpeed },
                     limits = SpeedLimits.of(doubleArrayOf(0.0), intArrayOf(graph.maxKmh(a.edge))),
-                    alerts = alerts(listOf(onlySeg(a, forward, aLen)), doubleArrayOf(0.0, d), d),
+                    alerts = alerts(listOf(onlySeg(a, forward, aLen)), atM, d),
                 )
             }
         }
@@ -417,7 +477,7 @@ class Router internal constructor(
     }
 
     /** La otra mitad del tramo del punto [s] (de su cruce de llegada al de salida); -1 si no está. */
-    private fun twin(s: Snap): Int {
+    internal fun twin(s: Snap): Int {
         for (h in graph.firstHalf(s.to) until graph.firstHalf(s.to + 1)) {
             if (graph.halfEdge(h) == s.edge && graph.halfTarget(h) == s.from) return h
         }
@@ -642,20 +702,6 @@ class Router internal constructor(
         return (graph.firstHalf(v) until graph.firstHalf(v + 1)).any { graph.canLeave(it) && !graph.roundabout(graph.halfEdge(it)) }
     }
 
-    /** Cuánto se gira de entrar en el punto [inAt] a salir en el [outAt] (grados, + a la derecha), a unos 15 m de cada uno. */
-    private fun turnBetween(points: IntArray, inAt: Int, outAt: Int): Float {
-        val n = points.size / 2
-        var a = inAt - 1
-        while (a > 0 && flatMeters(points, a, inAt) < TURN_LOOK_M) a--
-        var b = outAt + 1
-        while (b < n - 1 && flatMeters(points, outAt, b) < TURN_LOOK_M) b++
-        if (a < 0 || b >= n) return 0f
-        var d = bearing(points, outAt, b) - bearing(points, a, inAt)
-        while (d > 180) d -= 360
-        while (d < -180) d += 360
-        return d.toFloat()
-    }
-
     /** Cuánto se da vuelta en el punto [j] (grados, + a la derecha): rumbo de unos 15 m antes contra unos 15 m después. */
     private fun turnAngle(points: IntArray, j: Int): Float = turnBetween(points, j, j)
 
@@ -682,7 +728,7 @@ class Router internal constructor(
     }
 
     /** Velocidad de manejo del tramo en m/s: la de su clase o su máxima (lo que sea menor, con un poco de margen). */
-    private fun speed(e: Int): Double {
+    internal fun speed(e: Int): Double {
         val byClass = CLASS_KMH.getOrElse(graph.roadClass(e)) { 30 }
         val max = graph.maxKmh(e)
         val kmh = if (max > 0) minOf(max * 0.9, byClass * 1.25) else byClass.toDouble()
@@ -692,9 +738,6 @@ class Router internal constructor(
     private fun e6(d: Double) = Math.round(d * 1e6).toInt()
 
     companion object {
-        /** Qué tan lejos se mira antes y después de un cruce para medir la vuelta (las calles se curvan al llegar). */
-        private const val TURN_LOOK_M = 15.0
-
         /** Lo que cuesta (segundos) salir en sentido contrario a tu rumbo: dar una vuelta en U o rodear la manzana. */
         private const val UTURN_S = 60f
 
@@ -733,6 +776,23 @@ class Router internal constructor(
     }
 }
 
+/** Qué tan lejos se mira antes y después de un cruce para medir la vuelta (las calles se curvan al llegar). */
+private const val TURN_LOOK_M = 15.0
+
+/** Cuánto se gira de entrar en el punto [inAt] a salir en el [outAt] (grados, + a la derecha), a unos 15 m de cada uno. */
+internal fun turnBetween(points: IntArray, inAt: Int, outAt: Int): Float {
+    val n = points.size / 2
+    var a = inAt - 1
+    while (a > 0 && flatMeters(points, a, inAt) < TURN_LOOK_M) a--
+    var b = outAt + 1
+    while (b < n - 1 && flatMeters(points, outAt, b) < TURN_LOOK_M) b++
+    if (a < 0 || b >= n) return 0f
+    var d = bearing(points, outAt, b) - bearing(points, a, inAt)
+    while (d > 180) d -= 360
+    while (d < -180) d += 360
+    return d.toFloat()
+}
+
 class RouteException(val error: RouteError) : Exception(error.name)
 
 private fun PointList.toArray(): IntArray = IntArray(size * 2) { if (it % 2 == 0) lat(it / 2) else lon(it / 2) }
@@ -741,7 +801,7 @@ private fun PointList.toArray(): IntArray = IntArray(size * 2) { if (it % 2 == 0
 private fun freeMemory(): Long = Runtime.getRuntime().let { it.maxMemory() - (it.totalMemory() - it.freeMemory()) }
 
 /** La memoria de una búsqueda: la basura se recoge pocas veces por búsqueda ([collectedAt] lo reinicia [Router.search]). */
-private class Room {
+internal class Room {
     /** Lo que se pedía la última vez que se recogió la basura (0 = aún no en esta búsqueda). */
     var collectedAt = 0L
 
@@ -769,7 +829,7 @@ private class Room {
  * tabla fuera a pasar de la mitad de la lista (un viaje muy largo), esa búsqueda se pasa a la lista: nunca gasta más que
  * ella. [startDense] = lista desde el principio (estados chicos).
  */
-private class Labels(
+internal class Labels(
     private val n: Int, private val startDense: Boolean, private val start: Int, private val switchToDense: Boolean, private val room: Room,
 ) {
     private var dense = startDense
@@ -907,7 +967,7 @@ private class Labels(
 }
 
 /** Montón mínimo de (llave, cruce) en arreglos que crecen (sin objetos por entrada). */
-private class Heap(private val room: Room) {
+internal class Heap(private val room: Room) {
     private var keys = FloatArray(START)
     private var values = IntArray(START)
     var size = 0
@@ -974,11 +1034,22 @@ private class Heap(private val room: Room) {
 
 /** Lo que se puede hacer para ir a un lugar con lo bajado. */
 sealed interface RoutePlan {
-    /** La ruta; [routesOf] = salió en línea aunque tu estado está bajado: le faltan sus calles (se pueden bajar). */
-    class Found(val route: Route, val routesOf: MapRegion? = null) : RoutePlan
+    /**
+     * La ruta; [routesOf] = salió en línea aunque tu estado está bajado: le faltan sus calles (se pueden bajar).
+     * [stateOf] = sale de la carretera porque tu estado no está bajado (se puede bajar).
+     */
+    class Found(
+        val route: Route, val routesOf: MapRegion? = null, val roadsOf: RoutePlan.NeedsRoads? = null, val stateOf: MapRegion? = null,
+    ) : RoutePlan
 
     /** Tu estado está bajado pero sin sus calles para la ruta: hay que bajarlas ([MapPacks.downloadRoutes]). */
     class NeedsRoutes(val region: MapRegion) : RoutePlan
+
+    /**
+     * Los dos estados están bajados y faltan las carreteras del país [country] para ir de uno a otro ([size] bytes de
+     * descarga): se ofrece bajarlas.
+     */
+    class NeedsRoads(val country: String, val size: Long, val online: OnlineMiss? = null) : RoutePlan
 
     /** Tu estado y el del destino están bajados, pero las rutas entre estados aún no. [online] = por qué no salió en línea. */
     class TwoStates(val online: OnlineMiss? = null) : RoutePlan
@@ -1009,6 +1080,7 @@ val RoutePlan.onlineMiss: OnlineMiss?
         is RoutePlan.NoState -> online
         is RoutePlan.OtherState -> online
         is RoutePlan.TwoStates -> online
+        is RoutePlan.NeedsRoads -> online
         else -> null
     }
 
@@ -1017,6 +1089,7 @@ internal fun RoutePlan.missed(miss: OnlineMiss): RoutePlan = when (this) {
     is RoutePlan.NoState -> RoutePlan.NoState(region, miss)
     is RoutePlan.OtherState -> RoutePlan.OtherState(region, miss)
     is RoutePlan.TwoStates -> RoutePlan.TwoStates(miss)
+    is RoutePlan.NeedsRoads -> RoutePlan.NeedsRoads(country, size, miss)
     else -> this
 }
 

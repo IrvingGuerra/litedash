@@ -129,6 +129,12 @@
     <string name="route_via">%1$s 경유</string>
     <string name="route_no_traffic">교통 정보 제외</string>
     <string name="route_need_routes">경로를 찾으려면 %1$s 도로 데이터가 필요해요 (%2$s).</string>
+    <string name="route_need_roads">인터넷 없이 다른 지역으로 가려면 전국 주요 도로가 필요해요 (%1$s).</string>
+    <string name="route_download_roads">주요 도로 받기</string>
+    <string name="map_roads_title">전국 주요 도로</string>
+    <string name="map_roads_help">인터넷 없이 지역 사이 경로를 찾을 때 써요.</string>
+    <string name="map_roads_delete_question">전국 주요 도로를 삭제할까요?</string>
+    <string name="map_roads_delete_message">인터넷 없이는 지역 사이 경로를 찾을 수 없어요.</string>
     <string name="route_download">도로 받기</string>
     <string name="route_download_failed">받지 못했어요. 인터넷을 확인하고 다시 시도하세요.</string>
     <string name="route_other_state">그곳은 %1$s에 있어요. 인터넷이 없으면 경로에 그 지도도 필요해요. 받거나 지도 앱에서 여세요.</string>

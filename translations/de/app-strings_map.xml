@@ -130,6 +130,12 @@
     <string name="route_via">über %1$s</string>
     <string name="route_no_traffic">ohne Verkehr</string>
     <string name="route_need_routes">Für die Route fehlen die Straßen von %1$s (%2$s).</string>
+    <string name="route_need_roads">Für Fahrten in ein anderes Bundesland ohne Internet fehlen die Fernstraßen des Landes (%1$s).</string>
+    <string name="route_download_roads">Fernstraßen laden</string>
+    <string name="map_roads_title">Fernstraßen des Landes</string>
+    <string name="map_roads_help">Für Routen zwischen Bundesländern ohne Internet.</string>
+    <string name="map_roads_delete_question">Fernstraßen des Landes löschen?</string>
+    <string name="map_roads_delete_message">Ohne Internet kannst du dann keine Routen zwischen Bundesländern mehr planen.</string>
     <string name="route_download">Straßen laden</string>
     <string name="route_download_failed">Download fehlgeschlagen. Prüfe dein Internet und versuch es noch mal.</string>
     <string name="route_other_state">Dieser Ort liegt in %1$s. Ohne Internet braucht die Route auch diese Karte: Lade sie herunter oder öffne den Ort in deiner Karten-App.</string>

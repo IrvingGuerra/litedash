@@ -131,6 +131,12 @@
     <string name="route_via">pe %1$s</string>
     <string name="route_no_traffic">fără trafic</string>
     <string name="route_need_routes">Pentru traseu lipsesc străzile din %1$s (%2$s).</string>
+    <string name="route_need_roads">Ca să mergi în alt județ fără internet, lipsesc drumurile principale ale țării (%1$s).</string>
+    <string name="route_download_roads">Descarcă drumurile</string>
+    <string name="map_roads_title">Drumurile principale ale țării</string>
+    <string name="map_roads_help">Pentru trasee între județe fără internet.</string>
+    <string name="map_roads_delete_question">Ștergi drumurile principale ale țării?</string>
+    <string name="map_roads_delete_message">Fără internet nu vei mai putea face trasee între județe.</string>
     <string name="route_download">Descarcă străzile</string>
     <string name="route_download_failed">Nu s-au putut descărca. Verifică internetul și încearcă din nou.</string>
     <string name="route_other_state">Locul acela e în %1$s. Fără internet, traseul are nevoie și de acea hartă: descarc-o sau deschide locul în aplicația ta de hărți.</string>

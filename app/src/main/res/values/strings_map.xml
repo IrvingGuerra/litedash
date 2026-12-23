@@ -149,6 +149,12 @@
     <string name="route_via">por %1$s</string>
     <string name="route_no_traffic">sin contar el tráfico</string>
     <string name="route_need_routes">Para trazar la ruta faltan las calles de %1$s (%2$s).</string>
+    <string name="route_need_roads">Para ir a otro estado sin internet faltan las carreteras del país (%1$s).</string>
+    <string name="route_download_roads">Bajar carreteras</string>
+    <string name="map_roads_title">Carreteras del país</string>
+    <string name="map_roads_help">Para trazar rutas de un estado a otro sin internet.</string>
+    <string name="map_roads_delete_question">¿Borrar las carreteras del país?</string>
+    <string name="map_roads_delete_message">Sin internet ya no podrás trazar rutas de un estado a otro.</string>
     <string name="route_download">Bajar calles</string>
     <string name="route_download_failed">No se pudieron bajar. Revisa tu internet e inténtalo otra vez.</string>
     <string name="route_other_state">Ese lugar está en %1$s. Sin internet, la ruta necesita también ese mapa: bájalo o ábrelo en tu app de mapas.</string>

@@ -130,6 +130,12 @@
     <string name="route_via">%1$s érintésével</string>
     <string name="route_no_traffic">forgalom nélkül</string>
     <string name="route_need_routes">Az útvonalhoz hiányoznak ezek az utcák: %1$s (%2$s).</string>
+    <string name="route_need_roads">Ha internet nélkül másik megyébe mennél, hiányoznak az ország főútjai (%1$s).</string>
+    <string name="route_download_roads">Főutak letöltése</string>
+    <string name="map_roads_title">Az ország főútjai</string>
+    <string name="map_roads_help">Megyék közötti útvonalakhoz internet nélkül.</string>
+    <string name="map_roads_delete_question">Törlöd az ország főútjait?</string>
+    <string name="map_roads_delete_message">Internet nélkül nem tudsz majd megyék közötti útvonalat tervezni.</string>
     <string name="route_download">Utcák letöltése</string>
     <string name="route_download_failed">Nem sikerült letölteni. Ellenőrizd az internetet, és próbáld újra.</string>
     <string name="route_other_state">Ez a hely itt van: %1$s. Internet nélkül az útvonalhoz az a térkép is kell: töltsd le, vagy nyisd meg a helyet a térképalkalmazásodban.</string>

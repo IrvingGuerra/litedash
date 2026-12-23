@@ -132,6 +132,12 @@
     <string name="route_via">через %1$s</string>
     <string name="route_no_traffic">без урахування заторів</string>
     <string name="route_need_routes">Для побудови маршруту бракує вулиць: %1$s (%2$s).</string>
+    <string name="route_need_roads">Щоб без інтернету їхати в інший регіон, бракує основних доріг країни (%1$s).</string>
+    <string name="route_download_roads">Завантажити дороги</string>
+    <string name="map_roads_title">Основні дороги країни</string>
+    <string name="map_roads_help">Для маршрутів між регіонами без інтернету.</string>
+    <string name="map_roads_delete_question">Видалити основні дороги країни?</string>
+    <string name="map_roads_delete_message">Без інтернету ви не зможете прокладати маршрути між регіонами.</string>
     <string name="route_download">Завантажити вулиці</string>
     <string name="route_download_failed">Не вдалося завантажити. Перевірте з’єднання з інтернетом і спробуйте ще раз.</string>
     <string name="route_other_state">Це місце знаходиться в регіоні %1$s. Без інтернету для маршруту потрібна й ця карта: завантажте її або відкрийте місце у вашому застосунку карт.</string>

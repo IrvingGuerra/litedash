@@ -109,15 +109,16 @@ internal fun samePack(before: InstalledPack, now: InstalledPack?): Boolean =
 
 /**
  * Qué archivos de ruta abiertos ([open], del menos usado al más usado, con lo que pesan) se sueltan antes de abrir uno de
- * [adding] bytes: que no pasen de [max] ni de [budget] bytes juntos. [keep] (el del ruteador) nunca se suelta.
+ * [adding] bytes: que no pasen de [max] ni de [budget] bytes juntos. [keep] (el del ruteador) y [held] (los de una
+ * ruta entre estados viva) nunca se sueltan.
  */
-internal fun graphsToDrop(open: List<Pair<String, Long>>, adding: Long, max: Int, budget: Long, keep: String?): List<String> {
+internal fun graphsToDrop(open: List<Pair<String, Long>>, adding: Long, max: Int, budget: Long, keep: String?, held: Set<String> = emptySet()): List<String> {
     val out = ArrayList<String>()
     var count = open.size
     var bytes = open.sumOf { it.second }
     for ((id, size) in open) {
         if (count + 1 <= max && bytes + adding <= budget) break
-        if (id == keep) continue
+        if (id == keep || id in held) continue
         out += id
         count--
         bytes -= size

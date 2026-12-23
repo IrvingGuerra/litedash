@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.map
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +40,20 @@ class MapPacksTest {
         // En la caja pero fuera de la L (el hueco de arriba a la derecha).
         assertFalse(ele.contains(20.5, -98.5))
         assertFalse(ele.contains(25.0, -99.5))
+    }
+
+    @Test
+    fun readsTheRoadsOfTheCountryWhenTheIndexHasThem() {
+        val with = MapPacks.readIndex(
+            """{"version":2,"base":"https://x/","roads":{"name":"r/mx-roads.ldm.gz","size":8,"unpacked":13,"sha256":"ab"},"regions":[]}""",
+        ).roads!!
+        assertEquals("https://x/r/mx-roads.ldm.gz", with.url)
+        assertEquals(8L, with.size)
+        assertEquals(13L, with.unpacked)
+        assertEquals("ab", with.sha256)
+        // Sin ellas (o rotas) el índice se lee igual.
+        assertNull(MapPacks.readIndex(index).roads)
+        assertNull(MapPacks.readIndex("""{"version":2,"base":"x","roads":{"name":"r"},"regions":[]}""").roads)
     }
 
     @Test

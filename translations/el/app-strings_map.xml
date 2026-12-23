@@ -130,6 +130,12 @@
     <string name="route_via">μέσω %1$s</string>
     <string name="route_no_traffic">χωρίς κίνηση</string>
     <string name="route_need_routes">Για τη διαδρομή λείπουν οι δρόμοι της περιοχής %1$s (%2$s).</string>
+    <string name="route_need_roads">Για να πάτε σε άλλη περιφέρεια χωρίς internet, λείπουν οι κύριοι δρόμοι της χώρας (%1$s).</string>
+    <string name="route_download_roads">Λήψη κύριων δρόμων</string>
+    <string name="map_roads_title">Κύριοι δρόμοι της χώρας</string>
+    <string name="map_roads_help">Για διαδρομές μεταξύ περιφερειών χωρίς internet.</string>
+    <string name="map_roads_delete_question">Διαγραφή των κύριων δρόμων της χώρας;</string>
+    <string name="map_roads_delete_message">Χωρίς internet δεν θα μπορείτε πια να σχεδιάζετε διαδρομές μεταξύ περιφερειών.</string>
     <string name="route_download">Λήψη δρόμων</string>
     <string name="route_download_failed">Δεν ήταν δυνατή η λήψη. Ελέγξτε το internet και δοκιμάστε ξανά.</string>
     <string name="route_other_state">Αυτό το μέρος είναι στην περιφέρεια %1$s. Χωρίς internet, η διαδρομή χρειάζεται και αυτόν τον χάρτη: κατεβάστε τον ή ανοίξτε το μέρος στην εφαρμογή χαρτών σας.</string>

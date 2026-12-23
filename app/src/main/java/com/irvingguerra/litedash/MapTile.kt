@@ -1139,6 +1139,10 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
     val mine = packs.installed.mapNotNull { p -> packs.regions.firstOrNull { it.id == p.id } }
     val shown = (listOfNotNull(here) + mine).distinctBy { it.id }
     for (r in shown) StatePackRow(packs, r, language, free)
+    // Las carreteras de cada país con dos estados o más (con uno no hay a dónde ir) o que ya bajaste; con varios
+    // países, cada una con su nombre.
+    val roadCountries = (mine.groupBy { it.country }.filterValues { it.size > 1 }.keys + packs.savedRoads.keys).distinct()
+    for (code in roadCountries) key(code) { CountryRoadsRow(packs, code, countryName(code, locale).takeIf { roadCountries.size > 1 }) }
     // Escribiendo, de cualquier país (también por el nombre en otro idioma o por el del país).
     // Desde un pedido de mapa («Ver sus estados») llega ya escrito.
     var query by rememberSaveable { mutableStateOf("") }
@@ -1286,6 +1290,44 @@ private fun CountryPackCard(packs: MapPacks, code: String, locale: Locale, free:
             primary = true, destructive = false, enabled = !packs.busy && !noRoom,
         ) { packs.downloadCountry(code) }
         if (noRoom) Label(stringResource(R.string.map_pack_no_room), Typography.small, c.warning)
+    }
+}
+
+/**
+ * Las carreteras del país [code], para trazar rutas de un estado a otro sin internet: lo que pesan y bajarlas,
+ * actualizarlas o borrarlas. Solo sale si el país las publica y ya tienes algún estado suyo (o ya las bajaste). Con
+ * [country] se dice de cuál país son.
+ */
+@Composable
+private fun CountryRoadsRow(packs: MapPacks, code: String, country: String?) {
+    val c = LocalColors.current
+    val context = LocalContext.current
+    val offer = packs.roads[code]
+    val saved = packs.savedRoads[code] != null
+    if (!saved && (offer == null || packs.installed.none { p -> packs.regions.any { it.id == p.id && it.country == code } })) return
+    val loading = roadsLoading(packs, code)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Label(
+                    stringResource(R.string.map_roads_title) + (country?.let { " · $it" } ?: "") + (offer?.let { " · " + Formatter.formatShortFileSize(context, it.size) } ?: ""),
+                    Typography.body, if (saved) c.accent else c.text, maxLines = 2,
+                )
+                Label(stringResource(R.string.map_roads_help), Typography.small, c.textMuted, maxLines = 3)
+            }
+            when {
+                loading -> Unit
+                !saved -> Button(stringResource(R.string.map_pack_download), { packs.downloadRoads(code) }, primary = true)
+                else -> {
+                    if (packs.roadsOutdated(code)) Button(stringResource(R.string.map_pack_update), { packs.downloadRoads(code) }, primary = true)
+                    Confirmed(
+                        stringResource(R.string.map_offline_delete), stringResource(R.string.map_roads_delete_question),
+                        stringResource(R.string.confirm_delete), message = stringResource(R.string.map_roads_delete_message),
+                    ) { packs.deleteRoads(code) }
+                }
+            }
+        }
+        RoadsProgress(packs, code)
     }
 }
 

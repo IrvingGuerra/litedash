@@ -129,6 +129,12 @@
     <string name="route_via">ผ่าน %1$s</string>
     <string name="route_no_traffic">ไม่รวมการจราจร</string>
     <string name="route_need_routes">ถ้าจะวางเส้นทาง ต้องมีข้อมูลถนนของ %1$s (%2$s)</string>
+    <string name="route_need_roads">ถ้าจะไปจังหวัดอื่นโดยไม่มีอินเทอร์เน็ต ต้องมีข้อมูลถนนสายหลักของประเทศ (%1$s)</string>
+    <string name="route_download_roads">ดาวน์โหลดถนนสายหลัก</string>
+    <string name="map_roads_title">ถนนสายหลักของประเทศ</string>
+    <string name="map_roads_help">สำหรับเส้นทางข้ามจังหวัดโดยไม่มีอินเทอร์เน็ต</string>
+    <string name="map_roads_delete_question">ลบถนนสายหลักของประเทศไหม</string>
+    <string name="map_roads_delete_message">หากไม่มีอินเทอร์เน็ต จะวางเส้นทางข้ามจังหวัดไม่ได้อีก</string>
     <string name="route_download">ดาวน์โหลดถนน</string>
     <string name="route_download_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
     <string name="route_other_state">สถานที่นี้อยู่ใน %1$s หากไม่มีอินเทอร์เน็ต เส้นทางต้องใช้แผนที่นั้นด้วย: ดาวน์โหลด หรือเปิดสถานที่ในแอปแผนที่ของคุณ</string>

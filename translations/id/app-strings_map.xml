@@ -129,6 +129,12 @@
     <string name="route_via">lewat %1$s</string>
     <string name="route_no_traffic">tanpa lalu lintas</string>
     <string name="route_need_routes">Untuk membuat rute, jalan di %1$s belum ada (%2$s).</string>
+    <string name="route_need_roads">Untuk pergi ke provinsi lain tanpa internet, jalan utama negara ini belum ada (%1$s).</string>
+    <string name="route_download_roads">Unduh jalan utama</string>
+    <string name="map_roads_title">Jalan utama negara</string>
+    <string name="map_roads_help">Untuk rute antarprovinsi tanpa internet.</string>
+    <string name="map_roads_delete_question">Hapus jalan utama negara?</string>
+    <string name="map_roads_delete_message">Tanpa internet, Anda tidak bisa lagi membuat rute antarprovinsi.</string>
     <string name="route_download">Unduh jalan</string>
     <string name="route_download_failed">Gagal mengunduh. Periksa internet Anda dan coba lagi.</string>
     <string name="route_other_state">Tempat itu ada di %1$s. Tanpa internet, rute juga butuh peta itu: unduh atau buka tempatnya di aplikasi peta Anda.</string>

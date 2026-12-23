@@ -117,7 +117,11 @@ private class Pending(val id: String, val sha256: String, val size: Long, val si
 class PausedPack(val id: String, val sha256: String, val bytes: Long)
 
 /** El índice leído: sus regiones y si se permite buscar (Photon) y trazar rutas (OSRM) en internet. */
-internal class PackIndex(val regions: List<MapRegion>, val photon: Boolean, val osrm: Boolean)
+internal class PackIndex(
+    val regions: List<MapRegion>, val photon: Boolean, val osrm: Boolean,
+    /** Las carreteras del país para la ruta entre estados (LDM1 con gzip); null si el archivo no las trae. */
+    val roads: PackFile? = null,
+)
 
 /** Un archivo del paquete: dónde está, cuánto pesa, su huella y (los de gzip, si el índice lo dice) cuánto pesa abierto. */
 class PackFile(val url: String, val size: Long, val sha256: String, val unpacked: Long = 0)
@@ -211,6 +215,15 @@ class MapPacks private constructor(private val app: Context) {
         private set
     var installed by mutableStateOf<List<InstalledPack>>(emptyList())
         private set
+    /** Los países que publican sus carreteras para la ruta entre estados (por código) y su archivo; de los países cargados. */
+    var roads by mutableStateOf<Map<String, PackFile>>(emptyMap())
+        private set
+    /** Las carreteras ya bajadas: por país, la huella de su archivo. */
+    var savedRoads by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+    /** Bajando las carreteras de un país ([PackJob.id] = su código): cuánto va o si falló. */
+    var roadsJob by mutableStateOf<PackJob?>(null)
+        private set
     var job by mutableStateOf<PackJob?>(null)
         private set
     /** El país que se está bajando completo (o que se detuvo con un error); null si ninguno. */
@@ -237,6 +250,7 @@ class MapPacks private constructor(private val app: Context) {
     /** Las regiones de cada país cargado, la huella de su archivo y los pedidos en curso (con [countryLock], un momento). */
     private val loaded = HashMap<String, List<MapRegion>>()
     private val loadedSha = HashMap<String, String>()
+    private val loadedRoads = HashMap<String, PackFile>()
     private val asked = HashSet<String>()
     private val countryLock = Any()
     /** Un archivo de país a la vez (bajarlo o leerlo de la caché tarda: aparte de [countryLock]). */
@@ -272,6 +286,7 @@ class MapPacks private constructor(private val app: Context) {
             synchronized(stateLock) { if (running == null) paused = pending?.let { pausedOf(it) } }
             dir.listFiles { f -> f.name.endsWith(PART) && f.name !in keep }?.forEach { it.delete() }
             readInstalled()
+            readRoads()
             // El índice de la caché: los nombres para la lista y el contorno de los adoptados (si no se lee, se volverá
             // a pedir: ver loadIndex). Primero el índice por país; si no hay, `regions.json`.
             synchronized(indexLock) { if (catalog.isEmpty()) readCachedCountries() || readCachedIndex() }
@@ -361,11 +376,13 @@ class MapPacks private constructor(private val app: Context) {
                 }
             }
         // Solo las regiones de ese país (el archivo no debe traer otras).
-        val list = readIndex(bytes.decodeToString()).regions.filter { it.country == c.code }
+        val index = readIndex(bytes.decodeToString())
+        val list = index.regions.filter { it.country == c.code }
         if (list.isEmpty()) return false
         synchronized(countryLock) {
             loaded[c.code] = list
             loadedSha[c.code] = c.sha256
+            if (index.roads != null) loadedRoads[c.code] = index.roads else loadedRoads.remove(c.code)
         }
         return true
     }
@@ -386,7 +403,10 @@ class MapPacks private constructor(private val app: Context) {
     /** Pone en [regions] las de los países cargados (en el orden del índice). */
     private fun publishCountries() {
         val all = countries ?: return
-        val list = synchronized(countryLock) { all.flatMap { loaded[it.code].orEmpty() } }
+        val list = synchronized(countryLock) {
+            roads = loadedRoads.toMap()
+            all.flatMap { loaded[it.code].orEmpty() }
+        }
         useRegions(list)
     }
 
@@ -509,6 +529,7 @@ class MapPacks private constructor(private val app: Context) {
             val codes = index.countries.map { it.code }.toSet()
             loaded.keys.retainAll(codes)
             loadedSha.keys.retainAll(codes)
+            loadedRoads.keys.retainAll(codes)
             countryState = countryState.filterKeys { it in codes }
         }
         catalog = index.countries.flatMap { it.regions }
@@ -753,7 +774,7 @@ class MapPacks private constructor(private val app: Context) {
                     synchronized(routeLock) {
                         synchronized(openLock) {
                             open.remove(region.id)?.close()
-                            if (routerId == region.id) releaseRouterNow()
+                            if (routerId == region.id || region.id in longIds) releaseRouterNow()
                             forgetGraph(region.id)
                             indexes.remove(region.id)?.close()
                             if (pack != null) pack.install { me.isActive } else {
@@ -987,7 +1008,7 @@ class MapPacks private constructor(private val app: Context) {
                 File(dir, "$id.${Extra.SEARCH.suffix}").delete()
             }
             synchronized(routeLock) {
-                if (routerId == id) releaseRouterNow()
+                if (routerId == id || id in longIds) releaseRouterNow()
                 synchronized(openLock) { forgetGraph(id) }
                 File(dir, "$id.${Extra.ROUTES.suffix}").delete()
             }
@@ -1043,7 +1064,7 @@ class MapPacks private constructor(private val app: Context) {
                 // Mientras bajaba, el mapa pudo cambiar (otra versión u otro formato, de [start]): esto ya no es suyo.
                 if (!samePack(pack, installed.firstOrNull { it.id == region.id }) || !active()) throw CancellationException()
                 if (extra == Extra.SEARCH) indexes.remove(region.id)?.close() else {
-                    if (routerId == region.id) releaseRouterNow()
+                    if (routerId == region.id || region.id in longIds) releaseRouterNow()
                     synchronized(openLock) { forgetGraph(region.id) }
                 }
                 if (!raw.renameTo(final)) throw IOException("rename")
@@ -1067,6 +1088,11 @@ class MapPacks private constructor(private val app: Context) {
     private val routeLock = Any()
     private var routerId: String? = null
     private var router: Router? = null
+    /** El ruteador entre dos estados abierto (de cuál a cuál) y los archivos de ruta que usa: no se sueltan mientras viva. */
+    private var long: LongRouter? = null
+    private var longFrom: String? = null
+    private var longTo: String? = null
+    @Volatile private var longIds: Set<String> = emptySet()
 
     /** Bajando las calles para la ruta de un estado (al pedir la primera ruta): cuánto va o si falló. */
     var routesJob by mutableStateOf<PackJob?>(null)
@@ -1077,29 +1103,53 @@ class MapPacks private constructor(private val app: Context) {
      * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor); si falta un mapa (tu estado, el del
      * destino o la ruta entre estados) y hay internet, la ruta en línea ([OnlineRoute], [Route.online]); si no, qué
      * bajar. Con [headingDeg] (al recalcular manejando) la ruta no sale en sentido contrario a tu rumbo si hay cómo
-     * rodear. Fuera del hilo principal.
+     * rodear. [guiding] = se recalcula a media guía (ver [planFromRoads]). Fuera del hilo principal.
      */
-    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null): RoutePlan {
+    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null, guiding: Boolean = false): RoutePlan {
         val local = planLocal(fromLat, fromLon, toLat, toLon, headingDeg)
         // Mientras carga la lista de estados se espera (al llegar se vuelve a planear): quizá sí está bajado.
-        val needsRoutes = local is RoutePlan.NeedsRoutes
+        val needsRoutes = local is RoutePlan.NeedsRoutes || local is RoutePlan.NeedsRoads
         if (!local.missingMap && !needsRoutes) return local
-        if (!onlineRouting) return local.missed(OnlineMiss.OFF)
-        if (!OnlineRoute.hasInternet(app)) return local.missed(OnlineMiss.NO_NET)
+        // Sin ruta en línea, a media carretera (fuera de los estados bajados) queda la de las carreteras del país.
+        fun offline(miss: OnlineMiss) =
+            (local as? RoutePlan.NoState)?.let { planFromRoads(fromLat, fromLon, toLat, toLon, headingDeg, guiding, it.region) } ?: local.missed(miss)
+        if (!onlineRouting) return offline(OnlineMiss.OFF)
+        if (!OnlineRoute.hasInternet(app)) return offline(OnlineMiss.NO_NET)
         // Con poca memoria un viaje muy largo en línea no cabe (la respuesta, sus puntos y la curva): ni se pide.
         if (Runtime.getRuntime().maxMemory() < ONLINE_SMALL_HEAP && distanceKm(fromLat, fromLon, toLat, toLon) > ONLINE_SMALL_HEAP_KM) {
-            return if (needsRoutes) local else RoutePlan.Failed(RouteError.TOO_BIG)
+            return if (needsRoutes) local else offline(OnlineMiss.FAILED).takeIf { it is RoutePlan.Found } ?: RoutePlan.Failed(RouteError.TOO_BIG)
         }
         return try {
             OnlineRoute.route(app, fromLat, fromLon, toLat, toLon, headingDeg)
-                ?.let { RoutePlan.Found(it.rounded(), (local as? RoutePlan.NeedsRoutes)?.region) }
-                ?: local.missed(OnlineMiss.FAILED)
+                ?.let { RoutePlan.Found(it.rounded(), (local as? RoutePlan.NeedsRoutes)?.region, local as? RoutePlan.NeedsRoads) }
+                ?: offline(OnlineMiss.FAILED)
         } catch (_: OutOfMemoryError) {
             // Una respuesta enorme: sin tumbar la app, lo de la pantalla.
             OnlineRoute.clearCache()
-            local.missed(OnlineMiss.FAILED)
+            offline(OnlineMiss.FAILED)
         } catch (_: Exception) {
-            local.missed(OnlineMiss.FAILED)
+            offline(OnlineMiss.FAILED)
+        }
+    }
+
+    /**
+     * La ruta desde un punto fuera de los estados bajados (a media carretera, entre un estado y otro) a un destino en uno
+     * bajado: sale de la carretera principal más cercana por las carreteras del país, si está a no más de [ROADS_NEAR_M]; a
+     * media guía ([guiding]) solo si vas sobre ella ([ROADS_ON_M]): por un camino que no traen, cada ruta nueva te dejaría
+     * otra vez fuera y se recalcularía sin parar. [state] = el estado donde estás, por si se quiere bajar. null = no las
+     * hay, quedan lejos o no hay camino.
+     */
+    private fun planFromRoads(
+        fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?, guiding: Boolean, state: MapRegion?,
+    ): RoutePlan? {
+        val b = installed.firstOrNull { p -> p.contains(toLat, toLon) && countryOf(p.id)?.let { savedRoads[it] != null } == true } ?: return null
+        return try {
+            (planBetween(null, b, fromLat, fromLon, toLat, toLon, headingDeg, if (guiding) ROADS_ON_M else ROADS_NEAR_M) as? RoutePlan.Found)
+                ?.let { RoutePlan.Found(it.route, stateOf = state) }
+        } catch (_: Throwable) {
+            // Como en [planLocal]: sin memoria o un archivo raro, sin ruta y sin tumbar la app.
+            synchronized(routeLock) { releaseRouterNow() }
+            null
         }
     }
 
@@ -1126,32 +1176,28 @@ class MapPacks private constructor(private val app: Context) {
             ?: return when {
                 installed.none { it.contains(fromLat, fromLon) } ->
                     regionAt(fromLat, fromLon)?.let { RoutePlan.NoState(it) } ?: waitOr(fromLat, fromLon) { RoutePlan.NoState(null) }
-                // Los dos estados bajados: lo que falta es la ruta entre estados (llega con los viajes largos).
-                installed.any { it.contains(toLat, toLon) } -> RoutePlan.TwoStates()
+                // Los dos estados bajados: de uno a otro por las carreteras del país.
+                installed.any { it.contains(toLat, toLon) } -> {
+                    // En una frontera un punto puede caer en mapas de dos países: la pareja del mismo país, si la hay.
+                    val starts = installed.filter { it.contains(fromLat, fromLon) }
+                    val ends = installed.filter { it.contains(toLat, toLon) }
+                    val pair = starts.firstNotNullOfOrNull { a -> ends.firstOrNull { countryOf(it.id) == countryOf(a.id) }?.let { a to it } }
+                        ?: (starts.first() to ends.first())
+                    return planBetween(pair.first, pair.second, fromLat, fromLon, toLat, toLon, headingDeg)
+                }
                 else -> regionAt(toLat, toLon)?.let { RoutePlan.OtherState(it) } ?: waitOr(toLat, toLon) { RoutePlan.OtherState(null) }
             }.also {
                 // Sin la lista no se sabe qué estado falta: se pide (al llegar, la ruta se vuelve a planear).
                 if (catalog.isEmpty() && it !is RoutePlan.TwoStates) refresh()
             }
-        if (pack.routesSha.isEmpty() || !File(dir, "${pack.id}.ldm").isFile) {
-            // Sin el índice (o sin su país) aún: se pide; mientras, no se sabe de dónde bajarlas.
-            val region = regionById(pack.id)?.takeIf { it.routes != null }
-                ?: return if (countryPending(pack.id)) RoutePlan.Loading else RoutePlan.Failed(RouteError.NO_PATH).also { refresh() }
-            return RoutePlan.NeedsRoutes(region)
-        }
+        missingStreets(pack)?.let { return it }
         return synchronized(routeLock) {
             if (routerId != pack.id) {
                 // El de otro estado se suelta ya (con el candado tomado; la versión que espera el candado cerraría el nuevo).
                 releaseRouterNow()
                 // No abre (dañado): se olvida su huella para que se vuelvan a bajar. Si no se pudo leer, la IOException
                 // sale de aquí sin borrar nada (planLocal: sin ruta por ahora).
-                val g = synchronized(openLock) { graphOf(pack.id, retry = true) } ?: run {
-                    synchronized(openLock) { forgetGraph(pack.id) }
-                    File(dir, "${pack.id}.ldm").delete()
-                    synchronized(stateLock) { replaceInstalled(installed.map { if (it.id == pack.id) it.copy(routesSha = "") else it }) }
-                    return@synchronized regionById(pack.id)?.takeIf { it.routes != null }?.let { RoutePlan.NeedsRoutes(it) }
-                        ?: RoutePlan.Failed(RouteError.NO_PATH)
-                }
+                val g = synchronized(openLock) { graphOf(pack.id, retry = true) } ?: return@synchronized brokenStreets(pack)
                 router = Router(g).also { it.leftHand = leftHandRegion(pack.id) }
                 routerId = pack.id
             }
@@ -1159,6 +1205,188 @@ class MapPacks private constructor(private val app: Context) {
                 { RoutePlan.Found(it.rounded()) },
                 { RoutePlan.Failed((it as? RouteException)?.error ?: RouteError.NO_PATH) },
             )
+        }
+    }
+
+    /** Si a [pack] le faltan sus calles para la ruta, lo que hay que hacer; null = las tiene. */
+    private fun missingStreets(pack: InstalledPack): RoutePlan? {
+        if (pack.routesSha.isNotEmpty() && File(dir, "${pack.id}.ldm").isFile) return null
+        // Sin el índice (o sin su país) aún: se pide; mientras, no se sabe de dónde bajarlas.
+        val region = regionById(pack.id)?.takeIf { it.routes != null }
+            ?: return if (countryPending(pack.id)) RoutePlan.Loading else RoutePlan.Failed(RouteError.NO_PATH).also { refresh() }
+        return RoutePlan.NeedsRoutes(region)
+    }
+
+    /** Las calles de [pack] están pero no abren (dañadas): se borran y se olvida su huella para que se vuelvan a bajar. */
+    private fun brokenStreets(pack: InstalledPack): RoutePlan {
+        synchronized(openLock) { forgetGraph(pack.id) }
+        File(dir, "${pack.id}.ldm").delete()
+        synchronized(stateLock) { replaceInstalled(installed.map { if (it.id == pack.id) it.copy(routesSha = "") else it }) }
+        return regionById(pack.id)?.takeIf { it.routes != null }?.let { RoutePlan.NeedsRoutes(it) } ?: RoutePlan.Failed(RouteError.NO_PATH)
+    }
+
+    /**
+     * La ruta del estado [a] al estado [b], los dos bajados: por las calles de [a], las carreteras de su país y las calles
+     * de [b] ([LongRouter]). Sin esas carreteras se ofrecen ([RoutePlan.NeedsRoads]); si el país aún no las publica, o los
+     * estados son de países distintos, no hay ruta sin internet ([RoutePlan.TwoStates]). [a] null = la salida no está en
+     * ningún estado bajado: se sale de las carreteras mismas ([planFromRoads]).
+     */
+    private fun planBetween(
+        a: InstalledPack?, b: InstalledPack, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?,
+        nearM: Double = ROADS_NEAR_M,
+    ): RoutePlan {
+        val country = countryOf(b.id)?.takeIf { a == null || it == countryOf(a.id) } ?: return RoutePlan.TwoStates()
+        val id = roadsId(country)
+        if (savedRoads[country] == null || !File(dir, "$id.ldm").isFile) {
+            // Con la lista del país aún cargando tampoco se espera: con internet sale en línea y, al llegar, se vuelve a planear.
+            val offer = roads[country] ?: return RoutePlan.TwoStates()
+            return RoutePlan.NeedsRoads(country, offer.size)
+        }
+        a?.let { missingStreets(it) }?.let { return it }
+        missingStreets(b)?.let { return it }
+        return synchronized(routeLock) {
+            val ids = setOfNotNull(a?.id, b.id, id)
+            val start = a?.id ?: id
+            if (long == null || longFrom != start || longTo != b.id) {
+                releaseRouterNow()
+                // Los tres archivos abiertos a la vez: ninguno se suelta para abrir otro.
+                longIds = ids
+                val opened = try {
+                    val from = a?.let { synchronized(openLock) { graphOf(it.id, retry = true) } ?: return@synchronized brokenStreets(it).also { releaseRouterNow() } }
+                    val to = synchronized(openLock) { graphOf(b.id, retry = true) } ?: return@synchronized brokenStreets(b).also { releaseRouterNow() }
+                    val between = synchronized(openLock) { graphOf(id, retry = true) } ?: run {
+                        // Las carreteras no abren (dañadas): se olvidan y se vuelven a ofrecer.
+                        releaseRouterNow()
+                        File(dir, "$id.ldm").delete()
+                        writeRoads(savedRoads - country)
+                        return@synchronized roads[country]?.let { RoutePlan.NeedsRoads(country, it.size) } ?: RoutePlan.TwoStates()
+                    }
+                    Triple(from, between, to)
+                } catch (e: Throwable) {
+                    releaseRouterNow()
+                    throw e
+                }
+                // En tabla (no la lista por cruce): son tres búsquedas vivas a la vez y la pantalla puede tener 1 GB.
+                fun router(graph: RoadGraph, of: String) = Router(graph, false, LONG_START).also { it.leftHand = leftHandRegion(of) }
+                val roads = router(opened.second, b.id)
+                // Sin estado de salida, las carreteras hacen de las dos cosas (una sola búsqueda: va una tras otra).
+                long = LongRouter(opened.first?.let { router(it, a!!.id) } ?: roads, roads, router(opened.third, b.id))
+                longFrom = start
+                longTo = b.id
+            }
+            // Lejos de toda carretera principal (un camino que no traen): mejor sin ruta que una desde otro lado.
+            if (a == null && !long!!.nearRoads(fromLat, fromLon, nearM)) return@synchronized RoutePlan.Failed(RouteError.FROM_OFF_ROAD)
+            long!!.route(fromLat, fromLon, toLat, toLon, headingDeg).fold(
+                { RoutePlan.Found(it.rounded()) },
+                {
+                    val error = (it as? RouteException)?.error ?: RouteError.NO_PATH
+                    // No cupo: nada de quedarse con tres búsquedas crecidas y tres archivos abiertos.
+                    if (error == RouteError.TOO_BIG) releaseRouterNow()
+                    RoutePlan.Failed(error)
+                },
+            )
+        }
+    }
+
+    /** El país (código del índice) del mapa bajado [id]; sin índice, el que dice su nombre («mx-jalisco»). */
+    private fun countryOf(id: String): String? = regions.firstOrNull { it.id == id }?.country
+        ?: countries?.firstOrNull { c -> c.regions.any { it.id == id } }?.code
+        ?: id.substringBefore('-', "").uppercase().takeIf { it.length == 2 }
+
+    /**
+     * Baja las carreteras del país [code] (lo pidió el usuario: al pedir una ruta entre estados o en Sin conexión); el
+     * avance en [roadsJob]. También las actualiza si el índice trae otras.
+     */
+    fun downloadRoads(code: String) {
+        val file = roads[code] ?: return
+        // Una a la vez (el avance es uno solo).
+        if (roadsJob?.failed == false) return
+        roadsJob = PackJob(code, 0f)
+        scope.launch {
+            try {
+                fetchRoads(code, file) { roadsJob = PackJob(code, it) }
+                roadsJob = null
+            } catch (_: NoSpaceException) {
+                roadsJob = PackJob(code, 0f, PackError.SPACE)
+            } catch (_: Exception) {
+                roadsJob = PackJob(code, 0f, PackError.NETWORK)
+            }
+        }
+    }
+
+    /** Baja [file] (con gzip), revisa su huella, lo abre para ver que sirve y lo deja como las carreteras de [code]. */
+    private fun fetchRoads(code: String, file: PackFile, progress: (Float) -> Unit) = synchronized(fetchLock) {
+        val id = roadsId(code)
+        val final = File(dir, "$id.ldm")
+        if (savedRoads[code].equals(file.sha256, ignoreCase = true) && final.isFile) return@synchronized
+        val gz = File(dir, "$id.ldm.gz$PART")
+        val raw = File(dir, "$id.ldm$PART")
+        val unpacked = if (file.unpacked > 0) file.unpacked else (EXTRA_SPACE_FACTOR - 1) * file.size
+        dir.mkdirs()
+        if (dir.usableSpace < file.size + unpacked + SPACE_MARGIN) throw NoSpaceException(IOException("ENOSPC"))
+        try {
+            var shown = 0f
+            val sha = Https.download(app, file.url, gz, file.size, null, { p ->
+                if (p - shown >= 0.01f || p < shown || p >= 1f) {
+                    shown = p
+                    progress(p)
+                }
+            })
+            if (!sha.equals(file.sha256, ignoreCase = true)) throw IOException("SHA-256")
+            gunzip(gz, raw)
+            // Si no cabe en la memoria ahora mismo no está dañado: se queda (la ruta dirá si no cabe).
+            try {
+                RoadGraph.open(raw)?.close() ?: throw BadPackException("ldm")
+            } catch (_: RouteException) {
+            }
+            synchronized(routeLock) {
+                if (id in longIds) releaseRouterNow()
+                synchronized(openLock) { forgetGraph(id) }
+                if (!raw.renameTo(final)) throw IOException("rename")
+                writeRoads(savedRoads + (code to sha))
+            }
+        } finally {
+            gz.delete()
+            raw.delete()
+        }
+    }
+
+    /** Borra las carreteras bajadas del país [code] (lo pidió el usuario). */
+    fun deleteRoads(code: String) {
+        scope.launch {
+            synchronized(routeLock) {
+                val id = roadsId(code)
+                if (id in longIds) releaseRouterNow()
+                synchronized(openLock) { forgetGraph(id) }
+                File(dir, "$id.ldm").delete()
+                writeRoads(savedRoads - code)
+            }
+        }
+    }
+
+    /** ¿Las carreteras bajadas de [code] son de una versión anterior a las del índice? */
+    fun roadsOutdated(code: String): Boolean =
+        savedRoads[code]?.let { have -> roads[code]?.let { !have.equals(it.sha256, ignoreCase = true) } } == true
+
+    /** Las carreteras guardadas (las que dice [ROADS] y sí están en la carpeta). */
+    private fun readRoads() {
+        val saved = runCatching {
+            val o = JSONObject(File(dir, ROADS).readText())
+            o.keys().asSequence().associateWith { o.getString(it) }
+        }.getOrDefault(emptyMap()).filter { (code, _) -> File(dir, "${roadsId(code)}.ldm").length() > 0 }
+        synchronized(routeLock) { if (savedRoads.isEmpty()) savedRoads = saved }
+    }
+
+    /** Guarda [map] como las carreteras bajadas (con [routeLock]). */
+    private fun writeRoads(map: Map<String, String>) {
+        savedRoads = map
+        try {
+            dir.mkdirs()
+            val temp = File(dir, "$ROADS.tmp")
+            temp.writeText(JSONObject(map).toString())
+            temp.renameTo(File(dir, ROADS))
+        } catch (_: IOException) {
+            // Disco lleno: en memoria ya está.
         }
     }
 
@@ -1279,6 +1507,13 @@ class MapPacks private constructor(private val app: Context) {
 
     /** Suelta el ruteador ya con [routeLock] tomado; su archivo de ruta se queda abierto solo si con él se dibuja. */
     private fun releaseRouterNow() {
+        val between = longIds
+        long = null
+        longFrom = null
+        longTo = null
+        longIds = emptySet()
+        // Las carreteras del país solo sirven para la ruta: se sueltan siempre.
+        synchronized(openLock) { for (id in between) if (graphs[id]?.drawable == false || id.startsWith(ROADS_PREFIX)) forgetGraph(id) }
         val id = routerId ?: return
         router = null
         routerId = null
@@ -1348,14 +1583,14 @@ class MapPacks private constructor(private val app: Context) {
         val now = System.currentTimeMillis()
         if (!retry && unreadable[id]?.let { now - it < GRAPH_RETRY_MS } == true) return null
         val file = File(dir, "$id.ldm")
-        val drop = graphsToDrop(graphs.map { (k, g) -> k to g.bytes }, file.length(), MAX_GRAPHS, graphBudget, routerId)
+        val drop = graphsToDrop(graphs.map { (k, g) -> k to g.bytes }, file.length(), MAX_GRAPHS, graphBudget, routerId, longIds)
         for (old in drop) forgetGraph(old)
         val graph = try {
             RoadGraph.open(file)
         } catch (e: RouteException) {
             // No cupo: se sueltan los demás (menos el de la ruta) y se pide al GC que los desmapee; las teselas lo
             // reintentan en un rato y, mientras, se dice por qué no hay calles.
-            for (old in graphs.keys.filter { it != routerId }) forgetGraph(old)
+            for (old in graphs.keys.filter { it != routerId && it !in longIds }) forgetGraph(old)
             System.gc()
             unreadable[id] = now
             setGap(id, StreetsGap.MEMORY)
@@ -1438,7 +1673,7 @@ class MapPacks private constructor(private val app: Context) {
                 }
                 if (broken) {
                     synchronized(routeLock) {
-                        if (routerId == id) releaseRouterNow()
+                        if (routerId == id || id in longIds) releaseRouterNow()
                         synchronized(openLock) { forgetGraph(id) }
                         ldm.delete()
                     }
@@ -1549,6 +1784,19 @@ class MapPacks private constructor(private val app: Context) {
          */
         private const val COUNTRIES_V2 = "countries2.json"
         private const val INSTALLED = "installed.json"
+        /** Las carreteras bajadas por país: `{"MX": "<huella>"}`. */
+        private const val ROADS = "roads.json"
+        /** El archivo de las carreteras de un país se llama `roads-<cc>.ldm` (ningún estado empieza así). */
+        private const val ROADS_PREFIX = "roads-"
+        private fun roadsId(code: String) = ROADS_PREFIX + code.lowercase()
+        /** Lugares iniciales de la tabla de cada ruteador de una ruta entre estados. */
+        private const val LONG_START = 1 shl 14
+
+        /** Fuera de los estados bajados, la ruta sale de una carretera principal solo si está a no más de esto (metros). */
+        private const val ROADS_NEAR_M = 500.0
+
+        /** A media guía, solo si vas sobre la carretera: el margen con el que la guía cuenta que sigues en la ruta. */
+        private const val ROADS_ON_M = 30.0
         private const val PART = ".part"
         /** Los gzip a medias de un paquete del formato 2 (`<id>.srch.gz.dl.part`, `<id>.ldm.gz.dl.part`). */
         private const val BUNDLE_PART = ".gz.dl$PART"
@@ -1686,6 +1934,8 @@ class MapPacks private constructor(private val app: Context) {
             if (version != 1 && version != 2) return PackIndex(emptyList(), photon, osrm)
             val base = o.getString("base")
             val list = o.getJSONArray("regions")
+            fun file(o: JSONObject) = PackFile(base + o.getString("name"), o.getLong("size"), o.getString("sha256"), o.optLong("unpacked"))
+            val roads = o.optJSONObject("roads")?.let { runCatching { file(it) }.getOrNull() }
             return PackIndex((0 until list.length()).mapNotNull { i ->
                 runCatching {
                     val r = list.getJSONObject(i)
@@ -1694,7 +1944,6 @@ class MapPacks private constructor(private val app: Context) {
                     val files = r.getJSONObject("files")
                     val format = if (version == 1) 1 else r.optInt("format", 1)
                     require(format in 1..MAX_FORMAT)
-                    fun file(o: JSONObject) = PackFile(base + o.getString("name"), o.getLong("size"), o.getString("sha256"), o.optLong("unpacked"))
                     val search = files.optJSONObject("search")?.let(::file)
                     val routes = files.optJSONObject("routes")?.let(::file)
                     require(format < 2 || (search != null && routes != null))
@@ -1703,7 +1952,7 @@ class MapPacks private constructor(private val app: Context) {
                         file(files.getJSONObject("map")), search, routes, format,
                     )
                 }.getOrNull()
-            }, photon, osrm)
+            }, photon, osrm, roads)
         }
 
         /** El formato de paquete más nuevo que entiende esta versión ([MapRegion.format]). */

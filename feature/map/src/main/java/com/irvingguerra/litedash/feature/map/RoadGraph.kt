@@ -460,6 +460,14 @@ class RoadGraph private constructor(private val channel: FileChannel, private va
         }
     }
 
+    /** El cruce que está justo en ([latE6], [lonE6]), o -1: el mismo cruce de OpenStreetMap tiene la misma coordenada en todos los archivos. */
+    internal fun vertexAt(latE6: Int, lonE6: Int): Int {
+        val cell = ((latE6 / 1e6 + 90) / CELL).toInt() * 65536 + ((lonE6 / 1e6 + 180) / CELL).toInt()
+        val (first, next) = cellVertices(cell) ?: return -1
+        for (v in first until next) if (latE6(v) == latE6 && lonE6(v) == lonE6) return v
+        return -1
+    }
+
     /** Los cruces de la celda [cell]: de (incluido) a (sin incluir); null si la celda no tiene. */
     internal fun cellVertices(cell: Int): Pair<Int, Int>? {
         var lo = 0
