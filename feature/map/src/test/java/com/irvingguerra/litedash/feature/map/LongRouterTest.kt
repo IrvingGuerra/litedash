@@ -166,6 +166,31 @@ class LongRouterTest {
     }
 
     @Test
+    fun aRoadLegInsideOneStretchKeepsItsCurves() {
+        // Las carreteras son un solo tramo P2–P3 con una curva grande al norte: la ruta va por la curva, no en línea recta.
+        val bend = intArrayOf(LAT + 8_000, LON + 21_000)
+        val country = router(listOf(p2, p3), listOf(Edge(0, 1, listOf(bend), cls = 0, name = "Carretera 1")))
+        val r = LongRouter(regionA(), country, regionC()).route(onA[0], onA[1], onC[0], onC[1]).getOrThrow()
+        r.checkWhole()
+        assertTrue("pasa por la curva", r.passes(bend))
+        assertTrue("mide la curva, no la cuerda", r.distanceM > 111.0 + 43_000 * 0.111195 * Math.cos(Math.toRadians(19.4)) + 111.0 + 200.0)
+    }
+
+    @Test
+    fun aDestinationRightOnTheSharedCrossingArrivesLast() {
+        // El destino es el cruce P4 mismo: el último tramo mide cero y no inventa una vuelta después de la llegada.
+        val end = deg(p4)
+        val r = LongRouter(regionA(), roads(), regionC()).route(onA[0], onA[1], end[0], end[1]).getOrThrow()
+        r.checkWhole()
+        assertEquals(111.0 + 43_000 * 0.111195 * Math.cos(Math.toRadians(19.4)), r.distanceM, 30.0)
+        // Y saliendo del cruce P1 mismo.
+        val start = deg(p1)
+        val back = LongRouter(regionA(), roads(), regionC()).route(start[0], start[1], onC[0], onC[1]).getOrThrow()
+        back.checkWhole()
+        assertEquals(43_000 * 0.111195 * Math.cos(Math.toRadians(19.4)) + 111.0, back.distanceM, 30.0)
+    }
+
+    @Test
     fun neighbouringRegionsMeetAtTheSameCrossing() {
         // La región C empieza donde acaba la A (P2): no hay tramo de en medio.
         val c = router(listOf(p2, p3, c1), listOf(Edge(0, 1, cls = 2, name = "Carretera 1"), Edge(1, 2, name = "Calle C")))

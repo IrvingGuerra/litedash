@@ -211,13 +211,31 @@ class Router internal constructor(
      * un viaje entre regiones ([LongRouter]), que empiezan o terminan justo en un cruce.
      */
     internal fun between(a: Snap, b: Snap, headingDeg: Float? = null): Result<Route> = try {
-        search(a, b, headingDeg)?.let { Result.success(it) } ?: Result.failure(RouteException(RouteError.NO_PATH))
+        shaped = true
+        // El mismo punto (la salida o el destino están justo en el cruce): un tramo de cero metros, sin buscar.
+        (if (a.edge == b.edge && a.from == b.from && a.alongM == b.alongM) still(a) else search(a, b, headingDeg))
+            ?.let { Result.success(it) } ?: Result.failure(RouteException(RouteError.NO_PATH))
     } catch (e: RouteException) {
         Result.failure(e)
     } catch (_: OutOfMemoryError) {
         Result.failure(RouteException(RouteError.TOO_BIG))
     } catch (_: RuntimeException) {
         Result.failure(RouteException(RouteError.NO_PATH))
+    } finally {
+        shaped = false
+    }
+
+    /** ¿La ruta dentro de un mismo tramo lleva sus puntos de forma? Solo para [between]: [route] sigue como siempre. */
+    private var shaped = false
+
+    /** La ruta que no se mueve del punto [a]. */
+    private fun still(a: Snap): Route {
+        val name = graph.name(a.edge)
+        val p = intArrayOf(e6(a.lat), e6(a.lon), e6(a.lat), e6(a.lon))
+        return Route(
+            p, 0.0, 0.0, name, listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", 1, 0.0)),
+            DoubleArray(2), DoubleArray(2), limits = SpeedLimits.of(doubleArrayOf(0.0), intArrayOf(graph.maxKmh(a.edge))),
+        )
     }
 
     /**
@@ -331,16 +349,24 @@ class Router internal constructor(
             if (if (forward) graph.canLeave(a.half) else back >= 0 && graph.canLeave(back)) {
                 val pts = PointList()
                 pts.add(e6(a.lat), e6(a.lon))
+                // Entre regiones un tramo de carretera puede medir kilómetros: va con sus curvas, no en línea recta.
+                if (shaped) partial(a, a.alongM, b.alongM, pts)
                 pts.add(e6(b.lat), e6(b.lon))
                 val d = kotlin.math.abs(b.alongM - a.alongM)
                 // Con su salida, su llegada y su avance, como cualquier ruta (la guía los usa).
                 val name = graph.name(a.edge)
+                val points = pts.toArray()
+                val last = pts.size - 1
+                val atM = DoubleArray(pts.size)
+                for (i in 1..last) atM[i] = atM[i - 1] + flatMeters(points, i - 1, i)
+                val k = if (atM[last] > 0.0) d / atM[last] else 0.0
+                for (i in 1..last) atM[i] = if (i == last) d else atM[i] * k
                 return Route(
-                    pts.toArray(), d, d / aSpeed, name,
-                    listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", 1, d)),
-                    doubleArrayOf(0.0, d), doubleArrayOf(0.0, d / aSpeed),
+                    points, d, d / aSpeed, name,
+                    listOf(Maneuver(ManeuverType.DEPART, 0f, name, 0, 0.0), Maneuver(ManeuverType.ARRIVE, 0f, "", last, d)),
+                    atM, DoubleArray(pts.size) { atM[it] / aSpeed },
                     limits = SpeedLimits.of(doubleArrayOf(0.0), intArrayOf(graph.maxKmh(a.edge))),
-                    alerts = alerts(listOf(onlySeg(a, forward, aLen)), doubleArrayOf(0.0, d), d),
+                    alerts = alerts(listOf(onlySeg(a, forward, aLen)), atM, d),
                 )
             }
         }

@@ -38,8 +38,45 @@ class LongRouter(private val from: Router, private val roads: Router, private va
             ins = gates(to, b, false)
         }
         if (outs.gates.isEmpty() || ins.gates.isEmpty()) throw RouteException(RouteError.NO_PATH)
+        // Lo medido no mira las vueltas prohibidas: si un tramo ya armado no sale por esas puertas, se prueba sin ellas.
+        var outGates = outs.gates
+        var inGates = ins.gates
+        var tried = 0
+        try {
+            var route: Route? = null
+            while (route == null) {
+                try {
+                    route = stitched(a, b, nearest, outs, ins, outGates, inGates, headingDeg)
+                } catch (dropped: Dropped) {
+                    if (dropped.cause.let { it is RouteException && it.error != RouteError.NO_PATH } || ++tried > RETRIES) throw dropped.cause
+                    outGates = outGates.filter { it.onRoads != dropped.middle.out.onRoads }
+                    inGates = inGates.filter { it.onRoads != dropped.middle.into.onRoads }
+                    if (outGates.isEmpty() || inGates.isEmpty()) throw dropped.cause
+                }
+            }
+            Result.success(route)
+        } finally {
+            outs.spread.release()
+            ins.spread.release()
+        }
+    } catch (e: RouteException) {
+        Result.failure(e)
+    } catch (_: OutOfMemoryError) {
+        Result.failure(RouteException(RouteError.TOO_BIG))
+    } catch (_: RuntimeException) {
+        // Un archivo dañado por dentro: sin ruta, sin tumbar la app.
+        Result.failure(RouteException(RouteError.NO_PATH))
+    }
+
+    /** Un tramo que no salió con las puertas de [middle]. */
+    private class Dropped(val middle: Middle, override val cause: Throwable) : RuntimeException()
+
+    /** El viaje armado con la mejor pareja de [outGates] y [inGates]. */
+    private fun stitched(
+        a: Snap, b: Snap, nearest: Snap, outs: Reach, ins: Reach, outGates: List<Gate>, inGates: List<Gate>, headingDeg: Float?,
+    ): Route {
         val legs = ArrayList<Route>(3)
-        val middle = across(outs.gates, ins.gates) ?: throw RouteException(RouteError.NO_PATH)
+        val middle = across(outGates, inGates) ?: throw RouteException(RouteError.NO_PATH)
         val road = middle.road
         // Las carreteras solo tienen cruces entre ellas: si tu calle sale a media recta, lo medido se pasa hasta el
         // siguiente cruce y regresa. Ese ida y vuelta se recorta: el tramo de carretera empieza o termina a media recta.
@@ -68,24 +105,17 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         // Las regiones traen todas las calles (las carreteras también), así que las salidas se cuentan en ellas.
         val choices = ArrayList<Boolean>(2)
         val leave = exits(to.graph, into.local, startB.edge)
-        legs += from.between(a, endA, headingDeg).getOrThrow()
+        legs += from.between(a, endA, headingDeg).getOrElse { throw Dropped(middle, it) }
         if (road != null) {
             choices += exits(from.graph, out.local, endA.edge) > 1
-            legs += roads.between(roadStart!!, roadEnd!!).getOrThrow()
+            legs += roads.between(roadStart!!, roadEnd!!).getOrElse { throw Dropped(middle, it) }
             choices += leave - (if (canLeave(roads.graph, reverse(roads.graph, road.second))) 1 else 0) > 0
         } else {
             val back = if (out.local == endA.to) reverse(from.graph, endA.half) else endA.half
             choices += leave - (if (canLeave(from.graph, back)) 1 else 0) > 0
         }
-        legs += to.between(startB, b).getOrThrow()
-        Result.success(joined(legs, choices).walking(b.offM, b.edge != nearest.edge))
-    } catch (e: RouteException) {
-        Result.failure(e)
-    } catch (_: OutOfMemoryError) {
-        Result.failure(RouteException(RouteError.TOO_BIG))
-    } catch (_: RuntimeException) {
-        // Un archivo dañado por dentro: sin ruta, sin tumbar la app.
-        Result.failure(RouteException(RouteError.NO_PATH))
+        legs += to.between(startB, b).getOrElse { throw Dropped(middle, it) }
+        return joined(legs, choices).walking(b.offM, b.edge != nearest.edge)
     }
 
     /**
@@ -110,7 +140,8 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         spread.run(forward) { v, seconds, via ->
             if (seconds > until) return@run false
             val shared = roads.graph.vertexAt(graph.latE6(v), graph.lonE6(v))
-            if (shared >= 0) {
+            // Dentro de una glorieta no se cose: el aviso «toma la salida N» necesita la glorieta entera en un tramo.
+            if (shared >= 0 && !onRoundabout(graph, v)) {
                 found += Gate(v, shared, seconds, via)
                 if (until == Float.MAX_VALUE) until = seconds + REACH_S
             }
@@ -145,6 +176,7 @@ class LongRouter(private val from: Router, private val roads: Router, private va
             val lon = graph.lonE6(next)
             val range = if (forward) at + 1 until shape.size - 1 else at - 1 downTo 1
             val hit = range.firstOrNull { shape.lat(it) == lat && shape.lon(it) == lon } ?: break
+            if (onRoundabout(graph, next)) break
             at = hit
             v = next
         }
@@ -206,6 +238,12 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         const val REACH_MAX = 400_000
 
         const val RESNAP_TRIES = 4
+
+        /** Cuántas parejas de puertas más se prueban si un tramo no sale. */
+        const val RETRIES = 2
+
+        /** ¿Alguno de los tramos del cruce [v] es de glorieta? */
+        fun onRoundabout(graph: RoadGraph, v: Int) = (graph.firstHalf(v) until graph.firstHalf(v + 1)).any { graph.roundabout(graph.halfEdge(it)) }
 
         /** A menos de esto del principio o del final de un tramo, una vuelta es de la costura (se mide aparte). */
         const val SEAM_M = 1.0
@@ -288,7 +326,8 @@ class LongRouter(private val from: Router, private val roads: Router, private va
                 seconds += leg.seconds
             }
             val all = IntArray(points.size * 2) { if (it % 2 == 0) points.lat(it / 2) else points.lon(it / 2) }
-            for ((k, seam) in seams.withIndex()) if (choices[k]) seam.let { (at, names) -> seamTurn(all, at, names.first, names.second, atM[at]) }?.let { maneuvers += it }
+            // Una costura pegada a la salida o a la llegada (un tramo de cero metros) no es una vuelta.
+            for ((k, seam) in seams.withIndex()) if (choices[k] && atM[seam.first] > SEAM_M && atM[seam.first] < meters - SEAM_M) seam.let { (at, names) -> seamTurn(all, at, names.first, names.second, atM[at]) }?.let { maneuvers += it }
             maneuvers.sortBy { it.atM }
             val main = legs.maxByOrNull { it.distanceM }?.mainRoad.orEmpty()
             return Route(all, meters, seconds, main, maneuvers, atM.toDoubleArray(), atS.toDoubleArray(), limits = limits, alerts = alerts, lanes = lanes)
@@ -326,6 +365,12 @@ private class Spread(private val router: Router) {
     /** La media arista por la que se llegó al cruce [v] (-1 = es un sembrado) y el cruce anterior. */
     fun via(v: Int) = labels.via[labels.find(v)]
     fun prev(v: Int) = labels.prev[labels.find(v)]
+
+    /** Lo crecido vuelve a la app. */
+    fun release() {
+        labels.release()
+        heap.release()
+    }
 
     private fun reach(v: Int, seconds: Float, via: Int, prev: Int) {
         val found = labels.find(v)
