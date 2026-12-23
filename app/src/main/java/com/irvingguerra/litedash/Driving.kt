@@ -155,7 +155,7 @@ internal fun GuideEngine(d: Dependencies, session: DriveSession) {
                 scope.launch {
                     try {
                         // Andando, la ruta nueva no arranca contra tu rumbo; detenido o sin rumbo fiable, sin castigo (como en la 1.5.14).
-                        val plan = withContext(Dispatchers.IO) { packs.planRoute(p.latitude, p.longitude, session.to.lat, session.to.lon, heading) }
+                        val plan = withContext(Dispatchers.IO) { packs.planRoute(p.latitude, p.longitude, session.to.lat, session.to.lon, heading, guiding = true) }
                         // Lejos de la calle (estacionamiento, GPS malo) sale la misma ruta: no se cambia (la tarjeta no parpadea).
                         val next = (plan as? RoutePlan.Found)?.route?.takeUnless { it.sameAs(session.route) }
                         // Sin mapa de ahí y sin internet: se sigue la flecha y se vuelve a probar (al volver la red, recalcula).

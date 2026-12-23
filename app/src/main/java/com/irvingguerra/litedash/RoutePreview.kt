@@ -305,9 +305,11 @@ internal fun RouteCard(
                 listLoading -> false
                 plan is RoutePlan.NoState -> plan.region != null || packs.catalog.isEmpty()
                 plan is RoutePlan.OtherState -> plan.region != null
+                // La ruta sale de la carretera: con el mapa de tu estado saldría de tu calle.
+                plan is RoutePlan.Found -> plan.stateOf != null
                 else -> false
             }
-            if (getMap) Button(stringResource(R.string.route_get_map), onOffline, primary = !failed)
+            if (getMap) Button(stringResource(R.string.route_get_map), onOffline, primary = !failed && plan !is RoutePlan.Found)
             // Sin mapa de ahí todavía: a la lista de los que hay (ahí mismo se pide el de tu país).
             val noMap = plan is RoutePlan.NoState && !getMap && !listLoading
             if (noMap) Button(stringResource(R.string.route_see_maps), onOffline, primary = !failed)

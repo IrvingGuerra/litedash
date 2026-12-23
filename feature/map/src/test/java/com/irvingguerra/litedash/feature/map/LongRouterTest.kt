@@ -219,6 +219,26 @@ class LongRouterTest {
         assertEquals(RouteError.TO_OFF_ROAD, (long.route(onA[0], onA[1], 10.0, -99.0).exceptionOrNull() as RouteException).error)
     }
 
+    /** A media carretera, fuera de las regiones bajadas (al recalcular): las carreteras hacen también de región de salida. */
+    @Test
+    fun fromTheMiddleOfTheRoadsToTheRegion() {
+        val country = roads()
+        val long = LongRouter(country, country, regionC())
+        // Sobre P2–P3, a un tercio del camino.
+        val from = doubleArrayOf(LAT / 1e6, (LON + 15_000) / 1e6)
+        val r = long.route(from[0], from[1], onC[0], onC[1]).getOrThrow()
+        r.checkWhole()
+        assertTrue(r.passes(p4))
+        assertTrue("no regresa a P2", !r.passes(p2))
+        assertEquals(28_000 / 1e6 * RoadGraph.M_PER_DEG * Math.cos(Math.toRadians(LAT / 1e6)) + 1_000 / 1e6 * RoadGraph.M_PER_DEG, r.distanceM, 60.0)
+        assertTrue(long.nearRoads(from[0], from[1], 500.0))
+        assertTrue(!long.nearRoads(from[0] - 0.02, from[1], 500.0))
+        // Y contesta otra vez desde otro punto (cada recálculo).
+        val again = long.route(from[0], (LON + 30_000) / 1e6, onC[0], onC[1]).getOrThrow()
+        again.checkWhole()
+        assertTrue(again.distanceM < r.distanceM)
+    }
+
     @Test
     fun theSameRouterAnswersAgain() {
         val long = LongRouter(regionA(), roads(), regionC())

@@ -1103,29 +1103,53 @@ class MapPacks private constructor(private val app: Context) {
      * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor); si falta un mapa (tu estado, el del
      * destino o la ruta entre estados) y hay internet, la ruta en línea ([OnlineRoute], [Route.online]); si no, qué
      * bajar. Con [headingDeg] (al recalcular manejando) la ruta no sale en sentido contrario a tu rumbo si hay cómo
-     * rodear. Fuera del hilo principal.
+     * rodear. [guiding] = se recalcula a media guía (ver [planFromRoads]). Fuera del hilo principal.
      */
-    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null): RoutePlan {
+    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null, guiding: Boolean = false): RoutePlan {
         val local = planLocal(fromLat, fromLon, toLat, toLon, headingDeg)
         // Mientras carga la lista de estados se espera (al llegar se vuelve a planear): quizá sí está bajado.
         val needsRoutes = local is RoutePlan.NeedsRoutes || local is RoutePlan.NeedsRoads
         if (!local.missingMap && !needsRoutes) return local
-        if (!onlineRouting) return local.missed(OnlineMiss.OFF)
-        if (!OnlineRoute.hasInternet(app)) return local.missed(OnlineMiss.NO_NET)
+        // Sin ruta en línea, a media carretera (fuera de los estados bajados) queda la de las carreteras del país.
+        fun offline(miss: OnlineMiss) =
+            (local as? RoutePlan.NoState)?.let { planFromRoads(fromLat, fromLon, toLat, toLon, headingDeg, guiding, it.region) } ?: local.missed(miss)
+        if (!onlineRouting) return offline(OnlineMiss.OFF)
+        if (!OnlineRoute.hasInternet(app)) return offline(OnlineMiss.NO_NET)
         // Con poca memoria un viaje muy largo en línea no cabe (la respuesta, sus puntos y la curva): ni se pide.
         if (Runtime.getRuntime().maxMemory() < ONLINE_SMALL_HEAP && distanceKm(fromLat, fromLon, toLat, toLon) > ONLINE_SMALL_HEAP_KM) {
-            return if (needsRoutes) local else RoutePlan.Failed(RouteError.TOO_BIG)
+            return if (needsRoutes) local else offline(OnlineMiss.FAILED).takeIf { it is RoutePlan.Found } ?: RoutePlan.Failed(RouteError.TOO_BIG)
         }
         return try {
             OnlineRoute.route(app, fromLat, fromLon, toLat, toLon, headingDeg)
                 ?.let { RoutePlan.Found(it.rounded(), (local as? RoutePlan.NeedsRoutes)?.region, local as? RoutePlan.NeedsRoads) }
-                ?: local.missed(OnlineMiss.FAILED)
+                ?: offline(OnlineMiss.FAILED)
         } catch (_: OutOfMemoryError) {
             // Una respuesta enorme: sin tumbar la app, lo de la pantalla.
             OnlineRoute.clearCache()
-            local.missed(OnlineMiss.FAILED)
+            offline(OnlineMiss.FAILED)
         } catch (_: Exception) {
-            local.missed(OnlineMiss.FAILED)
+            offline(OnlineMiss.FAILED)
+        }
+    }
+
+    /**
+     * La ruta desde un punto fuera de los estados bajados (a media carretera, entre un estado y otro) a un destino en uno
+     * bajado: sale de la carretera principal más cercana por las carreteras del país, si está a no más de [ROADS_NEAR_M]; a
+     * media guía ([guiding]) solo si vas sobre ella ([ROADS_ON_M]): por un camino que no traen, cada ruta nueva te dejaría
+     * otra vez fuera y se recalcularía sin parar. [state] = el estado donde estás, por si se quiere bajar. null = no las
+     * hay, quedan lejos o no hay camino.
+     */
+    private fun planFromRoads(
+        fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?, guiding: Boolean, state: MapRegion?,
+    ): RoutePlan? {
+        val b = installed.firstOrNull { p -> p.contains(toLat, toLon) && countryOf(p.id)?.let { savedRoads[it] != null } == true } ?: return null
+        return try {
+            (planBetween(null, b, fromLat, fromLon, toLat, toLon, headingDeg, if (guiding) ROADS_ON_M else ROADS_NEAR_M) as? RoutePlan.Found)
+                ?.let { RoutePlan.Found(it.route, stateOf = state) }
+        } catch (_: Throwable) {
+            // Como en [planLocal]: sin memoria o un archivo raro, sin ruta y sin tumbar la app.
+            synchronized(routeLock) { releaseRouterNow() }
+            null
         }
     }
 
@@ -1204,28 +1228,31 @@ class MapPacks private constructor(private val app: Context) {
     /**
      * La ruta del estado [a] al estado [b], los dos bajados: por las calles de [a], las carreteras de su país y las calles
      * de [b] ([LongRouter]). Sin esas carreteras se ofrecen ([RoutePlan.NeedsRoads]); si el país aún no las publica, o los
-     * estados son de países distintos, no hay ruta sin internet ([RoutePlan.TwoStates]).
+     * estados son de países distintos, no hay ruta sin internet ([RoutePlan.TwoStates]). [a] null = la salida no está en
+     * ningún estado bajado: se sale de las carreteras mismas ([planFromRoads]).
      */
     private fun planBetween(
-        a: InstalledPack, b: InstalledPack, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?,
+        a: InstalledPack?, b: InstalledPack, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?,
+        nearM: Double = ROADS_NEAR_M,
     ): RoutePlan {
-        val country = countryOf(a.id)?.takeIf { it == countryOf(b.id) } ?: return RoutePlan.TwoStates()
+        val country = countryOf(b.id)?.takeIf { a == null || it == countryOf(a.id) } ?: return RoutePlan.TwoStates()
         val id = roadsId(country)
         if (savedRoads[country] == null || !File(dir, "$id.ldm").isFile) {
             // Con la lista del país aún cargando tampoco se espera: con internet sale en línea y, al llegar, se vuelve a planear.
             val offer = roads[country] ?: return RoutePlan.TwoStates()
             return RoutePlan.NeedsRoads(country, offer.size)
         }
-        missingStreets(a)?.let { return it }
+        a?.let { missingStreets(it) }?.let { return it }
         missingStreets(b)?.let { return it }
         return synchronized(routeLock) {
-            val ids = setOf(a.id, b.id, id)
-            if (long == null || longFrom != a.id || longTo != b.id) {
+            val ids = setOfNotNull(a?.id, b.id, id)
+            val start = a?.id ?: id
+            if (long == null || longFrom != start || longTo != b.id) {
                 releaseRouterNow()
                 // Los tres archivos abiertos a la vez: ninguno se suelta para abrir otro.
                 longIds = ids
                 val opened = try {
-                    val from = synchronized(openLock) { graphOf(a.id, retry = true) } ?: return@synchronized brokenStreets(a).also { releaseRouterNow() }
+                    val from = a?.let { synchronized(openLock) { graphOf(it.id, retry = true) } ?: return@synchronized brokenStreets(it).also { releaseRouterNow() } }
                     val to = synchronized(openLock) { graphOf(b.id, retry = true) } ?: return@synchronized brokenStreets(b).also { releaseRouterNow() }
                     val between = synchronized(openLock) { graphOf(id, retry = true) } ?: run {
                         // Las carreteras no abren (dañadas): se olvidan y se vuelven a ofrecer.
@@ -1241,10 +1268,14 @@ class MapPacks private constructor(private val app: Context) {
                 }
                 // En tabla (no la lista por cruce): son tres búsquedas vivas a la vez y la pantalla puede tener 1 GB.
                 fun router(graph: RoadGraph, of: String) = Router(graph, false, LONG_START).also { it.leftHand = leftHandRegion(of) }
-                long = LongRouter(router(opened.first, a.id), router(opened.second, a.id), router(opened.third, b.id))
-                longFrom = a.id
+                val roads = router(opened.second, b.id)
+                // Sin estado de salida, las carreteras hacen de las dos cosas (una sola búsqueda: va una tras otra).
+                long = LongRouter(opened.first?.let { router(it, a!!.id) } ?: roads, roads, router(opened.third, b.id))
+                longFrom = start
                 longTo = b.id
             }
+            // Lejos de toda carretera principal (un camino que no traen): mejor sin ruta que una desde otro lado.
+            if (a == null && !long!!.nearRoads(fromLat, fromLon, nearM)) return@synchronized RoutePlan.Failed(RouteError.FROM_OFF_ROAD)
             long!!.route(fromLat, fromLon, toLat, toLon, headingDeg).fold(
                 { RoutePlan.Found(it.rounded()) },
                 {
@@ -1760,6 +1791,12 @@ class MapPacks private constructor(private val app: Context) {
         private fun roadsId(code: String) = ROADS_PREFIX + code.lowercase()
         /** Lugares iniciales de la tabla de cada ruteador de una ruta entre estados. */
         private const val LONG_START = 1 shl 14
+
+        /** Fuera de los estados bajados, la ruta sale de una carretera principal solo si está a no más de esto (metros). */
+        private const val ROADS_NEAR_M = 500.0
+
+        /** A media guía, solo si vas sobre la carretera: el margen con el que la guía cuenta que sigues en la ruta. */
+        private const val ROADS_ON_M = 30.0
         private const val PART = ".part"
         /** Los gzip a medias de un paquete del formato 2 (`<id>.srch.gz.dl.part`, `<id>.ldm.gz.dl.part`). */
         private const val BUNDLE_PART = ".gz.dl$PART"

@@ -1034,8 +1034,13 @@ internal class Heap(private val room: Room) {
 
 /** Lo que se puede hacer para ir a un lugar con lo bajado. */
 sealed interface RoutePlan {
-    /** La ruta; [routesOf] = salió en línea aunque tu estado está bajado: le faltan sus calles (se pueden bajar). */
-    class Found(val route: Route, val routesOf: MapRegion? = null, val roadsOf: RoutePlan.NeedsRoads? = null) : RoutePlan
+    /**
+     * La ruta; [routesOf] = salió en línea aunque tu estado está bajado: le faltan sus calles (se pueden bajar).
+     * [stateOf] = sale de la carretera porque tu estado no está bajado (se puede bajar).
+     */
+    class Found(
+        val route: Route, val routesOf: MapRegion? = null, val roadsOf: RoutePlan.NeedsRoads? = null, val stateOf: MapRegion? = null,
+    ) : RoutePlan
 
     /** Tu estado está bajado pero sin sus calles para la ruta: hay que bajarlas ([MapPacks.downloadRoutes]). */
     class NeedsRoutes(val region: MapRegion) : RoutePlan

@@ -17,6 +17,9 @@ class LongRouter(private val from: Router, private val roads: Router, private va
     /** Un cruce compartido: el de la región ([local]), el mismo en las carreteras ([onRoads]), lo que se tarda entre él y el punto, y la media arista que lo une al camino (-1 = está en el tramo del punto). */
     private class Gate(val local: Int, val onRoads: Int, val seconds: Float, val via: Int)
 
+    /** ¿Hay una carretera a no más de [maxM] metros de ([lat], [lon])? */
+    fun nearRoads(lat: Double, lon: Double, maxM: Double) = roads.graph.snap(lat, lon, maxM) != null
+
     /** La ruta de ([fromLat], [fromLon]) a ([toLat], [toLon]) o por qué no la hay; [headingDeg] como en [Router.route]. */
     fun route(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null): Result<Route> = try {
         val nearest = to.graph.snap(toLat, toLon) ?: throw RouteException(RouteError.TO_OFF_ROAD)
