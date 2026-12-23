@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.33] - 2026-12-23
+
+### Arreglado
+- **Viajes largos en pantallas con poca memoria:** al ver entera una ruta que cruza estados muy grandes (por ejemplo Los Ángeles → Oklahoma City sin internet), LiteDash podía cerrarse en pantallas de 1 GB. El mapa de lejos ahora se dibuja con la memoria que hay: si un estado enorme no cabe completo, se ven sus vías más importantes.
+
 ## [1.14.32] - 2026-12-23
 
 ### Agregado

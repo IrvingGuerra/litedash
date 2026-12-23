@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.33] - 2026-12-23
+
+### Fixed
+- **Long trips on low-memory screens:** when viewing a whole route that crosses very large states (for example Los Angeles → Oklahoma City offline), LiteDash could close on 1 GB screens. The far view of the map is now drawn with the memory available: if a huge state does not fit in full, its most important roads are shown.
+
 ## [1.14.32] - 2026-12-23
 
 ### Added

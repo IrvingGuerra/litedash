@@ -147,6 +147,16 @@ class GraphTilesTest {
     /** Con memoria de sobra, la vista lejana sale igual que siempre (el tope solo aprieta cuando no cabe). */
     @Test
     fun farViewIsTheSameWhenItFits() {
+        // Figuras y números por tipo de calle en los zooms 8, 10 y 12, sacados con el código de la 1.14.32.
+        val before = listOf(
+            listOf(0 to 0, 3 to 100, 0 to 0, 0 to 0, 0 to 0),
+            listOf(0 to 0, 3 to 154, 4 to 456, 0 to 0, 0 to 0),
+            listOf(0 to 0, 11 to 184, 22 to 488, 13 to 1760, 0 to 0),
+        )
+        val now = listOf(8, 10, 12).map { z ->
+            farAt(z, Long.MAX_VALUE / 2).let { r -> RoadTier.entries.map { t -> r.roads[t.ordinal].size to r.roads[t.ordinal].sumOf { it.points.size } } }
+        }
+        assertEquals(before, now)
         for (z in listOf(8, 10, 12)) {
             val whole = GraphTiles.roads(graph, tileKey(z, tileX(-103.73, z).toInt(), tileY(19.24, z).toInt()), 4096)
             val roomy = farAt(z, Long.MAX_VALUE / 2)
@@ -181,7 +191,8 @@ class GraphTilesTest {
         assertEquals(listOf(0), (0..14).filter { GraphTiles.farKeeps(4, it) })
         // Nunca menos de medio MB para armar; con memoria, una sexta parte de lo libre.
         assertEquals(512L * 1024, GraphTiles.farBudget(1_000_000))
-        assertEquals(8L * 1024 * 1024, GraphTiles.farBudget(48L * 1024 * 1024))
+        assertEquals(5L * 1024 * 1024, GraphTiles.farBudget(30L * 1024 * 1024))
+        assertEquals(63L * 1024 * 1024, GraphTiles.farBudget(150L * 1024 * 1024))
     }
 
     @Test

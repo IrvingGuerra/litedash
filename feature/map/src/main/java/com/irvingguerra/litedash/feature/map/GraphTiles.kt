@@ -23,15 +23,15 @@ internal object GraphTiles {
         val z = keyZ(origin)
         val tx = keyX(origin)
         val ty = keyY(origin)
-        val build = Builder(graph, z, tx, ty, extent, names = z == DATA_ZOOM)
         val north = tileLat(ty.toDouble() - MARGIN, z)
         val south = tileLat(ty + 1 + MARGIN, z)
         val west = tileLon(tx.toDouble() - MARGIN, z)
         val east = tileLon(tx + 1 + MARGIN, z)
-        val line = DrawLine()
-        val pts = PointList()
         // De una en una: lo que pide cada una mientras se arma no se suma al de otra en otro hilo.
         if (z <= FAR_ZOOM) return synchronized(farLock) { far(graph, z, tx, ty, extent, south, north, west, east, farBudget(Runtime.getRuntime().let { it.maxMemory() - it.totalMemory() + it.freeMemory() })) }
+        val build = Builder(graph, z, tx, ty, extent, names = z == DATA_ZOOM)
+        val line = DrawLine()
+        val pts = PointList()
         val service = z >= SERVICE_FROM_ZOOM
         val kx = kotlin.math.cos(Math.toRadians((north + south) / 2)) * RoadGraph.M_PER_DEG
         // Qué tan lejos de la tesela queda un cruce (m): un tramo más corto que eso desde sus dos puntas no la alcanza.
@@ -109,8 +109,9 @@ internal object GraphTiles {
                 level++
                 continue
             }
-            // En el 12 también la trama de calles chicas (si no, la ciudad se ve vacía en la vista de una ruta).
-            if (z == FAR_ZOOM && !full) {
+            // En el 12 también la trama de calles chicas (si no, la ciudad se ve vacía en la vista de una ruta); no si hubo
+            // que quitar vías más importantes que ellas.
+            if (z == FAR_ZOOM && level == 0) {
                 val minor = HashSet<Int>()
                 forEachCell(south, north, west, east, RoadGraph.MINOR_CELL_DEG) { cell ->
                     if (!full) graph.forEachListed(RoadGraph.MINOR, cell) { off ->
@@ -140,12 +141,23 @@ internal object GraphTiles {
         else -> roadClass == 0
     }
 
-    /** Lo que ocupa apuntar una línea como vista, y lo que ocupa cada tramo guardado además de sus puntos (él, su lugar en la lista y sus dos puntas al unirlos). */
+    /**
+     * Lo que ocupa apuntar una línea como vista, y lo que ocupa cada tramo guardado además de sus puntos (él, su lugar en
+     * la lista y sus dos puntas al unirlos); los puntos cuentan doble: al final viven a la vez los sueltos y los unidos.
+     */
     private const val SEEN_BYTES = 48L
-    private const val PIECE_BYTES = 300L
+    private const val PIECE_BYTES = 200L
+    private const val POINT_BYTES = 16L
 
-    /** Lo que puede pedir una tesela lejana mientras se arma con [free] bytes libres: una sexta parte, nunca menos de medio MB. */
-    internal fun farBudget(free: Long) = maxOf(free / 6, 512L * 1024)
+    /** Lo que siempre se le deja al resto de la app (interfaz, imágenes, la ruta) mientras se arma una tesela lejana. */
+    private const val FAR_RESERVE = 24L * 1024 * 1024
+
+    /**
+     * Lo que puede pedir una tesela lejana mientras se arma con [free] bytes libres: la mitad de lo que sobra tras la
+     * reserva (pantallas con memoria: ahí lo de antes cabía y debe seguir saliendo completo) o una sexta parte de lo libre
+     * (pantallas de 1 GB), lo que sea más; nunca menos de medio MB.
+     */
+    internal fun farBudget(free: Long) = maxOf((free - FAR_RESERVE) / 2, free / 6, 512L * 1024)
 
     /**
      * Cada tramo que toca las celdas de 0.01° de la caja dada, una sola vez: [action] recibe la mitad que lo recorre y el
@@ -243,7 +255,7 @@ internal object GraphTiles {
             val piece = Piece(xy, from, to)
             lines.getOrPut(tier.ordinal * 2 + if (oneWay) 1 else 0) { ArrayList() } += piece
             if (names && nameRef >= 0) named.getOrPut((tier.ordinal.toLong() shl 32) or nameRef.toLong()) { ArrayList() } += piece
-            return xy.size * 4L + PIECE_BYTES
+            return pts.size * POINT_BYTES + PIECE_BYTES
         }
 
         fun done(): Roads {

@@ -11,9 +11,9 @@ import java.io.File
 class GraphTilesBench {
     @Test
     fun farTiles() {
-        val path = System.getenv("LITEDASH_PROBE_LDM") ?: return
-        assumeTrue(File(path).isFile)
-        val g = RoadGraph.open(File(path))!!
+        val path = System.getenv("LITEDASH_PROBE_LDM")
+        assumeTrue(path != null && File(path).isFile)
+        val g = RoadGraph.open(File(path!!))!!
         val (lat, lon) = (System.getenv("PROBE_AT") ?: return).split(",").map { it.trim().toDouble() }
         val bean = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
         val me = Thread.currentThread().id
@@ -42,7 +42,7 @@ class GraphTilesBench {
             val ms = (System.nanoTime() - t0) / 1_000_000
             val asked = (bean.getThreadAllocatedBytes(me) - before) / 1024
             val kept = roads.roads.sumOf { tier -> tier.sumOf { it.points.size * 4L } } / 1024
-            for (mb in listOf(4L, 16L)) {
+            for (mb in listOf(5L, 16L, 63L, 98L, 213L)) {
                 val b0 = bean.getThreadAllocatedBytes(me)
                 val small = GraphTiles.far(g, z, tx, ty, 4096, tileLat(ty + 1.03, z), tileLat(ty - 0.03, z), tileLon(tx - 0.03, z), tileLon(tx + 1.03, z), mb * 1024 * 1024)
                 println("  con ${mb} MB: pedido=${(bean.getThreadAllocatedBytes(me) - b0) / 1024}K queda=${small.roads.sumOf { t -> t.sumOf { it.points.size * 4L } } / 1024}K")
