@@ -1050,4 +1050,11 @@
     <string name="backup_not_valid">Этот файл не резервная копия LiteDash.</string>
     <string name="backup_newer">Эта копия из более новой версии. Сначала обнови LiteDash.</string>
     <string name="backup_local_note">Она в папке LiteDash, которая удаляется при удалении приложения. Если собираешься переустановить, сначала скопируй её на флешку.</string>
+    <string name="backup_privacy">Файл не зашифрован и содержит твои сохранённые места (дом, работа, недавние). Храни его там, где его видишь только ты.</string>
+    <string name="sensor_distance_cleared">Пробег после сброса кодов</string>
+    <string name="service_distance">ТО по пробегу</string>
+    <string name="service_distance_help">LiteDash считает пробег с последнего ТО. С OBD-сканером берёт его из машины; без него — по GPS, пока LiteDash на экране, и может насчитать меньше. Число можно исправить.</string>
+    <string name="service_distance_since">Пробег с последнего ТО</string>
+    <string name="service_distance_due">Пора на ТО (пробег)</string>
+    <string name="service_distance_done_question">Отметить ТО как сделанное? Пробег до следующего начнётся заново.</string>
 </resources>

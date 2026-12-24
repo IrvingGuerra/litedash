@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">このファイルは LiteDash のバックアップではありません。</string>
     <string name="backup_newer">このバックアップは新しいバージョンのものです。先に LiteDash を更新してください。</string>
     <string name="backup_local_note">LiteDash のフォルダーに保存されました。アプリをアンインストールするとこのフォルダーは消去されます。再インストールする場合は、先に USB メモリーにコピーしてください。</string>
+    <string name="backup_privacy">このファイルは暗号化されておらず、保存した場所（自宅、職場、最近の場所）が含まれます。自分だけが見られる場所に保管してください。</string>
+    <string name="sensor_distance_cleared">故障コード消去後の走行距離</string>
+    <string name="service_distance">走行距離による整備</string>
+    <string name="service_distance_help">LiteDash は前回の整備からの走行距離を数えます。OBD スキャナーがあれば車から取得し、ない場合は LiteDash が画面に表示されている間 GPS で数えるため、少なめになることがあります。数値は修正できます。</string>
+    <string name="service_distance_since">前回の整備からの走行距離</string>
+    <string name="service_distance_due">整備の時期です（走行距離）</string>
+    <string name="service_distance_done_question">整備済みにしますか？次の整備までの距離が最初から数え直されます。</string>
 </resources>

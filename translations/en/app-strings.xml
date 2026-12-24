@@ -1034,4 +1034,11 @@
     <string name="backup_not_valid">That file isn\'t a LiteDash backup.</string>
     <string name="backup_newer">That backup is from a newer version. Update LiteDash first.</string>
     <string name="backup_local_note">It\'s in LiteDash\'s folder, which is erased if you uninstall the app. If you plan to reinstall, copy it to a USB drive first.</string>
+    <string name="backup_privacy">The file isn\'t encrypted and includes your saved places (home, work, recent ones). Keep it where only you can see it.</string>
+    <string name="sensor_distance_cleared">Distance since codes were cleared</string>
+    <string name="service_distance">Service by mileage</string>
+    <string name="service_distance_help">LiteDash counts what you drive since the last service. With the OBD scanner it takes it from the car; without it, from GPS while LiteDash is on screen, and it may count less. You can correct the number.</string>
+    <string name="service_distance_since">Driven since the last service</string>
+    <string name="service_distance_due">Service is due (mileage)</string>
+    <string name="service_distance_done_question">Mark the service as done? The distance to the next one starts over.</string>
 </resources>

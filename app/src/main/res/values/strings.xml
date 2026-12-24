@@ -1066,4 +1066,11 @@
     <string name="backup_not_valid">Ese archivo no es un respaldo de LiteDash.</string>
     <string name="backup_newer">Ese respaldo es de una versión más nueva. Actualiza LiteDash primero.</string>
     <string name="backup_local_note">Quedó en la carpeta de LiteDash, que se borra si desinstalas la app. Si vas a reinstalar, cópialo antes a una USB.</string>
+    <string name="backup_privacy">El archivo no va cifrado y lleva tus lugares guardados (casa, trabajo, recientes). Guárdalo donde solo tú lo veas.</string>
+    <string name="sensor_distance_cleared">Distancia desde que se borraron los códigos</string>
+    <string name="service_distance">Servicio por kilometraje</string>
+    <string name="service_distance_help">LiteDash cuenta lo que recorres desde el último servicio. Con el escáner OBD lo toma del auto; sin él, del GPS mientras LiteDash está en pantalla, y puede contar de menos. Puedes corregir el número.</string>
+    <string name="service_distance_since">Recorrido desde el último servicio</string>
+    <string name="service_distance_due">Toca el servicio (kilometraje)</string>
+    <string name="service_distance_done_question">¿Marcar el servicio como hecho? El recorrido para el siguiente empieza de nuevo.</string>
 </resources>

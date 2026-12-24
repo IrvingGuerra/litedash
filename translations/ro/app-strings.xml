@@ -1041,4 +1041,11 @@
     <string name="backup_not_valid">Fișierul nu este o copie de rezervă LiteDash.</string>
     <string name="backup_newer">Copia este dintr-o versiune mai nouă. Actualizează mai întâi LiteDash.</string>
     <string name="backup_local_note">Este în dosarul LiteDash, care se șterge dacă dezinstalezi aplicația. Dacă vrei s-o reinstalezi, copiaz-o mai întâi pe un stick USB.</string>
+    <string name="backup_privacy">Fișierul nu e criptat și conține locurile tale salvate (acasă, serviciu, recente). Păstrează-l unde doar tu îl poți vedea.</string>
+    <string name="sensor_distance_cleared">Distanță de la ștergerea codurilor</string>
+    <string name="service_distance">Revizie după kilometraj</string>
+    <string name="service_distance_help">LiteDash numără cât conduci de la ultima revizie. Cu scanerul OBD ia valoarea din mașină; fără el, din GPS cât timp LiteDash e pe ecran, și poate număra mai puțin. Poți corecta numărul.</string>
+    <string name="service_distance_since">Parcurs de la ultima revizie</string>
+    <string name="service_distance_due">E timpul pentru revizie (kilometraj)</string>
+    <string name="service_distance_done_question">Marchezi revizia ca făcută? Distanța până la următoarea pornește de la zero.</string>
 </resources>

@@ -177,6 +177,7 @@ internal fun CarSettings(d: Dependencies) {
         // El servicio por horas de motor vive con el horómetro (solo con el Taller a la vista).
         if (d.obdModule) Label(stringResource(R.string.reminder_by_hours), Typography.small, LocalColors.current.textMuted)
     }
+    if (tab == 2) ServiceDistanceCard(d)
 }
 
 /** El auto elegido que gira (o el dibujo de fábrica), con lugar abajo para su sombra y su reflejo. */

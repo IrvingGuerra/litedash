@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">이 파일은 LiteDash 백업이 아니에요.</string>
     <string name="backup_newer">이 백업은 더 새로운 버전에서 만들었어요. 먼저 LiteDash를 업데이트하세요.</string>
     <string name="backup_local_note">LiteDash 폴더에 저장됐어요. 앱을 삭제하면 이 폴더도 지워져요. 다시 설치할 계획이라면 먼저 USB 드라이브에 복사하세요.</string>
+    <string name="backup_privacy">이 파일은 암호화되지 않으며 저장한 장소(집, 직장, 최근 장소)가 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</string>
+    <string name="sensor_distance_cleared">고장 코드 삭제 후 주행 거리</string>
+    <string name="service_distance">주행 거리 기준 정비</string>
+    <string name="service_distance_help">LiteDash가 마지막 정비 이후 주행한 거리를 세요. OBD 스캐너가 있으면 차에서 가져오고, 없으면 LiteDash가 화면에 있는 동안 GPS로 세기 때문에 적게 셀 수 있어요. 숫자는 고칠 수 있어요.</string>
+    <string name="service_distance_since">마지막 정비 이후 주행 거리</string>
+    <string name="service_distance_due">정비 시기예요 (주행 거리)</string>
+    <string name="service_distance_done_question">정비를 완료로 표시할까요? 다음 정비까지의 거리가 처음부터 다시 시작돼요.</string>
 </resources>

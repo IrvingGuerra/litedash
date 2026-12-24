@@ -36,6 +36,7 @@ val Pids = listOf(
     Pid(0x0E, Signal.TIMING, fast = false) { it.a()?.let { a -> a / 2f - 64 } },
     Pid(0x1F, Signal.RUN_TIME, fast = false) { it.ab()?.toFloat() },
     Pid(0x21, Signal.DISTANCE_MIL, fast = false) { it.ab()?.toFloat() },
+    Pid(0x31, Signal.DISTANCE_CLEARED, fast = false) { it.ab()?.toFloat() },
     Pid(0x5C, Signal.OIL, fast = false) { it.temperature() },
 )
 

@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">该文件不是 LiteDash 备份。</string>
     <string name="backup_newer">该备份来自更新的版本。请先更新 LiteDash。</string>
     <string name="backup_local_note">它保存在 LiteDash 的文件夹中，卸载应用时该文件夹会被删除。如果打算重新安装，请先将它复制到 U 盘。</string>
+    <string name="backup_privacy">该文件未加密，且包含您保存的地点（家、公司、最近）。请把它放在只有您能看到的地方。</string>
+    <string name="sensor_distance_cleared">清除故障码后的行驶里程</string>
+    <string name="service_distance">按里程保养</string>
+    <string name="service_distance_help">LiteDash 会统计自上次保养以来的行驶里程。有 OBD 诊断时从车辆读取；没有时在 LiteDash 显示在屏幕上期间用 GPS 计算，可能会少算。您可以修改这个数字。</string>
+    <string name="service_distance_since">自上次保养以来的里程</string>
+    <string name="service_distance_due">该保养了（里程）</string>
+    <string name="service_distance_done_question">将保养标记为已完成？距下次保养的里程将重新开始计算。</string>
 </resources>

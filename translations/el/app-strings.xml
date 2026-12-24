@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του LiteDash.</string>
     <string name="backup_newer">Αυτό το αντίγραφο είναι από νεότερη έκδοση. Ενημερώστε πρώτα το LiteDash.</string>
     <string name="backup_local_note">Βρίσκεται στον φάκελο του LiteDash, που διαγράφεται αν απεγκαταστήσετε την εφαρμογή. Αν σκοπεύετε να την επανεγκαταστήσετε, αντιγράψτε το πρώτα σε ένα USB stick.</string>
+    <string name="backup_privacy">Το αρχείο δεν είναι κρυπτογραφημένο και περιέχει τα αποθηκευμένα μέρη σας (σπίτι, δουλειά, πρόσφατα). Φυλάξτε το εκεί όπου το βλέπετε μόνο εσείς.</string>
+    <string name="sensor_distance_cleared">Απόσταση από τη διαγραφή των κωδικών</string>
+    <string name="service_distance">Σέρβις βάσει χιλιομέτρων</string>
+    <string name="service_distance_help">Το LiteDash μετρά όσα διανύετε από το τελευταίο σέρβις. Με τον σαρωτή OBD τα παίρνει από το αυτοκίνητο· χωρίς αυτόν, από το GPS όσο το LiteDash είναι στην οθόνη, και μπορεί να μετρήσει λιγότερα. Μπορείτε να διορθώσετε τον αριθμό.</string>
+    <string name="service_distance_since">Διανυθέντα από το τελευταίο σέρβις</string>
+    <string name="service_distance_due">Ώρα για σέρβις (χιλιόμετρα)</string>
+    <string name="service_distance_done_question">Να σημειωθεί ότι έγινε το σέρβις; Η απόσταση ως το επόμενο ξεκινά από την αρχή.</string>
 </resources>

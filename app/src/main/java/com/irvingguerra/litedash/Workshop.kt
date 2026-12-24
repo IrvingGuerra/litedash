@@ -764,6 +764,7 @@ internal fun sensorName(signal: String, airEstimated: Boolean = false) = when (s
     Signal.THROTTLE -> R.string.sensor_throttle
     Signal.RUN_TIME -> R.string.sensor_run_time
     Signal.DISTANCE_MIL -> R.string.sensor_distance_mil
+    Signal.DISTANCE_CLEARED -> R.string.sensor_distance_cleared
     Signal.OIL -> R.string.sensor_oil
     Signal.FUEL_RATE -> R.string.sensor_fuel_rate
     else -> R.string.sensor_ambient
@@ -786,7 +787,7 @@ fun sensorText(signal: String, v: Float, units: UnitChoice, locale: java.util.Lo
         Signal.TIMING -> String.format(locale, "%.1f°", v)
         // Horas y minutos (h:mm).
         Signal.RUN_TIME -> (v / 60).toInt().let { m -> String.format(locale, "%d:%02d", m / 60, m % 60) }
-        Signal.DISTANCE_MIL -> if (units.miles) with(String.format(locale, "%.0f", v.toMiles(true)), R.string.unit_mi) else with(String.format(locale, "%.0f", v), R.string.unit_km)
+        Signal.DISTANCE_MIL, Signal.DISTANCE_CLEARED -> if (units.miles) with(String.format(locale, "%.0f", v.toMiles(true)), R.string.unit_mi) else with(String.format(locale, "%.0f", v), R.string.unit_km)
         // Admisión y ambiente.
         else -> tempText(v, units.fahrenheit)
     }

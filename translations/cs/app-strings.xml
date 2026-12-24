@@ -1050,4 +1050,11 @@
     <string name="backup_not_valid">Tento soubor není záloha LiteDash.</string>
     <string name="backup_newer">Tato záloha je z novější verze. Nejdřív aktualizuj LiteDash.</string>
     <string name="backup_local_note">Je ve složce LiteDash, která se při odinstalaci aplikace smaže. Pokud ji chceš přeinstalovat, zkopíruj si ji nejdřív na USB disk.</string>
+    <string name="backup_privacy">Soubor není šifrovaný a obsahuje tvá uložená místa (domov, práce, nedávná). Ulož si ho tam, kde ho uvidíš jen ty.</string>
+    <string name="sensor_distance_cleared">Vzdálenost od vymazání kódů</string>
+    <string name="service_distance">Servis podle ujeté vzdálenosti</string>
+    <string name="service_distance_help">LiteDash počítá, kolik ujedeš od posledního servisu. S OBD skenerem to bere z auta; bez něj z GPS, dokud je LiteDash na obrazovce, a může napočítat méně. Číslo můžeš opravit.</string>
+    <string name="service_distance_since">Ujeto od posledního servisu</string>
+    <string name="service_distance_due">Je čas na servis (ujetá vzdálenost)</string>
+    <string name="service_distance_done_question">Označit servis jako hotový? Vzdálenost do dalšího se začne počítat znovu.</string>
 </resources>

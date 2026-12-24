@@ -749,6 +749,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         TripRecorderEffect(d)
         TripAverageEffect(d)
         EngineHoursEffect(d)
+        ServiceDistanceEffect(d)
     }
 
     BackHandler(enabled = (panel != null || editing || expanded != null || carLayer.open || tiresLayer.open) && d.prefs.welcomeSeen) {
@@ -1109,6 +1110,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         TiresAlertBanner(d, actions.onTires, tiresAlert)
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
+                                        if (calm && !isShortScreen()) ServiceDistanceBanner(d)
                                         if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
                                         val newModel = d.cars.outdated?.takeIf { it.id == car?.id }
                                         if (calm && car != null && newModel != null && carNoticeClosed != newModel.id) {

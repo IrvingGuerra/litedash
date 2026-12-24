@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Bu dosya bir LiteDash yedeği değil.</string>
     <string name="backup_newer">Bu yedek daha yeni bir sürümden. Önce LiteDash’i güncelleyin.</string>
     <string name="backup_local_note">Yedek, uygulamayı kaldırırsanız silinen LiteDash klasöründe. Yeniden yüklemeyi düşünüyorsanız önce bir USB belleğe kopyalayın.</string>
+    <string name="backup_privacy">Dosya şifreli değildir ve kayıtlı yerlerinizi (ev, iş, son kullanılanlar) içerir. Yalnızca sizin görebileceğiniz bir yerde saklayın.</string>
+    <string name="sensor_distance_cleared">Kodlar silindikten sonraki mesafe</string>
+    <string name="service_distance">Kilometreye göre servis</string>
+    <string name="service_distance_help">LiteDash son servisten bu yana kat ettiğiniz mesafeyi sayar. OBD tarayıcı varsa bunu araçtan alır; yoksa LiteDash ekrandayken GPS’ten alır ve eksik sayabilir. Sayıyı düzeltebilirsiniz.</string>
+    <string name="service_distance_since">Son servisten bu yana kat edilen</string>
+    <string name="service_distance_due">Servis zamanı (kilometre)</string>
+    <string name="service_distance_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan mesafe sıfırdan başlar.</string>
 </resources>

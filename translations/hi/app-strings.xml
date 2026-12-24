@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">यह फ़ाइल LiteDash का बैकअप नहीं है।</string>
     <string name="backup_newer">यह बैकअप नए वर्ज़न का है। पहले LiteDash अपडेट करें।</string>
     <string name="backup_local_note">यह LiteDash के फ़ोल्डर में है, जो ऐप अनइंस्टॉल करने पर मिट जाता है। अगर दोबारा इंस्टॉल करना है, तो पहले इसे USB ड्राइव में कॉपी कर लें।</string>
+    <string name="backup_privacy">यह फ़ाइल एन्क्रिप्ट नहीं है और इसमें आपकी सेव की हुई जगहें (घर, काम, हाल की) हैं। इसे ऐसी जगह रखें जहाँ सिर्फ़ आप देख सकें।</string>
+    <string name="sensor_distance_cleared">कोड मिटाने के बाद की दूरी</string>
+    <string name="service_distance">दूरी के हिसाब से सर्विस</string>
+    <string name="service_distance_help">LiteDash पिछली सर्विस के बाद से आपकी चलाई दूरी गिनता है। OBD स्कैनर हो तो यह कार से लेता है; उसके बिना GPS से, जब तक LiteDash स्क्रीन पर है, और यह कम गिन सकता है। आप संख्या ठीक कर सकते हैं।</string>
+    <string name="service_distance_since">पिछली सर्विस के बाद चली दूरी</string>
+    <string name="service_distance_due">सर्विस का समय (दूरी)</string>
+    <string name="service_distance_done_question">सर्विस को हो गई मानें? अगली सर्विस तक की दूरी फिर से शुरू होगी।</string>
 </resources>

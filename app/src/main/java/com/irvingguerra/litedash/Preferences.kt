@@ -124,6 +124,7 @@ internal object PrefKeys {
     const val TOP_CAR_DATA = "top_car_data"
     const val ENGINE_HOURS = "engine_hours"
     const val ENGINE_SERVICE_H = "engine_service_h"
+    const val SERVICE_KM = "service_km"
     const val BAR_POSITION = "bar_position"
     const val BAR_SIZE = "bar_size"
     const val DRAWER_COLUMNS = "drawer_columns"
@@ -919,6 +920,9 @@ class Preferences(context: Context) {
 
     /** Aviso de servicio cada tantas horas de motor ([ENGINE_SERVICE_HOURS]); 0 = sin aviso. */
     var engineServiceH by int(PrefKeys.ENGINE_SERVICE_H, 0)
+
+    /** Aviso de servicio cada tantos km recorridos ([SERVICE_KM]); 0 = sin aviso. */
+    var serviceKm by int(PrefKeys.SERVICE_KM, 0)
 
     /**
      * Los datos del auto que van en la barra de arriba, junto a la hora (Taller → Viajes y horas): señales de los

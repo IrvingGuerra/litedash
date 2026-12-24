@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Filen är ingen säkerhetskopia av LiteDash.</string>
     <string name="backup_newer">Säkerhetskopian är från en nyare version. Uppdatera LiteDash först.</string>
     <string name="backup_local_note">Den ligger i LiteDashs mapp, som raderas om du avinstallerar appen. Om du tänker installera om, kopiera den först till ett USB-minne.</string>
+    <string name="backup_privacy">Filen är inte krypterad och innehåller dina sparade platser (hem, jobb, senaste). Förvara den där bara du kan se den.</string>
+    <string name="sensor_distance_cleared">Sträcka sedan koderna raderades</string>
+    <string name="service_distance">Service efter körsträcka</string>
+    <string name="service_distance_help">LiteDash räknar hur långt du kör sedan senaste servicen. Med OBD-läsaren hämtas det från bilen; utan den från GPS medan LiteDash visas på skärmen, och då kan det räknas för lite. Du kan rätta siffran.</string>
+    <string name="service_distance_since">Kört sedan senaste servicen</string>
+    <string name="service_distance_due">Dags för service (körsträcka)</string>
+    <string name="service_distance_done_question">Markera servicen som klar? Sträckan till nästa börjar om.</string>
 </resources>

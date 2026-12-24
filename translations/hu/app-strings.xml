@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Ez a fájl nem LiteDash-mentés.</string>
     <string name="backup_newer">Ez a mentés újabb verzióból származik. Előbb frissítsd a LiteDasht.</string>
     <string name="backup_local_note">A LiteDash mappájában van, ami törlődik, ha eltávolítod az appot. Ha újratelepítenéd, előbb másold át egy pendrive-ra.</string>
+    <string name="backup_privacy">A fájl nincs titkosítva, és benne vannak a mentett helyeid (otthon, munkahely, legutóbbiak). Olyan helyen tartsd, ahol csak te látod.</string>
+    <string name="sensor_distance_cleared">Megtett táv a hibakódok törlése óta</string>
+    <string name="service_distance">Szerviz megtett táv szerint</string>
+    <string name="service_distance_help">A LiteDash számolja, mennyit vezetsz az utolsó szerviz óta. OBD-szkennerrel az autóból veszi; nélküle GPS-ből, amíg a LiteDash a képernyőn van, és így kevesebbet számolhat. A számot kijavíthatod.</string>
+    <string name="service_distance_since">Megtett táv az utolsó szerviz óta</string>
+    <string name="service_distance_due">Esedékes a szerviz (megtett táv)</string>
+    <string name="service_distance_done_question">Késznek jelölöd a szervizt? A következőig hátralévő táv elölről indul.</string>
 </resources>

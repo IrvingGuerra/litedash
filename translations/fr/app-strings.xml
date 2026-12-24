@@ -1034,4 +1034,11 @@
     <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde LiteDash.</string>
     <string name="backup_newer">Cette sauvegarde vient d\'une version plus récente. Mettez d\'abord LiteDash à jour.</string>
     <string name="backup_local_note">Elle se trouve dans le dossier de LiteDash, qui est effacé si vous désinstallez l\'app. Si vous comptez la réinstaller, copiez-la d\'abord sur une clé USB.</string>
+    <string name="backup_privacy">Le fichier n\'est pas chiffré et contient vos lieux enregistrés (domicile, travail, récents). Gardez-le là où vous seul pouvez le voir.</string>
+    <string name="sensor_distance_cleared">Distance depuis l\'effacement des codes</string>
+    <string name="service_distance">Entretien selon le kilométrage</string>
+    <string name="service_distance_help">LiteDash compte ce que vous parcourez depuis le dernier entretien. Avec le scanner OBD, il le prend de la voiture ; sans lui, du GPS tant que LiteDash est à l\'écran, et il peut compter moins. Vous pouvez corriger le chiffre.</string>
+    <string name="service_distance_since">Parcouru depuis le dernier entretien</string>
+    <string name="service_distance_due">Entretien à faire (kilométrage)</string>
+    <string name="service_distance_done_question">Marquer l\'entretien comme fait ? La distance jusqu\'au prochain repart de zéro.</string>
 </resources>

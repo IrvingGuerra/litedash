@@ -51,7 +51,8 @@ private sealed interface BackupState {
 
 /**
  * Ajustes → Acerca de y ayuda → Respaldo (D#143). «Guardar respaldo» usa el selector de Android (memoria o USB, sin
- * permisos) y, si la pantalla no lo trae, la carpeta de LiteDash. «Restaurar» abre el selector; si no se abrió, el
+ * permisos) y, si la pantalla no lo trae, Descargas (hasta Android 10, con el permiso de archivos: ahí sobrevive a
+ * desinstalar) o la carpeta de LiteDash. «Restaurar» abre el selector; si no se abrió, el
  * explorador propio (hasta Android 12, con el permiso de archivos). Los que quedaron en la carpeta de LiteDash salen
  * aquí mismo: en Android 11+ ningún explorador llega a esa carpeta. Antes de restaurar se pregunta, diciendo de cuándo es.
  */
@@ -118,6 +119,37 @@ internal fun BackupCard() {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) missed = true else restore { context.contentResolver.openInputStream(uri) }
     }
+    fun writeTo(dir: File?): String? {
+        val file = dir?.apply { mkdirs() }?.resolve(fileName)
+        val ok = file != null && runCatching { file.outputStream().use { Backup.write(context, it) } }.getOrDefault(false)
+        if (!ok) runCatching { file?.delete() }
+        return file?.takeIf { ok }?.absolutePath
+    }
+    // Sin selector de archivos: a [dir]; [local] = la carpeta de LiteDash, que se va al desinstalar. Si en Descargas no se pudo, a la de LiteDash.
+    fun saveTo(dir: File?, local: Boolean) {
+        if (state == BackupState.Working) return
+        state = BackupState.Working
+        scope.launch {
+            state = withContext(Dispatchers.IO) {
+                writeTo(dir)?.let { BackupState.Saved(it, local) }
+                    ?: (if (local) null else writeTo(Backup.folder(context))?.let { BackupState.Saved(it, true) })
+                    ?: BackupState.SaveFailed
+            }
+            savedHere++
+        }
+    }
+    // Con el permiso, a Descargas; negado, a la carpeta de LiteDash.
+    val askWrite = rememberPermissionAsk(Manifest.permission.WRITE_EXTERNAL_STORAGE) { ok ->
+        if (ok) saveTo(Backup.downloads(), local = false) else saveTo(Backup.folder(context), local = true)
+    }
+    val saveWithoutPicker = {
+        val downloads = Backup.downloads()
+        when {
+            downloads == null -> saveTo(Backup.folder(context), local = true)
+            context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED -> saveTo(downloads, local = false)
+            else -> askWrite.ask()
+        }
+    }
     val ask = rememberPermissionAsk(Manifest.permission.READ_EXTERNAL_STORAGE) { ok -> if (ok) browsing = true }
     val browse = {
         if (context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) ask.ask()
@@ -133,14 +165,8 @@ internal fun BackupCard() {
                 try {
                     create.launch(fileName)
                 } catch (_: ActivityNotFoundException) {
-                    // Pantalla recortada sin selector de archivos: a la carpeta de LiteDash.
-                    save(local = true) {
-                        val file = Backup.folder(context)?.apply { mkdirs() }?.resolve(fileName)
-                        val ok = file != null && runCatching { file.outputStream().use { Backup.write(context, it) } }.getOrDefault(false)
-                        if (!ok) file?.delete()
-                        savedHere++
-                        file?.takeIf { ok }?.absolutePath
-                    }
+                    // Pantalla recortada sin selector de archivos.
+                    saveWithoutPicker()
                 }
             }, enabled = !busy)
             Button(stringResource(R.string.backup_restore), {
@@ -148,7 +174,7 @@ internal fun BackupCard() {
                 val opened = runCatching { pick.launch(arrayOf("*/*")) }.isSuccess
                 if (!opened) { if (CAN_BROWSE) browse() else missed = true }
             }, enabled = !busy)
-            // Los guardados en la carpeta de LiteDash: un toque restaura ese (se pregunta antes, como con cualquiera).
+            // Los guardados en la carpeta de LiteDash o en Descargas: un toque restaura ese (se pregunta antes, como con cualquiera).
             for (file in local) Button("$confirm · ${Backup.label(file.name)}", { restore { file.inputStream() } }, enabled = !busy)
         }
         if (missed && !browsing && CAN_BROWSE) Button(stringResource(PlayerR.string.library_browse_memory), browse)
@@ -167,6 +193,7 @@ internal fun BackupCard() {
             BackupState.Newer -> Label(stringResource(R.string.backup_newer), Typography.small, c.danger)
             null -> Unit
         }
+        Label(stringResource(R.string.backup_privacy), Typography.small, c.textMuted)
         if (browsing) FileBrowser(
             pickFolder = false,
             accept = { name -> name.endsWith(".zip", ignoreCase = true) },
