@@ -89,6 +89,7 @@ val DESIGNS = listOf(
     Design(
         "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
         wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),
+        mapPalette = MapPalettes.INTERFACE,
     ),
     // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba, las tarjetas, el arco).
     Design(
@@ -165,6 +166,8 @@ internal fun currentWallpaper(id: String): String =
 val HOLIDAY_DESIGN = Design(
     "christmas", R.string.design_christmas, R.string.design_christmas_tagline, Template.DESIGN_FOREST, ThemeMode.DARK,
     wallpaper = "navidad-bosque", carColor = Color(0xFFB8232F), accent = Color(0xFFD64B5C),
+    // Lo suyo: el mapa verde pino.
+    mapPalette = MapPalettes.CUSTOM, mapColor = 0x12261C,
 )
 
 /** Los Diseños que ofrece la galería [now] (hoy): los de siempre y, en temporada, el de Navidad. */
