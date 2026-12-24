@@ -67,6 +67,8 @@ internal class PhoneCarEdit(
     init {
         link.onSetCar = ::apply
         link.onPackage = ::received
+        link.onPackageKey = ::packageKey
+        link.sealedCars = cars.opensSealed
         // Se fue el celular: lo que esperaba de él ya no llega (lo que baja la pantalla sigue y se elige al terminar).
         phoneScope.launch {
             snapshotFlow { link.connected }.collect { on ->
@@ -120,7 +122,7 @@ internal class PhoneCarEdit(
         if (id.isNotEmpty() && cars.pkg(id) == null) {
             // Ya se está bajando o esperando: si esperaba el archivo, se le vuelve a pedir.
             if (current != null && current.kind == CAR && current.id == id) {
-                if (current.step == NEED) link.sendCarJob(id, CAR, NEED)
+                if (current.step == NEED) askFor(current)
                 return
             }
             val entry = entryOf(id)
@@ -151,7 +153,7 @@ internal class PhoneCarEdit(
         val p = cars.pkg(prefs.carModel) ?: return
         if (p.finish) return
         if (current != null && current.id == p.id) {
-            if (current.step == NEED) link.sendCarJob(p.id, FINISH, NEED)
+            if (current.step == NEED) askFor(current)
             return
         }
         val entry = entryOf(p.id)
@@ -186,7 +188,18 @@ internal class PhoneCarEdit(
         j.step = NEED
         expecting = true
         link.expectPackage(j.id, j.kind, if (j.kind == CAR) j.entry.bytes else j.entry.finish?.bytes ?: 0)
-        link.sendCarJob(j.id, j.kind, NEED)
+        askFor(j)
+    }
+
+    /** Le pide al celular el paquete de [j]; si es de los cerrados, con el pedido de lo que hace falta para abrirlo. */
+    private fun askFor(j: Job) = link.sendCarJob(j.id, j.kind, NEED, ask = cars.sealedTicket(urlOf(j)))
+
+    private fun urlOf(j: Job) = if (j.kind == CAR) j.entry.url else j.entry.finish?.url.orEmpty()
+
+    /** El celular trajo lo que faltaba para abrir el paquete que se espera: se guarda antes de que lleguen sus partes. */
+    private fun packageKey(kid: Int, half: String) {
+        val j = job?.takeIf { it.step == NEED } ?: return
+        cars.keepSealedKey(urlOf(j), kid, half)
     }
 
     /** El auto quedó instalado: se elige (si no lo canceló otro pedido) y, si toca, se bajan sus capas. */

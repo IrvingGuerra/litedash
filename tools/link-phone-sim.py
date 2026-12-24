@@ -41,7 +41,8 @@ conexión abierta, órdenes por la entrada (una por línea; también sirve `tail
                             para probar que la pantalla rechaza uno que no coincide)
 
 A un `carJob` con `need`, el simulador baja el archivo real (la url original), revisa su SHA-256 y lo manda en
-partes `pkg` de 64 KiB. Imprime `car` (sin la imagen), `carJob`, `state` y `report`.
+partes `pkg` de 64 KiB; si el paquete es de los cerrados y la pantalla mandó su pedido (`ask`), antes lo lleva al
+servidor y le pasa la respuesta (`pkgKey`). Imprime `car` (sin la imagen), `carJob`, `state` y `report`.
 
 Proyección (§5n, la pantalla del celular en la del auto): --project A.h264[,B.h264] proyecta esos videos (H.264
 Anexo B, Constrained Baseline; los de prueba están en litedash-claude/prototipos/proyeccion/, `hacer.sh` los rehace):
@@ -230,7 +231,16 @@ class Catalog:
         return data
 
 
-def send_package(channel, catalog, car_id, kind, url=None):
+def package_key(ask, data):
+    """Para un paquete cerrado: lleva el pedido de la pantalla al servidor y regresa el `pkgKey` (§5f-bis)."""
+    kid = data[4]
+    body = json.dumps({"file": ask.get("file"), "screen": ask.get("screen"), "kid": kid, "sig": ask.get("sig")}).encode()
+    request = urllib.request.Request(KEY_URL, body, {"Content-Type": "application/json", "User-Agent": "LiteDashConnect"})
+    with urllib.request.urlopen(request, timeout=30) as r:
+        return {"t": "pkgKey", "kid": kid, "half": json.load(r)["half"]}
+
+
+def send_package(channel, catalog, car_id, kind, url=None, ask=None):
     """Baja el paquete (o lo que haya en [url]) y lo manda en partes `pkg` (§5f)."""
     try:
         if url:
@@ -238,6 +248,9 @@ def send_package(channel, catalog, car_id, kind, url=None):
                 data = r.read()
         else:
             data = catalog.file(car_id, kind)
+        if ask and data[:4] == b"LDC2":
+            channel.send(package_key(ask, data), quiet=True)
+            log("paquete cerrado: mandé a la pantalla lo que contestó el servidor (pkgKey)")
     except Exception as error:
         log("no pude bajar el paquete:", repr(error))
         return
@@ -248,6 +261,7 @@ def send_package(channel, catalog, car_id, kind, url=None):
         channel.send({"t": "pkg", "id": car_id, "kind": kind, "n": n, "of": total, "data": base64.b64encode(chunk).decode()}, quiet=n not in (0, total - 1))
 
 
+KEY_URL = "https://litedash.dev/car/v2/key"
 VIDEO_FRAME_MAX = 2 * 1024 * 1024
 KEY_EVERY = 0.4
 SLOW_SECONDS = 0.4
@@ -773,7 +787,7 @@ def serve(conn, lines, hello, args, screen_id, key, current):
             last_car.clear()
             last_car.update(message)
         elif kind == "carJob" and message.get("step") == "need":
-            threading.Thread(target=send_package, args=(channel, catalog, message.get("id"), message.get("kind")), daemon=True).start()
+            threading.Thread(target=send_package, args=(channel, catalog, message.get("id"), message.get("kind"), None, message.get("ask")), daemon=True).start()
         if kind == "ping":
             channel.send({"t": "pong"})
         elif kind == "bye":

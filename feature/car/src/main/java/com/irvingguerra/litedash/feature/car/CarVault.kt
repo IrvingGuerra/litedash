@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.car
 
 import android.content.Context
+import org.json.JSONObject
 import java.io.File
 
 /**
@@ -16,6 +17,12 @@ interface CarVault {
      * (puede hacer falta la primera vez de cada archivo); cualquier otra cosa = el archivo no sirve. Solo en IO.
      */
     fun open(context: Context, name: String, sealed: File, zip: File)
+
+    /** El pedido de lo que hace falta para abrir [name], para que otro con internet (el celular) lo lleve por esta pantalla. */
+    fun ticket(context: Context, name: String): JSONObject
+
+    /** Guarda lo que trajo el celular para abrir [name] (versión de llaves [kid]); si no sirve, [open] lo pide de nuevo. */
+    fun keep(context: Context, name: String, kid: Int, half: String)
 
     companion object {
         /** Con qué termina el nombre de un paquete cerrado. */

@@ -276,6 +276,18 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         open.filter { e -> sealed.none { it.id == e.id } } + sealed
     }.also { catalogCache = System.currentTimeMillis() to it }
 
+    /** Esta APK abre paquetes cerrados ([CarVault]). */
+    val opensSealed get() = CarVault.module != null
+
+    /** Para un paquete cerrado publicado en [url]: el pedido que el celular lleva por la pantalla; null si no lo es. */
+    fun sealedTicket(url: String): JSONObject? =
+        url.takeIf { it.endsWith(CarVault.SEALED) }?.let { CarVault.module?.ticket(context, it.substringAfterLast('/')) }
+
+    /** Guarda lo que trajo el celular para abrir el paquete cerrado de [url]. */
+    fun keepSealedKey(url: String, kid: Int, half: String) {
+        if (url.endsWith(CarVault.SEALED)) CarVault.module?.keep(context, url.substringAfterLast('/'), kid, half)
+    }
+
     private fun entriesOf(url: String): List<CatalogEntry> {
         val cars = JSONObject(readText(url)).getJSONArray(CarJson.CARS)
         // Una entrada mal escrita se salta: no tumba el catálogo de todos.
