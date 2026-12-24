@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.37] - 2026-12-23
+
+### Cambiado
+- **Ícono de Bluetooth en la barra de arriba:** ahora también sale cuando tu celular está conectado al estéreo para música o llamadas (antes solo con audio saliendo de la pantalla a otro aparato). En estéreos cuyo Bluetooth va en un chip propio, Android no avisa y el ícono no puede salir.
+
 ## [1.14.36] - 2026-12-23
 
 ### Agregado
