@@ -22,9 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Brush
@@ -139,21 +137,23 @@ private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, 
             val carH = size.height * LIT_CAR_SHARE - pad
             val carW = minOf(carH * CAR_TOP_ASPECT, size.width)
             val top = size.height - pad - carH
-            val from = top + carH * 0.075f
+            // El haz nace DENTRO de la silueta (el auto se dibuja encima y tapa el arranque): así calza con cualquier
+            // modelo sin saber dónde tiene cada faro.
+            val from = top + carH * 0.14f
             // Dos capas por faro: una ancha y tenue y otra angosta y más viva, para que la orilla no se vea cortada.
             fun beam(x: Float, near: Float, far: Float) = Path().apply {
                 moveTo(x - carW * near, from); lineTo(x + carW * near, from); lineTo(x + carW * far, 0f); lineTo(x - carW * far, 0f); close()
             }
-            val xs = listOf(size.width / 2 - carW * 0.29f, size.width / 2 + carW * 0.29f)
-            val wide = xs.map { beam(it, 0.13f, 0.62f) }
-            val core = xs.map { beam(it, 0.07f, 0.34f) }
-            val soft = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.16f)), 0f, from)
-            val hot = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.34f)), 0f, from)
-            val lamp = Size(carW * 0.2f, carH * 0.035f)
+            val xs = listOf(size.width / 2 - carW * 0.24f, size.width / 2 + carW * 0.24f)
+            val wide = xs.map { beam(it, 0.2f, 0.7f) }
+            val mid = xs.map { beam(it, 0.15f, 0.5f) }
+            val core = xs.map { beam(it, 0.1f, 0.32f) }
+            val soft = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.12f)), 0f, from)
+            val hot = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.22f)), 0f, from)
             onDrawBehind {
                 wide.forEach { drawPath(it, soft) }
+                mid.forEach { drawPath(it, soft) }
                 core.forEach { drawPath(it, hot) }
-                xs.forEach { drawOval(HeadlightGlow.copy(alpha = 0.9f), Offset(it - lamp.width / 2, from - lamp.height / 2), lamp) }
             }
         })
         MyCarTop(d, (if (lights) Modifier.fillMaxHeight(LIT_CAR_SHARE) else Modifier.fillMaxHeight()).padding(vertical = 12.dp), onReady)
