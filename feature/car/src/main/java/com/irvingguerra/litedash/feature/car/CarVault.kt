@@ -1,0 +1,35 @@
+package com.irvingguerra.litedash.feature.car
+
+import android.content.Context
+import java.io.File
+
+/**
+ * Los autos del segundo catálogo llegan en paquetes cerrados ([SEALED]) que solo abre un módulo opcional de la APK
+ * oficial. Este repo solo trae el enchufe: sin el módulo ese catálogo no se lee y nada de esto corre.
+ */
+interface CarVault {
+    /** De dónde se lee el segundo catálogo. */
+    val catalogUrl: String
+
+    /**
+     * Abre [sealed] (publicado como [name]) y deja en [zip] el paquete de siempre. Lanza IOException si no hay red
+     * (puede hacer falta la primera vez de cada archivo); cualquier otra cosa = el archivo no sirve. Solo en IO.
+     */
+    fun open(context: Context, name: String, sealed: File, zip: File)
+
+    companion object {
+        /** Con qué termina el nombre de un paquete cerrado. */
+        const val SEALED = ".ldc"
+
+        /** El módulo, si viene en esta APK. Se busca por nombre: este repo no lo conoce. */
+        val module: CarVault? by lazy {
+            try {
+                Class.forName("com.irvingguerra.litedash.pro.ProCarVault").getDeclaredConstructor().newInstance() as CarVault
+            } catch (e: ReflectiveOperationException) {
+                null
+            } catch (e: ClassCastException) {
+                null
+            }
+        }
+    }
+}

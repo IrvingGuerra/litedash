@@ -269,10 +269,18 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     }
 
     suspend fun catalog(): List<CatalogEntry> = withContext(Dispatchers.IO) {
-        val cars = JSONObject(readText(catalogUrl)).getJSONArray(CarJson.CARS)
-        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
-        (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
+        val open = entriesOf(catalogUrl)
+        // El segundo catálogo (paquetes cerrados) solo con su módulo; si falla, el primero se lee igual. Un auto que
+        // está en los dos se toma del segundo.
+        val sealed = CarVault.module?.let { vault -> runCatching { entriesOf(vault.catalogUrl) }.onFailure { note("catálogo 2: $it") }.getOrNull() }.orEmpty()
+        open.filter { e -> sealed.none { it.id == e.id } } + sealed
     }.also { catalogCache = System.currentTimeMillis() to it }
+
+    private fun entriesOf(url: String): List<CatalogEntry> {
+        val cars = JSONObject(readText(url)).getJSONArray(CarJson.CARS)
+        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
+        return (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
+    }
 
     /** La entrada de [id] en el último catálogo que se bajó (sin ir a internet); null si no se ha bajado. */
     fun knownEntry(id: String): CatalogEntry? = catalogCache?.second?.firstOrNull { it.id == id }
@@ -304,7 +312,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * [e] y se acomoda igual que una descarga; el archivo se borra al terminar. Como [install].
      */
     fun install(e: CatalogEntry, file: File, failed: (InstallError) -> Unit, then: () -> Unit) = download(e.id, failed) {
-        placePackage(e) { verified(file, e.bytes, e.sha256) }
+        placePackage(e) { unsealed(e.url, verified(file, e.bytes, e.sha256)) }
         then()
     }.also { started -> if (!started) scope.launch(Dispatchers.IO) { file.delete() } }
 
@@ -350,7 +358,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         val extra = e.finish?.takeIf { offersFinish(p, e) }
         val started = extra != null && download(FINISH, failed) {
             val done = try {
-                addFinish(p) { verified(file, extra.bytes, extra.sha256) }
+                addFinish(p) { unsealed(extra.url, verified(file, extra.bytes, extra.sha256)) }
             } finally {
                 // Si el auto cambió mientras tanto, no se usó: igual se quita.
                 withContext(Dispatchers.IO) { file.delete() }
@@ -658,11 +666,34 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         // Cada paquete con su archivo: dos descargas nunca escriben en el mismo.
         val temp = File(root, CarFiles.DOWNLOAD_PREFIX + sha256.take(12) + ".zip")
         val ok = runCatching { Https.download(context, url, temp, bytes, null, progress).equals(sha256, ignoreCase = true) }
-        if (ok.getOrDefault(false)) return temp
+        if (ok.getOrDefault(false)) return unsealed(url, temp)
         temp.delete()
         // Un 4xx dice que el archivo no existe: otro (el celular) tampoco lo va a conseguir.
         ok.exceptionOrNull()?.let { throw if (it is IOException && it !is HttpStatusException) Offline(it) else it }
         throw Damaged("El archivo llegó dañado")
+    }
+
+    /**
+     * [file] (ya revisado, publicado en [url]) como zip: un paquete cerrado ([CarVault.SEALED]) lo abre su módulo y el
+     * cerrado se borra; los demás van tal cual. Sin red para abrirlo = [Offline]; si no abre = [Damaged]. Solo en IO.
+     */
+    private fun unsealed(url: String, file: File): File {
+        if (!url.endsWith(CarVault.SEALED)) return file
+        val zip = File(file.path + ".open")
+        try {
+            val vault = CarVault.module ?: throw Damaged("Esta versión no abre este paquete")
+            vault.open(context, url.substringAfterLast('/'), file, zip)
+            return zip
+        } catch (e: Throwable) {
+            zip.delete()
+            throw when (e) {
+                is Damaged, is HttpStatusException -> e
+                is IOException -> Offline(e)
+                else -> Damaged("El paquete no abrió: $e")
+            }
+        } finally {
+            file.delete()
+        }
     }
 
     /**
