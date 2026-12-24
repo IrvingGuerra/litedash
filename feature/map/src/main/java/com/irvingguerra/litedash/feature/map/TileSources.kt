@@ -29,6 +29,9 @@ interface TileSource {
     val label: Int? get() = null
     val halo: Int? get() = null
 
+    /** El color de la ruta y de tu flecha (ARGB); null = el azul de siempre. */
+    val trace: Int? get() = null
+
     /** Pedir comprimido y guardarlo así (se descomprime al usarlo). */
     val gzip: Boolean
 
@@ -95,6 +98,7 @@ class VectorTiles(
     override val sky = palette.land
     override val label = palette.label
     override val halo = palette.halo
+    override val trace = palette.trace
     override val gzip = true
 
     /**

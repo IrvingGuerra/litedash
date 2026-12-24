@@ -123,6 +123,7 @@ fun HeroTile(
 /** Cuánto del alto ocupa el auto con los faros prendidos: lo de arriba es para el haz. */
 private const val LIT_CAR_SHARE = 0.72f
 private val HeadlightGlow = Color(0xFFFFF1CF)
+private const val BEAM_LAYERS = 14
 
 /**
  * Tu auto visto desde arriba, quieto, tan alto como quepa en su widget (el mismo dibujo del Taller y de Llantas). Con
@@ -140,21 +141,24 @@ private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, 
             // El haz nace DENTRO de la silueta (el auto se dibuja encima y tapa el arranque): así calza con cualquier
             // modelo sin saber dónde tiene cada faro.
             val from = top + carH * 0.14f
-            // Dos capas por faro: una ancha y tenue y otra angosta y más viva, para que la orilla no se vea cortada.
-            fun beam(x: Float, near: Float, far: Float) = Path().apply {
-                moveTo(x - carW * near, from); lineTo(x + carW * near, from); lineTo(x + carW * far, 0f); lineTo(x - carW * far, 0f); close()
+            // Muchas capas finas, de ancha a angosta: la suma se difumina hacia los lados sin orillas a la vista. Cada
+            // una se apaga hacia arriba antes de llegar al borde, y ninguna se sale del widget (no se ve cortado).
+            val reach = from * 0.92f
+            val xs = listOf(size.width / 2 - carW * 0.22f, size.width / 2 + carW * 0.22f)
+            val room = minOf(xs[0], size.width - xs[1])
+            val beams = List(BEAM_LAYERS) { i ->
+                val t = i / (BEAM_LAYERS - 1f)
+                val near = carW * (0.2f - 0.12f * t)
+                val far = minOf(carW * (0.78f - 0.56f * t), room)
+                xs.map { x ->
+                    Path().apply { moveTo(x - near, from); lineTo(x + near, from); lineTo(x + far, from - reach); lineTo(x - far, from - reach); close() }
+                }
             }
-            val xs = listOf(size.width / 2 - carW * 0.24f, size.width / 2 + carW * 0.24f)
-            val wide = xs.map { beam(it, 0.2f, 0.7f) }
-            val mid = xs.map { beam(it, 0.15f, 0.5f) }
-            val core = xs.map { beam(it, 0.1f, 0.32f) }
-            val soft = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.12f)), 0f, from)
-            val hot = Brush.verticalGradient(listOf(Color.Transparent, HeadlightGlow.copy(alpha = 0.22f)), 0f, from)
-            onDrawBehind {
-                wide.forEach { drawPath(it, soft) }
-                mid.forEach { drawPath(it, soft) }
-                core.forEach { drawPath(it, hot) }
-            }
+            val light = Brush.verticalGradient(
+                0f to Color.Transparent, 0.3f to HeadlightGlow.copy(alpha = 0.012f), 0.65f to HeadlightGlow.copy(alpha = 0.03f),
+                1f to HeadlightGlow.copy(alpha = 0.055f), startY = from - reach, endY = from,
+            )
+            onDrawBehind { beams.forEach { pair -> pair.forEach { drawPath(it, light) } } }
         })
         MyCarTop(d, (if (lights) Modifier.fillMaxHeight(LIT_CAR_SHARE) else Modifier.fillMaxHeight()).padding(vertical = 12.dp), onReady)
         DoorsNotice(doors, Modifier.align(Alignment.TopCenter).padding(top = 8.dp))

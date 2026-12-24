@@ -18,6 +18,8 @@ class MapPalette(
     val roads: IntArray,
     val label: Int,
     val halo: Int,
+    /** El color de la ruta y de tu flecha (ARGB); null = el azul de siempre. */
+    val trace: Int? = null,
 ) {
     companion object {
         // La paleta clásica de fábrica, de noche y de día.
@@ -34,18 +36,19 @@ class MapPalette(
             label = 0xFF3E4459.toInt(), halo = 0xFFF4F6FB.toInt(),
         )
 
-        // «Costa»: tierra lila gris, calles claras, autopistas crema y mar turquesa; de noche, morado profundo.
+        // «Costa»: mapa de juego de manejo. De noche, morado profundo con avenidas lilas, autopistas rosas y mar
+        // turquesa; de día, tierra lila gris, calles casi blancas y autopistas crema. La ruta y tu flecha, rosas.
         val COAST_NIGHT = MapPalette(
-            land = 0xFF191A33.toInt(), water = 0xFF1C5870.toInt(), park = 0xFF1F4A4A.toInt(),
-            casings = argb(0xFF14152B, 0xFF14152B, 0xFF14152B, 0xFF14152B, 0xFF14152B),
-            roads = argb(0xFF8C7BA8, 0xFF6F6792, 0xFF57557D, 0xFF45446A, 0xFF3A3A5C),
-            label = 0xFFE4DCF2.toInt(), halo = 0xFF14152B.toInt(),
+            land = 0xFF14122C.toInt(), water = 0xFF167F9C.toInt(), park = 0xFF1E5A58.toInt(),
+            casings = argb(0xFF0E0C22, 0xFF0E0C22, 0xFF0E0C22, 0xFF0E0C22, 0xFF0E0C22),
+            roads = argb(0xFFE879B9, 0xFFB894E6, 0xFF7C74B4, 0xFF565283, 0xFF423F6B),
+            label = 0xFFF1E6FA.toInt(), halo = 0xFF0E0C22.toInt(), trace = 0xFFFF4FA3.toInt(),
         )
         val COAST_DAY = MapPalette(
-            land = 0xFFB9BECB.toInt(), water = 0xFF52A9C2.toInt(), park = 0xFF8FBF9C.toInt(),
-            casings = argb(0xFFB9A970, 0xFFB9A970, 0xFF9AA0B0, 0xFF9AA0B0, 0xFF9AA0B0),
-            roads = argb(0xFFF3E6B4, 0xFFF3E6B4, 0xFFEEF0F5, 0xFFE4E7EE, 0xFFDADDE6),
-            label = 0xFF2B2E45.toInt(), halo = 0xFFD9DCE6.toInt(),
+            land = 0xFFB4B9C8.toInt(), water = 0xFF3FB4D2.toInt(), park = 0xFF7FC79A.toInt(),
+            casings = argb(0xFFC2A95C, 0xFFC2A95C, 0xFF969CB0, 0xFF969CB0, 0xFF969CB0),
+            roads = argb(0xFFFBEBA6, 0xFFFBEBA6, 0xFFF4F5FA, 0xFFE8EAF2, 0xFFDCDFE9),
+            label = 0xFF2B2E45.toInt(), halo = 0xFFDDE0EA.toInt(), trace = 0xFFF0348F.toInt(),
         )
 
         /**

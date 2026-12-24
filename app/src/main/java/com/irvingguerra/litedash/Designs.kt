@@ -109,7 +109,7 @@ val DESIGNS = listOf(
     // El rosa de la costa: cambia solo con el día (atardecer morado de noche, cielo durazno de día), el mapa también.
     Design(
         "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.SUN,
-        wallpaper = "malecon-noche", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.3f), accent = Color(0xFFFF4FA3),
+        wallpaper = "malecon-noche", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.42f), cardColor = Color(0xFF3B1470), accent = Color(0xFFFF4FA3),
         mapPalette = MapPalettes.COAST, barPosition = BarPosition.BOTTOM,
     ),
 )
