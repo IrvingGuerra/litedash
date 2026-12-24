@@ -34,7 +34,6 @@ function secretOf(env, name, kid) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!HEX64.test(env.CAR_SIGN_SECRET || "")) return reply(503, { error: "unavailable" });
   if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY) return reply(400, { error: "bad_request" });
   const text = await request.text();
   if (text.length > MAX_BODY) return reply(400, { error: "bad_request" });
