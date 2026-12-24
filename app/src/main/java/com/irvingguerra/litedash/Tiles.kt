@@ -260,7 +260,7 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
             val withWeather = hasWeather &&
                 if (tall) room(pill = true) >= CLOCK_MIN_FONT * CLOCK_LINE else maxWidth.value - corner.value >= width(CLOCK_MIN_FONT)
             val timeWidth = if (withWeather && !tall) maxWidth - corner else maxWidth
-            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = 104f, extraChars = extra)
+            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = if (maxHeight > CLOCK_HUGE_FROM) 220f else 104f, extraChars = extra)
             // Que la hora, la fecha y la píldora quepan juntas a lo alto (sin bajar de la letra más chica)…
             var size = minOf(fits, room(withWeather && tall) / CLOCK_LINE / fontScale).coerceAtLeast(CLOCK_MIN_FONT / fontScale)
             // …y a lo ancho con la a.m./p.m. a su tamaño real (con letra chica pesa más de lo que supone fitFont).
@@ -279,6 +279,8 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
 
 /** Lo que ocupa el clima en la esquina del reloj (ícono y temperatura) y la letra más chica de la hora. */
 private val CLOCK_WEATHER_WIDTH = 80.dp
+/** Desde este alto el reloj es el protagonista de la página y su hora puede crecer al doble. */
+private val CLOCK_HUGE_FROM = 320.dp
 private const val CLOCK_MIN_FONT = 28f
 /** Alto de la línea de la fecha y de la píldora del clima con su margen (dp), y alto de renglón de la hora. */
 private const val CLOCK_DATE_HEIGHT = 22f

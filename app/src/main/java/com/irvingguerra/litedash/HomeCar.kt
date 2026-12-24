@@ -80,12 +80,15 @@ fun HomeCar(
     }
     val spin = pkg != null && d.prefs.carSpin && !covered && visible
     val doors = rememberOpenDoors(d, shown = !LocalHomeCovered.current)
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        // En un widget muy ancho y bajo el auto se mide por el alto y su base (con el aro de luz y la presión de las
+        // llantas) se salía por abajo, encima de lo que hubiera ahí: se le deja aire.
+        val room = if (maxWidth > maxHeight * WIDE_CAR) maxHeight * 0.09f else 0.dp
         CarTile(
             name = d.prefs.carName ?: pkg?.name ?: stringResource(R.string.my_car),
             color = color,
             onClick = onClick,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(bottom = room),
             drawing = pkg?.let { p ->
                 { m -> CarTurntable(d.cars, p, d.prefs.carPaint, m, d.prefs.carAngle, { d.prefs.carAngle = it }, onReady, wheels, spin, d.prefs.carStageLook) }
             },
@@ -124,6 +127,8 @@ fun HeroTile(
 private const val LIT_CAR_SHARE = 0.72f
 private val HeadlightGlow = Color(0xFFFFF1CF)
 private const val BEAM_LAYERS = 14
+/** Desde cuántas veces más ancho que alto el auto 3D se mide por el alto de su widget. */
+private const val WIDE_CAR = 2.2f
 
 /**
  * Tu auto visto desde arriba, quieto, tan alto como quepa en su widget (el mismo dibujo del Taller y de Llantas). Con

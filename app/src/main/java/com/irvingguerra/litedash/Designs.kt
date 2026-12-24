@@ -109,8 +109,20 @@ val DESIGNS = listOf(
     // El rosa de la costa: cambia solo con el día (atardecer morado de noche, cielo durazno de día), el mapa también.
     Design(
         "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.SUN,
-        wallpaper = "malecon-noche", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.42f), cardColor = Color(0xFF3B1470), accent = Color(0xFFFF4FA3),
+        wallpaper = "malecon-neon", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.42f), cardColor = Color(0xFF3B1470), accent = Color(0xFFFF4FA3),
         mapPalette = MapPalettes.COAST, barPosition = BarPosition.BOTTOM,
+    ),
+    // El tablero de un auto: aguja gruesa, mapa al centro, todo en placas lisas y oscuras con un cian frío.
+    Design(
+        "cockpit", R.string.design_cockpit, R.string.design_cockpit_tagline, Template.DESIGN_COCKPIT, ThemeMode.DARK,
+        wallpaper = "arena-noche", carColor = Color(0xFF2B2F36), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.8f),
+        accent = Color(0xFF35D0FF), mapPalette = MapPalettes.CUSTOM, mapColor = 0x10161D, barPosition = BarPosition.SIDE,
+    ),
+    // La hora enorme sobre el paisaje, que cambia con el día; lo demás, en vidrio y abajo.
+    Design(
+        "horizon", R.string.design_horizon, R.string.design_horizon_tagline, Template.DESIGN_HORIZON, ThemeMode.SUN,
+        wallpaper = "nube-estrellas", carColor = Color(0xFFE8ECF1), cardOpacity = glass(0.25f), accent = Color(0xFF8E9BFF),
+        mapPalette = MapPalettes.INTERFACE, barPosition = BarPosition.BOTTOM,
     ),
 )
 
@@ -124,7 +136,7 @@ private val WALLPAPER_PAIRS = listOf(
     // Las fotos (1.5.28): paisajes con detalle, que es lo que el canto del cristal dobla. Los de arriba (por código) se
     // quedan para quien ya los tiene puestos y en la galería de fondos.
     "grafito-cielo" to "grafito-niebla", "nube-estrellas" to "nube-dunas", "pista-ocaso" to "pista-salar", "neon-luna" to "neon-alba",
-    "cristal-aurora" to "cristal-niebla", "navidad-bosque" to "navidad-nieve", "malecon-noche" to "malecon-dia",
+    "cristal-aurora" to "cristal-niebla", "navidad-bosque" to "navidad-nieve", "malecon-noche" to "malecon-dia", "malecon-neon" to "malecon-costa",
 )
 
 /**

@@ -360,6 +360,10 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_RING(ScreenSize.entries.toSet()),
     /** Malecón: como la pantalla de un juego de manejo: tu auto grande sobre el atardecer y abajo el minimapa, la música y la velocidad. */
     DESIGN_BOARDWALK(ScreenSize.entries.toSet()),
+    /** Cabina: como el tablero de un auto: la aguja a un lado, tu auto al otro y el mapa en medio. */
+    DESIGN_COCKPIT(ScreenSize.entries.toSet()),
+    /** Horizonte: la hora enorme sobre el paisaje; lo demás, chico y abajo. */
+    DESIGN_HORIZON(ScreenSize.entries.toSet()),
 }
 
 /** Los acomodos de los Diseños, en el orden de su galería. */
@@ -367,6 +371,7 @@ val DESIGN_TEMPLATES = listOf(
     Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE,
     Template.DESIGN_COLUMN, Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST,
     Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK,
+    Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
 )
 
 val Template.isDesign get() = this in DESIGN_TEMPLATES
@@ -904,6 +909,47 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 mapOr(TileTypes.CLOCK, 0, rows - low, side, low)
                 place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
                 place(TileTypes.SPEEDOMETER, cols - side, rows - low, side, low, gauge, plain = true)
+            }
+        }
+        Template.DESIGN_COCKPIT -> {
+            val gauge = "style=needle;numbers=1"
+            if (c.vertical) {
+                val g = rnd(rows * 0.3)
+                val half = cols / 2
+                place(TileTypes.SPEEDOMETER, 0, 0, half, g, gauge, plain = true)
+                place(TileTypes.CAR, half, 0, cols - half, g)
+                mapOr(TileTypes.CLOCK, 0, g, cols, rows - g - 2)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+            } else {
+                // El tablero: aguja a la izquierda, mapa al centro y tu auto a la derecha; abajo, lo que se toca.
+                val low = if (rows >= 5) 2 else 1
+                val side = maxOf(3, rnd(cols * 0.3))
+                val mid = cols - side * 2
+                place(TileTypes.SPEEDOMETER, 0, 0, side, rows - low, gauge, plain = true)
+                mapOr(TileTypes.CLOCK, side, 0, mid, rows - low)
+                place(TileTypes.CAR, side + mid, 0, side, rows - low)
+                place(tripType, 0, rows - low, side, low, tripData)
+                place(TileTypes.MUSIC, side, rows - low, mid, low)
+                place(TileTypes.WEATHER, side + mid, rows - low, side, low)
+            }
+        }
+        Template.DESIGN_HORIZON -> {
+            if (c.vertical) {
+                val clock = rnd(rows * 0.3)
+                place(TileTypes.CLOCK, 0, 0, cols, clock, plain = true)
+                place(TileTypes.CAR, 0, clock, cols, rows - clock - 4)
+                place(TileTypes.WEATHER, 0, rows - 4, cols, 2)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+            } else {
+                // La hora, enorme y sin tarjeta, manda; tu auto a su lado y abajo una franja baja con lo demás.
+                val low = if (rows >= 5) 2 else 1
+                val wide = rnd(cols * 0.58)
+                place(TileTypes.CLOCK, 0, 0, wide, rows - low, plain = true)
+                place(TileTypes.CAR, wide, 0, cols - wide, rows - low)
+                val third = cols / 3
+                place(TileTypes.WEATHER, 0, rows - low, third, low)
+                place(TileTypes.MUSIC, third, rows - low, cols - third * 2, low)
+                place(TileTypes.SPEEDOMETER, cols - third, rows - low, third, low, "style=digital")
             }
         }
         Template.DESIGN_RING -> {
