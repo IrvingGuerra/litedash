@@ -234,8 +234,10 @@ class Catalog:
 def package_key(ask, data):
     """Para un paquete cerrado: lleva el pedido de la pantalla al servidor y regresa el `pkgKey` (§5f-bis)."""
     kid = data[4]
+    if ask.get("kid") != kid:
+        raise ValueError("la pantalla firma para otras llaves (%s) que las del paquete (%s)" % (ask.get("kid"), kid))
     body = json.dumps({"file": ask.get("file"), "screen": ask.get("screen"), "kid": kid, "sig": ask.get("sig")}).encode()
-    request = urllib.request.Request(KEY_URL, body, {"Content-Type": "application/json", "User-Agent": "LiteDashConnect"})
+    request = urllib.request.Request(os.environ.get("LITEDASH_KEY_URL", KEY_URL), body, {"Content-Type": "application/json", "User-Agent": "LiteDashConnect"})
     with urllib.request.urlopen(request, timeout=30) as r:
         return {"t": "pkgKey", "file": ask.get("file"), "kid": kid, "half": json.load(r)["half"]}
 

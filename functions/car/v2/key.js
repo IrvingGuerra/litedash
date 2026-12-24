@@ -28,9 +28,9 @@ async function hmacKey(hex, usage) {
   return crypto.subtle.importKey("raw", fromHex(hex), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
 }
 
-/** El secreto del servidor para esa versión de llaves; sin él, esa versión ya no se atiende. */
-function serverSecret(env, kid) {
-  return kid === 1 ? env.CAR_SERVER_SECRET : env[`CAR_SERVER_SECRET_${kid}`];
+/** Un secreto para esa versión de llaves (cada versión tiene los suyos); sin él, esa versión ya no se atiende. */
+function secretOf(env, name, kid) {
+  return kid === 1 ? env[name] : env[`${name}_${kid}`];
 }
 
 export async function onRequestPost({ request, env }) {
@@ -49,12 +49,14 @@ export async function onRequestPost({ request, env }) {
       !Number.isInteger(kid) || kid < 1 || kid > 255 || typeof sig !== "string" || !HEX64.test(sig)) {
     return reply(400, { error: "bad_request" });
   }
-  const signed = await crypto.subtle.verify("HMAC", await hmacKey(env.CAR_SIGN_SECRET, "verify"), fromHex(sig), encoder.encode(`${file}\n${screen}`));
+  const signer = secretOf(env, "CAR_SIGN_SECRET", kid);
+  const secret = secretOf(env, "CAR_SERVER_SECRET", kid);
+  // Versión de llaves retirada (o que no existe): la app debe actualizarse.
+  if (!signer || !secret) return reply(410, { error: "gone" });
+  if (!HEX64.test(signer) || !HEX64.test(secret)) return reply(503, { error: "unavailable" });
+  // La versión va dentro de lo firmado: un pedido de una versión no sirve para otra.
+  const signed = await crypto.subtle.verify("HMAC", await hmacKey(signer, "verify"), fromHex(sig), encoder.encode(`${file}\n${screen}\n${kid}`));
   if (!signed) return reply(403, { error: "forbidden" });
-  const secret = serverSecret(env, kid);
-  // Versión de llaves retirada: la app debe actualizarse.
-  if (!secret) return reply(410, { error: "gone" });
-  if (!HEX64.test(secret)) return reply(503, { error: "unavailable" });
   const name = encoder.encode(file);
   const data = new Uint8Array(1 + name.length);
   data[0] = kid;
