@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">Tệp đó không phải bản sao lưu của LiteDash.</string>
     <string name="backup_newer">Bản sao lưu đó từ phiên bản mới hơn. Hãy cập nhật LiteDash trước.</string>
     <string name="backup_local_note">Bản sao lưu nằm trong thư mục của LiteDash, thư mục này sẽ bị xóa nếu bạn gỡ ứng dụng. Nếu định cài lại, hãy sao chép nó sang USB trước.</string>
+    <string name="backup_privacy">Tệp không được mã hóa và chứa các địa điểm đã lưu của bạn (nhà, nơi làm việc, gần đây). Hãy cất nó ở nơi chỉ bạn xem được.</string>
+    <string name="sensor_distance_cleared">Quãng đường từ khi xóa mã lỗi</string>
+    <string name="service_distance">Bảo dưỡng theo quãng đường</string>
+    <string name="service_distance_help">LiteDash đếm quãng đường bạn đi từ lần bảo dưỡng gần nhất. Có máy quét OBD thì lấy từ xe; không có thì lấy từ GPS khi LiteDash đang trên màn hình, và có thể đếm thiếu. Bạn có thể sửa con số.</string>
+    <string name="service_distance_since">Đã đi từ lần bảo dưỡng gần nhất</string>
+    <string name="service_distance_due">Đến hạn bảo dưỡng (quãng đường)</string>
+    <string name="service_distance_done_question">Đánh dấu đã bảo dưỡng? Quãng đường đến lần tiếp theo sẽ tính lại từ đầu.</string>
 </resources>

@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">File itu bukan cadangan LiteDash.</string>
     <string name="backup_newer">Cadangan itu dari versi yang lebih baru. Perbarui LiteDash dulu.</string>
     <string name="backup_local_note">Cadangan ada di folder LiteDash, yang terhapus jika aplikasinya dicopot. Jika ingin memasang ulang, salin dulu ke flashdisk USB.</string>
+    <string name="backup_privacy">File ini tidak dienkripsi dan berisi tempat tersimpan Anda (rumah, kantor, terbaru). Simpan di tempat yang hanya bisa Anda lihat.</string>
+    <string name="sensor_distance_cleared">Jarak sejak kode dihapus</string>
+    <string name="service_distance">Servis berdasarkan jarak tempuh</string>
+    <string name="service_distance_help">LiteDash menghitung jarak yang Anda tempuh sejak servis terakhir. Dengan pemindai OBD, datanya diambil dari mobil; tanpanya, dari GPS selama LiteDash tampil di layar, dan hitungannya bisa kurang. Anda bisa mengoreksi angkanya.</string>
+    <string name="service_distance_since">Ditempuh sejak servis terakhir</string>
+    <string name="service_distance_due">Waktunya servis (jarak tempuh)</string>
+    <string name="service_distance_done_question">Tandai servis sudah selesai? Jarak menuju servis berikutnya dimulai dari awal.</string>
 </resources>

@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Diese Datei ist keine LiteDash-Sicherung.</string>
     <string name="backup_newer">Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst LiteDash.</string>
     <string name="backup_local_note">Sie liegt im Ordner von LiteDash, der beim Deinstallieren der App gelöscht wird. Wenn du neu installieren willst, kopiere sie vorher auf einen USB-Stick.</string>
+    <string name="backup_privacy">Die Datei ist nicht verschlüsselt und enthält deine gespeicherten Orte (Zuhause, Arbeit, letzte Ziele). Bewahre sie so auf, dass nur du sie sehen kannst.</string>
+    <string name="sensor_distance_cleared">Strecke seit dem Löschen der Fehlercodes</string>
+    <string name="service_distance">Wartung nach Fahrstrecke</string>
+    <string name="service_distance_help">LiteDash zählt, was du seit der letzten Wartung fährst. Mit dem OBD-Scanner nimmt es den Wert vom Auto; ohne ihn per GPS, solange LiteDash auf dem Bildschirm ist, und kann dann zu wenig zählen. Du kannst die Zahl korrigieren.</string>
+    <string name="service_distance_since">Gefahren seit der letzten Wartung</string>
+    <string name="service_distance_due">Wartung fällig (Fahrstrecke)</string>
+    <string name="service_distance_done_question">Wartung als erledigt markieren? Die Strecke bis zur nächsten beginnt von vorn.</string>
 </resources>

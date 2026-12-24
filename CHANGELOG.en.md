@@ -3,6 +3,15 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.36] - 2026-12-23
+
+### Added
+- **Service by mileage:** in Settings → Your car → Reminders choose "Service every" 3,000, 5,000, 7,500 or 10,000 miles (or 5,000 to 15,000 km) and LiteDash counts what you drive since the last service; when it's due you get a notice on the home screen, with "Remind me later" and "Done". With the OBD scanner connected it takes the distance from the car (it also counts what you drove with LiteDash closed, if your car gives that value); without a scanner it uses GPS while LiteDash is on screen, and it may count less. You can correct the number by hand. Off by default.
+- **Workshop:** new value in Sensors and Charts, "Distance since codes were cleared", on cars that give it.
+
+### Changed
+- **Backup:** on screens without Android's file picker (up to Android 10), "Save backup" now puts it in Downloads, where it stays even if you uninstall LiteDash; it asks for the files permission and, if you don't give it, saves it in LiteDash's folder as before. The card and the privacy policy now say the file isn't encrypted and includes your saved places.
+
 ## [1.14.35] - 2026-12-23
 
 ### Added

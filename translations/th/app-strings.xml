@@ -1023,4 +1023,11 @@
     <string name="backup_not_valid">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ LiteDash</string>
     <string name="backup_newer">ข้อมูลสำรองนี้มาจากเวอร์ชันที่ใหม่กว่า โปรดอัปเดต LiteDash ก่อน</string>
     <string name="backup_local_note">ข้อมูลสำรองอยู่ในโฟลเดอร์ของ LiteDash ซึ่งจะถูกลบหากถอนการติดตั้งแอป หากจะติดตั้งใหม่ โปรดคัดลอกไปยังแฟลชไดรฟ์ USB ก่อน</string>
+    <string name="backup_privacy">ไฟล์นี้ไม่ได้เข้ารหัสและมีสถานที่ที่บันทึกไว้ของคุณ (บ้าน ที่ทำงาน ล่าสุด) โปรดเก็บไว้ในที่ที่มีเพียงคุณเท่านั้นที่เห็น</string>
+    <string name="sensor_distance_cleared">ระยะทางตั้งแต่ลบรหัส</string>
+    <string name="service_distance">เข้าศูนย์บริการตามระยะทาง</string>
+    <string name="service_distance_help">LiteDash นับระยะทางที่คุณขับตั้งแต่เข้าศูนย์บริการครั้งล่าสุด หากมีสแกนเนอร์ OBD จะอ่านจากรถ หากไม่มีจะใช้ GPS ขณะที่ LiteDash แสดงบนหน้าจอ และอาจนับได้น้อยกว่าจริง คุณแก้ไขตัวเลขได้</string>
+    <string name="service_distance_since">ระยะทางตั้งแต่เข้าศูนย์บริการครั้งล่าสุด</string>
+    <string name="service_distance_due">ถึงเวลาเข้าศูนย์บริการ (ระยะทาง)</string>
+    <string name="service_distance_done_question">ทำเครื่องหมายว่าเข้าศูนย์บริการแล้วไหม ระยะทางถึงครั้งถัดไปจะเริ่มนับใหม่</string>
 </resources>

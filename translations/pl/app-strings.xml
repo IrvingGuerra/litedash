@@ -1050,4 +1050,11 @@
     <string name="backup_not_valid">Ten plik nie jest kopią zapasową LiteDash.</string>
     <string name="backup_newer">Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj LiteDash.</string>
     <string name="backup_local_note">Jest w folderze LiteDash, który zostanie usunięty, jeśli odinstalujesz aplikację. Jeśli zamierzasz ją zainstalować ponownie, najpierw przenieś kopię na pendrive.</string>
+    <string name="backup_privacy">Plik nie jest zaszyfrowany i zawiera twoje zapisane miejsca (dom, praca, ostatnie). Trzymaj go tam, gdzie tylko ty go zobaczysz.</string>
+    <string name="sensor_distance_cleared">Dystans od skasowania kodów</string>
+    <string name="service_distance">Przegląd według przebiegu</string>
+    <string name="service_distance_help">LiteDash liczy, ile przejedziesz od ostatniego przeglądu. Ze skanerem OBD bierze to z auta; bez niego z GPS, gdy LiteDash jest na ekranie, i może naliczyć mniej. Możesz poprawić liczbę.</string>
+    <string name="service_distance_since">Przejechane od ostatniego przeglądu</string>
+    <string name="service_distance_due">Czas na przegląd (przebieg)</string>
+    <string name="service_distance_done_question">Oznaczyć przegląd jako zrobiony? Dystans do następnego liczy się od nowa.</string>
 </resources>

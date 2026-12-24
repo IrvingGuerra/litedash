@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.Environment
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -37,7 +38,7 @@ internal object Backup {
     const val FORMAT = 1
 
     /** Los almacenes que se guardan, por su nombre en el dispositivo (ver el KDoc para los que no). */
-    val STORES = listOf(PrefKeys.FILE, "dashboard", "music", "obd", "tires", "reminders", "engine_hours", "pro_car", "player", "weather")
+    val STORES = listOf(PrefKeys.FILE, "dashboard", "music", "obd", "tires", "reminders", "engine_hours", "service_distance", "pro_car", "player", "weather")
 
     /** Estos solo se restauran en la misma pantalla: son de su radio, su Bluetooth y su sonido de fábrica. */
     val SAME_SCREEN_ONLY = setOf("music")
@@ -94,18 +95,33 @@ internal object Backup {
     private fun install(context: Context) =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrDefault(0L)
 
-    fun fileName(now: Date = Date()) = "litedash-backup-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)}.zip"
+    fun fileName(now: Date = Date()) = "$NAME_PREFIX${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)}.zip"
+
+    private const val NAME_PREFIX = "litedash-backup-"
 
     /** Lo que distingue a un respaldo en un botón: su fecha (el nombre sin lo que todos traen). */
-    fun label(name: String) = name.removePrefix("litedash-backup-").removeSuffix(".zip")
+    fun label(name: String) = name.removePrefix(NAME_PREFIX).removeSuffix(".zip")
 
     /** Donde quedan los respaldos cuando la pantalla no trae el selector de archivos de Android. */
     fun folder(context: Context): File? = context.getExternalFilesDir(null)?.resolve("backup")
 
-    /** Los respaldos de [folder], el más nuevo primero. */
-    fun saved(context: Context): List<File> = runCatching {
-        folder(context)?.listFiles { f -> f.isFile && f.name.endsWith(".zip") }?.sortedByDescending { it.lastModified() }
-    }.getOrNull().orEmpty()
+    /**
+     * Descargas de la memoria, donde un respaldo sobrevive a desinstalar. Solo hasta Android 10: después una app ya no
+     * puede volver a leer ahí un .zip suyo tras reinstalarse (y esas pantallas traen el selector de archivos).
+     */
+    @Suppress("DEPRECATION")
+    fun downloads(): File? =
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) else null
+
+    /** Los respaldos de [folder] y de [downloads] (estos, solo con el permiso de archivos dado), el más nuevo primero. */
+    fun saved(context: Context): List<File> = listOfNotNull(folder(context), downloads())
+        .flatMap { dir -> runCatching { dir.listFiles { f -> f.isFile && isBackupName(f.name) } }.getOrNull().orEmpty().toList() }
+        .sortedByDescending { it.lastModified() }
+        // El mismo nombre en las dos carpetas se vería como dos botones iguales: queda el más nuevo.
+        .distinctBy { it.name }
+
+    /** ¿[name] es de un respaldo nuestro? (en Descargas hay .zip de cualquier cosa). */
+    fun isBackupName(name: String) = name.startsWith(NAME_PREFIX) && name.endsWith(".zip", ignoreCase = true)
 
     // ---- Guardar
 

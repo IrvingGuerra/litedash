@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Dat bestand is geen LiteDash-back-up.</string>
     <string name="backup_newer">Die back-up komt van een nieuwere versie. Werk LiteDash eerst bij.</string>
     <string name="backup_local_note">Hij staat in de map van LiteDash, die wordt gewist als je de app verwijdert. Wil je opnieuw installeren, kopieer hem dan eerst naar een USB-stick.</string>
+    <string name="backup_privacy">Het bestand is niet versleuteld en bevat je opgeslagen plaatsen (thuis, werk, recente). Bewaar het waar alleen jij het kunt zien.</string>
+    <string name="sensor_distance_cleared">Afstand sinds de codes zijn gewist</string>
+    <string name="service_distance">Onderhoud op kilometerstand</string>
+    <string name="service_distance_help">LiteDash telt wat je rijdt sinds het laatste onderhoud. Met de OBD-scanner haalt het dat uit de auto; zonder, uit de gps zolang LiteDash op het scherm staat, en dan kan het te weinig tellen. Je kunt het getal corrigeren.</string>
+    <string name="service_distance_since">Gereden sinds het laatste onderhoud</string>
+    <string name="service_distance_due">Onderhoud nodig (kilometerstand)</string>
+    <string name="service_distance_done_question">Onderhoud als gedaan markeren? De afstand tot het volgende begint opnieuw.</string>
 </resources>

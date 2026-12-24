@@ -27,6 +27,7 @@ object Signal {
     const val THROTTLE = "throttle"             // %
     const val RUN_TIME = "run_time"           // s
     const val DISTANCE_MIL = "distance_mil"       // km
+    const val DISTANCE_CLEARED = "distance_cleared"   // km desde que se borraron los códigos
     const val OIL = "oil_temp"                 // °C
     const val FUEL_RATE = "fuel_rate"           // L/h
     // Calculadas de las de arriba (no las da el auto tal cual).

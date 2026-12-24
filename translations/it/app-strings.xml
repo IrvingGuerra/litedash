@@ -1032,4 +1032,11 @@
     <string name="backup_not_valid">Quel file non è un backup di LiteDash.</string>
     <string name="backup_newer">Quel backup è di una versione più recente. Aggiorna prima LiteDash.</string>
     <string name="backup_local_note">Si trova nella cartella di LiteDash, che viene cancellata se disinstalli l\'app. Se pensi di reinstallarla, copialo prima su una chiavetta USB.</string>
+    <string name="backup_privacy">Il file non è cifrato e contiene i tuoi luoghi salvati (casa, lavoro, recenti). Tienilo dove solo tu puoi vederlo.</string>
+    <string name="sensor_distance_cleared">Distanza dalla cancellazione dei codici</string>
+    <string name="service_distance">Tagliando a chilometraggio</string>
+    <string name="service_distance_help">LiteDash conta quanto percorri dall\'ultimo tagliando. Con lo scanner OBD lo prende dall\'auto; senza, dal GPS mentre LiteDash è sullo schermo, e potrebbe contare di meno. Puoi correggere il numero.</string>
+    <string name="service_distance_since">Percorsi dall\'ultimo tagliando</string>
+    <string name="service_distance_due">Tagliando da fare (chilometraggio)</string>
+    <string name="service_distance_done_question">Segnare il tagliando come fatto? La distanza fino al prossimo riparte da zero.</string>
 </resources>

@@ -131,7 +131,7 @@ elif ARGS.jeep:
 VIN = {"wrangler": "1C4HJXDG5JW000123", "gc": "1C4RJFBG0LC000123", "renegade": "1C4BU0000GP000123"}.get(ARGS.jeep, "JA32W8FV0AU000123")
 
 # PIDs del modo 01 que "tiene" este auto.
-PIDS = {0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x21, 0x2F, 0x33, 0x42, 0x46, 0x5C, 0x5E}
+PIDS = {0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x21, 0x2F, 0x31, 0x33, 0x42, 0x46, 0x5C, 0x5E}
 if ARGS.sin_maf:
     PIDS -= {0x10, 0x5E}
 # Cuándo "arrancó el motor" (para el PID 1F, tiempo con el motor encendido).
@@ -173,6 +173,8 @@ def live(pid):
         0x11: "%02X" % int((15 + speed / 2) * 255 / 100),
         0x1F: "%04X" % int(t - START),
         0x21: "%04X" % 42,
+        # Distancia desde que se borraron los códigos: sube 1 km cada 15 s, para ver contar el servicio por kilometraje.
+        0x31: "%04X" % (1234 + int((t - START) / 15)),
         # Admisión de 60 a 160 kPa: con el aire a 78 kPa (CDMX) el turbo llega a ~12 psi.
         0x0B: "%02X" % int(60 + speed),
         0x0C: "%04X" % int(rpm * 4),
