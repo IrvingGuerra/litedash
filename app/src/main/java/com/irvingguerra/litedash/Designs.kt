@@ -54,7 +54,33 @@ class Design(
     val barStyle: BarStyle = BarStyle.FLOATING,
     /** Dónde va la barra de tus apps con este Diseño; null = donde la tengas. */
     val barPosition: BarPosition? = null,
+    /** Sus otros tonos: el mismo acomodo con otros colores (en la galería, los puntos de su tarjeta). */
+    val tones: List<Tone> = emptyList(),
+) {
+    /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
+    fun toned(tone: Tone) = Design(
+        id, name, tagline, template, theme, tone.wallpaper ?: wallpaper, tone.carColor ?: carColor, cardStyle, cardOpacity,
+        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones,
+    )
+
+    /** Él y sus tonos, en el orden de los puntos de su tarjeta. */
+    val variants: List<Design> by lazy { listOf(this) + tones.map(::toned) }
+}
+
+/** Un tono de un Diseño: su realce y, si cambian con él, tarjetas, mapa, fondo y auto (null = los del Diseño). */
+@Immutable
+class Tone(
+    val accent: Color,
+    val cardColor: Color? = null,
+    val mapColor: Int? = null,
+    val wallpaper: String? = null,
+    val carColor: Color? = null,
 )
+
+/** El realce de fábrica (el ámbar de LiteDash), para el punto de un Diseño que no trae el suyo. */
+internal val FACTORY_ACCENT = Color(0xFFFFB224)
+
+private fun tones(vararg accents: Long) = accents.map { Tone(Color(it)) }
 
 /** La opacidad del vidrio con el control «Cuánto se ven» en [x] (0 = puro cristal, 1 = lisa). */
 private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
@@ -63,26 +89,39 @@ private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
 val DESIGNS = listOf(
     Design(
         "graphite", R.string.design_graphite, R.string.design_graphite_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
-        wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4),
+        wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4), tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
     ),
     Design(
         "cloud", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT,
         wallpaper = "nube-dunas", carColor = Color(0xFFF4F6F8), accent = Color(0xFFFF9F0A),
+        tones = tones(0xFF0A84FF, 0xFFFF375F, 0xFF30B37A),
     ),
     Design(
         "track", R.string.design_track, R.string.design_track_tagline, Template.DESIGN_TRACK, ThemeMode.DARK,
         wallpaper = "pista-ocaso", carColor = Color(0xFFA3141D), cardOpacity = glass(0.5f), accent = Color(0xFFFF453A),
         // El mapa grafito de su galería («Como mi interfaz» sin color de tarjetas tomaría el rojo de la interfaz).
         mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22,
+        // Cada tono trae su auto: en Pista el auto va del color de la interfaz.
+        tones = listOf(
+            Tone(Color(0xFF3D8BFF), carColor = Color(0xFF1F4FA8)),
+            Tone(Color(0xFFFFD60A), carColor = Color(0xFFD9A400)),
+            Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
+        ),
     ),
     Design(
         "route", R.string.design_route, R.string.design_route_tagline, Template.DESIGN_ROUTE, ThemeMode.SUN,
         wallpaper = null, carColor = Color(0xFF2457A6), accent = Color(0xFF4CC9FF),
+        tones = tones(0xFF34D399, 0xFFFF9F0A, 0xFFFF6B8B),
     ),
     Design(
         "neon", R.string.design_neon, R.string.design_neon_tagline, Template.DESIGN_NEON, ThemeMode.DARK,
         wallpaper = "neon-luna", carColor = Color(0xFF1D2026), cardColor = Color(0xFF7A3FE0), accent = Color(0xFFFF4F9A),
         mapPalette = MapPalettes.INTERFACE,
+        tones = listOf(
+            Tone(Color(0xFF35E0FF), cardColor = Color(0xFF1466C8)),
+            Tone(Color(0xFFB6FF4F), cardColor = Color(0xFF0F7A5A)),
+            Tone(Color(0xFFFFB224), cardColor = Color(0xFFB3261E)),
+        ),
     ),
     // Esmeralda, para lucir el vidrio: puro cristal sobre la aurora verde (de día, la niebla del valle), con muchas
     // tarjetas. (Sus fondos se llaman `cristal-…`: así nació y ya estaban en el sitio.)
@@ -96,34 +135,50 @@ val DESIGNS = listOf(
         "zenith", R.string.design_zenith, R.string.design_zenith_tagline, Template.DESIGN_ZENITH, ThemeMode.DARK,
         wallpaper = "columna-acero", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.85f),
         accent = Color(0xFFFF6A3D), mapPalette = MapPalettes.CUSTOM, mapColor = 0x16181C, barPosition = BarPosition.BOTTOM,
+        tones = tones(0xFF4CC9FF, 0xFF7BE07B, 0xFFB18CFF),
     ),
     Design(
         "mosaic", R.string.design_mosaic, R.string.design_mosaic_tagline, Template.DESIGN_MOSAIC, ThemeMode.DARK,
         wallpaper = "pista-ocaso", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.25f), accent = Color(0xFFFF5A4F),
         mapPalette = MapPalettes.INTERFACE, barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+        // Cada tono con el paisaje de su color: el vidrio toma lo que tiene atrás.
+        tones = listOf(
+            Tone(Color(0xFF4CA8FF), wallpaper = "grafito-cielo"),
+            Tone(Color(0xFF3DDBB4), wallpaper = "cristal-aurora"),
+            Tone(Color(0xFFB07CFF), wallpaper = "neon-luna"),
+        ),
     ),
     Design(
         "ring", R.string.design_ring, R.string.design_ring_tagline, Template.DESIGN_RING, ThemeMode.DARK,
         wallpaper = "grafito-cinta", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.9f),
-        accent = Color(0xFFFF3B30), barPosition = BarPosition.SIDE,
+        accent = Color(0xFFFF3B30), barPosition = BarPosition.SIDE, tones = tones(0xFFFFB224, 0xFF35D0FF, 0xFF34C759),
     ),
     // El rosa de la costa: cambia solo con el día (atardecer morado de noche, cielo durazno de día), el mapa también.
     Design(
         "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.SUN,
         wallpaper = "malecon-neon", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.42f), cardColor = Color(0xFF3B1470), accent = Color(0xFFFF4FA3),
         mapPalette = MapPalettes.COAST, barPosition = BarPosition.BOTTOM,
+        tones = listOf(
+            Tone(Color(0xFF2EE6D0), cardColor = Color(0xFF0E3A5C)),
+            Tone(Color(0xFFFF9A3D), cardColor = Color(0xFF5A1E3C)),
+        ),
     ),
     // El tablero de un auto: aguja gruesa, mapa al centro, todo en placas lisas y oscuras con un cian frío.
     Design(
         "cockpit", R.string.design_cockpit, R.string.design_cockpit_tagline, Template.DESIGN_COCKPIT, ThemeMode.DARK,
         wallpaper = "arena-noche", carColor = Color(0xFF2B2F36), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.8f),
         accent = Color(0xFF35D0FF), mapPalette = MapPalettes.CUSTOM, mapColor = 0x10161D, barPosition = BarPosition.SIDE,
+        tones = listOf(
+            Tone(Color(0xFFFFB224), mapColor = 0x1A1610),
+            Tone(Color(0xFFFF453A), mapColor = 0x1B1213),
+            Tone(Color(0xFF3DDC84), mapColor = 0x101A15),
+        ),
     ),
     // La hora enorme sobre el paisaje, que cambia con el día; lo demás, en vidrio y abajo.
     Design(
         "horizon", R.string.design_horizon, R.string.design_horizon_tagline, Template.DESIGN_HORIZON, ThemeMode.SUN,
         wallpaper = "nube-estrellas", carColor = Color(0xFFE8ECF1), cardOpacity = glass(0.25f), accent = Color(0xFF8E9BFF),
-        mapPalette = MapPalettes.INTERFACE, barPosition = BarPosition.BOTTOM,
+        mapPalette = MapPalettes.INTERFACE, barPosition = BarPosition.BOTTOM, tones = tones(0xFFFFB38A, 0xFF7FE3C4, 0xFFFF8FB8),
     ),
 )
 
@@ -168,6 +223,7 @@ val HOLIDAY_DESIGN = Design(
     wallpaper = "navidad-bosque", carColor = Color(0xFFB8232F), accent = Color(0xFFD64B5C),
     // Lo suyo: el mapa verde pino.
     mapPalette = MapPalettes.CUSTOM, mapColor = 0x12261C,
+    tones = listOf(Tone(Color(0xFFE8B84A), carColor = Color(0xFFC9A227)), Tone(Color(0xFF4FBF7A), carColor = Color(0xFF1F6B45))),
 )
 
 /** Los Diseños que ofrece la galería [now] (hoy): los de siempre y, en temporada, el de Navidad. */
@@ -232,6 +288,9 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
 
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
 fun Design.matches(now: DesignLook, ownCar: Boolean) = over(now, ownCar) == now
+
+/** El Diseño o el tono suyo que está puesto tal cual sobre [now]; null si ya tiene cambios tuyos. */
+fun Design.variantOn(now: DesignLook, ownCar: Boolean): Design? = variants.firstOrNull { it.matches(now, ownCar) }
 
 /**
  * Lo de antes del último Diseño, para «Deshacer» (un nivel): el Diseño de antes ([design]), lo de toda la app ([look]),

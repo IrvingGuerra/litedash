@@ -705,7 +705,8 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
             }
         }
         Template.DESIGN_TRACK -> {
-            val gauge = "style=needle;color=red;numbers=1;redline=1"
+            // Sin color fijo: la aguja va del realce, así cada tono de Pista trae la suya.
+            val gauge = "style=needle;numbers=1;redline=1"
             if (c.vertical) {
                 val s = rnd(rows * 0.45)
                 place(TileTypes.SPEEDOMETER, 0, 0, cols, s, gauge, plain = true)

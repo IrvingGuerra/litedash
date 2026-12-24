@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -127,14 +128,16 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(gap), maxItemsInEachRow = columns) {
                     for (design in designs) {
                         val applied = design == current
-                        DesignCard(design, grid, d.dashboard, applied, changed = applied && !design.matches(prefs.look, ownCar), Modifier.width(width)) {
+                        // El tono puesto (o él mismo); null = con tus cambios.
+                        val on = if (applied) design.variantOn(prefs.look, ownCar) else null
+                        DesignCard(design, grid, d.dashboard, applied, changed = applied && on == null, Modifier.width(width), on = on) { variant ->
                             alerts.ask(
                                 Alert(
                                     res.getString(R.string.design_apply_title, res.getString(design.name)),
                                     res.getString(R.string.design_apply),
                                     res.getString(R.string.design_apply_message),
                                     destructive = false,
-                                ) { applyDesign(d, context, scope, design, dark = c.dark) },
+                                ) { applyDesign(d, context, scope, variant, dark = c.dark) },
                             )
                         }
                     }
@@ -213,18 +216,22 @@ internal fun DesignCard(
     changed: Boolean,
     modifier: Modifier,
     brief: Boolean = false,
-    apply: () -> Unit,
+    /** El tono puesto (él mismo o uno de [Design.variants]); null = ninguno tal cual. */
+    on: Design? = null,
+    apply: (Design) -> Unit,
 ) {
     val c = LocalColors.current
     val shape = RoundedCornerShape(Radius.card)
-    Card(modifier.border(if (applied) 3.dp else 0.dp, if (applied) c.accent else Color.Transparent, shape), onClick = apply) {
+    // La miniatura enseña el tono puesto; el toque a la tarjeta pone el Diseño con sus colores de origen.
+    val shown = on ?: design
+    Card(modifier.border(if (applied) 3.dp else 0.dp, if (applied) c.accent else Color.Transparent, shape), onClick = { apply(design) }) {
         Column(Modifier.padding(if (brief) BRIEF_PADDING else 12.dp), verticalArrangement = Arrangement.spacedBy(if (brief) 6.dp else 8.dp)) {
-            DesignThumbnail(design, grid, dashboard)
+            DesignThumbnail(shown, grid, dashboard)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Label(stringResource(design.name), Typography.subtitle, maxLines = 1, modifier = Modifier.weight(1f, fill = !brief))
                 // Sus colores de un vistazo: fondo, tarjetas, realce y auto.
                 if (!brief) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (color in remember(design) { DesignColors.of(design).swatches }) {
+                    for (color in remember(shown) { DesignColors.of(shown).swatches }) {
                         Box(Modifier.size(12.dp).clip(CircleShape).background(color).border(1.dp, c.text.copy(alpha = 0.2f), CircleShape))
                     }
                 }
@@ -234,9 +241,24 @@ internal fun DesignCard(
                 if (changed) stringResource(R.string.design_with_changes) else stringResource(design.tagline),
                 Typography.small, c.textMuted, maxLines = 1,
             )
+            // Sus tonos: el mismo acomodo con otros colores. Un toque al punto lo pone con ese.
+            if (!brief && design.tones.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(TONE_GAP)) {
+                for (variant in design.variants) {
+                    val picked = variant === on
+                    Box(
+                        Modifier.size(TONE_DOT).clip(CircleShape).background(variant.accent ?: FACTORY_ACCENT)
+                            .border(if (picked) 3.dp else 1.dp, if (picked) c.text else c.text.copy(alpha = 0.2f), CircleShape)
+                            .clickable { apply(variant) },
+                    )
+                }
+            }
         }
     }
 }
+
+/** Los puntos de los tonos de un Diseño: grandes, para atinarles con el dedo en el auto. */
+private val TONE_DOT = 36.dp
+private val TONE_GAP = 10.dp
 
 /** En [DesignsPanel], lo que se escribe es el nombre de un Diseño nuevo (no el de uno ya guardado). */
 private const val NEW = "new"
@@ -312,12 +334,14 @@ internal fun DesignSettingsCard(d: Dependencies, onDesigns: () -> Unit) {
     val grid = d.dashboard.grid
     SettingsCard(stringResource(R.string.design_title), stringResource(R.string.designs_help)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (current != null && grid != null) DesignThumbnail(current, grid, d.dashboard, Modifier.width(160.dp))
+            if (current != null && grid != null) {
+                DesignThumbnail(current.variantOn(d.prefs.look, !d.prefs.carModel.isNullOrEmpty()) ?: current, grid, d.dashboard, Modifier.width(160.dp))
+            }
             if (own != null && grid != null) MyDesignThumbnail(own, grid, d.dashboard, Modifier.width(160.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Label(current?.let { stringResource(it.name) } ?: own?.name ?: stringResource(R.string.design_none), Typography.subtitle, maxLines = 1)
                 val ownCar = !d.prefs.carModel.isNullOrEmpty()
-                if (current?.matches(d.prefs.look, ownCar) == false || own?.matches(d.prefs.look, ownCar) == false) {
+                if ((current != null && current.variantOn(d.prefs.look, ownCar) == null) || own?.matches(d.prefs.look, ownCar) == false) {
                     Label(stringResource(R.string.design_with_changes), Typography.small, c.textMuted, maxLines = 2)
                 }
             }
