@@ -37,6 +37,9 @@ interface CarVault {
                 null
             } catch (e: ClassCastException) {
                 null
+            } catch (e: LinkageError) {
+                // Un módulo armado contra otra versión de esta interfaz: como si no viniera.
+                null
             }
         }
     }

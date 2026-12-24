@@ -1395,9 +1395,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Lo más que pesa una foto de fondo (el celular la manda reducida: unos cientos de KB). */
         const val WALL_MAX_BYTES = 3L * 1024 * 1024
         private val SHA_HEX = Regex("[0-9a-f]{64}")
-        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5m). */
+        /** Solo si esta APK abre paquetes cerrados (§5f-bis). */
         private const val CAP_SEALED = "carSealed"
         private val PACKAGE_HALF = Regex("[0-9a-f]{64}")
+        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5m). */
         private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT)
         /** El id de un reporte del celular: 32 hex. */
         private val REPORT_ID = Regex("[0-9a-f]{32}")

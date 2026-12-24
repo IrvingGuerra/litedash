@@ -305,7 +305,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     /**
      * El segundo catálogo, en un solo intento corto. Si la red falla se usa el último que sí llegó (guardado en disco):
      * así un auto que está en los dos catálogos no cambia de versión según el día. Si el servidor dice que no existe,
-     * no hay segundo catálogo.
+     * no hay segundo catálogo (y se olvida el guardado). Nunca lanza: una falla aquí no debe tumbar al primer catálogo.
      */
     private fun sealedEntries(url: String): List<CatalogEntry> {
         val kept = File(context.filesDir, SEALED_CATALOG)
@@ -316,13 +316,15 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
                 connection.readTimeout = SEALED_CATALOG_MS
                 connection.setRequestProperty("User-Agent", "LiteDash")
                 val code = connection.responseCode
+                if (code == 404 || code == 410) kept.delete()
                 if (code in 400..499) return emptyList()
                 if (code != 200) throw IOException("HTTP $code")
                 connection.inputStream.bufferedReader().use { it.readText() }
             } finally {
                 connection.disconnect()
             }
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            // No solo IOException: la red de Android 6–7 a veces lanza otras (NPE, IllegalState) por dentro.
             note("catálogo 2: $e")
             return runCatching { entriesOf(kept.readText()) }.getOrDefault(emptyList())
         }
