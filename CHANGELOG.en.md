@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.37] - 2026-12-23
+
+### Changed
+- **Bluetooth icon in the top bar:** it now also shows when your phone is connected to the head unit for music or calls (before, only when the screen was sending audio to another device). On head units whose Bluetooth runs on its own chip, Android doesn't report it and the icon can't show.
+
 ## [1.14.36] - 2026-12-23
 
 ### Added

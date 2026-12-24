@@ -8,6 +8,10 @@ import android.content.IntentFilter
 import android.database.ContentObserver
 import android.location.LocationManager
 import android.media.AudioDeviceCallback
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
@@ -742,10 +746,42 @@ internal data class McuVolume(val level: Int, val max: Int) {
 }
 
 /**
- * Wi-Fi o datos, audio Bluetooth conectado y ubicación encendida, en la barra de arriba.
- * Escucha al sistema solo mientras se ve (nada de revisar cada rato) y sin
- * permisos: el Bluetooth se nota por el audio conectado (tu celular, el estéreo).
+ * Wi-Fi o datos, Bluetooth con un aparato conectado y ubicación encendida, en la barra de arriba.
+ * Escucha al sistema solo mientras se ve (nada de revisar cada rato) y sin pedir permisos: el Bluetooth se nota
+ * por el audio conectado o porque el Bluetooth de Android tiene un celular enlazado ([bluetoothLinked]).
  */
+/**
+ * Los perfiles que cuentan como «hay un aparato conectado»: música y llamadas, de los dos lados. 11 (recibir la música
+ * del celular) y 16 (llamadas del celular) son los del estéreo y no están en el SDK público.
+ */
+private val BT_LINK_PROFILES = intArrayOf(BluetoothProfile.A2DP, BluetoothProfile.HEADSET, 11, 16)
+
+/** Los avisos de Android cuando se conecta o se va un aparato de esos perfiles, o se apaga el Bluetooth. */
+private val BT_LINK_ACTIONS = arrayOf(
+    BluetoothAdapter.ACTION_STATE_CHANGED,
+    BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED,
+    "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
+    "android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED",
+    "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
+    "android.bluetooth.headsetclient.profile.action.CONNECTION_STATE_CHANGED",
+)
+
+/** Con el Bluetooth prendido, si alguno de los perfiles está conectado. [states] = el estado de cada uno; null = no se pudo leer. */
+internal fun bluetoothLinked(enabled: Boolean, states: List<Int?>): Boolean =
+    enabled && states.any { it == BluetoothProfile.STATE_CONNECTED }
+
+/**
+ * El Bluetooth de Android tiene un aparato conectado. Sin el permiso de aparatos cercanos (Android 12+) o con el
+ * Bluetooth en un chip propio del estéreo, Android no lo dice: false, como antes.
+ */
+@SuppressLint("MissingPermission") // sin el permiso solo no se sabe (runCatching): no se pide aquí
+private fun bluetoothLinked(adapter: BluetoothAdapter?): Boolean {
+    adapter ?: return false
+    return runCatching {
+        bluetoothLinked(adapter.isEnabled, BT_LINK_PROFILES.map { runCatching { adapter.getProfileConnectionState(it) }.getOrNull() })
+    }.getOrDefault(false)
+}
+
 @Composable
 fun StatusIcons() {
     val c = LocalColors.current
@@ -783,11 +819,18 @@ fun StatusIcons() {
         check()
 
         val audio = context.getSystemService(AudioManager::class.java)
+        val adapter = runCatching { context.getSystemService(BluetoothManager::class.java)?.adapter }.getOrNull()
         fun checkAudio() {
-            bluetooth = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+            val sound = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
                 it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
             }
+            // En un estéreo el celular es quien manda el sonido: no sale como salida de audio (D#143).
+            bluetooth = sound || bluetoothLinked(adapter)
         }
+        val linkReceiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) = checkAudio()
+        }
+        if (adapter != null) BT_LINK_ACTIONS.forEach { context.listen(linkReceiver, it) }
         val audioCallback = object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = checkAudio()
             override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = checkAudio()
@@ -809,6 +852,7 @@ fun StatusIcons() {
         onStopOrDispose {
             runCatching { connectivity.unregisterNetworkCallback(netCallback) }
             audio.unregisterAudioDeviceCallback(audioCallback)
+            if (adapter != null) runCatching { context.unregisterReceiver(linkReceiver) }
             context.unregisterReceiver(locationReceiver)
         }
     }
