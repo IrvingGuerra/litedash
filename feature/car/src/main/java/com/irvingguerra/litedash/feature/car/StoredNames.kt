@@ -45,6 +45,24 @@ internal object CarJson {
     const val FINISH = "acabado"
 }
 
+/**
+ * Campos del segundo catálogo (catalog2.json, paquetes cerrados): nació en inglés. Una entrada puede venir de
+ * cualquiera de los dos catálogos, así que cada campo se busca primero aquí y luego en [CarJson].
+ */
+internal object CarJson2 {
+    const val CARS = "cars"
+    const val NAME = "name"
+    const val MAKE = "make"
+    const val YEAR = "year"
+    const val YEARS = "years"
+    const val AUTHOR = "author"
+    const val LICENSE = "license"
+    const val THUMBNAIL = "thumbnail"
+    const val LEVEL = "level"
+    const val TOP_VIEW = "topView"
+    const val FINISH = "finish"
+}
+
 /** Capas que acompañan a cada imagen del paquete (vista o cuadro del giro). */
 internal object CarViews {
     const val PAINT_MASK_SUFFIX = "-pintura"

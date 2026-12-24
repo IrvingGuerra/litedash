@@ -199,7 +199,8 @@ class Catalog:
     def entry(self, car_id):
         if self.entries is None:
             with urllib.request.urlopen(self.url, timeout=30) as r:
-                self.entries = {a["id"]: a for a in json.load(r)["autos"]}
+                catalog = json.load(r)
+                self.entries = {a["id"]: a for a in catalog.get("cars") or catalog["autos"]}
         found = self.entries.get(car_id)
         if found is None:
             raise KeyError("el catálogo no trae %s" % car_id)

@@ -80,24 +80,28 @@ data class CatalogEntry(
             val extras = a.optJSONArray(CarJson.EXTRAS)
             return CatalogEntry(
                 id = a.getString("id"),
-                name = a.getString(CarJson.NAME),
-                make = a.getString(CarJson.MAKE),
-                year = a.optInt(CarJson.YEAR),
-                author = a.optString(CarJson.AUTHOR),
-                license = a.optString(CarJson.LICENSE),
+                name = a.getString(a.named(CarJson2.NAME, CarJson.NAME)),
+                make = a.getString(a.named(CarJson2.MAKE, CarJson.MAKE)),
+                year = a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)),
+                author = a.optString(a.named(CarJson2.AUTHOR, CarJson.AUTHOR)),
+                license = a.optString(a.named(CarJson2.LICENSE, CarJson.LICENSE)),
                 url = a.getString("url"),
                 bytes = a.optLong("bytes"),
                 sha256 = a.getString("sha256"),
-                thumbnail = a.optString(CarJson.THUMBNAIL),
+                thumbnail = a.optString(a.named(CarJson2.THUMBNAIL, CarJson.THUMBNAIL)),
                 high = (0 until (extras?.length() ?: 0)).map { extras!!.getJSONObject(it) }
-                    .firstOrNull { it.optInt(CarJson.LEVEL) == HIGH_LEVEL }
+                    .firstOrNull { it.optInt(it.named(CarJson2.LEVEL, CarJson.LEVEL)) == HIGH_LEVEL }
                     ?.let(::extraOf),
-                topView = a.optJSONObject(CarJson.TOP_VIEW)?.let(::extraOf),
+                topView = a.optJSONObject(a.named(CarJson2.TOP_VIEW, CarJson.TOP_VIEW))?.let(::extraOf),
                 wheels = a.optJSONObject(CarJson.WHEELS)?.let(::extraOf),
-                finish = a.optJSONObject(CarJson.FINISH)?.let(::extraOf),
-                years = a.optString(CarJson.YEARS).ifBlank { a.optInt(CarJson.YEAR).toString() },
+                finish = a.optJSONObject(a.named(CarJson2.FINISH, CarJson.FINISH))?.let(::extraOf),
+                years = a.optString(a.named(CarJson2.YEARS, CarJson.YEARS))
+                    .ifBlank { a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)).toString() },
             )
         }
+
+        /** El campo como lo trae esta entrada: [english] (segundo catálogo) o [published] (el de siempre). */
+        private fun JSONObject.named(english: String, published: String) = if (has(english)) english else published
 
         private fun extraOf(o: JSONObject) = PackageExtra(o.getString("url"), o.optLong("bytes"), o.getString("sha256"))
 
@@ -318,7 +322,8 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     }
 
     private fun entriesOf(text: String): List<CatalogEntry> {
-        val cars = JSONObject(text).getJSONArray(CarJson.CARS)
+        val root = JSONObject(text)
+        val cars = root.optJSONArray(CarJson2.CARS) ?: root.getJSONArray(CarJson.CARS)
         // Una entrada mal escrita se salta: no tumba el catálogo de todos.
         return (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
     }
