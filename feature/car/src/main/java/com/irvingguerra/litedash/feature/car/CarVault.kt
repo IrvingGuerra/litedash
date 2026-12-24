@@ -9,7 +9,7 @@ import java.io.File
  * oficial. Este repo solo trae el enchufe: sin el módulo ese catálogo no se lee y nada de esto corre.
  */
 interface CarVault {
-    /** De dónde se lee el segundo catálogo. */
+    /** De dónde se lee el segundo catálogo; vacío = el módulo vino sin sus llaves y no se usa. */
     val catalogUrl: String
 
     /**
@@ -31,7 +31,8 @@ interface CarVault {
         /** El módulo, si viene en esta APK. Se busca por nombre: este repo no lo conoce. */
         val module: CarVault? by lazy {
             try {
-                Class.forName("com.irvingguerra.litedash.pro.ProCarVault").getDeclaredConstructor().newInstance() as CarVault
+                (Class.forName("com.irvingguerra.litedash.pro.ProCarVault").getDeclaredConstructor().newInstance() as CarVault)
+                    .takeIf { it.catalogUrl.isNotEmpty() }
             } catch (e: ReflectiveOperationException) {
                 null
             } catch (e: ClassCastException) {

@@ -169,7 +169,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     var onPackage: ((id: String, kind: String, file: File?) -> Unit)? = null
 
     /** El celular consiguió lo que hacía falta para abrir un paquete cerrado (§5f-bis): versión de llaves y su parte. */
-    var onPackageKey: ((kid: Int, half: String) -> Unit)? = null
+    var onPackageKey: ((file: String, kid: Int, half: String) -> Unit)? = null
 
     /** Esta pantalla abre paquetes cerrados de autos (lo pone la app; sale en los `caps`). */
     @Volatile var sealedCars = false
@@ -1251,7 +1251,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                     "pkgKey" -> {
                         val kid = message.optInt("kid")
                         val half = message.optString("half")
-                        if (kid in 1..255 && PACKAGE_HALF.matches(half)) main.post { if (attempt === this) onPackageKey?.invoke(kid, half) }
+                        val file = message.optString("file")
+                        if (kid in 1..255 && PACKAGE_HALF.matches(half)) main.post { if (attempt === this) onPackageKey?.invoke(file, kid, half) }
                     }
                     "setLook" -> main.post { if (attempt === this) onSetLook?.invoke(message) }
                     "setWall" -> {

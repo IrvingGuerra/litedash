@@ -34,7 +34,8 @@ function serverSecret(env, kid) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.CAR_SIGN_SECRET) return reply(503, { error: "unavailable" });
+  if (!HEX64.test(env.CAR_SIGN_SECRET || "")) return reply(503, { error: "unavailable" });
+  if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY) return reply(400, { error: "bad_request" });
   const text = await request.text();
   if (text.length > MAX_BODY) return reply(400, { error: "bad_request" });
   let asked;
@@ -53,6 +54,7 @@ export async function onRequestPost({ request, env }) {
   const secret = serverSecret(env, kid);
   // Versión de llaves retirada: la app debe actualizarse.
   if (!secret) return reply(410, { error: "gone" });
+  if (!HEX64.test(secret)) return reply(503, { error: "unavailable" });
   const name = encoder.encode(file);
   const data = new Uint8Array(1 + name.length);
   data[0] = kid;

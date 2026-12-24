@@ -237,7 +237,7 @@ def package_key(ask, data):
     body = json.dumps({"file": ask.get("file"), "screen": ask.get("screen"), "kid": kid, "sig": ask.get("sig")}).encode()
     request = urllib.request.Request(KEY_URL, body, {"Content-Type": "application/json", "User-Agent": "LiteDashConnect"})
     with urllib.request.urlopen(request, timeout=30) as r:
-        return {"t": "pkgKey", "kid": kid, "half": json.load(r)["half"]}
+        return {"t": "pkgKey", "file": ask.get("file"), "kid": kid, "half": json.load(r)["half"]}
 
 
 def send_package(channel, catalog, car_id, kind, url=None, ask=None):

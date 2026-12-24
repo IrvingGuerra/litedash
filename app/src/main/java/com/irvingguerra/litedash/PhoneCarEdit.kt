@@ -197,9 +197,11 @@ internal class PhoneCarEdit(
     private fun urlOf(j: Job) = if (j.kind == CAR) j.entry.url else j.entry.finish?.url.orEmpty()
 
     /** El celular trajo lo que faltaba para abrir el paquete que se espera: se guarda antes de que lleguen sus partes. */
-    private fun packageKey(kid: Int, half: String) {
+    private fun packageKey(file: String, kid: Int, half: String) {
         val j = job?.takeIf { it.step == NEED } ?: return
-        cars.keepSealedKey(urlOf(j), kid, half)
+        // Solo la del archivo que se espera: una que llegó tarde (de otro pedido) no se guarda con otro nombre.
+        val url = urlOf(j).takeIf { it.substringAfterLast('/') == file } ?: return
+        cars.keepSealedKey(url, kid, half)
     }
 
     /** El auto quedó instalado: se elige (si no lo canceló otro pedido) y, si toca, se bajan sus capas. */

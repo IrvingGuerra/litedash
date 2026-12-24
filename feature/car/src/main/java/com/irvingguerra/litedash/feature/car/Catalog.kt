@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -268,28 +269,56 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         return installed.firstOrNull { it.folder.name == folder }
     }
 
-    suspend fun catalog(): List<CatalogEntry> = withContext(Dispatchers.IO) {
-        val open = entriesOf(catalogUrl)
-        // El segundo catálogo (paquetes cerrados) solo con su módulo; si falla, el primero se lee igual. Un auto que
-        // está en los dos se toma del segundo.
-        val sealed = CarVault.module?.let { vault -> runCatching { entriesOf(vault.catalogUrl) }.onFailure { note("catálogo 2: $it") }.getOrNull() }.orEmpty()
+    suspend fun catalog(): List<CatalogEntry> = coroutineScope {
+        // El segundo catálogo (paquetes cerrados) solo con su módulo y a la vez que el primero: no lo hace esperar.
+        val second = CarVault.module?.let { vault -> async(Dispatchers.IO) { sealedEntries(vault.catalogUrl) } }
+        val open = withContext(Dispatchers.IO) { entriesOf(readText(catalogUrl)) }
+        val sealed = second?.await().orEmpty()
+        // Un auto que está en los dos se toma del segundo.
         open.filter { e -> sealed.none { it.id == e.id } } + sealed
     }.also { catalogCache = System.currentTimeMillis() to it }
+
+    /**
+     * El segundo catálogo, en un solo intento corto. Si la red falla se usa el último que sí llegó (guardado en disco):
+     * así un auto que está en los dos catálogos no cambia de versión según el día. Si el servidor dice que no existe,
+     * no hay segundo catálogo.
+     */
+    private fun sealedEntries(url: String): List<CatalogEntry> {
+        val kept = File(context.filesDir, SEALED_CATALOG)
+        val text = try {
+            val connection = Https.open(context, url)
+            try {
+                connection.connectTimeout = SEALED_CATALOG_MS
+                connection.readTimeout = SEALED_CATALOG_MS
+                connection.setRequestProperty("User-Agent", "LiteDash")
+                val code = connection.responseCode
+                if (code in 400..499) return emptyList()
+                if (code != 200) throw IOException("HTTP $code")
+                connection.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                connection.disconnect()
+            }
+        } catch (e: IOException) {
+            note("catálogo 2: $e")
+            return runCatching { entriesOf(kept.readText()) }.getOrDefault(emptyList())
+        }
+        return runCatching { entriesOf(text) }.onSuccess { runCatching { kept.writeText(text) } }.onFailure { note("catálogo 2: $it") }.getOrDefault(emptyList())
+    }
 
     /** Esta APK abre paquetes cerrados ([CarVault]). */
     val opensSealed get() = CarVault.module != null
 
     /** Para un paquete cerrado publicado en [url]: el pedido que el celular lleva por la pantalla; null si no lo es. */
     fun sealedTicket(url: String): JSONObject? =
-        url.takeIf { it.endsWith(CarVault.SEALED) }?.let { CarVault.module?.ticket(context, it.substringAfterLast('/')) }
+        url.takeIf { it.endsWith(CarVault.SEALED) }?.let { runCatching { CarVault.module?.ticket(context, it.substringAfterLast('/')) }.getOrNull() }
 
     /** Guarda lo que trajo el celular para abrir el paquete cerrado de [url]. */
     fun keepSealedKey(url: String, kid: Int, half: String) {
         if (url.endsWith(CarVault.SEALED)) CarVault.module?.keep(context, url.substringAfterLast('/'), kid, half)
     }
 
-    private fun entriesOf(url: String): List<CatalogEntry> {
-        val cars = JSONObject(readText(url)).getJSONArray(CarJson.CARS)
+    private fun entriesOf(text: String): List<CatalogEntry> {
+        val cars = JSONObject(text).getJSONArray(CarJson.CARS)
         // Una entrada mal escrita se salta: no tumba el catálogo de todos.
         return (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
     }
@@ -903,6 +932,10 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     private fun readText(url: String) = Https.get(context, url).inputStream.bufferedReader().use { it.readText() }
 
     companion object {
+        /** El último segundo catálogo que llegó bien (unos KB). */
+        private const val SEALED_CATALOG = "car-catalog2.json"
+        private const val SEALED_CATALOG_MS = 8_000
+
         // La lectura de los autos que empezó [prefetch]; la recoge el primer repositorio.
         @Volatile private var early: FutureTask<Scan>? = null
 
