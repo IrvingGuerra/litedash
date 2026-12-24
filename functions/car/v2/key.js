@@ -50,8 +50,13 @@ export async function onRequestPost({ request, env }) {
   }
   const signer = secretOf(env, "CAR_SIGN_SECRET", kid);
   const secret = secretOf(env, "CAR_SERVER_SECRET", kid);
-  // Versión de llaves retirada (o que no existe): la app debe actualizarse.
-  if (!signer || !secret) return reply(410, { error: "gone" });
+  if (!signer || !secret) {
+    // Sin secretos de ninguna versión, el despliegue está mal armado: es pasajero, no culpa de la app.
+    const any = Object.keys(env).some((k) => k.startsWith("CAR_SIGN_SECRET") && env[k]);
+    if (!any) return reply(503, { error: "unavailable" });
+    // Versión de llaves retirada (o que no existe): la app debe actualizarse.
+    return reply(410, { error: "gone" });
+  }
   if (!HEX64.test(signer) || !HEX64.test(secret)) return reply(503, { error: "unavailable" });
   // La versión va dentro de lo firmado: un pedido de una versión no sirve para otra.
   const signed = await crypto.subtle.verify("HMAC", await hmacKey(signer, "verify"), fromHex(sig), encoder.encode(`${file}\n${screen}\n${kid}`));
