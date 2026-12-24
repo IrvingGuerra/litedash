@@ -43,6 +43,11 @@ fun CustomizeCarPanel(d: Dependencies, tileId: String, close: () -> Unit) {
                 WidgetFlags.carFromAbove(tile.data),
                 { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.VIEW, if (it) WidgetFlags.VIEW_TOP else null)) },
             )
+            if (WidgetFlags.carFromAbove(tile.data)) SwitchRow(
+                stringResource(R.string.car_lights),
+                WidgetFlags.carLights(tile.data),
+                { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.LIGHTS, if (it) WidgetFlags.LIGHTS_ON else null)) },
+            )
             SwitchRow(
                 stringResource(R.string.car_card),
                 WidgetFlags.carCard(tile.data),

@@ -102,6 +102,7 @@
     <string name="car_view">Car view</string>
     <string name="car_view_3d">3D</string>
     <string name="car_view_top">From above</string>
+    <string name="car_lights">Headlights on</string>
     <string name="car_card_help">The same card as your other widgets, with the look you chose. On the map background, the car won\'t blend in with your position.</string>
     <string name="clock_show_weather">Show the weather</string>
     <string name="clock_weather_in_widget">You have the Weather widget on your home: the clock won\'t repeat it.</string>
@@ -183,6 +184,8 @@
     <string name="design_mosaic_tagline">All in cards, over the sunset.</string>
     <string name="design_ring">Ring</string>
     <string name="design_ring_tagline">A huge arc shows your speed.</string>
+    <string name="design_boardwalk">Boardwalk</string>
+    <string name="design_boardwalk_tagline">Neon pink and teal sea; it changes with the day.</string>
     <string name="designs_yours">Yours</string>
     <string name="design_save_mine">Save this page</string>
     <string name="design_save_mine_help">Saves this page, your colors and your wallpaper as a Design of your own.</string>

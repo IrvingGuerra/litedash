@@ -86,6 +86,13 @@ object WidgetFlags {
     /** Si el auto [data] se ve desde arriba ([VIEW]). */
     fun carFromAbove(data: String) = value(data, VIEW) == VIEW_TOP
 
+    /** Los faros prendidos, con su haz de luz, en la vista desde arriba ("lights=on"). De fábrica apagados. */
+    const val LIGHTS = "lights"
+    const val LIGHTS_ON = "on"
+
+    /** Si el auto [data] visto desde arriba lleva los faros prendidos ([LIGHTS]). */
+    fun carLights(data: String) = value(data, LIGHTS) == LIGHTS_ON
+
     /** Si el auto 3D [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
 

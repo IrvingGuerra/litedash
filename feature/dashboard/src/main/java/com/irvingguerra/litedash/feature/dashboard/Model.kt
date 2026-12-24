@@ -358,13 +358,15 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_MOSAIC(ScreenSize.entries.toSet()),
     /** Aro: el velocímetro de arco enorme sin tarjeta; al lado el celular, el volumen y tu auto; abajo la música. */
     DESIGN_RING(ScreenSize.entries.toSet()),
+    /** Malecón: como la pantalla de un juego de manejo: tu auto grande sobre el atardecer y abajo el minimapa, la música y la velocidad. */
+    DESIGN_BOARDWALK(ScreenSize.entries.toSet()),
 }
 
 /** Los acomodos de los Diseños, en el orden de su galería. */
 val DESIGN_TEMPLATES = listOf(
     Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE,
     Template.DESIGN_COLUMN, Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST,
-    Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING,
+    Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK,
 )
 
 val Template.isDesign get() = this in DESIGN_TEMPLATES
@@ -884,6 +886,26 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.MUSIC, left + half, top, rest - half, rows - top)
             }
         }
+        Template.DESIGN_BOARDWALK -> {
+            val gauge = "style=gradient"
+            if (c.vertical) {
+                val car = rnd(rows * 0.36)
+                val map = rnd(rows * 0.3)
+                place(TileTypes.CAR, 0, 0, cols, car)
+                val half = cols / 2
+                mapOr(TileTypes.CLOCK, 0, car, half, map)
+                place(TileTypes.SPEEDOMETER, half, car, cols - half, map, gauge, plain = true)
+                place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map)
+            } else {
+                // Arriba solo tu auto, a todo lo ancho; abajo la franja del juego: minimapa, música y velocidad.
+                val low = if (rows >= 6) 3 else 2
+                val side = maxOf(3, rnd(cols * 0.3))
+                place(TileTypes.CAR, 0, 0, cols, rows - low)
+                mapOr(TileTypes.CLOCK, 0, rows - low, side, low)
+                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
+                place(TileTypes.SPEEDOMETER, cols - side, rows - low, side, low, gauge, plain = true)
+            }
+        }
         Template.DESIGN_RING -> {
             val gauge = "style=gradient"
             if (c.vertical) {
@@ -950,7 +972,7 @@ private val STACK_AUDIO = listOf(TileTypes.MUSIC, TileTypes.RADIO)
 /** Tu auto en la carretera sin su velocidad (va junto a un velocímetro): lo que guarda la pieza. */
 private const val ROAD_NO_SPEED = "speed=hidden"
 /** Tu auto visto desde arriba en lugar del 3D: lo que guarda la pieza (la app lo lee con `CarView`). */
-const val CAR_FROM_ABOVE = "view=top"
+const val CAR_FROM_ABOVE = "view=top;lights=on"
 private val FREE_FALLBACK = listOf(TileTypes.CLOCK, TileTypes.WEATHER)
 
 /**

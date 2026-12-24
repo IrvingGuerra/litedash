@@ -34,6 +34,20 @@ class MapPalette(
             label = 0xFF3E4459.toInt(), halo = 0xFFF4F6FB.toInt(),
         )
 
+        // «Costa»: tierra lila gris, calles claras, autopistas crema y mar turquesa; de noche, morado profundo.
+        val COAST_NIGHT = MapPalette(
+            land = 0xFF191A33.toInt(), water = 0xFF1C5870.toInt(), park = 0xFF1F4A4A.toInt(),
+            casings = argb(0xFF14152B, 0xFF14152B, 0xFF14152B, 0xFF14152B, 0xFF14152B),
+            roads = argb(0xFF8C7BA8, 0xFF6F6792, 0xFF57557D, 0xFF45446A, 0xFF3A3A5C),
+            label = 0xFFE4DCF2.toInt(), halo = 0xFF14152B.toInt(),
+        )
+        val COAST_DAY = MapPalette(
+            land = 0xFFB9BECB.toInt(), water = 0xFF52A9C2.toInt(), park = 0xFF8FBF9C.toInt(),
+            casings = argb(0xFFB9A970, 0xFFB9A970, 0xFF9AA0B0, 0xFF9AA0B0, 0xFF9AA0B0),
+            roads = argb(0xFFF3E6B4, 0xFFF3E6B4, 0xFFEEF0F5, 0xFFE4E7EE, 0xFFDADDE6),
+            label = 0xFF2B2E45.toInt(), halo = 0xFFD9DCE6.toInt(),
+        )
+
         /**
          * La vista de tu auto (calles a escala real): solo el fondo gris de siempre y los nombres en gris; sus calles
          * llevan sus propios colores. No cambia con la paleta elegida.

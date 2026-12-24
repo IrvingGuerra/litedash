@@ -984,7 +984,7 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
     Segmented(
         listOf(
             MapPalettes.FACTORY to stringResource(R.string.factory_look), MapPalettes.INTERFACE to stringResource(R.string.map_palette_interface),
-            MapPalettes.CUSTOM to stringResource(R.string.map_palette_custom),
+            MapPalettes.CUSTOM to stringResource(R.string.map_palette_custom), MapPalettes.COAST to stringResource(R.string.map_palette_coast),
         ),
         look.palette,
         // Al elegir «Color propio» por primera vez, arranca con el primero de los rápidos.
