@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -110,7 +111,17 @@ fun HeroTile(
             ReadyNow(onReady)
             ImageTile(ImageData.name(tile.data), onClick, modifier)
         }
-        else -> HomeCar(d, pkg, onClick, modifier, onReady, onTires)
+        else -> if (WidgetFlags.carFromAbove(tile.data)) CarFromAbove(d, onClick, modifier, onReady) else HomeCar(d, pkg, onClick, modifier, onReady, onTires)
+    }
+}
+
+/** Tu auto visto desde arriba, quieto, tan alto como quepa en su widget (el mismo dibujo del Taller y de Llantas). */
+@Composable
+private fun CarFromAbove(d: Dependencies, onClick: () -> Unit, modifier: Modifier, onReady: (() -> Unit)?) {
+    val doors = rememberOpenDoors(d, shown = !LocalHomeCovered.current)
+    Box(modifier.clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = Alignment.Center) {
+        MyCarTop(d, Modifier.fillMaxHeight().padding(vertical = 12.dp), onReady)
+        DoorsNotice(doors, Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
     }
 }
 

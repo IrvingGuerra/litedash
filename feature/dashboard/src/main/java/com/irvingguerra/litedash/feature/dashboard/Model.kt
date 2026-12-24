@@ -352,12 +352,19 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_SAND(ScreenSize.entries.toSet()),
     /** Bosque: el mapa a la mitad, tu auto al otro lado, la música (o la radio) y el clima. */
     DESIGN_FOREST(ScreenSize.entries.toSet()),
+    /** Cenit: tu auto visto desde arriba en una columna alta con la velocidad encima; el mapa, el clima, el viaje y la música. */
+    DESIGN_ZENITH(ScreenSize.entries.toSet()),
+    /** Mosaico: todo en tarjetas: el mapa alto, la hora, el clima, el velocímetro de aguja y la música grande. */
+    DESIGN_MOSAIC(ScreenSize.entries.toSet()),
+    /** Aro: el velocímetro de arco enorme sin tarjeta; al lado el celular, el volumen y tu auto; abajo la música. */
+    DESIGN_RING(ScreenSize.entries.toSet()),
 }
 
 /** Los acomodos de los Diseños, en el orden de su galería. */
 val DESIGN_TEMPLATES = listOf(
     Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE,
     Template.DESIGN_COLUMN, Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST,
+    Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING,
 )
 
 val Template.isDesign get() = this in DESIGN_TEMPLATES
@@ -370,7 +377,7 @@ val Template.hasCar get() = this !in setOf(
     Template.SPEED, Template.MINIMAL, Template.SPEED_WIDGETS, Template.WALL_CARDS, Template.WALL_SIDE, Template.ROUTE, Template.MAP_BACKGROUND,
     // Grafito lleva el auto solo de pie o en lugar del mapa si no cabe; el de Ruta es flotante; Neón no lo lleva; Pista
     // lo lleva siempre en la carretera.
-    Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK,
+    Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
 )
 
 /**
@@ -824,6 +831,79 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.WEATHER, m + s, rows - strip, rest - s, strip)
             }
         }
+        Template.DESIGN_ZENITH -> {
+            if (c.vertical) {
+                val a = rnd(rows * 0.4)
+                val s = rnd(cols * 0.45)
+                place(TileTypes.CAR, 0, 0, s, a, CAR_FROM_ABOVE)
+                place(TileTypes.SPEEDOMETER, s, 0, cols - s, 2, "style=digital", plain = true)
+                place(TileTypes.WEATHER, s, 2, cols - s, a - 2)
+                mapOr(TileTypes.RADIO, 0, a, cols, rows - a - 2)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+            } else {
+                // Tu auto desde arriba, alto, del lado del conductor, con la velocidad encima; lo demás en tarjetas.
+                val side = maxOf(3, rnd(cols * 0.24))
+                val low = if (rows >= 5) 2 else 1
+                val speed = if (rows >= 6) 2 else 1
+                place(TileTypes.SPEEDOMETER, 0, 0, side, speed, "style=digital", plain = true)
+                place(TileTypes.CAR, 0, speed, side, rows - speed, CAR_FROM_ABOVE)
+                val rest = cols - side
+                val right = if (rest >= 8) maxOf(3, rnd(rest * 0.36)) else 0
+                val mid = rest - right
+                mapOr(TileTypes.CLOCK, side, 0, mid, rows - low)
+                if (right > 0) {
+                    val weather = minOf(2, rows - low)
+                    place(TileTypes.WEATHER, side + mid, 0, right, weather)
+                    place(tripType, side + mid, weather, right, rows - low - weather, tripData)
+                }
+                place(TileTypes.MUSIC, side, rows - low, rest, low)
+            }
+        }
+        Template.DESIGN_MOSAIC -> {
+            val gauge = "style=needle;numbers=1"
+            if (c.vertical) {
+                place(TileTypes.CLOCK, 0, 0, cols, 2, plain = false)
+                val m = rnd(rows * 0.4)
+                mapOr(TileTypes.RADIO, 0, 2, cols, m)
+                val y = 2 + m
+                val h = rows - y
+                val half = cols / 2
+                val top = (h + 1).floorDiv(2)
+                place(TileTypes.SPEEDOMETER, 0, y, half, top, gauge)
+                place(TileTypes.WEATHER, half, y, cols - half, top)
+                place(TileTypes.MUSIC, 0, y + top, cols, h - top)
+            } else {
+                val left = maxOf(3, rnd(cols * 0.3))
+                val rest = cols - left
+                val half = rest / 2
+                val top = if (rows >= 5) 2 else 1
+                mapOr(TileTypes.RADIO, 0, 0, left, rows)
+                place(TileTypes.CLOCK, left, 0, half, top, plain = false)
+                place(TileTypes.WEATHER, left + half, 0, rest - half, top)
+                place(TileTypes.SPEEDOMETER, left, top, half, rows - top, gauge)
+                place(TileTypes.MUSIC, left + half, top, rest - half, rows - top)
+            }
+        }
+        Template.DESIGN_RING -> {
+            val gauge = "style=gradient"
+            if (c.vertical) {
+                val g = rnd(rows * 0.42)
+                place(TileTypes.SPEEDOMETER, 0, 0, cols, g, gauge, plain = true)
+                firstFree(listOf(TileTypes.PROJECTION), 0, g, cols, 2)
+                place(TileTypes.CAR, 0, g + 2, cols, rows - g - 4)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+            } else {
+                val left = rnd(cols * 0.5)
+                val right = cols - left
+                val low = if (rows >= 5) 2 else 1
+                val phone = if (rows >= 6) 2 else 1
+                place(TileTypes.SPEEDOMETER, 0, 0, left, rows - low, gauge, plain = true)
+                place(TileTypes.MUSIC, 0, rows - low, left, low)
+                firstFree(listOf(TileTypes.PROJECTION), left, 0, right, phone)
+                place(TileTypes.VOLUME, left, phone, right, 1, plain = false)
+                place(TileTypes.CAR, left, phone + 1, right, rows - phone - 1)
+            }
+        }
         Template.MAP_CAR -> {
             // Del lado del conductor el auto y la música; el resto (~55 %), el mapa.
             val side = maxOf(3, cols - (cols * 0.55f + 0.5f).toInt())
@@ -869,6 +949,8 @@ private val STACK_DRIVE = listOf(TileTypes.CAR, TileTypes.TIRES, TileTypes.MUSIC
 private val STACK_AUDIO = listOf(TileTypes.MUSIC, TileTypes.RADIO)
 /** Tu auto en la carretera sin su velocidad (va junto a un velocímetro): lo que guarda la pieza. */
 private const val ROAD_NO_SPEED = "speed=hidden"
+/** Tu auto visto desde arriba en lugar del 3D: lo que guarda la pieza (la app lo lee con `CarView`). */
+const val CAR_FROM_ABOVE = "view=top"
 private val FREE_FALLBACK = listOf(TileTypes.CLOCK, TileTypes.WEATHER)
 
 /**

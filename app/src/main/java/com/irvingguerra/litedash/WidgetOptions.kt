@@ -79,6 +79,13 @@ object WidgetFlags {
     const val CARD = "card"
     const val CARD_ON = "on"
 
+    /** El auto del inicio visto desde arriba ("view=top") en lugar del 3D que gira. De fábrica el 3D: no se escribe. */
+    const val VIEW = "view"
+    const val VIEW_TOP = "top"
+
+    /** Si el auto [data] se ve desde arriba ([VIEW]). */
+    fun carFromAbove(data: String) = value(data, VIEW) == VIEW_TOP
+
     /** Si el auto 3D [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
 

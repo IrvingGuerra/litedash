@@ -100,6 +100,9 @@
     <string name="road_customize">Personalizar carretera</string>
     <string name="car_customize">Personalizar auto</string>
     <string name="car_card">Fondo de tarjeta</string>
+    <string name="car_view">Vista del auto</string>
+    <string name="car_view_3d">En 3D</string>
+    <string name="car_view_top">Desde arriba</string>
     <string name="car_card_help">La misma tarjeta de los demás widgets, con el aspecto que elegiste. Sobre el mapa de fondo, el auto no se confunde con tu posición.</string>
     <string name="clock_show_weather">Mostrar el clima</string>
     <string name="clock_weather_in_widget">Tienes el widget Clima en el inicio: el reloj no lo repite.</string>
@@ -175,6 +178,12 @@
     <string name="design_neon_tagline">De noche, con resplandor.</string>
     <string name="design_emerald">Esmeralda</string>
     <string name="design_emerald_tagline">Aurora de noche, niebla de día.</string>
+    <string name="design_zenith">Cenit</string>
+    <string name="design_zenith_tagline">Tu auto desde arriba, todo a la mano.</string>
+    <string name="design_mosaic">Mosaico</string>
+    <string name="design_mosaic_tagline">Todo en tarjetas, con el atardecer.</string>
+    <string name="design_ring">Aro</string>
+    <string name="design_ring_tagline">Un arco enorme marca tu velocidad.</string>
     <string name="designs_yours">Tuyos</string>
     <string name="design_save_mine">Guardar esta página</string>
     <string name="design_save_mine_help">Guarda esta página, tus colores y tu fondo como un Diseño tuyo.</string>

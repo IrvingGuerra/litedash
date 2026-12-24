@@ -52,6 +52,8 @@ class Design(
     val mapColor: Int? = null,
     val mapStyle: MapStyle = MapStyle.THEME,
     val barStyle: BarStyle = BarStyle.FLOATING,
+    /** Dónde va la barra de tus apps con este Diseño; null = donde la tengas. */
+    val barPosition: BarPosition? = null,
 )
 
 /** La opacidad del vidrio con el control «Cuánto se ven» en [x] (0 = puro cristal, 1 = lisa). */
@@ -87,6 +89,22 @@ val DESIGNS = listOf(
     Design(
         "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
         wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),
+    ),
+    // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba, las tarjetas, el arco).
+    Design(
+        "zenith", R.string.design_zenith, R.string.design_zenith_tagline, Template.DESIGN_ZENITH, ThemeMode.DARK,
+        wallpaper = "columna-acero", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.85f),
+        accent = Color(0xFFFF6A3D), mapPalette = MapPalettes.CUSTOM, mapColor = 0x16181C, barPosition = BarPosition.BOTTOM,
+    ),
+    Design(
+        "mosaic", R.string.design_mosaic, R.string.design_mosaic_tagline, Template.DESIGN_MOSAIC, ThemeMode.DARK,
+        wallpaper = "pista-ocaso", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.25f), accent = Color(0xFFFF5A4F),
+        mapPalette = MapPalettes.INTERFACE, barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+    ),
+    Design(
+        "ring", R.string.design_ring, R.string.design_ring_tagline, Template.DESIGN_RING, ThemeMode.DARK,
+        wallpaper = "grafito-cinta", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.9f),
+        accent = Color(0xFFFF3B30), barPosition = BarPosition.SIDE,
     ),
 )
 
@@ -154,10 +172,12 @@ data class DesignLook(
     val mapLook: String?,
     val barStyle: BarStyle,
     val carColor: Int,
+    /** Dónde va la barra; null (lo guardado antes de que un Diseño pudiera moverla) = no se toca. */
+    val barPosition: BarPosition? = null,
 )
 
 val Preferences.look
-    get() = DesignLook(theme, accentColor?.toArgb(), cardColor?.toArgb(), cardStyle, cardOpacity, mapLook, barStyle, carColor.toArgb())
+    get() = DesignLook(theme, accentColor?.toArgb(), cardColor?.toArgb(), cardStyle, cardOpacity, mapLook, barStyle, carColor.toArgb(), barPosition)
 
 fun Preferences.put(l: DesignLook) {
     theme = l.theme
@@ -168,6 +188,7 @@ fun Preferences.put(l: DesignLook) {
     mapLook = l.mapLook
     barStyle = l.barStyle
     if (carColor.toArgb() != l.carColor) carColor = Color(l.carColor)
+    l.barPosition?.let { if (barPosition != it) barPosition = it }
 }
 
 /**
@@ -185,6 +206,7 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
     mapLook = MapLook.parse(now.mapLook.orEmpty()).let { it.copy(style = mapStyle, palette = mapPalette, custom = mapColor ?: it.custom) }.encode().ifEmpty { null },
     barStyle = barStyle,
     carColor = if (ownCar) now.carColor else carColor.toArgb(),
+    barPosition = barPosition ?: now.barPosition,
 )
 
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
@@ -242,6 +264,7 @@ internal fun JSONObject.putLook(look: DesignLook) {
     putOpt("mapLook", look.mapLook)
     put("barStyle", look.barStyle.stored)
     put("carColor", look.carColor)
+    putOpt("barPosition", look.barPosition?.stored)
 }
 
 /** Lo guardado por [putLook]; null si el tema no se conoce. Lanza [JSONException] si falta algo. */
@@ -254,6 +277,7 @@ internal fun JSONObject.look(): DesignLook? = DesignLook(
     mapLook = optStringOrNull("mapLook"),
     barStyle = BarStyle.fromStored(getString("barStyle")),
     carColor = getInt("carColor"),
+    barPosition = optStringOrNull("barPosition")?.let(BarPosition::fromStored),
 )
 
 /** Una página como estaba, con las claves de siempre de «Deshacer». */

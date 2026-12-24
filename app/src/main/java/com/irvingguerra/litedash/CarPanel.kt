@@ -37,6 +37,12 @@ fun CustomizeCarPanel(d: Dependencies, tileId: String, close: () -> Unit) {
             Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Label(stringResource(R.string.car_view), Typography.label, c.textMuted)
+            Segmented(
+                listOf(false to stringResource(R.string.car_view_3d), true to stringResource(R.string.car_view_top)),
+                WidgetFlags.carFromAbove(tile.data),
+                { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.VIEW, if (it) WidgetFlags.VIEW_TOP else null)) },
+            )
             SwitchRow(
                 stringResource(R.string.car_card),
                 WidgetFlags.carCard(tile.data),

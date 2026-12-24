@@ -340,7 +340,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                 // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
                 // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
                 // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
-                if (d.hasTpmsSource && showsTires(d, p)) BoxWithConstraints(hero) {
+                if (d.hasTpmsSource && showsTires(d, p) && !(p.type == TileTypes.CAR && WidgetFlags.carFromAbove(p.data))) BoxWithConstraints(hero) {
                     val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
                     // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
                     if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
