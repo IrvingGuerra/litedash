@@ -203,6 +203,7 @@
     <string name="model_generic">Berlina (disegno)</string>
     <string name="download_mb">Scarica · %.1f MB</string>
     <string name="catalog_error">Download non riuscito. Controlla la connessione e riprova.</string>
+    <string name="car_needs_update">Questa auto richiede l\'ultima versione di LiteDash. Aggiornala e riprova.</string>
     <string name="model_credit">Modello 3D: %1$s · %2$s</string>
     <string name="show_hidden">Mostra nascoste (%d)</string>
     <string name="hide_hidden">Nascondi nascoste (%d)</string>

@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (tekening)</string>
     <string name="download_mb">Downloaden · %.1f MB</string>
     <string name="catalog_error">Downloaden mislukt. Check je verbinding en probeer het opnieuw.</string>
+    <string name="car_needs_update">Deze auto heeft de nieuwste versie van LiteDash nodig. Werk de app bij en probeer het opnieuw.</string>
     <string name="model_credit">3D-model: %1$s · %2$s</string>
     <string name="show_hidden">Verborgen tonen (%d)</string>
     <string name="hide_hidden">Verborgen verbergen (%d)</string>

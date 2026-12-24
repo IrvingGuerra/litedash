@@ -9,6 +9,14 @@ import org.junit.Test
 
 /** Una entrada de catalogo.json tal como la publica el catálogo (y la manda el celular, §5e). */
 class CatalogEntryJsonTest {
+    /** Un paquete cerrado que el servidor no deja abrir pide actualizar; no se confunde con red ni con archivo dañado. */
+    @org.junit.Test
+    fun aSealedPackageThisVersionCannotOpenAsksToUpdate() {
+        org.junit.Assert.assertEquals(InstallError.OUTDATED, installError(Outdated()))
+        org.junit.Assert.assertEquals(InstallError.OTHER, installError(com.irvingguerra.litedash.core.ui.HttpStatusException(404)))
+        org.junit.Assert.assertEquals(InstallError.OTHER, installError(IllegalStateException()))
+    }
+
     /** El segundo catálogo trae los campos en inglés: la misma entrada se lee igual. */
     @org.junit.Test
     fun englishFieldsReadTheSame() {

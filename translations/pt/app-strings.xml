@@ -205,6 +205,7 @@
     <string name="model_generic">Sedã (desenho)</string>
     <string name="download_mb">Baixar · %.1f MB</string>
     <string name="catalog_error">Não foi possível baixar. Confira sua conexão e tente de novo.</string>
+    <string name="car_needs_update">Este carro precisa da versão mais recente do LiteDash. Atualize e tente de novo.</string>
     <string name="model_credit">Modelo 3D: %1$s · %2$s</string>
     <string name="show_hidden">Ver ocultos (%d)</string>
     <string name="hide_hidden">Esconder ocultos (%d)</string>

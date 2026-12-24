@@ -207,6 +207,7 @@
     <string name="model_generic">Sedan (drawing)</string>
     <string name="download_mb">Download · %.1f MB</string>
     <string name="catalog_error">Couldn\'t download. Check your connection and try again.</string>
+    <string name="car_needs_update">This car needs the latest version of LiteDash. Update it and try again.</string>
     <string name="model_credit">3D model: %1$s · %2$s</string>
     <string name="show_hidden">Show hidden (%d)</string>
     <string name="hide_hidden">Hide hidden (%d)</string>

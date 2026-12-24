@@ -180,7 +180,11 @@ internal class PhoneCarEdit(
         if (!started) queued = j
     }
 
-    private fun reason(e: InstallError) = if (e == InstallError.DAMAGED) R.string.phone_job_damaged else R.string.phone_job_install_failed
+    private fun reason(e: InstallError) = when (e) {
+        InstallError.DAMAGED -> R.string.phone_job_damaged
+        InstallError.OUTDATED -> R.string.car_needs_update
+        else -> R.string.phone_job_install_failed
+    }
 
     /** La pantalla no pudo bajarlo (sin internet): que el celular lo pase (§5f), del tamaño que dice su entrada. */
     private fun need(j: Job) {

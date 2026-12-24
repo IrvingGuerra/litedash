@@ -121,12 +121,28 @@ data class PackageExtra(val url: String, val bytes: Long, val sha256: String) {
 /** De dónde salen los archivos de los autos (la release `catalogo`): lo de otro lado que mande el celular no se baja. */
 private const val TRUSTED_FILES = "https://github.com/IrvingGuerra/litedash/releases/download/"
 
+/** Con qué contesta el servidor de los paquetes cerrados cuando no reconoce a esta APK (403) o a sus llaves (410). */
+private val SEALED_REFUSALS = setOf(403, 410)
+
+/** Un paquete cerrado que esta APK no abre ([InstallError.OUTDATED]). */
+internal class Outdated : Exception("Esta versión no abre este paquete")
+
+/** El motivo que se le dice a quien pidió la descarga. */
+internal fun installError(error: Throwable) = when (error) {
+    is Offline -> InstallError.OFFLINE
+    is Damaged -> InstallError.DAMAGED
+    is Outdated -> InstallError.OUTDATED
+    else -> InstallError.OTHER
+}
+
 /** Por qué no se pudo bajar o instalar algo del catálogo. */
 enum class InstallError {
     /** Sin internet o el servidor no contestó: otro (el celular) lo puede pasar. */
     OFFLINE,
     /** Llegó otro archivo (SHA-256 o tamaño), o es un zip roto o que se expande de más. */
     DAMAGED,
+    /** Un paquete cerrado que esta APK no abre: llaves más nuevas, o una APK que no es la oficial. Toca actualizar. */
+    OUTDATED,
     /** Lo demás: el servidor dijo que no existe (4xx), sin espacio, el auto cambió mientras tanto… */
     OTHER,
 }
@@ -261,6 +277,10 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * Cada pantalla enseña solo la suya; se limpia al empezar otra descarga o con [forgetFailure].
      */
     var failed by mutableStateOf<String?>(null)
+        private set
+
+    /** Por qué falló [failed] (null si no falló nada). */
+    var failedWhy by mutableStateOf<InstallError?>(null)
         private set
 
     /** Olvida la última falla (al abrir la pantalla: el error de otra vez no se queda pegado). */
@@ -610,19 +630,14 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         if (downloading != null) return false
         downloading = what to 0f
         failed = null
+        failedWhy = null
         scope.launch {
             val error = disk.withLock { runCatching { work { f -> downloading = what to f } }.exceptionOrNull() }
+            val why = error?.let(::installError)
+            failedWhy = why
             if (error != null) failed = what
             downloading = null
-            if (error != null) {
-                onFail(
-                    when (error) {
-                        is Offline -> InstallError.OFFLINE
-                        is Damaged -> InstallError.DAMAGED
-                        else -> InstallError.OTHER
-                    },
-                )
-            }
+            if (why != null) onFail(why)
         }
         return true
     }
@@ -733,7 +748,9 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         } catch (e: Throwable) {
             zip.delete()
             throw when (e) {
-                is Damaged, is HttpStatusException -> e
+                is Damaged -> e
+                // El servidor no reconoce a esta APK (firma) o ya retiró estas llaves: ni es de red ni el archivo está dañado.
+                is HttpStatusException -> if (e.code in SEALED_REFUSALS) Outdated() else e
                 is IOException -> Offline(e)
                 else -> Damaged("El paquete no abrió: $e")
             }

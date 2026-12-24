@@ -203,6 +203,7 @@
     <string name="model_generic">Седан (малюнок)</string>
     <string name="download_mb">Завантажити · %.1f МБ</string>
     <string name="catalog_error">Не вдалося завантажити. Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="car_needs_update">Для цього авто потрібна найновіша версія LiteDash. Оновіть застосунок і спробуйте ще раз.</string>
     <string name="model_credit">3D-модель: %1$s · %2$s</string>
     <string name="show_hidden">Показати приховані (%d)</string>
     <string name="hide_hidden">Сховати приховані (%d)</string>

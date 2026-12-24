@@ -203,6 +203,7 @@
     <string name="model_generic">세단(그림)</string>
     <string name="download_mb">다운로드 · %.1f MB</string>
     <string name="catalog_error">다운로드하지 못했어요. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="car_needs_update">이 차량은 최신 버전의 LiteDash가 필요해요. 업데이트한 뒤 다시 시도하세요.</string>
     <string name="model_credit">3D 모델: %1$s · %2$s</string>
     <string name="show_hidden">숨긴 앱 보기(%d)</string>
     <string name="hide_hidden">숨긴 앱 감추기(%d)</string>

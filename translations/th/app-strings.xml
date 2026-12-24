@@ -203,6 +203,7 @@
     <string name="model_generic">ซีดาน (ภาพวาด)</string>
     <string name="download_mb">ดาวน์โหลด · %.1f MB</string>
     <string name="catalog_error">ดาวน์โหลดไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="car_needs_update">รถคันนี้ต้องใช้ LiteDash เวอร์ชันล่าสุด อัปเดตแล้วลองอีกครั้ง</string>
     <string name="model_credit">โมเดล 3D: %1$s · %2$s</string>
     <string name="show_hidden">แสดงที่ซ่อนไว้ (%d)</string>
     <string name="hide_hidden">ซ่อนที่ซ่อนไว้ (%d)</string>

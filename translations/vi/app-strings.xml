@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (hình vẽ)</string>
     <string name="download_mb">Tải về · %.1f MB</string>
     <string name="catalog_error">Không tải được. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="car_needs_update">Xe này cần phiên bản LiteDash mới nhất. Hãy cập nhật rồi thử lại.</string>
     <string name="model_credit">Mô hình 3D: %1$s · %2$s</string>
     <string name="show_hidden">Hiện mục ẩn (%d)</string>
     <string name="hide_hidden">Ẩn mục ẩn (%d)</string>
