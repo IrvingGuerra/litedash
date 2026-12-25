@@ -43,6 +43,8 @@ class ModelTest {
         // Menos las que son a propósito sin auto. Los Diseños son para pantallas de auto: en el teléfono chico pueden
         // no tenerlo (su especificación es la de DesignLayoutsTest).
         for (p in Template.entries.filter { it.hasCar }) for (c in if (p.isDesign) carScreens else screens) {
+            // Aro de pie con menos de 10 filas: el auto quedaría de 1 fila y su lugar se lo queda el arco.
+            if (p == Template.DESIGN_RING && c.vertical && c.rows < 10) continue
             assertTrue("$p en ${c.key}", p.layout(c).any { it.type == TileTypes.CAR })
         }
     }

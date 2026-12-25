@@ -387,6 +387,8 @@ val Template.hasCar get() = this !in setOf(
     // Grafito lleva el auto solo de pie o en lugar del mapa si no cabe; el de Ruta es flotante; Neón no lo lleva; Pista
     // lo lleva siempre en la carretera.
     Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
+    // Navidad, Cabina y Horizonte van sin auto 3D a propósito (el auto solo donde va grande).
+    Template.DESIGN_FOREST, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
 )
 
 /**
@@ -995,9 +997,12 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
         }
         Template.DESIGN_HORIZON -> {
             if (c.vertical) {
-                val clock = rnd(rows * 0.3)
-                place(TileTypes.CLOCK, 0, 0, cols, clock, plain = true)
-                place(TileTypes.WEATHER, 0, rows - 4, cols, 2)
+                // La hora llena todo lo de arriba (antes dejaba un hueco en medio); abajo clima y velocidad digital
+                // lado a lado, como la franja de la ancha, y la música.
+                val half = cols / 2
+                place(TileTypes.CLOCK, 0, 0, cols, rows - 4, plain = true)
+                place(TileTypes.WEATHER, 0, rows - 4, half, 2)
+                place(TileTypes.SPEEDOMETER, half, rows - 4, cols - half, 2, "style=digital")
                 place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
             } else {
                 // La hora, enorme y sin tarjeta, sola sobre el paisaje (sin auto); abajo una franja baja con lo demás.
@@ -1013,9 +1018,12 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
             val gauge = "style=gradient"
             if (c.vertical) {
                 val g = rnd(rows * 0.42)
-                place(TileTypes.SPEEDOMETER, 0, 0, cols, g, gauge, plain = true)
-                firstFree(listOf(TileTypes.PROJECTION), 0, g, cols, 2)
-                place(TileTypes.CAR, 0, g + 2, cols, rows - g - 4)
+                val car = rows - g - 4
+                // Un auto de menos de 2×3 no luce: no va y su alto se lo queda el arco.
+                val arc = if (car < 2 || cols < 3) g + car else g
+                place(TileTypes.SPEEDOMETER, 0, 0, cols, arc, gauge, plain = true)
+                firstFree(listOf(TileTypes.PROJECTION), 0, arc, cols, 2)
+                if (arc == g) place(TileTypes.CAR, 0, g + 2, cols, car)
                 place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
             } else {
                 val left = rnd(cols * 0.5)
@@ -1024,9 +1032,13 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val phone = if (rows >= 6) 2 else 1
                 place(TileTypes.SPEEDOMETER, 0, 0, left, rows - low, gauge, plain = true)
                 place(TileTypes.MUSIC, 0, rows - low, left, low)
-                firstFree(listOf(TileTypes.PROJECTION), left, 0, right, phone)
-                place(TileTypes.VOLUME, left, phone, right, 1, plain = false)
-                place(TileTypes.CAR, left, phone + 1, right, rows - phone - 1)
+                val car = rows - phone - 1
+                // En pantallas angostas (menos de 10 columnas) un auto de menos de 2×3 no va: su alto se lo queda la
+                // proyección.
+                val noCar = cols < 10 && (car < 2 || right < 3)
+                firstFree(listOf(TileTypes.PROJECTION), left, 0, right, if (noCar) phone + car else phone)
+                place(TileTypes.VOLUME, left, if (noCar) phone + car else phone, right, 1, plain = false)
+                if (!noCar) place(TileTypes.CAR, left, phone + 1, right, car)
             }
         }
         Template.MAP_CAR -> {

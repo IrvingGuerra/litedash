@@ -5,9 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Los acomodos de los Diseños contra su especificación ejecutable (litedash-claude docs/disenos/acomodos.py): en las
- * pantallas de referencia (ancha 13×7, muy ancha 19×6, de pie 7×11) y en las que el script revisa (10×4, 12×4, 10×5,
- * 16×9, 6×9) dan lo mismo, sin huecos (menos Ruta: el mapa de fondo es el hueco) y siempre con su pieza principal.
+ * Los acomodos de los Diseños contra una foto de los acomodos aprobados (la tabla [EXPECTED], tomada del código tal como
+ * Irving los aprobó en pantalla; ya no sale de acomodos.py): en las pantallas de referencia (ancha 13×7, muy ancha 19×6,
+ * de pie 7×11) y otras (10×4, 12×4, 10×5, 16×9, 6×9) dan lo mismo, sin huecos (menos los que lo dejan a propósito) y
+ * siempre con su pieza principal. Si un acomodo cambia a propósito, se vuelve a tomar la foto.
  */
 class DesignLayoutsTest {
     private val grids = listOf(Grid(13, 7), Grid(19, 6), Grid(7, 11), Grid(10, 4), Grid(12, 4), Grid(10, 5), Grid(16, 9), Grid(6, 9))
@@ -29,8 +30,12 @@ class DesignLayoutsTest {
         for (t in DESIGN_TEMPLATES) for (c in grids) {
             val tiles = t.layout(c, skip = noObd)
             for (tile in tiles) assertTrue("$t ${c.key}: $tile", tiles.fits(tile, c))
-            if (t != Template.DESIGN_ROUTE) assertEquals("$t ${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
-            assertTrue("$t ${c.key} sin pieza principal", tiles.any { it.type in setOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.CAR) })
+            // Ruta: el mapa de fondo es el hueco. Horizonte acostado deja el paisaje libre a propósito.
+            val gapOnPurpose = t == Template.DESIGN_ROUTE || (t == Template.DESIGN_HORIZON && !c.vertical)
+            if (!gapOnPurpose) assertEquals("$t ${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            // Horizonte tiene la hora de protagonista; Pista, la carretera.
+            val main = setOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.ROAD)
+            assertTrue("$t ${c.key} sin pieza principal", tiles.any { it.type in main })
         }
     }
 
@@ -61,7 +66,7 @@ class DesignLayoutsTest {
     @Test
     fun speedometersCarryTheirLookAndObdSwapsTheTrip() {
         val track = Template.DESIGN_TRACK.layout(Grid(13, 7))
-        assertEquals("style=needle;color=red;numbers=1;redline=1", track.single { it.type == TileTypes.SPEEDOMETER }.data)
+        assertEquals("style=needle;numbers=1;redline=1", track.single { it.type == TileTypes.SPEEDOMETER }.data)
         // Con OBD el viaje es el medidor de revoluciones (como la deportiva).
         assertEquals("rpm", track.single { it.type == TileTypes.GAUGE }.data)
         assertEquals("rim=neon;color=cyan", Template.DESIGN_NEON.layout(Grid(19, 6)).single { it.type == TileTypes.SPEEDOMETER }.data)
@@ -86,29 +91,29 @@ class DesignLayoutsTest {
         "DESIGN_GRAPHITE 10x5" to "map@0,0,7x5 music@7,0,3x3 speedometer@7,3,3x1 weather@7,4,3x1",
         "DESIGN_GRAPHITE 16x9" to "map@0,0,11x9 music@11,0,5x5 speedometer@11,5,5x2 weather@11,7,5x2",
         "DESIGN_GRAPHITE 6x9" to "map@0,0,6x5 music@0,5,6x1 car@0,6,3x3 speedometer@3,6,3x2 weather@3,8,3x1",
-        "DESIGN_CLOUD 13x7" to "car@0,0,6x5 map@6,0,7x5 music@0,5,8x2 weather@8,5,5x2",
+        "DESIGN_CLOUD 13x7" to "car@0,0,6x5 map@6,0,7x5 music@0,5,5x2 speedometer@5,5,3x2 weather@8,5,5x2",
         "DESIGN_CLOUD 19x6" to "car@0,0,6x6 map@6,0,8x6 music@14,0,5x4 weather@14,4,5x2",
         "DESIGN_CLOUD 7x11" to "car@0,0,7x4 map@0,4,7x4 music@0,8,4x3 weather@4,8,3x3",
-        "DESIGN_CLOUD 10x4" to "car@0,0,5x3 map@5,0,5x3 music@0,3,6x1 weather@6,3,4x1",
+        "DESIGN_CLOUD 10x4" to "car@0,0,5x3 map@5,0,5x3 music@0,3,4x1 speedometer@4,3,3x1 weather@7,3,3x1",
         "DESIGN_CLOUD 12x4" to "car@0,0,4x4 map@4,0,5x4 music@9,0,3x3 weather@9,3,3x1",
-        "DESIGN_CLOUD 10x5" to "car@0,0,5x3 map@5,0,5x3 music@0,3,6x2 weather@6,3,4x2",
-        "DESIGN_CLOUD 16x9" to "car@0,0,8x7 map@8,0,8x7 music@0,7,10x2 weather@10,7,6x2",
+        "DESIGN_CLOUD 10x5" to "car@0,0,5x3 map@5,0,5x3 music@0,3,4x2 speedometer@4,3,3x2 weather@7,3,3x2",
+        "DESIGN_CLOUD 16x9" to "car@0,0,8x7 map@8,0,8x7 music@0,7,7x2 speedometer@7,7,4x2 weather@11,7,5x2",
         "DESIGN_CLOUD 6x9" to "car@0,0,6x3 map@0,3,6x3 music@0,6,3x3 weather@3,6,3x3",
-        "DESIGN_TRACK 13x7" to "road@0,0,4x5 trip@0,5,4x2 speedometer@4,0,5x7p map@9,0,4x5 music@9,5,4x2",
-        "DESIGN_TRACK 19x6" to "road@0,0,6x4 trip@0,4,6x2 speedometer@6,0,7x6p map@13,0,6x4 music@13,4,6x2",
+        "DESIGN_TRACK 13x7" to "road@0,0,4x5 trip@0,5,4x2 speedometer@4,0,5x5p weather@4,5,5x2 map@9,0,4x5 music@9,5,4x2",
+        "DESIGN_TRACK 19x6" to "road@0,0,6x4 trip@0,4,6x2 speedometer@6,0,7x4p weather@6,4,7x2 map@13,0,6x4 music@13,4,6x2",
         "DESIGN_TRACK 7x11" to "speedometer@0,0,7x5p road@0,5,7x3 map@0,8,4x3 music@4,8,3x2 trip@4,10,3x1",
         "DESIGN_TRACK 10x4" to "road@0,0,3x3 trip@0,3,3x1 speedometer@3,0,4x4p map@7,0,3x3 music@7,3,3x1",
         "DESIGN_TRACK 12x4" to "road@0,0,4x3 trip@0,3,4x1 speedometer@4,0,4x4p map@8,0,4x3 music@8,3,4x1",
         "DESIGN_TRACK 10x5" to "road@0,0,3x3 trip@0,3,3x2 speedometer@3,0,4x5p map@7,0,3x3 music@7,3,3x2",
-        "DESIGN_TRACK 16x9" to "road@0,0,5x7 trip@0,7,5x2 speedometer@5,0,6x9p map@11,0,5x7 music@11,7,5x2",
+        "DESIGN_TRACK 16x9" to "road@0,0,5x7 trip@0,7,5x2 speedometer@5,0,6x7p weather@5,7,6x2 map@11,0,5x7 music@11,7,5x2",
         "DESIGN_TRACK 6x9" to "speedometer@0,0,6x4p road@0,4,6x3 map@0,7,3x2 music@3,7,3x1 trip@3,8,3x1",
-        "DESIGN_ROUTE 13x7" to "car@0,0,6x6 music@0,6,5x1",
-        "DESIGN_ROUTE 19x6" to "car@0,0,9x5 music@0,5,8x1",
+        "DESIGN_ROUTE 13x7" to "car@0,0,5x5 music@0,5,5x2 weather@10,0,3x2 speedometer@10,5,3x2",
+        "DESIGN_ROUTE 19x6" to "car@0,0,7x4 music@0,4,7x2 weather@15,0,4x2 speedometer@15,4,4x2",
         "DESIGN_ROUTE 7x11" to "car@0,7,4x4 weather@4,7,3x2 music@4,9,3x1 speedometer@4,10,3x1",
         "DESIGN_ROUTE 10x4" to "car@0,0,5x3 music@0,3,4x1",
         "DESIGN_ROUTE 12x4" to "car@0,0,5x3 music@0,3,5x1",
         "DESIGN_ROUTE 10x5" to "car@0,0,5x4 music@0,4,4x1",
-        "DESIGN_ROUTE 16x9" to "car@0,0,7x8 music@0,8,7x1",
+        "DESIGN_ROUTE 16x9" to "car@0,0,6x7 music@0,7,6x2 weather@12,0,4x2 speedometer@12,7,4x2",
         "DESIGN_ROUTE 6x9" to "car@0,5,3x4 weather@3,5,3x2 music@3,7,3x1 speedometer@3,8,3x1",
         "DESIGN_COLUMN 13x7" to "music@0,0,5x2 map@0,2,5x3 weather@0,5,5x2 car@5,0,8x7",
         "DESIGN_COLUMN 19x6" to "music@0,0,6x2 map@0,2,6x4 car@6,0,9x6 speedometer@15,0,4x3 weather@15,3,4x3",
@@ -126,22 +131,70 @@ class DesignLayoutsTest {
         "DESIGN_NEON 10x5" to "clock@0,0,3x2p music@0,2,3x3 speedometer@3,0,4x5p map@7,0,3x4 weather@7,4,3x1",
         "DESIGN_NEON 16x9" to "clock@0,0,5x2p music@0,2,5x7 speedometer@5,0,6x9p map@11,0,5x7 weather@11,7,5x2",
         "DESIGN_NEON 6x9" to "clock@0,0,6x2p speedometer@0,2,6x4p weather@0,6,6x1 music@0,7,3x2 weather@3,7,3x2",
-        "DESIGN_SAND 13x7" to "clock@0,0,4x2p weather@0,2,4x2 trip@0,4,4x3 car@4,0,5x5 music@4,5,5x2 map@9,0,4x7",
-        "DESIGN_SAND 19x6" to "clock@0,0,5x2p weather@0,2,5x2 trip@0,4,5x2 car@5,0,9x4 music@5,4,9x2 map@14,0,5x6",
+        "DESIGN_SAND 13x7" to "clock@0,0,4x2p weather@0,2,4x2 speedometer@0,4,4x3 car@4,0,5x5 music@4,5,5x2 map@9,0,4x7",
+        "DESIGN_SAND 19x6" to "clock@0,0,5x2p weather@0,2,5x2 speedometer@0,4,5x2 car@5,0,9x4 music@5,4,9x2 map@14,0,5x6",
         "DESIGN_SAND 7x11" to "clock@0,0,7x2p car@0,2,7x4 music@0,6,7x2 weather@0,8,3x3 map@3,8,4x3",
-        "DESIGN_SAND 10x4" to "clock@0,0,3x1p weather@0,1,3x2 trip@0,3,3x1 car@3,0,4x3 music@3,3,4x1 map@7,0,3x4",
-        "DESIGN_SAND 12x4" to "clock@0,0,3x1p weather@0,1,3x2 trip@0,3,3x1 car@3,0,6x3 music@3,3,6x1 map@9,0,3x4",
-        "DESIGN_SAND 10x5" to "clock@0,0,3x2p weather@0,2,3x2 trip@0,4,3x1 car@3,0,4x3 music@3,3,4x2 map@7,0,3x5",
-        "DESIGN_SAND 16x9" to "clock@0,0,4x2p weather@0,2,4x2 trip@0,4,4x5 car@4,0,8x7 music@4,7,8x2 map@12,0,4x9",
+        "DESIGN_SAND 10x4" to "clock@0,0,3x1p weather@0,1,3x2 speedometer@0,3,3x1 car@3,0,4x3 music@3,3,4x1 map@7,0,3x4",
+        "DESIGN_SAND 12x4" to "clock@0,0,3x1p weather@0,1,3x2 speedometer@0,3,3x1 car@3,0,6x3 music@3,3,6x1 map@9,0,3x4",
+        "DESIGN_SAND 10x5" to "clock@0,0,3x2p weather@0,2,3x2 speedometer@0,4,3x1 car@3,0,4x3 music@3,3,4x2 map@7,0,3x5",
+        "DESIGN_SAND 16x9" to "clock@0,0,4x2p weather@0,2,4x2 speedometer@0,4,4x5 car@4,0,8x7 music@4,7,8x2 map@12,0,4x9",
         "DESIGN_SAND 6x9" to "clock@0,0,6x2p car@0,2,6x4 music@0,6,6x2 weather@0,8,3x1 trip@3,8,3x1",
-        "DESIGN_FOREST 13x7" to "map@0,0,7x7 car@7,0,6x5 music@7,5,3x2 weather@10,5,3x2",
-        "DESIGN_FOREST 19x6" to "map@0,0,9x6 car@9,0,6x6 music@15,0,4x4 weather@15,4,4x2",
-        "DESIGN_FOREST 7x11" to "map@0,0,7x5 car@0,5,7x3 music@0,8,4x3 weather@4,8,3x3",
-        "DESIGN_FOREST 10x4" to "map@0,0,5x4 car@5,0,5x3 music@5,3,3x1 weather@8,3,2x1",
-        "DESIGN_FOREST 12x4" to "map@0,0,6x4 car@6,0,4x4 music@10,0,2x3 weather@10,3,2x1",
-        "DESIGN_FOREST 10x5" to "map@0,0,5x5 car@5,0,5x3 music@5,3,3x2 weather@8,3,2x2",
-        "DESIGN_FOREST 16x9" to "map@0,0,8x9 car@8,0,8x7 music@8,7,4x2 weather@12,7,4x2",
-        "DESIGN_FOREST 6x9" to "map@0,0,6x5 car@0,5,6x3 music@0,8,3x1 weather@3,8,3x1",
+        "DESIGN_FOREST 13x7" to "map@0,0,7x7 clock@7,0,6x5p music@7,5,3x2 weather@10,5,3x2",
+        "DESIGN_FOREST 19x6" to "map@0,0,9x6 clock@9,0,6x6p music@15,0,4x4 weather@15,4,4x2",
+        "DESIGN_FOREST 7x11" to "map@0,0,7x5 clock@0,5,7x3p music@0,8,4x3 weather@4,8,3x3",
+        "DESIGN_FOREST 10x4" to "map@0,0,5x4 clock@5,0,5x3p music@5,3,3x1 weather@8,3,2x1",
+        "DESIGN_FOREST 12x4" to "map@0,0,6x4 clock@6,0,4x4p music@10,0,2x3 weather@10,3,2x1",
+        "DESIGN_FOREST 10x5" to "map@0,0,5x5 clock@5,0,5x3p music@5,3,3x2 weather@8,3,2x2",
+        "DESIGN_FOREST 16x9" to "map@0,0,8x9 clock@8,0,8x7p music@8,7,4x2 weather@12,7,4x2",
+        "DESIGN_FOREST 6x9" to "map@0,0,6x5 clock@0,5,6x3p music@0,8,3x1 weather@3,8,3x1",
+        "DESIGN_ZENITH 13x7" to "speedometer@0,0,3x2p car@0,2,3x5 map@3,0,6x5 weather@9,0,4x2 trip@9,2,4x3 music@3,5,10x2",
+        "DESIGN_ZENITH 19x6" to "speedometer@0,0,5x2p car@0,2,5x4 map@5,0,9x4 weather@14,0,5x2 trip@14,2,5x2 music@5,4,14x2",
+        "DESIGN_ZENITH 7x11" to "car@0,0,3x4 speedometer@3,0,4x2p weather@3,2,4x2 map@0,4,7x5 music@0,9,7x2",
+        "DESIGN_ZENITH 10x4" to "speedometer@0,0,3x1p car@0,1,3x3 map@3,0,7x3 music@3,3,7x1",
+        "DESIGN_ZENITH 12x4" to "speedometer@0,0,3x1p car@0,1,3x3 map@3,0,6x3 weather@9,0,3x2 trip@9,2,3x1 music@3,3,9x1",
+        "DESIGN_ZENITH 10x5" to "speedometer@0,0,3x1p car@0,1,3x4 map@3,0,7x3 music@3,3,7x2",
+        "DESIGN_ZENITH 16x9" to "speedometer@0,0,4x2p car@0,2,4x7 map@4,0,8x7 weather@12,0,4x2 trip@12,2,4x5 music@4,7,12x2",
+        "DESIGN_ZENITH 6x9" to "car@0,0,3x4 speedometer@3,0,3x2p weather@3,2,3x2 map@0,4,6x3 music@0,7,6x2",
+        "DESIGN_MOSAIC 13x7" to "map@0,0,4x7 clock@4,0,4x2 weather@8,0,5x2 speedometer@4,2,4x5 music@8,2,5x5",
+        "DESIGN_MOSAIC 19x6" to "map@0,0,6x6 clock@6,0,6x2 weather@12,0,7x2 speedometer@6,2,6x4 music@12,2,7x4",
+        "DESIGN_MOSAIC 7x11" to "clock@0,0,7x2 map@0,2,7x4 speedometer@0,6,3x3 weather@3,6,4x3 music@0,9,7x2",
+        "DESIGN_MOSAIC 10x4" to "map@0,0,3x4 clock@3,0,3x1 weather@6,0,4x1 speedometer@3,1,3x3 music@6,1,4x3",
+        "DESIGN_MOSAIC 12x4" to "map@0,0,4x4 clock@4,0,4x1 weather@8,0,4x1 speedometer@4,1,4x3 music@8,1,4x3",
+        "DESIGN_MOSAIC 10x5" to "map@0,0,3x5 clock@3,0,3x2 weather@6,0,4x2 speedometer@3,2,3x3 music@6,2,4x3",
+        "DESIGN_MOSAIC 16x9" to "map@0,0,5x9 clock@5,0,5x2 weather@10,0,6x2 speedometer@5,2,5x7 music@10,2,6x7",
+        "DESIGN_MOSAIC 6x9" to "clock@0,0,6x2 map@0,2,6x4 speedometer@0,6,3x2 weather@3,6,3x2 music@0,8,6x1",
+        "DESIGN_RING 13x7" to "speedometer@0,0,7x5p music@0,5,7x2 projection@7,0,6x2 volume@7,2,6x1 car@7,3,6x4",
+        "DESIGN_RING 19x6" to "speedometer@0,0,10x4p music@0,4,10x2 projection@10,0,9x2 volume@10,2,9x1 car@10,3,9x3",
+        "DESIGN_RING 7x11" to "speedometer@0,0,7x5p projection@0,5,7x2 car@0,7,7x2 music@0,9,7x2",
+        "DESIGN_RING 10x4" to "speedometer@0,0,5x3p music@0,3,5x1 projection@5,0,5x1 volume@5,1,5x1 car@5,2,5x2",
+        "DESIGN_RING 12x4" to "speedometer@0,0,6x3p music@0,3,6x1 projection@6,0,6x1 volume@6,1,6x1 car@6,2,6x2",
+        "DESIGN_RING 10x5" to "speedometer@0,0,5x3p music@0,3,5x2 projection@5,0,5x1 volume@5,1,5x1 car@5,2,5x3",
+        "DESIGN_RING 16x9" to "speedometer@0,0,8x7p music@0,7,8x2 projection@8,0,8x2 volume@8,2,8x1 car@8,3,8x6",
+        "DESIGN_RING 6x9" to "speedometer@0,0,6x5p projection@0,5,6x2 music@0,7,6x2",
+        "DESIGN_BOARDWALK 13x7" to "clock@0,0,3x3 map@0,3,3x4 car@3,0,7x5 music@3,5,7x2 weather@10,0,3x3 speedometer@10,3,3x4",
+        "DESIGN_BOARDWALK 19x6" to "clock@0,0,5x3 map@0,3,5x3 car@5,0,9x4 music@5,4,9x2 weather@14,0,5x3 speedometer@14,3,5x3",
+        "DESIGN_BOARDWALK 7x11" to "car@0,0,7x4 map@0,4,3x3 speedometer@3,4,4x3p music@0,7,7x4",
+        "DESIGN_BOARDWALK 10x4" to "clock@0,0,3x2 map@0,2,3x2 car@3,0,4x3 music@3,3,4x1 weather@7,0,3x2 speedometer@7,2,3x2",
+        "DESIGN_BOARDWALK 12x4" to "clock@0,0,3x2 map@0,2,3x2 car@3,0,6x3 music@3,3,6x1 weather@9,0,3x2 speedometer@9,2,3x2",
+        "DESIGN_BOARDWALK 10x5" to "clock@0,0,3x2 map@0,2,3x3 car@3,0,4x3 music@3,3,4x2 weather@7,0,3x2 speedometer@7,2,3x3",
+        "DESIGN_BOARDWALK 16x9" to "clock@0,0,4x4 map@0,4,4x5 car@4,0,8x7 music@4,7,8x2 weather@12,0,4x4 speedometer@12,4,4x5",
+        "DESIGN_BOARDWALK 6x9" to "car@0,0,6x3 map@0,3,3x3 speedometer@3,3,3x3p music@0,6,6x3",
+        "DESIGN_COCKPIT 13x7" to "speedometer@0,0,4x5p map@4,0,9x5 trip@0,5,4x2 music@4,5,5x2 weather@9,5,4x2",
+        "DESIGN_COCKPIT 19x6" to "speedometer@0,0,6x4p map@6,0,13x4 trip@0,4,6x2 music@6,4,8x2 weather@14,4,5x2",
+        "DESIGN_COCKPIT 7x11" to "speedometer@0,0,7x3p map@0,3,7x6 music@0,9,7x2",
+        "DESIGN_COCKPIT 10x4" to "speedometer@0,0,3x3p map@3,0,7x3 trip@0,3,3x1 music@3,3,4x1 weather@7,3,3x1",
+        "DESIGN_COCKPIT 12x4" to "speedometer@0,0,4x3p map@4,0,8x3 trip@0,3,4x1 music@4,3,5x1 weather@9,3,3x1",
+        "DESIGN_COCKPIT 10x5" to "speedometer@0,0,3x3p map@3,0,7x3 trip@0,3,3x2 music@3,3,4x2 weather@7,3,3x2",
+        "DESIGN_COCKPIT 16x9" to "speedometer@0,0,5x7p map@5,0,11x7 trip@0,7,5x2 music@5,7,7x2 weather@12,7,4x2",
+        "DESIGN_COCKPIT 6x9" to "speedometer@0,0,6x3p map@0,3,6x4 music@0,7,6x2",
+        "DESIGN_HORIZON 13x7" to "clock@0,0,13x5p weather@0,5,4x2 music@4,5,5x2 speedometer@9,5,4x2",
+        "DESIGN_HORIZON 19x6" to "clock@0,0,19x4p weather@0,4,6x2 music@6,4,7x2 speedometer@13,4,6x2",
+        "DESIGN_HORIZON 7x11" to "clock@0,0,7x7p weather@0,7,3x2 speedometer@3,7,4x2 music@0,9,7x2",
+        "DESIGN_HORIZON 10x4" to "clock@0,0,10x3p weather@0,3,3x1 music@3,3,4x1 speedometer@7,3,3x1",
+        "DESIGN_HORIZON 12x4" to "clock@0,0,12x3p weather@0,3,4x1 music@4,3,4x1 speedometer@8,3,4x1",
+        "DESIGN_HORIZON 10x5" to "clock@0,0,10x3p weather@0,3,3x2 music@3,3,4x2 speedometer@7,3,3x2",
+        "DESIGN_HORIZON 16x9" to "clock@0,0,16x7p weather@0,7,5x2 music@5,7,6x2 speedometer@11,7,5x2",
+        "DESIGN_HORIZON 6x9" to "clock@0,0,6x5p weather@0,5,3x2 speedometer@3,5,3x2 music@0,7,6x2",
         )
     }
 
