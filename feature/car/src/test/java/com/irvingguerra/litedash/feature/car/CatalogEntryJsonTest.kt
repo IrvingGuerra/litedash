@@ -59,6 +59,8 @@ class CatalogEntryJsonTest {
         val other = CatalogEntry.fromJson(json().put("id", "other/car"))
         val merged = mergedCatalog(listOf(open, other), second)
         assertEquals(listOf("mitsubishi/lancer-evo-2010", "other/car", "new/car"), merged.map { it.id })
+        // El día que el catálogo de siempre quede vacío, los cerrados siguen ahí completos.
+        assertEquals(second.map { it.id }, mergedCatalog(catalogEntries(JSONObject().put("autos", org.json.JSONArray())), second).map { it.id })
         val moved = merged.first()
         assertTrue(moved.url.endsWith(".ldc"))
         assertTrue(moved.isSafe)
