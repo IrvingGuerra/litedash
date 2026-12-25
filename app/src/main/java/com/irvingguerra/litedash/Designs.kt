@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.MIN_OPACITY
 import com.irvingguerra.litedash.core.ui.holidaySeason
+import com.irvingguerra.litedash.feature.car.StageColor
 import com.irvingguerra.litedash.feature.dashboard.PageBackground
 import com.irvingguerra.litedash.feature.dashboard.PageSnapshot
 import com.irvingguerra.litedash.feature.dashboard.Template
@@ -58,11 +59,13 @@ class Design(
     val tones: List<Tone> = emptyList(),
     /** Solo luce en su [theme] (claro u oscuro): al ponerlo, «Día y noche» se cambia por ese modo. */
     val fixedTheme: Boolean = false,
+    /** Tu auto sobre su plataforma de este color (con su orilla de luz); null = como la tengas. */
+    val stage: StageColor? = null,
 ) {
     /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
     fun toned(tone: Tone) = Design(
         id, name, tagline, template, theme, tone.wallpaper ?: wallpaper, tone.carColor ?: carColor, cardStyle, cardOpacity,
-        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones, fixedTheme,
+        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones, fixedTheme, stage,
     )
 
     /** Él y sus tonos, en el orden de los puntos de su tarjeta. */
@@ -164,7 +167,7 @@ val DESIGNS = listOf(
             Tone(Color(0xFF2EE6D0), cardColor = Color(0xFF0E3A5C)),
             Tone(Color(0xFFFF9A3D), cardColor = Color(0xFF5A1E3C)),
         ),
-        fixedTheme = true,
+        fixedTheme = true, stage = StageColor.BLACK,
     ),
     // El tablero de un auto: aguja gruesa, mapa al centro, todo en placas lisas y oscuras con un cian frío.
     Design(
@@ -254,10 +257,16 @@ data class DesignLook(
     val carColor: Int,
     /** Dónde va la barra; null (lo guardado antes de que un Diseño pudiera moverla) = no se toca. */
     val barPosition: BarPosition? = null,
+    /** La plataforma del auto: puesta o no, y su color ([StageColor.stored]); null (lo guardado antes) = no se toca. */
+    val carStage: Boolean? = null,
+    val carStageColor: String? = null,
 )
 
 val Preferences.look
-    get() = DesignLook(theme, accentColor?.toArgb(), cardColor?.toArgb(), cardStyle, cardOpacity, mapLook, barStyle, carColor.toArgb(), barPosition)
+    get() = DesignLook(
+        theme, accentColor?.toArgb(), cardColor?.toArgb(), cardStyle, cardOpacity, mapLook, barStyle, carColor.toArgb(), barPosition,
+        carStage, carStageColor.stored,
+    )
 
 fun Preferences.put(l: DesignLook) {
     theme = l.theme
@@ -269,6 +278,8 @@ fun Preferences.put(l: DesignLook) {
     barStyle = l.barStyle
     if (carColor.toArgb() != l.carColor) carColor = Color(l.carColor)
     l.barPosition?.let { if (barPosition != it) barPosition = it }
+    l.carStage?.let { if (carStage != it) carStage = it }
+    l.carStageColor?.let { StageColor.fromStored(it) }?.let { if (carStageColor != it) carStageColor = it }
 }
 
 /**
@@ -287,6 +298,8 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
     barStyle = barStyle,
     carColor = if (ownCar) now.carColor else carColor.toArgb(),
     barPosition = barPosition ?: now.barPosition,
+    carStage = if (stage != null) true else now.carStage,
+    carStageColor = stage?.stored ?: now.carStageColor,
 )
 
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
@@ -348,6 +361,8 @@ internal fun JSONObject.putLook(look: DesignLook) {
     put("barStyle", look.barStyle.stored)
     put("carColor", look.carColor)
     putOpt("barPosition", look.barPosition?.stored)
+    putOpt("carStage", look.carStage)
+    putOpt("carStageColor", look.carStageColor)
 }
 
 /** Lo guardado por [putLook]; null si el tema no se conoce. Lanza [JSONException] si falta algo. */
@@ -361,6 +376,8 @@ internal fun JSONObject.look(): DesignLook? = DesignLook(
     barStyle = BarStyle.fromStored(getString("barStyle")),
     carColor = getInt("carColor"),
     barPosition = optStringOrNull("barPosition")?.let(BarPosition::fromStored),
+    carStage = if (has("carStage")) optBoolean("carStage") else null,
+    carStageColor = optStringOrNull("carStageColor"),
 )
 
 /** Una página como estaba, con las claves de siempre de «Deshacer». */

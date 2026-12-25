@@ -395,7 +395,34 @@ val Template.hasCar get() = this !in setOf(
  */
 fun Template.tiles(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boolean = { false }): List<Tile> {
     val coarse = c.coarse
+    if (this == Template.DESIGN_BOARDWALK) boardwalkFine(c, hero, skip)?.let { return it }
     return layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
+}
+
+/**
+ * Malecón en pantallas anchas, medido en la cuadrícula fina con las proporciones con que lo dejó Irving (2026-12-25):
+ * columnas laterales del 27 %, partidas a la mitad, y la música en el 22 % de abajo; en celdas de plantilla esas medidas
+ * no salen. null = no cabe así (de pie o angosta): va el acomodo de [layout].
+ */
+private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): List<Tile>? {
+    val cols = c.columns
+    val rows = c.rows
+    if (c.vertical || cols < 20 || rows < 8) return null
+    val side = (cols * 0.27 + 0.5).toInt()
+    val top = rows / 2
+    val low = maxOf(2, (rows * 0.22 + 0.5).toInt())
+    val mid = cols - side * 2
+    val list = mutableListOf<Tile>()
+    fun place(type: String, col: Int, row: Int, width: Int, height: Int, data: String = "") {
+        if (!skip(type)) list += Tile("$type-${list.size}", type, col, row, width, height, data)
+    }
+    place(TileTypes.CLOCK, 0, 0, side, top)
+    place(TileTypes.MAP, 0, top, side, rows - top)
+    place(hero, side, 0, mid, rows - low)
+    place(TileTypes.MUSIC, side, rows - low, mid, low)
+    place(TileTypes.WEATHER, cols - side, 0, side, top)
+    place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
+    return list
 }
 
 /**
@@ -726,7 +753,10 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val low = if (rows >= 5) 2 else 1
                 place(TileTypes.ROAD, 0, 0, side, rows - low, ROAD_NO_SPEED)
                 place(tripType, 0, rows - low, side, low, tripData)
-                place(TileTypes.SPEEDOMETER, side, 0, mid, rows, gauge, plain = true)
+                // La aguja no llena todo el alto: con espacio, debajo va el clima (antes quedaba un hueco).
+                val under = if (rows >= 6 && mid >= 4) low else 0
+                place(TileTypes.SPEEDOMETER, side, 0, mid, rows - under, gauge, plain = true)
+                place(TileTypes.WEATHER, side, rows - under, mid, under)
                 mapOr(TileTypes.CLOCK, side + mid, 0, side, rows - low)
                 place(TileTypes.MUSIC, side + mid, rows - low, side, low)
             }
@@ -929,7 +959,8 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.CAR, side, 0, cols - side * 2, rows - low)
                 place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
                 place(TileTypes.WEATHER, cols - side, 0, side, top)
-                place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "style=digital")
+                // La esfera con aro de neón y sus números, como la dejó él.
+                place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
             } else {
                 // Pantalla chica: arriba solo tu auto; abajo la franja del juego: minimapa, música y velocidad.
                 val low = if (rows >= 6) 3 else 2
