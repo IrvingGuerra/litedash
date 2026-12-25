@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.DesignShow
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sin
@@ -44,7 +45,7 @@ internal fun waveLevel(i: Int, n: Int, t: Float): Float {
 }
 
 /** Cada cuánto se dibuja un cuadro nuevo: ~24 por segundo, de sobra para esto y ligero para las pantallas lentas. */
-private const val FRAME_NS = 41_000_000L
+private const val FRAME_MS = 40L
 
 /**
  * Las ondas en la parte baja de la tarjeta, del color de realce. Solo se mueven mientras [playing] (o en la
@@ -60,8 +61,10 @@ internal fun BoxScope.MusicWaves(style: WaveStyle, playing: Boolean) {
     var time by remember { mutableFloatStateOf(0f) }
     if (moving) LaunchedEffect(Unit) {
         var last = 0L
-        while (true) withFrameNanos { now ->
-            if (now - last >= FRAME_NS) {
+        while (true) {
+            // Duerme entre cuadros: no despierta en cada refresco de la pantalla.
+            delay(FRAME_MS)
+            withFrameNanos { now ->
                 if (last != 0L) time += ((now - last) / 1e9f).coerceAtMost(0.1f)
                 last = now
             }

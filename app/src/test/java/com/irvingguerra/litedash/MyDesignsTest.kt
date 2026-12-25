@@ -51,4 +51,13 @@ class MyDesignsTest {
         assertNull(designName("   "))
         assertEquals(MY_DESIGN_NAME_MAX, designName("x".repeat(80))!!.length)
     }
+
+    @Test
+    fun oneSavedBeforeBarAndStageStillMatches() {
+        // Guardado antes de que un Diseño pudiera mover la barra o la plataforma: sin esas claves.
+        val old = first.copy(look = look.copy(barPosition = null, carStage = null, carStageColor = null))
+        val now = old.look.copy(barPosition = BarPosition.BOTTOM, carStage = true, carStageColor = "black")
+        assertEquals(now, old.over(now, ownCar = false))
+        assertTrue(old.matches(now, ownCar = false))
+    }
 }

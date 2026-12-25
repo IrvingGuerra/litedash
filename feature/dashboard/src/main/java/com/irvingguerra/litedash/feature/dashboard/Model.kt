@@ -968,8 +968,10 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
             } else {
                 // Pantalla chica: arriba solo tu auto; abajo la franja del juego: minimapa, música y velocidad.
-                val low = if (rows >= 6) 3 else 2
-                val side = maxOf(3, rnd(cols * 0.3))
+                // Con 3 filas la franja es de una (el auto no baja de 2); en pantallas angostas los lados se encogen
+                // para que la música no baje de 3 de ancho.
+                val low = if (rows >= 6) 3 else if (rows >= 4) 2 else 1
+                val side = if (cols >= 9) maxOf(3, rnd(cols * 0.3)) else maxOf(1, (cols - 3) / 2)
                 place(TileTypes.CAR, 0, 0, cols, rows - low)
                 mapOr(TileTypes.CLOCK, 0, rows - low, side, low)
                 place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low, "waves=wave")

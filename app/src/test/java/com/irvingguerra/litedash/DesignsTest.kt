@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.car.StageColor
 import androidx.compose.ui.graphics.toArgb
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.MIN_OPACITY
@@ -210,5 +211,37 @@ class DesignsTest {
         }
         // Tu foto o un fondo suelto no tienen pareja: no se tocan.
         assertNull(themedWallpaper("aurora-iss", dark = true))
+    }
+
+    @Test
+    fun whatADesignImposesGoesBackWithTheNextOne() {
+        val boardwalk = designOf("boardwalk")!!
+        val graphite = designOf("graphite")!!
+        val start = mine.copy(theme = ThemeMode.SUN, barPosition = BarPosition.SIDE, carStage = false, carStageColor = StageColor.THEME.stored)
+        // Malecón pone barra abajo, plataforma negra y su modo; guarda lo de antes.
+        val (onBoardwalk, kept) = boardwalk.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        assertEquals(BarPosition.BOTTOM, onBoardwalk.barPosition)
+        assertEquals(true, onBoardwalk.carStage)
+        assertEquals(ThemeMode.DARK, onBoardwalk.theme)
+        assertEquals(DesignKept(BarPosition.SIDE, false, StageColor.THEME.stored, sun = true), kept)
+        assertEquals(kept, DesignKept.decode(kept.encode()))
+        assertTrue(boardwalk.matches(onBoardwalk, ownCar = true))
+        // Grafito no define nada de eso: regresa lo tuyo y ya no queda nada guardado.
+        val (onGraphite, after) = graphite.overKeeping(onBoardwalk, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.SIDE, onGraphite.barPosition)
+        assertEquals(false, onGraphite.carStage)
+        assertEquals(StageColor.THEME.stored, onGraphite.carStageColor)
+        assertEquals(ThemeMode.SUN, onGraphite.theme)
+        assertEquals(DesignKept(), after)
+        assertNull(after.encode())
+        assertTrue(graphite.matches(onGraphite, ownCar = true))
+        // Lo que cambiaste a mano después de Malecón se queda.
+        val moved = onBoardwalk.copy(barPosition = BarPosition.RIGHT, theme = ThemeMode.LIGHT)
+        val (kepts, _) = graphite.overKeeping(moved, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.RIGHT, kepts.barPosition)
+        assertEquals(ThemeMode.DARK, kepts.theme)
+        // De un Diseño que impone a otro que impone, lo guardado sigue siendo lo tuyo.
+        val (_, chained) = designOf("zenith")!!.overKeeping(onBoardwalk, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.SIDE, chained.bar)
     }
 }

@@ -224,7 +224,9 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
     // Con un adaptador ya guardado, se reconecta solo (sin abrir el Taller).
     val obd = rememberObd(d)
     DesignShow.level?.let { show ->
-        return SpecGaugeCard(spec, spec.min + (spec.max - spec.min) * 0.75f * show, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
+        // Hasta donde no pinte una alerta falsa (el refrigerante «caliente», por ejemplo).
+        val top = listOf(0.75f, 0.6f, 0.45f, 0.3f).map { spec.min + (spec.max - spec.min) * it }.firstOrNull { !spec.warning(it) } ?: spec.min
+        return SpecGaugeCard(spec, spec.min + (top - spec.min) * show, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
     }
     // Sin adaptador (o sin ese dato) se ve igual, vacío y con "—", y una nota corta: no un texto largo.
     if (obd?.state != ObdState.ON) {

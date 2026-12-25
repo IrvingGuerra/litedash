@@ -302,6 +302,48 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
     carStageColor = stage?.stored ?: now.carStageColor,
 )
 
+/**
+ * Lo que tenías antes de que un Diseño te lo impusiera: la barra ([bar]), la plataforma del auto ([stage], [stageColor])
+ * y «Día y noche» ([sun]). Se regresa al pasar a un Diseño que no lo define; null/false = nada que regresar.
+ */
+data class DesignKept(val bar: BarPosition? = null, val stage: Boolean? = null, val stageColor: String? = null, val sun: Boolean = false) {
+    fun encode(): String? = listOfNotNull(
+        bar?.let { "bar=${it.stored}" }, stage?.let { "stage=$it" }, stageColor?.let { "color=$it" }, "sun=1".takeIf { sun },
+    ).joinToString(";").ifEmpty { null }
+
+    companion object {
+        fun decode(text: String?): DesignKept {
+            val parts = text.orEmpty().split(';').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+            return DesignKept(
+                parts["bar"]?.let { BarPosition.fromStored(it) }, parts["stage"]?.toBooleanStrictOrNull(), parts["color"], parts["sun"] == "1",
+            )
+        }
+    }
+}
+
+/**
+ * [over], regresando lo que el Diseño de ahora ([current]) impuso y este no define: la barra, la plataforma y «Día y
+ * noche» vuelven a como estaban ([kept]) solo si siguen como aquel los dejó (lo que cambiaste a mano después se queda).
+ * Da también lo que queda guardado para la siguiente vez.
+ */
+fun Design.overKeeping(now: DesignLook, ownCar: Boolean, keepSun: Boolean, current: Design?, kept: DesignKept): Pair<DesignLook, DesignKept> {
+    // Lo guardado solo vale mientras siga puesto lo que impuso el Diseño de ahora.
+    val barHeld = kept.bar != null && current?.barPosition != null && current.barPosition == now.barPosition
+    val stageHeld = kept.stage != null && current?.stage != null && now.carStage == true && now.carStageColor == current.stage.stored
+    val sunHeld = kept.sun && current?.fixedTheme == true && now.theme == current.theme
+    var base = now
+    if (barPosition == null && barHeld) base = base.copy(barPosition = kept.bar)
+    if (stage == null && stageHeld) base = base.copy(carStage = kept.stage, carStageColor = kept.stageColor ?: now.carStageColor)
+    if (!fixedTheme && sunHeld && keepSun) base = base.copy(theme = ThemeMode.SUN)
+    val next = DesignKept(
+        bar = if (barPosition == null) null else if (barHeld) kept.bar else now.barPosition,
+        stage = if (stage == null) null else if (stageHeld) kept.stage else now.carStage,
+        stageColor = if (stage == null) null else if (stageHeld) kept.stageColor else now.carStageColor,
+        sun = fixedTheme && (now.theme == ThemeMode.SUN || sunHeld),
+    )
+    return over(base, ownCar, keepSun) to next
+}
+
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
 fun Design.matches(now: DesignLook, ownCar: Boolean) = over(now, ownCar) == now
 
@@ -468,8 +510,10 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     val prefs = d.prefs
     val before = d.dashboard.snapshot() ?: return
     val now = prefs.look
-    prefs.put(design.over(now, ownCar = !prefs.carModel.isNullOrEmpty(), keepSun))
-    d.dashboard.template(design.template)
+    val (look, kept) = design.overKeeping(now, ownCar = !prefs.carModel.isNullOrEmpty(), keepSun, designOf(prefs.design), DesignKept.decode(prefs.designKept))
+    prefs.designKept = kept.encode()
+    prefs.put(look)
+    d.dashboard.template(design.template, gridWillChange = look.barPosition != now.barPosition)
     val applied = d.dashboard.snapshot()?.layout ?: return
     prefs.designUndo = DesignUndo(prefs.design, now, before, applied, pending = prefs.designWallpaper).encode()
     prefs.design = design.id
@@ -479,7 +523,7 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     prefs.designWallpaper = null
     val own = design.wallpaper ?: return
     // Con «Día y noche» puesto el tema no cambia: va la pareja del tema de ahora; si no, el fondo del Diseño tal cual.
-    val id = if (keepSun && !design.fixedTheme && now.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)
+    val id = if (keepSun && !design.fixedTheme && look.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)
     val page = before.page
     val key = newPageKey()
     // Termina aunque se cierre quien lo pidió (el panel, o el paso de la bienvenida): si no, la pareja no se guardaba.

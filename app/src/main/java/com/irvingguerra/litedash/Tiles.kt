@@ -291,11 +291,6 @@ private const val CLOCK_LINE = 1.2f
 /** Desde este alto útil, el acceso directo va centrado con el ícono grande. */
 private val ROOMY_SHORTCUT = 180.dp
 
-/**
- * Tarjeta de acceso grande (Teléfono, Android Auto y los widgets sin permiso o sin datos): ícono blanco en
- * un círculo de [tint], título y detalle. [image] pone otra cosa en lugar del círculo (el ícono real de
- * una app) y [chevron] una flecha tenue a la derecha.
- */
 /** El interruptor de claro y oscuro: dice el modo de ahora y un toque pone el otro (también quita «Día y noche»). */
 @Composable
 fun ThemeTile(prefs: Preferences) {
@@ -307,6 +302,11 @@ fun ThemeTile(prefs: Preferences) {
     )
 }
 
+/**
+ * Tarjeta de acceso grande (Teléfono, Android Auto y los widgets sin permiso o sin datos): ícono blanco en
+ * un círculo de [tint], título y detalle. [image] pone otra cosa en lugar del círculo (el ícono real de
+ * una app) y [chevron] una flecha tenue a la derecha.
+ */
 @Composable
 fun ShortcutTile(
     icon: ImageVector,

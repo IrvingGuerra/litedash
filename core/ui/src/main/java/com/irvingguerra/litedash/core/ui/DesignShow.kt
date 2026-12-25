@@ -27,6 +27,11 @@ object DesignShow {
         runs++
     }
 
+    private var played = 0
+
+    /** Si hay una demostración pedida y sin correr (una sola vez: al recrearse el inicio no se repite). */
+    fun take(): Boolean = (runs > played).also { played = runs }
+
     /** Qué tanto va en el milisegundo [ms]: sube en [RISE_MS], se queda [HOLD_MS] y baja; null al acabar. */
     fun levelAt(ms: Long): Float? {
         val x = when {
