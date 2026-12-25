@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.DesignShow
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sin
@@ -53,7 +54,9 @@ private const val FRAME_NS = 41_000_000L
 internal fun BoxScope.MusicWaves(style: WaveStyle, playing: Boolean) {
     val color = LocalColors.current.accent
     val show = DesignShow.level
-    val moving = playing || show != null
+    // En la vista previa de las opciones se mueven siempre: así se elige viendo cada estilo.
+    val preview = LocalWidgetPreview.current
+    val moving = playing || preview || show != null
     var time by remember { mutableFloatStateOf(0f) }
     if (moving) LaunchedEffect(Unit) {
         var last = 0L
@@ -68,7 +71,7 @@ internal fun BoxScope.MusicWaves(style: WaveStyle, playing: Boolean) {
     Canvas(Modifier.matchParentSize()) {
         val t = time
         // En pausa, una línea baja y quieta; en la demostración crecen con ella.
-        val gain = if (!moving) 0f else if (playing) 1f else (show ?: 0f)
+        val gain = if (!moving) 0f else if (playing || preview) 1f else (show ?: 0f)
         val high = size.height * 0.55f
         val base = size.height
         val n = (size.width / 14.dp.toPx()).toInt().coerceIn(10, 56)
@@ -80,13 +83,16 @@ internal fun BoxScope.MusicWaves(style: WaveStyle, playing: Boolean) {
                 drawRoundRect(color.copy(alpha = 0.34f), Offset(i * step + step * 0.2f, base - h), Size(step * 0.6f, h), CornerRadius(step * 0.3f))
             }
             WaveStyle.BLOCKS -> {
-                val cell = step * 0.72f
-                val rows = (high / step).toInt().coerceAtLeast(1)
-                for (i in 0 until n) {
-                    val lit = (level(i) * rows + 0.5f).toInt().coerceAtLeast(1)
+                // Cuadrícula más fina que las barras: en una tarjeta baja siguen cabiendo varios pisos.
+                val columns = n * 3 / 2
+                val side = size.width / columns
+                val cell = side * 0.72f
+                val rows = (high / side).toInt().coerceAtLeast(1)
+                for (i in 0 until columns) {
+                    val lit = (level(i * n / columns) * rows + 0.5f).toInt().coerceAtLeast(1)
                     for (r in 0 until lit) {
                         val top = r == lit - 1
-                        drawRect(color.copy(alpha = if (top) 0.5f else 0.24f), Offset(i * step + (step - cell) / 2, base - (r + 1) * step + (step - cell) / 2), Size(cell, cell))
+                        drawRect(color.copy(alpha = if (top) 0.5f else 0.24f), Offset(i * side + (side - cell) / 2, base - (r + 1) * side + (side - cell) / 2), Size(cell, cell))
                     }
                 }
             }

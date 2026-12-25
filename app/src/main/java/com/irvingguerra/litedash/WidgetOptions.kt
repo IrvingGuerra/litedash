@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash
 
 import com.irvingguerra.litedash.feature.music.WaveStyle
+import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -196,7 +197,7 @@ internal fun WidgetPreview(tile: Tile, cell: DpSize, modifier: Modifier, content
         ) {
             // Sin semántica: con TalkBack sus botones (play, abrir app) tampoco se pueden activar.
             Box(Modifier.clearAndSetSemantics {}) {
-                CompositionLocalProvider(LocalPlainCard provides tile.plain, LocalHostWidgetPreview provides true) { content() }
+                CompositionLocalProvider(LocalPlainCard provides tile.plain, LocalHostWidgetPreview provides true, LocalWidgetPreview provides true) { content() }
             }
             // Encima: se traga los toques (la vista previa no abre ni reproduce nada).
             Box(

@@ -4,8 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
+
+/** Si el widget se está viendo en la vista previa de sus opciones: ahí lo que se mueve se enseña moviéndose. */
+val LocalWidgetPreview = staticCompositionLocalOf { false }
 
 /**
  * La demostración al aplicar un Diseño: unos segundos en los que los widgets se mueven solos (la aguja sube y baja,
