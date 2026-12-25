@@ -1,6 +1,7 @@
 // Los Diseños en pantalla: el panel para elegir uno, su miniatura, la tarjeta de Ajustes y el aviso «Deshacer».
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.core.ui.DesignShow
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -139,6 +140,7 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                                     destructive = false,
                                 ) {
                                     applyDesign(d, context, scope, variant, dark = c.dark)
+                                    DesignShow.start()
                                     // Al inicio, a verlo puesto.
                                     close()
                                 },
@@ -172,6 +174,7 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                                     destructive = false,
                                 ) {
                                     applyMyDesign(d, context, scope, own)
+                                    DesignShow.start()
                                     close()
                                 },
                             )

@@ -118,6 +118,13 @@
     <string name="option_artwork">Mostrar la carátula</string>
     <string name="option_logo">Mostrar el logo de la estación</string>
     <string name="option_skip">Botones de anterior y siguiente</string>
+    <string name="option_waves">Ondas</string>
+    <string name="option_waves_off">Sin</string>
+    <string name="option_waves_wave">Onda</string>
+    <string name="option_waves_bars">Barras</string>
+    <string name="option_waves_blocks">Cuadros</string>
+    <string name="option_waves_sand">Arena</string>
+    <string name="option_waves_help">Se mueven mientras suena la música. No leen el sonido: son un adorno.</string>
     <string name="option_app_name">Mostrar el nombre</string>
     <string name="option_change_app">Elegir app</string>
     <string name="option_opens">Al tocarlo abre</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -190,6 +191,8 @@ internal fun MediaTile(
     /** Deslizar a lo ancho: siguiente y anterior, igual que sus botones (también sin datos de la canción). */
     onNext: (() -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
+    /** Un dibujo encima del contenido, dentro de la tarjeta (las ondas de la música). */
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     UseRepo(repo, piece)
     val permission = remember(revision, needsAccess) { !needsAccess || repo.hasPermission().also { if (it) repo.recheck() } }
@@ -263,6 +266,8 @@ internal fun MediaTile(
                 }
             }
         }
+        // Encima de todo y sin recibir toques: las ondas de la música.
+        overlay?.invoke(this)
     }
 }
 

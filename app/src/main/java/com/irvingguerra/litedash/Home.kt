@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.core.ui.DesignShow
 import android.os.Build
 import android.content.Context
 import android.content.Intent
@@ -362,6 +363,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.MUSIC -> MusicTile(
             d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
+            waves = WidgetFlags.value(p.data, WidgetFlags.WAVES),
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
@@ -644,6 +646,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // Un Diseño recién aplicado (también desde «Diseños» al acomodar): se sale de acomodar, así al cerrar el panel sale
     // su aviso con «Deshacer» (acomodando no hay avisos).
     LaunchedEffect(DesignNotice.shown) { if (DesignNotice.active) editing = false }
+    // Al aplicar un Diseño, unos segundos de demostración (agujas y ondas se mueven solas).
+    LaunchedEffect(DesignShow.runs) { if (DesignShow.runs > 0) DesignShow.play() }
     // El permiso de Android para poner un widget de otra app: aquí (siempre presente), no en la lista, que se cierra.
     val hostContext = LocalContext.current
     val bindWidget = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->

@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.music.WaveStyle
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +55,9 @@ object WidgetFlags {
     const val CAR = "car"
     const val ART = "art"
     const val SKIP = "skip"
+
+    /** Las ondas del widget Música ("waves=wave|bars|blocks|sand"). De fábrica sin ondas: no se escribe. */
+    const val WAVES = "waves"
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -245,6 +249,22 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
         TileTypes.MUSIC, TileTypes.RADIO -> {
             FlagRow(d, tile, WidgetFlags.ART, if (tile.type == TileTypes.RADIO) R.string.option_logo else R.string.option_artwork)
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
+            // Solo la Música (la Radio es otro widget, con lo suyo).
+            if (tile.type == TileTypes.MUSIC) {
+                Label(stringResource(R.string.option_waves), Typography.label, c.textMuted)
+                Segmented(
+                    listOf(
+                        "" to stringResource(R.string.option_waves_off),
+                        WaveStyle.WAVE.stored to stringResource(R.string.option_waves_wave),
+                        WaveStyle.BARS.stored to stringResource(R.string.option_waves_bars),
+                        WaveStyle.BLOCKS.stored to stringResource(R.string.option_waves_blocks),
+                        WaveStyle.SAND.stored to stringResource(R.string.option_waves_sand),
+                    ),
+                    WidgetFlags.value(tile.data, WidgetFlags.WAVES).orEmpty(),
+                    { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.WAVES, it.ifEmpty { null })) },
+                )
+                Label(stringResource(R.string.option_waves_help), Typography.small, c.textMuted)
+            }
         }
         TileTypes.VOLUME -> {
             FlagRow(d, tile, WidgetFlags.BUTTONS, R.string.option_volume_buttons)

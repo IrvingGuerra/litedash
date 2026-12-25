@@ -421,7 +421,7 @@ private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): Lis
     place(TileTypes.CLOCK, 0, 0, side, top)
     place(TileTypes.MAP, 0, top, side, rows - top)
     place(hero, side, 0, mid, rows - low)
-    place(TileTypes.MUSIC, side, rows - low, mid, low)
+    place(TileTypes.MUSIC, side, rows - low, mid, low, "waves=wave")
     place(TileTypes.WEATHER, cols - side, 0, side, top)
     place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
     return list
@@ -952,7 +952,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val half = cols / 2
                 mapOr(TileTypes.CLOCK, 0, car, half, map)
                 place(TileTypes.SPEEDOMETER, half, car, cols - half, map, gauge, plain = true)
-                place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map)
+                place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map, "waves=wave")
             } else if (cols - 2 * maxOf(3, rnd(cols * 0.26)) >= 4 && rows >= 4) {
                 // El acomodo de Irving (2026-12-24): tu auto al centro sobre el atardecer con la música debajo, y a
                 // los lados dos columnas en vidrio: la hora y el minimapa, el clima y la velocidad. Nada amontonado.
@@ -962,7 +962,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.CLOCK, 0, 0, side, top, plain = false)
                 mapOr(TileTypes.TRIP, 0, top, side, rows - top)
                 place(TileTypes.CAR, side, 0, cols - side * 2, rows - low)
-                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
+                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low, "waves=wave")
                 place(TileTypes.WEATHER, cols - side, 0, side, top)
                 // La esfera con aro de neón y sus números, como la dejó él.
                 place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
@@ -972,7 +972,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val side = maxOf(3, rnd(cols * 0.3))
                 place(TileTypes.CAR, 0, 0, cols, rows - low)
                 mapOr(TileTypes.CLOCK, 0, rows - low, side, low)
-                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
+                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low, "waves=wave")
                 place(TileTypes.SPEEDOMETER, cols - side, rows - low, side, low, gauge, plain = true)
             }
         }

@@ -1,0 +1,63 @@
+package com.irvingguerra.litedash.core.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
+
+/**
+ * La demostración al aplicar un Diseño: unos segundos en los que los widgets se mueven solos (la aguja sube y baja,
+ * las ondas de la música bailan) para ver el Diseño completo. [level] va de 0 a 1 y regresa; null = sin demostración.
+ */
+object DesignShow {
+    var level by mutableStateOf<Float?>(null)
+        private set
+
+    /** Cambia con cada Diseño aplicado: el inicio la corre ([play]). */
+    var runs by mutableIntStateOf(0)
+        private set
+
+    fun start() {
+        runs++
+    }
+
+    /** Qué tanto va en el milisegundo [ms]: sube en [RISE_MS], se queda [HOLD_MS] y baja; null al acabar. */
+    fun levelAt(ms: Long): Float? {
+        val x = when {
+            ms < 0 -> return null
+            ms < RISE_MS -> ms / RISE_MS.toFloat()
+            ms < RISE_MS + HOLD_MS -> 1f
+            ms < RISE_MS * 2 + HOLD_MS -> 1f - (ms - RISE_MS - HOLD_MS) / RISE_MS.toFloat()
+            else -> return null
+        }
+        return x * x * (3f - 2f * x)
+    }
+
+    suspend fun play() {
+        try {
+            // Que el panel de Diseños termine de cerrarse.
+            delay(WAIT_MS)
+            var start = 0L
+            var last = 0L
+            while (true) {
+                val done = withFrameNanos { now ->
+                    if (start == 0L) start = now
+                    if (now - last < FRAME_NS) return@withFrameNanos false
+                    last = now
+                    level = levelAt((now - start) / 1_000_000)
+                    level == null
+                }
+                if (done) break
+            }
+        } finally {
+            level = null
+        }
+    }
+
+    private const val WAIT_MS = 500L
+    private const val RISE_MS = 1300L
+    private const val HOLD_MS = 400L
+    private const val FRAME_NS = 33_000_000L
+}
