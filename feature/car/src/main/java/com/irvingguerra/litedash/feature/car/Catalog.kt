@@ -59,7 +59,16 @@ data class CatalogEntry(
     val finish: PackageExtra? = null,
     /** Años en que el auto se ve igual (su generación), p. ej. "2016–2018"; sin rango, el año. */
     val years: String = year.toString(),
+    /** Un paquete cerrado que antes se publicó abierto: el SHA-256 de aquel zip (va dentro tal cual); "" si nació cerrado. */
+    val plain: String = "",
 ) {
+    /** La huella del modelo 3D que se guarda al instalarlo: la misma llegue abierto o cerrado. */
+    val model get() = plain.ifEmpty { sha256 }
+
+    /** [other] es este mismo modelo en su paquete abierto (lo manda un celular que no sabe de los cerrados). */
+    fun isOpenTwinOf(other: CatalogEntry) =
+        id == other.id && !url.endsWith(CarVault.SEALED) && other.url.endsWith(CarVault.SEALED) && sha256 == other.plain
+
     /** El auto se ve igual en [y]: está dentro de su rango de años. */
     fun covers(y: Int): Boolean {
         val n = YEAR_NUMBER.findAll(years).map { it.value.toInt() }.toList()
@@ -72,7 +81,8 @@ data class CatalogEntry(
      * que llegó el archivo que se anunció, no que sea bueno; lo que lo contiene son los topes al descomprimir.
      */
     val isSafe: Boolean
-        get() = listOfNotNull(PackageExtra(url, bytes, sha256), high, topView, wheels, finish).all { it.isSafe }
+        get() = listOfNotNull(PackageExtra(url, bytes, sha256), high, topView, wheels, finish).all { it.isSafe } &&
+            (plain.isEmpty() || SHA256.matches(plain))
 
     companion object {
         /** Una entrada de catalogo.json (lanza si le falta algo). */
@@ -97,6 +107,7 @@ data class CatalogEntry(
                 finish = a.optJSONObject(a.named(CarJson2.FINISH, CarJson.FINISH))?.let(::extraOf),
                 years = a.optString(a.named(CarJson2.YEARS, CarJson.YEARS))
                     .ifBlank { a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)).toString() },
+                plain = a.optString(CarJson2.PLAIN),
             )
         }
 
@@ -111,6 +122,18 @@ data class CatalogEntry(
 }
 
 private val YEAR_NUMBER = Regex("\\d{4}")
+
+/** Las entradas de un catálogo: sus autos y, en el segundo, los que se pasaron del primero. Una mal escrita se salta. */
+internal fun catalogEntries(root: JSONObject): List<CatalogEntry> {
+    val lists = listOfNotNull(root.optJSONArray(CarJson2.CARS) ?: root.getJSONArray(CarJson.CARS), root.optJSONArray(CarJson2.MOVED))
+    return lists.flatMap { cars -> (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() } }
+}
+
+/** Los dos catálogos en uno: un auto que está en los dos se toma del segundo, en el lugar que tenía; los demás, al final. */
+internal fun mergedCatalog(open: List<CatalogEntry>, sealed: List<CatalogEntry>): List<CatalogEntry> {
+    val closed = sealed.associateBy { it.id }
+    return open.map { closed[it.id] ?: it } + sealed.filter { s -> open.none { it.id == s.id } }
+}
 
 /** Un archivo extra (cuadros del giro, vista desde arriba) que se baja encima del auto ya instalado. */
 @Immutable
@@ -298,8 +321,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         val second = CarVault.module?.let { vault -> async(Dispatchers.IO) { sealedEntries(vault.catalogUrl) } }
         val open = withContext(Dispatchers.IO) { entriesOf(readText(catalogUrl)) }
         val sealed = second?.await().orEmpty()
-        // Un auto que está en los dos se toma del segundo.
-        open.filter { e -> sealed.none { it.id == e.id } } + sealed
+        mergedCatalog(open, sealed)
     }.also { catalogCache = System.currentTimeMillis() to it }
 
     /**
@@ -343,18 +365,13 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         if (url.endsWith(CarVault.SEALED)) CarVault.module?.keep(context, url.substringAfterLast('/'), kid, half)
     }
 
-    private fun entriesOf(text: String): List<CatalogEntry> {
-        val root = JSONObject(text)
-        val cars = root.optJSONArray(CarJson2.CARS) ?: root.getJSONArray(CarJson.CARS)
-        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
-        return (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
-    }
+    private fun entriesOf(text: String): List<CatalogEntry> = catalogEntries(JSONObject(text))
 
     /** La entrada de [id] en el último catálogo que se bajó (sin ir a internet); null si no se ha bajado. */
     fun knownEntry(id: String): CatalogEntry? = catalogCache?.second?.firstOrNull { it.id == id }
 
     /** El catálogo trae otro modelo 3D para [p] (mejores renders, piso nuevo…). */
-    fun isOutdated(p: CarPackage, e: CatalogEntry) = p.id == e.id && p.sha256 != e.sha256
+    fun isOutdated(p: CarPackage, e: CatalogEntry) = p.id == e.id && p.sha256 != e.model && p.sha256 != e.sha256
 
     /** [e] ofrece las capas del acabado para este mismo modelo 3D de [p] (las de otro no le sirven). */
     fun offersFinish(p: CarPackage, e: CatalogEntry?) = e != null && e.finish != null && !isOutdated(p, e)
@@ -653,7 +670,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
             root.mkdirs()
             val target = File(root, folderOf(e.id))
             staged(obtain(), File(root, folderOf(e.id) + CarFiles.STAGING_SUFFIX)) { staging ->
-                File(staging, CarFiles.PACKAGE_HASH).writeText(e.sha256)
+                File(staging, CarFiles.PACKAGE_HASH).writeText(e.model)
                 target.deleteRecursively()
                 check(staging.renameTo(target)) { "No se pudo acomodar el auto" }
             }

@@ -35,7 +35,7 @@ internal class PhoneCarEdit(
     fun entryOf(id: String): CatalogEntry? = cars.knownEntry(id) ?: entries[id]
 
     /** Lo que se está bajando o recibiendo para el celular: el auto [id] ([CAR]) o las capas de su acabado ([FINISH]). */
-    private class Job(val id: String, val kind: String, val entry: CatalogEntry) {
+    private class Job(val id: String, val kind: String, var entry: CatalogEntry) {
         var step = DOWNLOAD
         /** Cuándo se mandó el último avance (a lo más 4 por segundo). */
         var toldAt = 0L
@@ -190,6 +190,8 @@ internal class PhoneCarEdit(
     private fun need(j: Job) {
         if (job !== j) return
         j.step = NEED
+        // Un celular que no sabe de paquetes cerrados manda el abierto del mismo modelo: se espera ese (su tamaño y huella).
+        entries[j.id]?.takeIf { it.isOpenTwinOf(j.entry) }?.let { j.entry = it }
         expecting = true
         link.expectPackage(j.id, j.kind, if (j.kind == CAR) j.entry.bytes else j.entry.finish?.bytes ?: 0)
         askFor(j)

@@ -40,6 +40,39 @@ class CatalogEntryJsonTest {
         org.junit.Assert.assertEquals(sealed + "car-finish.ldc", entry.finish?.url)
     }
 
+    /**
+     * Un auto del catálogo de siempre que pasa a paquete cerrado (lista "moved") sigue siendo el mismo modelo para quien
+     * ya lo tiene: toma el lugar del abierto, guarda la huella del zip de antes y reconoce al abierto que manda un
+     * celular que no sabe de cerrados. Las versiones que solo leen "cars" no lo ven.
+     */
+    @Test
+    fun aCarMovedToASealedPackageIsStillTheSameModel() {
+        val sealed = "https://github.com/IrvingGuerra/litedash/releases/download/catalog2/"
+        fun car(id: String) = JSONObject().put("id", id).put("name", "Car").put("make", "Maker").put("year", 2015)
+            .put("url", sealed + "car.ldc").put("bytes", 2033).put("sha256", "b".repeat(64))
+        val second = catalogEntries(
+            JSONObject().put("cars", org.json.JSONArray().put(car("new/car")))
+                .put("moved", org.json.JSONArray().put(car("mitsubishi/lancer-evo-2010").put("plain", sha))),
+        )
+        assertEquals(listOf("new/car", "mitsubishi/lancer-evo-2010"), second.map { it.id })
+        val open = CatalogEntry.fromJson(json())
+        val other = CatalogEntry.fromJson(json().put("id", "other/car"))
+        val merged = mergedCatalog(listOf(open, other), second)
+        assertEquals(listOf("mitsubishi/lancer-evo-2010", "other/car", "new/car"), merged.map { it.id })
+        val moved = merged.first()
+        assertTrue(moved.url.endsWith(".ldc"))
+        assertTrue(moved.isSafe)
+        // La huella que se guarda al instalar es la del zip abierto: quien ya lo tenía no ve «modelo nuevo».
+        assertEquals(sha, moved.model)
+        assertEquals(open.model, moved.model)
+        assertTrue(open.isOpenTwinOf(moved))
+        assertFalse(moved.isOpenTwinOf(open))
+        assertFalse(other.isOpenTwinOf(moved))
+        // Un auto que nació cerrado no tiene gemelo abierto y su huella es la del paquete.
+        assertEquals("b".repeat(64), second.first().model)
+        assertFalse(car("x/y").put("plain", "nope").let(CatalogEntry::fromJson).isSafe)
+    }
+
     private val sha = "707145da6072c3f6e76d25066b4f7f77b41a03f158a59dcc4af02fa4da8de24f"
     private val base = "https://github.com/IrvingGuerra/litedash/releases/download/catalogo/"
 

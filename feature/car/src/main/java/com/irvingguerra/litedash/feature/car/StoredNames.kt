@@ -51,6 +51,10 @@ internal object CarJson {
  */
 internal object CarJson2 {
     const val CARS = "cars"
+    /** Autos que ya estaban en el catálogo de siempre y ahora van cerrados (las versiones que no lo saben los ignoran). */
+    const val MOVED = "moved"
+    /** SHA-256 del zip abierto que va dentro del paquete cerrado: la huella con la que ya lo tiene quien lo bajó antes. */
+    const val PLAIN = "plain"
     const val NAME = "name"
     const val MAKE = "make"
     const val YEAR = "year"
