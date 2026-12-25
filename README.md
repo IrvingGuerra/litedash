@@ -42,6 +42,16 @@ velocímetros y tu auto en 3D.** Todo es opcional y viene apagado, para que vuel
 apagado no gasta memoria, batería ni permisos. Tú acomodas tu inicio: deja presionado para mover,
 agrandar o quitar widgets, o cámbialo todo de un toque con un Diseño.
 
+## Diseños
+
+Doce estilos completos que cambian tu inicio de un toque: acomodo, colores, mapa y fondo. Estos son los seis nuevos de la 1.15
+(están en Ajustes → Inicio y apariencia → Diseño, y todos se pueden deshacer):
+
+<table>
+  <tr><td align="center"><img src="site/img/designs/boardwalk.webp" alt="Diseño Malecón" width="280"><br><b>Malecón</b></td><td align="center"><img src="site/img/designs/zenith.webp" alt="Diseño Cenit" width="280"><br><b>Cenit</b></td><td align="center"><img src="site/img/designs/mosaic.webp" alt="Diseño Mosaico" width="280"><br><b>Mosaico</b></td></tr>
+  <tr><td align="center"><img src="site/img/designs/cockpit.webp" alt="Diseño Cabina" width="280"><br><b>Cabina</b></td><td align="center"><img src="site/img/designs/horizon.webp" alt="Diseño Horizonte" width="280"><br><b>Horizonte</b></td><td align="center"><img src="site/img/designs/ring.webp" alt="Diseño Aro" width="280"><br><b>Aro</b></td></tr>
+</table>
+
 ## Qué trae
 
 | | |
@@ -54,7 +64,7 @@ agrandar o quitar widgets, o cámbialo todo de un toque con un Diseño.
 | **Mapa** | Tu posición en vivo, plano o en 3D aunque no lleves ruta, con brújula y el nombre de la calle bajo tu flecha; en vez de la flecha, tu auto. De fondo en tu inicio, y Waze o Google Maps a un toque. |
 | **Velocímetros y medidores** | Por OBD o GPS: esfera, aguja, digital, barra o degradado; tacómetro, temperatura, gasolina, batería, turbo. |
 | **Tu auto en 3D** | Catálogo de 29 modelos, del color que quieras, con giro de 360°; si quieres, gira solo en tu inicio. |
-| **Diseños** | Seis estilos completos (Grafito, Nube, Pista, Ruta, Neón y Esmeralda) que ponen acomodo, colores y una foto de fondo de día y otra de noche de un toque, con «Deshacer». Guarda tu inicio como **Diseño tuyo**, con su nombre, y vuelve a él cuando quieras. |
+| **Diseños** | Doce estilos completos (Grafito, Nube, Pista, Ruta, Neón, Esmeralda, Cenit, Mosaico, Aro, Malecón, Cabina y Horizonte), casi todos con varios tonos, que ponen acomodo, colores, mapa y fondo de un toque, con «Deshacer». Al aplicarlo los medidores se mueven unos segundos para que lo veas completo. Guarda tu inicio como **Diseño tuyo**, con su nombre, y vuelve a él cuando quieras. |
 | **Tu inicio** | Widgets que se mueven y crecen, hasta 5 páginas con un fondo distinto en cada una, tarjetas de vidrio líquido (con grosor a tu gusto), esmeriladas o lisas, con borde opcional y tus colores; plantillas de acomodo, barra de apps a tu manera, mandos al volante, día y noche por hora, sensor de luz o faros, pantalla dividida. Widgets de otras apps y **App en ventana**: otra app viva (Maps, Waze, Spotify) dentro de un widget, en pantallas con Android 10 o más nuevo que permiten ventanas libres. |
 | **23 idiomas** | Español e inglés incluidos y 21 más que se descargan desde la app. |
 | **Android Auto y CarPlay** | Zlink, AutoKit, CarLink u Open Headunit a un toque. |
