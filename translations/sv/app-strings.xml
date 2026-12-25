@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (ritning)</string>
     <string name="download_mb">Ladda ner · %.1f MB</string>
     <string name="catalog_error">Kunde inte ladda ner. Kolla anslutningen och försök igen.</string>
+    <string name="car_needs_update">Den här bilen kräver den senaste versionen av LiteDash. Uppdatera och försök igen.</string>
     <string name="model_credit">3D-modell: %1$s · %2$s</string>
     <string name="show_hidden">Visa dolda (%d)</string>
     <string name="hide_hidden">Göm dolda (%d)</string>

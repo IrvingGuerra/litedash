@@ -203,6 +203,7 @@
     <string name="model_generic">セダン（イラスト）</string>
     <string name="download_mb">ダウンロード · %.1f MB</string>
     <string name="catalog_error">ダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="car_needs_update">この車には最新バージョンのLiteDashが必要です。アップデートして、もう一度お試しください。</string>
     <string name="model_credit">3D モデル：%1$s · %2$s</string>
     <string name="show_hidden">非表示を表示（%d）</string>
     <string name="hide_hidden">非表示を隠す（%d）</string>

@@ -9,6 +9,7 @@
         <exclude domain="file" path="map_packs/" />
         <exclude domain="file" path="cars/" />
         <exclude domain="sharedpref" path="cars.xml" />
+        <exclude domain="sharedpref" path="car_vault.xml" />
         <exclude domain="sharedpref" path="pro.xml" />
         <exclude domain="sharedpref" path="link.xml" />
         <exclude domain="sharedpref" path="host_widgets.xml" />
@@ -21,6 +22,7 @@
         <exclude domain="file" path="map_packs/" />
         <exclude domain="file" path="cars/" />
         <exclude domain="sharedpref" path="cars.xml" />
+        <exclude domain="sharedpref" path="car_vault.xml" />
         <exclude domain="sharedpref" path="pro.xml" />
         <exclude domain="sharedpref" path="link.xml" />
         <exclude domain="sharedpref" path="host_widgets.xml" />

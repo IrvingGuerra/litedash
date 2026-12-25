@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (çizim)</string>
     <string name="download_mb">İndir · %.1f MB</string>
     <string name="catalog_error">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="car_needs_update">Bu araç için LiteDash\'in en son sürümü gerekiyor. Güncelleyip tekrar deneyin.</string>
     <string name="model_credit">3D model: %1$s · %2$s</string>
     <string name="show_hidden">Gizlileri göster (%d)</string>
     <string name="hide_hidden">Gizlileri sakla (%d)</string>

@@ -203,6 +203,7 @@
     <string name="model_generic">轿车（示意图）</string>
     <string name="download_mb">下载 · %.1f MB</string>
     <string name="catalog_error">下载失败。请检查网络后重试。</string>
+    <string name="car_needs_update">这款车需要最新版本的 LiteDash。请更新后重试。</string>
     <string name="model_credit">3D 模型：%1$s · %2$s</string>
     <string name="show_hidden">显示已隐藏（%d）</string>
     <string name="hide_hidden">隐藏已隐藏（%d）</string>

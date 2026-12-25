@@ -15,3 +15,5 @@ mediciones/
 CLAUDE.md
 .claude/
 .wrangler/
+__pycache__/
+*.pyc

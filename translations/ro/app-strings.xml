@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (desen)</string>
     <string name="download_mb">Descarcă · %.1f MB</string>
     <string name="catalog_error">Nu s-a putut descărca. Verifică conexiunea și încearcă din nou.</string>
+    <string name="car_needs_update">Această mașină are nevoie de cea mai nouă versiune LiteDash. Actualizează și încearcă din nou.</string>
     <string name="model_credit">Model 3D: %1$s · %2$s</string>
     <string name="show_hidden">Arată ascunse (%d)</string>
     <string name="hide_hidden">Ascunde ascunse (%d)</string>

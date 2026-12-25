@@ -205,6 +205,7 @@
     <string name="model_generic">Berline (dessin)</string>
     <string name="download_mb">Télécharger · %.1f Mo</string>
     <string name="catalog_error">Téléchargement impossible. Vérifiez votre connexion et réessayez.</string>
+    <string name="car_needs_update">Cette voiture nécessite la dernière version de LiteDash. Mettez-la à jour et réessayez.</string>
     <string name="model_credit">Modèle 3D : %1$s · %2$s</string>
     <string name="show_hidden">Afficher les masquées (%d)</string>
     <string name="hide_hidden">Masquer les masquées (%d)</string>

@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (kresba)</string>
     <string name="download_mb">Stáhnout · %.1f MB</string>
     <string name="catalog_error">Stažení selhalo. Zkontroluj připojení a zkus to znovu.</string>
+    <string name="car_needs_update">Toto auto vyžaduje nejnovější verzi LiteDash. Aktualizuj ji a zkus to znovu.</string>
     <string name="model_credit">3D model: %1$s · %2$s</string>
     <string name="show_hidden">Zobrazit skryté (%d)</string>
     <string name="hide_hidden">Skrýt skryté (%d)</string>

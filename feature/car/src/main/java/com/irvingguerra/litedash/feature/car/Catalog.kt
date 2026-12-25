@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -79,24 +80,28 @@ data class CatalogEntry(
             val extras = a.optJSONArray(CarJson.EXTRAS)
             return CatalogEntry(
                 id = a.getString("id"),
-                name = a.getString(CarJson.NAME),
-                make = a.getString(CarJson.MAKE),
-                year = a.optInt(CarJson.YEAR),
-                author = a.optString(CarJson.AUTHOR),
-                license = a.optString(CarJson.LICENSE),
+                name = a.getString(a.named(CarJson2.NAME, CarJson.NAME)),
+                make = a.getString(a.named(CarJson2.MAKE, CarJson.MAKE)),
+                year = a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)),
+                author = a.optString(a.named(CarJson2.AUTHOR, CarJson.AUTHOR)),
+                license = a.optString(a.named(CarJson2.LICENSE, CarJson.LICENSE)),
                 url = a.getString("url"),
                 bytes = a.optLong("bytes"),
                 sha256 = a.getString("sha256"),
-                thumbnail = a.optString(CarJson.THUMBNAIL),
+                thumbnail = a.optString(a.named(CarJson2.THUMBNAIL, CarJson.THUMBNAIL)),
                 high = (0 until (extras?.length() ?: 0)).map { extras!!.getJSONObject(it) }
-                    .firstOrNull { it.optInt(CarJson.LEVEL) == HIGH_LEVEL }
+                    .firstOrNull { it.optInt(it.named(CarJson2.LEVEL, CarJson.LEVEL)) == HIGH_LEVEL }
                     ?.let(::extraOf),
-                topView = a.optJSONObject(CarJson.TOP_VIEW)?.let(::extraOf),
+                topView = a.optJSONObject(a.named(CarJson2.TOP_VIEW, CarJson.TOP_VIEW))?.let(::extraOf),
                 wheels = a.optJSONObject(CarJson.WHEELS)?.let(::extraOf),
-                finish = a.optJSONObject(CarJson.FINISH)?.let(::extraOf),
-                years = a.optString(CarJson.YEARS).ifBlank { a.optInt(CarJson.YEAR).toString() },
+                finish = a.optJSONObject(a.named(CarJson2.FINISH, CarJson.FINISH))?.let(::extraOf),
+                years = a.optString(a.named(CarJson2.YEARS, CarJson.YEARS))
+                    .ifBlank { a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)).toString() },
             )
         }
+
+        /** El campo como lo trae esta entrada: [english] (segundo catálogo) o [published] (el de siempre). */
+        private fun JSONObject.named(english: String, published: String) = if (has(english)) english else published
 
         private fun extraOf(o: JSONObject) = PackageExtra(o.getString("url"), o.optLong("bytes"), o.getString("sha256"))
 
@@ -116,12 +121,28 @@ data class PackageExtra(val url: String, val bytes: Long, val sha256: String) {
 /** De dónde salen los archivos de los autos (la release `catalogo`): lo de otro lado que mande el celular no se baja. */
 private const val TRUSTED_FILES = "https://github.com/IrvingGuerra/litedash/releases/download/"
 
+/** Con qué contesta el servidor de los paquetes cerrados cuando no reconoce a esta APK (403) o a sus llaves (410). */
+private val SEALED_REFUSALS = setOf(403, 410)
+
+/** Un paquete cerrado que esta APK no abre ([InstallError.OUTDATED]). */
+internal class Outdated : Exception("Esta versión no abre este paquete")
+
+/** El motivo que se le dice a quien pidió la descarga. */
+internal fun installError(error: Throwable) = when (error) {
+    is Offline -> InstallError.OFFLINE
+    is Damaged -> InstallError.DAMAGED
+    is Outdated -> InstallError.OUTDATED
+    else -> InstallError.OTHER
+}
+
 /** Por qué no se pudo bajar o instalar algo del catálogo. */
 enum class InstallError {
     /** Sin internet o el servidor no contestó: otro (el celular) lo puede pasar. */
     OFFLINE,
     /** Llegó otro archivo (SHA-256 o tamaño), o es un zip roto o que se expande de más. */
     DAMAGED,
+    /** Un paquete cerrado que esta APK no abre: llaves más nuevas, o una APK que no es la oficial. Toca actualizar. */
+    OUTDATED,
     /** Lo demás: el servidor dijo que no existe (4xx), sin espacio, el auto cambió mientras tanto… */
     OTHER,
 }
@@ -258,6 +279,10 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     var failed by mutableStateOf<String?>(null)
         private set
 
+    /** Por qué falló [failed] (null si no falló nada). */
+    var failedWhy by mutableStateOf<InstallError?>(null)
+        private set
+
     /** Olvida la última falla (al abrir la pantalla: el error de otra vez no se queda pegado). */
     fun forgetFailure() {
         if (downloading == null) failed = null
@@ -268,11 +293,62 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         return installed.firstOrNull { it.folder.name == folder }
     }
 
-    suspend fun catalog(): List<CatalogEntry> = withContext(Dispatchers.IO) {
-        val cars = JSONObject(readText(catalogUrl)).getJSONArray(CarJson.CARS)
-        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
-        (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
+    suspend fun catalog(): List<CatalogEntry> = coroutineScope {
+        // El segundo catálogo (paquetes cerrados) solo con su módulo y a la vez que el primero: no lo hace esperar.
+        val second = CarVault.module?.let { vault -> async(Dispatchers.IO) { sealedEntries(vault.catalogUrl) } }
+        val open = withContext(Dispatchers.IO) { entriesOf(readText(catalogUrl)) }
+        val sealed = second?.await().orEmpty()
+        // Un auto que está en los dos se toma del segundo.
+        open.filter { e -> sealed.none { it.id == e.id } } + sealed
     }.also { catalogCache = System.currentTimeMillis() to it }
+
+    /**
+     * El segundo catálogo, en un solo intento corto. Si la red falla se usa el último que sí llegó (guardado en disco):
+     * así un auto que está en los dos catálogos no cambia de versión según el día. Si el servidor dice que no existe,
+     * no hay segundo catálogo (y se olvida el guardado). Nunca lanza: una falla aquí no debe tumbar al primer catálogo.
+     */
+    private fun sealedEntries(url: String): List<CatalogEntry> {
+        val kept = File(context.filesDir, SEALED_CATALOG)
+        val text = try {
+            val connection = Https.open(context, url)
+            try {
+                connection.connectTimeout = SEALED_CATALOG_MS
+                connection.readTimeout = SEALED_CATALOG_MS
+                connection.setRequestProperty("User-Agent", "LiteDash")
+                val code = connection.responseCode
+                if (code == 404 || code == 410) kept.delete()
+                if (code in 400..499) return emptyList()
+                if (code != 200) throw IOException("HTTP $code")
+                connection.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                connection.disconnect()
+            }
+        } catch (e: Exception) {
+            // No solo IOException: la red de Android 6–7 a veces lanza otras (NPE, IllegalState) por dentro.
+            note("catálogo 2: $e")
+            return runCatching { entriesOf(kept.readText()) }.getOrDefault(emptyList())
+        }
+        return runCatching { entriesOf(text) }.onSuccess { runCatching { kept.writeText(text) } }.onFailure { note("catálogo 2: $it") }.getOrDefault(emptyList())
+    }
+
+    /** Esta APK abre paquetes cerrados ([CarVault]). */
+    val opensSealed get() = CarVault.module != null
+
+    /** Para un paquete cerrado publicado en [url]: el pedido que el celular lleva por la pantalla; null si no lo es. */
+    fun sealedTicket(url: String): JSONObject? =
+        url.takeIf { it.endsWith(CarVault.SEALED) }?.let { runCatching { CarVault.module?.ticket(context, it.substringAfterLast('/')) }.getOrNull() }
+
+    /** Guarda lo que trajo el celular para abrir el paquete cerrado de [url]. */
+    fun keepSealedKey(url: String, kid: Int, half: String) {
+        if (url.endsWith(CarVault.SEALED)) CarVault.module?.keep(context, url.substringAfterLast('/'), kid, half)
+    }
+
+    private fun entriesOf(text: String): List<CatalogEntry> {
+        val root = JSONObject(text)
+        val cars = root.optJSONArray(CarJson2.CARS) ?: root.getJSONArray(CarJson.CARS)
+        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
+        return (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
+    }
 
     /** La entrada de [id] en el último catálogo que se bajó (sin ir a internet); null si no se ha bajado. */
     fun knownEntry(id: String): CatalogEntry? = catalogCache?.second?.firstOrNull { it.id == id }
@@ -304,7 +380,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
      * [e] y se acomoda igual que una descarga; el archivo se borra al terminar. Como [install].
      */
     fun install(e: CatalogEntry, file: File, failed: (InstallError) -> Unit, then: () -> Unit) = download(e.id, failed) {
-        placePackage(e) { verified(file, e.bytes, e.sha256) }
+        placePackage(e) { unsealed(e.url, verified(file, e.bytes, e.sha256)) }
         then()
     }.also { started -> if (!started) scope.launch(Dispatchers.IO) { file.delete() } }
 
@@ -350,7 +426,7 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         val extra = e.finish?.takeIf { offersFinish(p, e) }
         val started = extra != null && download(FINISH, failed) {
             val done = try {
-                addFinish(p) { verified(file, extra.bytes, extra.sha256) }
+                addFinish(p) { unsealed(extra.url, verified(file, extra.bytes, extra.sha256)) }
             } finally {
                 // Si el auto cambió mientras tanto, no se usó: igual se quita.
                 withContext(Dispatchers.IO) { file.delete() }
@@ -556,19 +632,14 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         if (downloading != null) return false
         downloading = what to 0f
         failed = null
+        failedWhy = null
         scope.launch {
             val error = disk.withLock { runCatching { work { f -> downloading = what to f } }.exceptionOrNull() }
+            val why = error?.let(::installError)
+            failedWhy = why
             if (error != null) failed = what
             downloading = null
-            if (error != null) {
-                onFail(
-                    when (error) {
-                        is Offline -> InstallError.OFFLINE
-                        is Damaged -> InstallError.DAMAGED
-                        else -> InstallError.OTHER
-                    },
-                )
-            }
+            if (why != null) onFail(why)
         }
         return true
     }
@@ -658,11 +729,36 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         // Cada paquete con su archivo: dos descargas nunca escriben en el mismo.
         val temp = File(root, CarFiles.DOWNLOAD_PREFIX + sha256.take(12) + ".zip")
         val ok = runCatching { Https.download(context, url, temp, bytes, null, progress).equals(sha256, ignoreCase = true) }
-        if (ok.getOrDefault(false)) return temp
+        if (ok.getOrDefault(false)) return unsealed(url, temp)
         temp.delete()
         // Un 4xx dice que el archivo no existe: otro (el celular) tampoco lo va a conseguir.
         ok.exceptionOrNull()?.let { throw if (it is IOException && it !is HttpStatusException) Offline(it) else it }
         throw Damaged("El archivo llegó dañado")
+    }
+
+    /**
+     * [file] (ya revisado, publicado en [url]) como zip: un paquete cerrado ([CarVault.SEALED]) lo abre su módulo y el
+     * cerrado se borra; los demás van tal cual. Sin red para abrirlo = [Offline]; si no abre = [Damaged]. Solo en IO.
+     */
+    private fun unsealed(url: String, file: File): File {
+        if (!url.endsWith(CarVault.SEALED)) return file
+        val zip = File(file.path + ".open")
+        try {
+            val vault = CarVault.module ?: throw Damaged("Esta versión no abre este paquete")
+            vault.open(context, url.substringAfterLast('/'), file, zip)
+            return zip
+        } catch (e: Throwable) {
+            zip.delete()
+            throw when (e) {
+                is Damaged -> e
+                // El servidor no reconoce a esta APK (firma) o ya retiró estas llaves: ni es de red ni el archivo está dañado.
+                is HttpStatusException -> if (e.code in SEALED_REFUSALS) Outdated() else e
+                is IOException -> Offline(e)
+                else -> Damaged("El paquete no abrió: $e")
+            }
+        } finally {
+            file.delete()
+        }
     }
 
     /**
@@ -860,6 +956,10 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     private fun readText(url: String) = Https.get(context, url).inputStream.bufferedReader().use { it.readText() }
 
     companion object {
+        /** El último segundo catálogo que llegó bien (unos KB). */
+        private const val SEALED_CATALOG = "car-catalog2.json"
+        private const val SEALED_CATALOG_MS = 8_000
+
         // La lectura de los autos que empezó [prefetch]; la recoge el primer repositorio.
         @Volatile private var early: FutureTask<Scan>? = null
 
