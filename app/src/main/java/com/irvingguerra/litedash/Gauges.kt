@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.core.ui.DesignShow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -26,6 +27,12 @@ fun SpeedometerTile(d: Dependencies, look: GaugeLook) {
     // Con un adaptador ya guardado, se reconecta solo (sin abrir el Taller).
     val obdOn = rememberObd(d)?.state == ObdState.ON
     val (gps, ask) = rememberGpsPermission(d)
+    // En la demostración de un Diseño recién aplicado la aguja sube y baja sola (aun sin permiso de ubicación).
+    val show = DesignShow.level
+    if (show != null) {
+        val miles = d.prefs.units.miles
+        return SpeedGaugeCard(show * look.speedMax(miles) * 0.75f, miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look))
+    }
     if (!obdOn && !gps) {
         return ShortcutTile(Icons.speed, stringResource(R.string.tile_speedometer), stringResource(R.string.tap_to_enable), ask)
     }
@@ -216,6 +223,11 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
         ?: return ShortcutTile(Icons.plus, stringResource(R.string.tile_gauge), stringResource(R.string.gauge_pick), onPick)
     // Con un adaptador ya guardado, se reconecta solo (sin abrir el Taller).
     val obd = rememberObd(d)
+    DesignShow.level?.let { show ->
+        // Hasta donde no pinte una alerta falsa (el refrigerante «caliente», por ejemplo).
+        val top = listOf(0.75f, 0.6f, 0.45f, 0.3f).map { spec.min + (spec.max - spec.min) * it }.firstOrNull { !spec.warning(it) } ?: spec.min
+        return SpecGaugeCard(spec, spec.min + (top - spec.min) * show, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
+    }
     // Sin adaptador (o sin ese dato) se ve igual, vacío y con "—", y una nota corta: no un texto largo.
     if (obd?.state != ObdState.ON) {
         val note = stringResource(if (obd?.state == ObdState.CONNECTING) R.string.obd_connecting_short else R.string.gauge_no_obd)

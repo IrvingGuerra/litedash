@@ -28,6 +28,7 @@
     <string name="map_palette">Tavolozza</string>
     <string name="map_palette_interface">Come la mia interfaccia</string>
     <string name="map_palette_custom">Colore personale</string>
+    <string name="map_palette_coast">Costa</string>
     <string name="map_route_flow">Anima il percorso</string>
     <string name="map_route_flow_help">Le frecce del percorso scorrono verso la tua destinazione. Sugli schermi con poca memoria restano ferme.</string>
     <string name="map_cross">Vie che incroci</string>

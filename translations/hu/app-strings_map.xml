@@ -27,6 +27,7 @@
     <string name="map_palette">Paletta</string>
     <string name="map_palette_interface">Mint a felületem</string>
     <string name="map_palette_custom">Saját szín</string>
+    <string name="map_palette_coast">Tengerpart</string>
     <string name="map_route_flow">Útvonal animálása</string>
     <string name="map_route_flow_help">Az útvonal nyilai a haladási irányba áramlanak. Kevés memóriájú kijelzőkön állva maradnak.</string>
     <string name="map_cross">Keresztutcák</string>

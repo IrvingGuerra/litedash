@@ -462,6 +462,9 @@ private class Dial(size: Size, stroke: Float, margin: Float = 0f, fill: Boolean 
     }
 }
 
+/** Qué tan «grande» es un medidor de lado [side] (0 hasta 150 dp, 1 desde 360 dp): con eso engordan sus trazos. */
+private fun bigGauge(side: Dp) = ((side - 150.dp) / 210.dp).coerceIn(0f, 1f)
+
 /** Un texto ya medido y dónde va. */
 private class PlacedText(val layout: TextLayoutResult, val topLeft: Offset)
 
@@ -538,11 +541,16 @@ private fun NeedleGauge(number: String, unit: String, tag: String, p: GaugeParts
     // Lo que no depende del valor (círculo, trazos y textos) se arma una vez por tamaño, no en cada cuadro ni lectura.
     Spacer(Modifier.fillMaxSize().drawWithCache {
         val stroke = (size.minDimension * 0.05f).coerceIn(3.dp.toPx(), 22.dp.toPx())
+        // En grande solo engorda el aro (y apenas la aguja): con el del chico se veía de alambre. Las marcas, el
+        // centro y los números se quedan finos, que es lo que lo hace verse de instrumento.
+        val big = bigGauge(size.minDimension.toDp())
         // Los números van por fuera del arco: así la aguja nunca pasa encima de ellos.
         val margin = if (p.look.numbers) tickStyle.fontSize.toPx() * 1.7f else 0f
         val d = Dial(size, stroke, margin)
-        val thin = Stroke(stroke * 0.45f, cap = StrokeCap.Round)
-        val redStroke = Stroke(stroke * 0.9f)
+        val ring = stroke * (0.45f + 0.5f * big)
+        val thin = Stroke(ring, cap = StrokeCap.Round)
+        val redStroke = Stroke(ring + stroke * 0.45f)
+        val needle = stroke * (0.42f + 0.1f * big)
         val steps = p.ticks * 2
         // Un número cada dos marcas largas.
         val numbers = if (!p.look.numbers) emptyList() else (0..steps step 4).map { i ->
@@ -564,7 +572,7 @@ private fun NeedleGauge(number: String, unit: String, tag: String, p: GaugeParts
             for (i in 0..steps) {
                 val angle = START_ANGLE + SWEEP * i / steps
                 val major = i % 2 == 0
-                val outer = d.radius - stroke * 0.9f
+                val outer = d.radius - ring / 2 - stroke * 0.675f
                 if (p.look.ticks || major) {
                     val inner = outer - stroke * (if (major) 1.3f else 0.6f)
                     drawLine(
@@ -578,7 +586,7 @@ private fun NeedleGauge(number: String, unit: String, tag: String, p: GaugeParts
             val angle = START_ANGLE + SWEEP * f
             if (hub) {
                 // La aguja sale del borde del centro, que lleva la velocidad y su unidad.
-                drawLine(color, d.at(angle, hubRadius), d.at(angle, d.radius - stroke * 1.3f), strokeWidth = stroke * 0.42f, cap = StrokeCap.Round)
+                drawLine(color, d.at(angle, hubRadius), d.at(angle, d.radius - stroke * 1.3f), strokeWidth = needle, cap = StrokeCap.Round)
                 drawCircle(hubFill, hubRadius, d.center)
                 drawCircle(color, hubRadius, d.center, style = hubRing)
                 hubTexts.value?.let { (n, u) ->
@@ -588,7 +596,7 @@ private fun NeedleGauge(number: String, unit: String, tag: String, p: GaugeParts
                 return@onDrawBehind
             }
             // La aguja con su cola y el centro.
-            drawLine(color, d.at(angle + 180f, stroke * 1.4f), d.at(angle, d.radius - stroke * 1.3f), strokeWidth = stroke * 0.42f, cap = StrokeCap.Round)
+            drawLine(color, d.at(angle + 180f, stroke * 1.4f), d.at(angle, d.radius - stroke * 1.3f), strokeWidth = needle, cap = StrokeCap.Round)
             drawCircle(color, stroke * 1.05f, d.center)
             drawCircle(dotFill, stroke * 0.45f, d.center)
         }
@@ -667,16 +675,25 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
     // Lo que no cambia con el valor se arma una vez por tamaño, no en cada cuadro ni en cada lectura.
     Spacer(Modifier.fillMaxSize().drawWithCache {
         val shades = c.shades(p)
-        val band = (size.minDimension * 0.14f).coerceIn(10.dp.toPx(), 64.dp.toPx())
+        // En grande la banda es más ancha, con más rayas, más gruesas y menos apagadas: si no, parado se veía vacío.
+        val big = bigGauge(size.minDimension.toDp())
+        val band = (size.minDimension * (0.14f + 0.07f * big)).coerceIn(10.dp.toPx(), (64 + 56 * big).dp.toPx())
         val d = Dial(size, band * 0.25f, if (p.look.numbers) endStyle.fontSize.toPx() * 1.4f else 0f, p.fills, if (p.look.numbers) endStyle.fontSize.toPx() else 0f)
-        val count = 44
+        val count = if (big > 0.5f) 64 else 44
         val outer = d.radius
         val inner = outer - band
+        // Rayas gordas (hasta ~2/3 del paso entre una y otra, medido por dentro) sobre una pista lisa que le da cuerpo.
+        val step = (inner * Math.toRadians(SWEEP.toDouble()) / count).toFloat()
+        val line = (band * (0.11f + 0.11f * big)).coerceAtMost(step * 0.66f)
+        val unlit = 0.13f + 0.15f * big
+        val track = Stroke(band)
+        val trackBox = Size((outer - band / 2) * 2, (outer - band / 2) * 2)
+        val trackAt = Offset(d.center.x - outer + band / 2, d.center.y - outer + band / 2)
         val glowAt = Offset(d.center.x - outer + band / 2, d.center.y - outer + band / 2)
         val glowBox = Size((outer - band / 2) * 2, (outer - band / 2) * 2)
         val glowStroke = Stroke(band * 1.6f)
         // Un filo claro por fuera, como en los tableros nuevos.
-        val rim = Stroke((band * 0.06f).coerceAtLeast(1.5f), cap = StrokeCap.Round)
+        val rim = Stroke((band * (0.06f + 0.07f * big)).coerceAtLeast(1.5f), cap = StrokeCap.Round)
         val rimBox = Size((outer + band * 0.16f) * 2, (outer + band * 0.16f) * 2)
         val rimAt = Offset(d.center.x - outer - band * 0.16f, d.center.y - outer - band * 0.16f)
         // Los números del principio y del final, abajo de las puntas del arco.
@@ -689,6 +706,7 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
             val f = p.fraction()
             // Resplandor suave detrás de lo encendido.
             if (f > 0.002f) drawArc(colorAt(shades, f).copy(alpha = 0.10f), START_ANGLE, SWEEP * f, false, glowAt, glowBox, style = glowStroke)
+            if (big > 0f) drawArc(c.text.copy(alpha = 0.07f * big), START_ANGLE, SWEEP, false, trackAt, trackBox, style = track)
             for (k in 0..count) {
                 val pos = k.toFloat() / count
                 val angle = START_ANGLE + SWEEP * pos
@@ -698,12 +716,12 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
                     lit && red -> c.danger
                     lit -> colorAt(shades, pos)
                     red -> c.danger.copy(alpha = 0.25f)
-                    else -> colorAt(shades, pos).copy(alpha = 0.13f)
+                    else -> colorAt(shades, pos).copy(alpha = unlit)
                 }
                 val long = p.look.ticks && k % 4 == 0
-                drawLine(color, d.at(angle, outer), d.at(angle, inner - if (long) band * 0.18f else 0f), strokeWidth = band * 0.11f, cap = StrokeCap.Round)
+                drawLine(color, d.at(angle, outer), d.at(angle, inner - if (long) band * 0.18f else 0f), strokeWidth = line, cap = StrokeCap.Round)
             }
-            drawArc(c.text.copy(alpha = 0.12f), START_ANGLE, SWEEP, false, rimAt, rimBox, style = rim)
+            drawArc(c.text.copy(alpha = 0.12f + 0.16f * big), START_ANGLE, SWEEP, false, rimAt, rimBox, style = rim)
             if (f > 0.002f) drawArc(c.text.copy(alpha = 0.85f), START_ANGLE, SWEEP * f, false, rimAt, rimBox, style = rim)
             ends.forEach { draw(it) }
         }

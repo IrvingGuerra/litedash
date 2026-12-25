@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.music.WaveStyle
+import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +56,9 @@ object WidgetFlags {
     const val CAR = "car"
     const val ART = "art"
     const val SKIP = "skip"
+
+    /** Las ondas del widget Música ("waves=wave|bars|blocks|sand"). De fábrica sin ondas: no se escribe. */
+    const val WAVES = "waves"
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -78,6 +83,20 @@ object WidgetFlags {
      */
     const val CARD = "card"
     const val CARD_ON = "on"
+
+    /** El auto del inicio visto desde arriba ("view=top") en lugar del 3D que gira. De fábrica el 3D: no se escribe. */
+    const val VIEW = "view"
+    const val VIEW_TOP = "top"
+
+    /** Si el auto [data] se ve desde arriba ([VIEW]). */
+    fun carFromAbove(data: String) = value(data, VIEW) == VIEW_TOP
+
+    /** Los faros prendidos, con su haz de luz, en la vista desde arriba ("lights=on"). De fábrica apagados. */
+    const val LIGHTS = "lights"
+    const val LIGHTS_ON = "on"
+
+    /** Si el auto [data] visto desde arriba lleva los faros prendidos ([LIGHTS]). */
+    fun carLights(data: String) = value(data, LIGHTS) == LIGHTS_ON
 
     /** Si el auto 3D [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
@@ -178,7 +197,7 @@ internal fun WidgetPreview(tile: Tile, cell: DpSize, modifier: Modifier, content
         ) {
             // Sin semántica: con TalkBack sus botones (play, abrir app) tampoco se pueden activar.
             Box(Modifier.clearAndSetSemantics {}) {
-                CompositionLocalProvider(LocalPlainCard provides tile.plain, LocalHostWidgetPreview provides true) { content() }
+                CompositionLocalProvider(LocalPlainCard provides tile.plain, LocalHostWidgetPreview provides true, LocalWidgetPreview provides true) { content() }
             }
             // Encima: se traga los toques (la vista previa no abre ni reproduce nada).
             Box(
@@ -231,6 +250,22 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
         TileTypes.MUSIC, TileTypes.RADIO -> {
             FlagRow(d, tile, WidgetFlags.ART, if (tile.type == TileTypes.RADIO) R.string.option_logo else R.string.option_artwork)
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
+            // Solo la Música (la Radio es otro widget, con lo suyo).
+            if (tile.type == TileTypes.MUSIC) {
+                Label(stringResource(R.string.option_waves), Typography.label, c.textMuted)
+                Segmented(
+                    listOf(
+                        "" to stringResource(R.string.option_waves_off),
+                        WaveStyle.WAVE.stored to stringResource(R.string.option_waves_wave),
+                        WaveStyle.BARS.stored to stringResource(R.string.option_waves_bars),
+                        WaveStyle.BLOCKS.stored to stringResource(R.string.option_waves_blocks),
+                        WaveStyle.SAND.stored to stringResource(R.string.option_waves_sand),
+                    ),
+                    WidgetFlags.value(tile.data, WidgetFlags.WAVES).orEmpty(),
+                    { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.WAVES, it.ifEmpty { null })) },
+                )
+                Label(stringResource(R.string.option_waves_help), Typography.small, c.textMuted)
+            }
         }
         TileTypes.VOLUME -> {
             FlagRow(d, tile, WidgetFlags.BUTTONS, R.string.option_volume_buttons)

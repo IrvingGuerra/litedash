@@ -72,9 +72,23 @@ class DashboardState(private val store: DashboardStore) {
         if (c != grid) {
             grid = c
             pageTiles.clear()
-            tiles = load(c, page)
+            val refit = refit?.takeIf { it.page == page && now() - it.at < REFIT_NS }
+            this.refit = null
+            // Un Diseño que mueve la barra se acomodó en la cuadrícula de antes: en la nueva va su acomodo propio, no el
+            // de antes estirado ni uno guardado hace meses.
+            if (refit != null) change(fromTemplate(c, refit.template)) else tiles = load(c, page)
         }
     }
+
+    private class Refit(val page: Int, val template: Template, val at: Long)
+
+    private var refit: Refit? = null
+
+    /** Cuánto se espera el cambio de cuadrícula tras poner una plantilla que mueve la barra. */
+    private val REFIT_NS = 3_000_000_000L
+
+    /** El reloj de [refit]; las pruebas lo mueven. */
+    internal var now: () -> Long = System::nanoTime
 
     /**
      * Las piezas de todas las páginas en esta cuadrícula (las otras, como quedaron o leídas una vez): para lo que vale para
@@ -267,7 +281,9 @@ class DashboardState(private val store: DashboardStore) {
      * toca (mapa solo con la del mapa de fondo). Esa pieza también va en las plantillas de fábrica de otras cuadrículas
      * (otra escala u otra pantalla).
      */
-    fun template(p: Template, hero: String = TileTypes.CAR) {
+    fun template(p: Template, hero: String = TileTypes.CAR, gridWillChange: Boolean = false) {
+        // Si la cuadrícula está por cambiar (el Diseño mueve la barra), la plantilla se vuelve a poner en la nueva.
+        refit = if (gridWillChange) Refit(page, p, now()) else null
         // Las de mapa de fondo y las de los Diseños no eligen pieza grande: no cambian la de las otras plantillas.
         if (!p.mapBackground && !p.isDesign) store.saveHero(hero)
         grid?.let { change(p.tiles(it, hero, hidden)) }

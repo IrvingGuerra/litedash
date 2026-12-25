@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.core.ui.DesignShow
 import android.os.Build
 import android.content.Context
 import android.content.Intent
@@ -340,7 +341,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                 // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
                 // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
                 // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
-                if (d.hasTpmsSource && showsTires(d, p)) BoxWithConstraints(hero) {
+                if (d.hasTpmsSource && showsTires(d, p) && !(p.type == TileTypes.CAR && WidgetFlags.carFromAbove(p.data))) BoxWithConstraints(hero) {
                     val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
                     // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
                     if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
@@ -362,6 +363,8 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.MUSIC -> MusicTile(
             d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
+            // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
+            waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
@@ -393,6 +396,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             onWorkshop = { actions.onPanel(Panel.Workshop) },
         )
         TileTypes.WORKSHOP -> HealthTile(d, showCar = p.flag(WidgetFlags.CAR)) { actions.onPanel(Panel.Workshop) }
+        TileTypes.THEME -> ThemeTile(d.prefs)
         // Sin app de Android Auto / CarPlay: sus ajustes, para elegirla.
         TileTypes.PROJECTION -> ProjectionTile(d, apps) {
             openProjectionSettings()
@@ -643,6 +647,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // Un Diseño recién aplicado (también desde «Diseños» al acomodar): se sale de acomodar, así al cerrar el panel sale
     // su aviso con «Deshacer» (acomodando no hay avisos).
     LaunchedEffect(DesignNotice.shown) { if (DesignNotice.active) editing = false }
+    // Al aplicar un Diseño, unos segundos de demostración (agujas y ondas se mueven solas).
+    LaunchedEffect(DesignShow.runs) { if (DesignShow.take()) DesignShow.play() }
     // El permiso de Android para poner un widget de otra app: aquí (siempre presente), no en la lista, que se cierra.
     val hostContext = LocalContext.current
     val bindWidget = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->

@@ -6,9 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -19,7 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -37,6 +42,7 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
+import com.irvingguerra.litedash.feature.car.CAR_TOP_ASPECT
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.CarRepository
 import com.irvingguerra.litedash.feature.car.CarTile
@@ -74,12 +80,15 @@ fun HomeCar(
     }
     val spin = pkg != null && d.prefs.carSpin && !covered && visible
     val doors = rememberOpenDoors(d, shown = !LocalHomeCovered.current)
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        // En un widget muy ancho y bajo el auto se mide por el alto y su base (con el aro de luz y la presión de las
+        // llantas) se salía por abajo, encima de lo que hubiera ahí: se le deja aire.
+        val room = if (maxWidth > maxHeight * WIDE_CAR) maxHeight * 0.09f else 0.dp
         CarTile(
             name = d.prefs.carName ?: pkg?.name ?: stringResource(R.string.my_car),
             color = color,
             onClick = onClick,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(bottom = room),
             drawing = pkg?.let { p ->
                 { m -> CarTurntable(d.cars, p, d.prefs.carPaint, m, d.prefs.carAngle, { d.prefs.carAngle = it }, onReady, wheels, spin, d.prefs.carStageLook) }
             },
@@ -110,7 +119,54 @@ fun HeroTile(
             ReadyNow(onReady)
             ImageTile(ImageData.name(tile.data), onClick, modifier)
         }
-        else -> HomeCar(d, pkg, onClick, modifier, onReady, onTires)
+        else -> if (WidgetFlags.carFromAbove(tile.data)) CarFromAbove(d, WidgetFlags.carLights(tile.data), onClick, modifier, onReady) else HomeCar(d, pkg, onClick, modifier, onReady, onTires)
+    }
+}
+
+/** Cuánto del alto ocupa el auto con los faros prendidos: lo de arriba es para el haz. */
+private const val LIT_CAR_SHARE = 0.72f
+private val HeadlightGlow = Color(0xFFFFF1CF)
+private const val BEAM_LAYERS = 14
+/** Desde cuántas veces más ancho que alto el auto 3D se mide por el alto de su widget. */
+private const val WIDE_CAR = 2.2f
+
+/**
+ * Tu auto visto desde arriba, quieto, tan alto como quepa en su widget (el mismo dibujo del Taller y de Llantas). Con
+ * [lights], más chico y pegado abajo: adelante se abren los dos haces de los faros, que se pierden hacia arriba.
+ */
+@Composable
+private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, modifier: Modifier, onReady: (() -> Unit)?) {
+    val doors = rememberOpenDoors(d, shown = !LocalHomeCovered.current)
+    Box(modifier.clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = if (lights) Alignment.BottomCenter else Alignment.Center) {
+        if (lights) Spacer(Modifier.fillMaxSize().drawWithCache {
+            val pad = 12.dp.toPx()
+            val carH = size.height * LIT_CAR_SHARE - pad
+            val carW = minOf(carH * CAR_TOP_ASPECT, size.width)
+            val top = size.height - pad - carH
+            // El haz nace DENTRO de la silueta (el auto se dibuja encima y tapa el arranque): así calza con cualquier
+            // modelo sin saber dónde tiene cada faro.
+            val from = top + carH * 0.14f
+            // Muchas capas finas, de ancha a angosta: la suma se difumina hacia los lados sin orillas a la vista. Cada
+            // una se apaga hacia arriba antes de llegar al borde, y ninguna se sale del widget (no se ve cortado).
+            val reach = from * 0.92f
+            val xs = listOf(size.width / 2 - carW * 0.22f, size.width / 2 + carW * 0.22f)
+            val room = minOf(xs[0], size.width - xs[1])
+            val beams = List(BEAM_LAYERS) { i ->
+                val t = i / (BEAM_LAYERS - 1f)
+                val near = carW * (0.2f - 0.12f * t)
+                val far = minOf(carW * (0.78f - 0.56f * t), room)
+                xs.map { x ->
+                    Path().apply { moveTo(x - near, from); lineTo(x + near, from); lineTo(x + far, from - reach); lineTo(x - far, from - reach); close() }
+                }
+            }
+            val light = Brush.verticalGradient(
+                0f to Color.Transparent, 0.3f to HeadlightGlow.copy(alpha = 0.012f), 0.65f to HeadlightGlow.copy(alpha = 0.03f),
+                1f to HeadlightGlow.copy(alpha = 0.055f), startY = from - reach, endY = from,
+            )
+            onDrawBehind { beams.forEach { pair -> pair.forEach { drawPath(it, light) } } }
+        })
+        MyCarTop(d, (if (lights) Modifier.fillMaxHeight(LIT_CAR_SHARE) else Modifier.fillMaxHeight()).padding(vertical = 12.dp), onReady)
+        DoorsNotice(doors, Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
     }
 }
 

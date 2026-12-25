@@ -26,6 +26,7 @@
     <string name="map_palette">Palet</string>
     <string name="map_palette_interface">Seperti antarmuka saya</string>
     <string name="map_palette_custom">Warna sendiri</string>
+    <string name="map_palette_coast">Pantai</string>
     <string name="map_route_flow">Animasikan rute</string>
     <string name="map_route_flow_help">Panah pada rute mengalir ke arah tujuan Anda. Di layar dengan memori kecil, panah tetap diam.</string>
     <string name="map_cross">Jalan yang dilintasi</string>

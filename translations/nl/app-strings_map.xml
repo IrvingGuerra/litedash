@@ -27,6 +27,7 @@
     <string name="map_palette">Palet</string>
     <string name="map_palette_interface">Zoals mijn interface</string>
     <string name="map_palette_custom">Eigen kleur</string>
+    <string name="map_palette_coast">Kust</string>
     <string name="map_route_flow">Route animeren</string>
     <string name="map_route_flow_help">De pijlen op de route stromen in je rijrichting. Op schermen met weinig geheugen staan ze stil.</string>
     <string name="map_cross">Zijstraten</string>

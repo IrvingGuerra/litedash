@@ -26,6 +26,7 @@
     <string name="map_palette">配色</string>
     <string name="map_palette_interface">跟随我的界面</string>
     <string name="map_palette_custom">自定义颜色</string>
+    <string name="map_palette_coast">海岸</string>
     <string name="map_route_flow">路线动画</string>
     <string name="map_route_flow_help">路线上的箭头朝你行驶的方向流动。内存较小的屏幕上箭头保持静止。</string>
     <string name="map_cross">前方路口街道</string>

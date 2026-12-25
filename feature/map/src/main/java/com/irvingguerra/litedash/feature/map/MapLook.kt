@@ -21,7 +21,7 @@ enum class MapStyle(val stored: String) { THEME("theme"), LIGHT("light"), DARK("
  * De qué tono es el mapa (encima de [MapStyle], que decide si es de día o de noche): la paleta de fábrica, la del
  * color de tu interfaz o la de un color que eliges ([MapLook.custom]).
  */
-enum class MapPalettes(val stored: String) { FACTORY("factory"), INTERFACE("interface"), CUSTOM("custom") }
+enum class MapPalettes(val stored: String) { FACTORY("factory"), INTERFACE("interface"), CUSTOM("custom"), COAST("coast") }
 
 /**
  * Cómo se ve el widget Mapa; se guarda en su `Tile.data` como "orientation=heading;zoom=mid…".
@@ -80,6 +80,7 @@ data class MapLook(
             MapPalettes.FACTORY -> MapPalette.factory(night)
             MapPalettes.INTERFACE -> MapPalette.derive(interfaceColor ?: GRAPHITE, night)
             MapPalettes.CUSTOM -> custom?.let { MapPalette.derive(it, night) } ?: MapPalette.factory(night)
+            MapPalettes.COAST -> if (night) MapPalette.COAST_NIGHT else MapPalette.COAST_DAY
         }
     }
 

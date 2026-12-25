@@ -444,6 +444,7 @@ internal class MapFrame : ScreenPoint {
     private var pin = Path()
     private var arrowStroke = Stroke(0f)
     private var glow: Brush? = null
+    private var glowOf = 0
     private var ringStroke = Stroke(0f)
     private var unit = 1f
 
@@ -482,10 +483,7 @@ internal class MapFrame : ScreenPoint {
             pin = pinPath(density)
             chevron = chevronPath(density)
             flowEffects.fill(null)
-            glow = Brush.radialGradient(
-                0f to ARROW_DISC.copy(alpha = 0.55f), 0.6f to ARROW_DISC.copy(alpha = 0.22f), 1f to ARROW_DISC.copy(alpha = 0f),
-                center = Offset.Zero, radius = ARROW_GLOW * density,
-            )
+            glow = null
             arrowStroke = Stroke(2 * density)
             ringStroke = Stroke(2 * density)
         }
@@ -582,7 +580,7 @@ internal class MapFrame : ScreenPoint {
             // A escala real la ruta va acostada como una calle más: una franja azul lisa, como Tesla.
             if (routeWide > 0f && !ribbonX.isNaN()) {
                 routePaint.style = android.graphics.Paint.Style.FILL
-                routePaint.color = ROUTE_ARGB
+                routePaint.color = store.source.trace ?: ROUTE_ARGB
                 canvas.nativeCanvas.drawPath(ribbon, routePaint)
             }
             // Los carriles, pintados en el plano (con la perspectiva del mapa): rayas punteadas y orillas lisas.
@@ -602,7 +600,7 @@ internal class MapFrame : ScreenPoint {
         // flechitas que avanzan hacia donde vas. Lo recorrido, en gris.
         if (routeWide <= 0f && routeAhead.size + routeBehind.size > 0) drawIntoCanvas {
             val canvas = it.nativeCanvas
-            val line = if (dark) RIVER_NIGHT else RIVER_DAY
+            val line = store.source.trace ?: if (dark) RIVER_NIGHT else RIVER_DAY
             val u = unit * river
             drawRoute(canvas, routeBehind, RIVER_DONE, 6 * u)
             drawRoute(canvas, routeAhead, line and 0x00FFFFFF or (0x40 shl 24), 15 * u)
@@ -627,7 +625,7 @@ internal class MapFrame : ScreenPoint {
             drawIntoCanvas { drawCrossings(it.nativeCanvas, within, layout.placed, labelPaint?.textSize ?: 0f) }
         }
         if (pinShown) drawPin(accent)
-        if (youShown) drawArrow(marker, focus)
+        if (youShown) drawArrow(marker, focus, store.source.trace ?: 0)
     }
 
     /** La caja de las teselas del zoom del mapa (lo lejano de la vista inclinada, de menos zoom, no cuenta). */
@@ -809,7 +807,7 @@ internal class MapFrame : ScreenPoint {
      * Tu posición: la flecha redondeada con el rumbo, un poco acostada si está inclinado; o, con [marker], tu
      * auto visto de atrás, siempre derecho (con él el mapa gira hacia donde vas: el auto no se gira).
      */
-    private fun DrawScope.drawArrow(marker: ImageBitmap?, focus: Rect?) {
+    private fun DrawScope.drawArrow(marker: ImageBitmap?, focus: Rect?, tint: Int) {
         translate(you[0], you[1]) {
             if (marker != null) {
                 // Proporcional al hueco donde va (como el auto de Tesla o Waze): se ve igual de grande en 7" que en 12".
@@ -822,8 +820,16 @@ internal class MapFrame : ScreenPoint {
                 return@translate
             }
             scale(1f, squash, Offset.Zero) {
+                val disc = if (tint != 0) Color(tint) else ARROW_DISC
+                if (glow == null || glowOf != tint) {
+                    glowOf = tint
+                    glow = Brush.radialGradient(
+                        0f to disc.copy(alpha = 0.55f), 0.6f to disc.copy(alpha = 0.22f), 1f to disc.copy(alpha = 0f),
+                        center = Offset.Zero, radius = ARROW_GLOW * unit,
+                    )
+                }
                 glow?.let { drawCircle(it, ARROW_GLOW * unit, Offset.Zero) }
-                drawCircle(ARROW_DISC.copy(alpha = 0.92f), ARROW_DISC_DP * unit, Offset.Zero)
+                drawCircle(disc.copy(alpha = 0.92f), ARROW_DISC_DP * unit, Offset.Zero)
                 drawCircle(Color.White.copy(alpha = 0.55f), ARROW_DISC_DP * unit, Offset.Zero, style = arrowStroke)
                 rotate(arrowDegrees, Offset.Zero) { drawPath(arrow, ARROW_BODY) }
             }

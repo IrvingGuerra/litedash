@@ -29,6 +29,7 @@
     <string name="map_palette">Палитра</string>
     <string name="map_palette_interface">Как мой интерфейс</string>
     <string name="map_palette_custom">Свой цвет</string>
+    <string name="map_palette_coast">Побережье</string>
     <string name="map_route_flow">Анимировать маршрут</string>
     <string name="map_route_flow_help">Стрелки маршрута движутся в сторону движения. На экранах с малым объёмом памяти они неподвижны.</string>
     <string name="map_cross">Пересекаемые улицы</string>

@@ -23,7 +23,14 @@ internal data class MyDesign(val id: String, val name: String, val look: DesignL
     fun matches(now: DesignLook, ownCar: Boolean) = now == over(now, ownCar)
 
     /** Lo de toda la app con este Diseño puesto sobre [now]: todo lo suyo, salvo el color de tu auto del catálogo. */
-    fun over(now: DesignLook, ownCar: Boolean) = if (ownCar) look.copy(carColor = now.carColor) else look
+    fun over(now: DesignLook, ownCar: Boolean) = look.copy(
+        carColor = if (ownCar) now.carColor else look.carColor,
+        // Los guardados antes de que un Diseño pudiera mover la barra o la plataforma no las traen: se quedan las de ahora
+        // (si no, nunca calzaban y salían siempre «con tus cambios»).
+        barPosition = look.barPosition ?: now.barPosition,
+        carStage = look.carStage ?: now.carStage,
+        carStageColor = look.carStageColor ?: now.carStageColor,
+    )
 
     private fun json() = JSONObject().apply {
         put("id", id)

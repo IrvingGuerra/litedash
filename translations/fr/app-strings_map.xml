@@ -30,6 +30,7 @@
     <string name="map_palette">Palette</string>
     <string name="map_palette_interface">Comme mon interface</string>
     <string name="map_palette_custom">Ma couleur</string>
+    <string name="map_palette_coast">Côte</string>
     <string name="map_route_flow">Animer l\'itinéraire</string>
     <string name="map_route_flow_help">Les flèches de l\'itinéraire avancent vers votre destination. Sur les écrans avec peu de mémoire, elles restent fixes.</string>
     <string name="map_cross">Rues croisées</string>

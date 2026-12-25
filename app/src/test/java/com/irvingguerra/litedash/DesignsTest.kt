@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.car.StageColor
 import androidx.compose.ui.graphics.toArgb
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.MIN_OPACITY
@@ -28,8 +29,14 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun sixDesignsWithTheirOwnLayoutsAndGraphiteFirst() {
-        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald"), DESIGNS.map { it.id })
+    fun designsWithTheirOwnLayoutsAndGraphiteFirst() {
+        assertEquals(
+            listOf("graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            DESIGNS.map { it.id },
+        )
+        // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
+        assertEquals(listOf("cloud" to ThemeMode.LIGHT, "boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
+        assertEquals(listOf("boardwalk"), DESIGNS.filter { it.stage != null }.map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (Columna se queda sin Diseño y Bosque solo lo
         // usa el de Navidad, que va aparte: las páginas que ya las tienen se siguen armando con ellas; la de Arena es
         // ahora la de Esmeralda).
@@ -170,8 +177,9 @@ class DesignsTest {
         val sun = mine.copy(theme = ThemeMode.SUN)
         for (design in DESIGNS) {
             val after = design.over(sun, ownCar = false)
-            // Se queda «Día y noche»; lo demás del Diseño sí se pone.
-            assertEquals(ThemeMode.SUN, after.theme)
+            // Se queda «Día y noche», salvo en los de un solo modo (Nube solo claro, Malecón solo oscuro), que ponen
+            // el suyo; lo demás del Diseño sí se pone.
+            assertEquals(if (design.fixedTheme) design.theme else ThemeMode.SUN, after.theme)
             assertEquals(design.accent?.toArgb(), after.accent)
             assertEquals(design.cardStyle, after.cardStyle)
             // Conservarlo no cuenta como «con tus cambios».
@@ -203,5 +211,37 @@ class DesignsTest {
         }
         // Tu foto o un fondo suelto no tienen pareja: no se tocan.
         assertNull(themedWallpaper("aurora-iss", dark = true))
+    }
+
+    @Test
+    fun whatADesignImposesGoesBackWithTheNextOne() {
+        val boardwalk = designOf("boardwalk")!!
+        val graphite = designOf("graphite")!!
+        val start = mine.copy(theme = ThemeMode.SUN, barPosition = BarPosition.SIDE, carStage = false, carStageColor = StageColor.THEME.stored)
+        // Malecón pone barra abajo, plataforma negra y su modo; guarda lo de antes.
+        val (onBoardwalk, kept) = boardwalk.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        assertEquals(BarPosition.BOTTOM, onBoardwalk.barPosition)
+        assertEquals(true, onBoardwalk.carStage)
+        assertEquals(ThemeMode.DARK, onBoardwalk.theme)
+        assertEquals(DesignKept(BarPosition.SIDE, false, StageColor.THEME.stored, sun = true), kept)
+        assertEquals(kept, DesignKept.decode(kept.encode()))
+        assertTrue(boardwalk.matches(onBoardwalk, ownCar = true))
+        // Grafito no define nada de eso: regresa lo tuyo y ya no queda nada guardado.
+        val (onGraphite, after) = graphite.overKeeping(onBoardwalk, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.SIDE, onGraphite.barPosition)
+        assertEquals(false, onGraphite.carStage)
+        assertEquals(StageColor.THEME.stored, onGraphite.carStageColor)
+        assertEquals(ThemeMode.SUN, onGraphite.theme)
+        assertEquals(DesignKept(), after)
+        assertNull(after.encode())
+        assertTrue(graphite.matches(onGraphite, ownCar = true))
+        // Lo que cambiaste a mano después de Malecón se queda.
+        val moved = onBoardwalk.copy(barPosition = BarPosition.RIGHT, theme = ThemeMode.LIGHT)
+        val (kepts, _) = graphite.overKeeping(moved, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.RIGHT, kepts.barPosition)
+        assertEquals(ThemeMode.DARK, kepts.theme)
+        // De un Diseño que impone a otro que impone, lo guardado sigue siendo lo tuyo.
+        val (_, chained) = designOf("zenith")!!.overKeeping(onBoardwalk, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
+        assertEquals(BarPosition.SIDE, chained.bar)
     }
 }

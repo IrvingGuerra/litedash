@@ -29,6 +29,7 @@
     <string name="map_palette">Палітра</string>
     <string name="map_palette_interface">Як мій інтерфейс</string>
     <string name="map_palette_custom">Власний колір</string>
+    <string name="map_palette_coast">Узбережжя</string>
     <string name="map_route_flow">Анімувати маршрут</string>
     <string name="map_route_flow_help">Стрілки на маршруті рухаються у напрямку руху. На пристроях із малим обсягом пам’яті вони залишаються нерухомими.</string>
     <string name="map_cross">Вулиці, що перетинаєте</string>

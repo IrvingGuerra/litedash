@@ -27,6 +27,7 @@
     <string name="map_palette">Palette</string>
     <string name="map_palette_interface">Wie meine Oberfläche</string>
     <string name="map_palette_custom">Eigene Farbe</string>
+    <string name="map_palette_coast">Küste</string>
     <string name="map_route_flow">Route animieren</string>
     <string name="map_route_flow_help">Die Pfeile auf der Route fließen in deine Fahrtrichtung. Auf Bildschirmen mit wenig Speicher bleiben sie stehen.</string>
     <string name="map_cross">Querstraßen</string>

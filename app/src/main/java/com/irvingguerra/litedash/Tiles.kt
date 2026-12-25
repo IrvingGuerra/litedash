@@ -101,6 +101,7 @@ val TileSpecs = listOf(
     TileSpec(TileTypes.SPEEDOMETER, R.string.tile_speedometer, SizeLimits(4, 2), 6 to 4, R.string.tile_speedometer_help),
     TileSpec(TileTypes.GAUGE, R.string.tile_gauge, SizeLimits(4, 2), 6 to 4, R.string.tile_gauge_help),
     TileSpec(TileTypes.WORKSHOP, R.string.workshop, SizeLimits(2, 2), 4 to 2, R.string.tile_workshop_help),
+    TileSpec(TileTypes.THEME, R.string.tile_theme, SizeLimits(2, 2), 4 to 2, R.string.tile_theme_help),
     TileSpec(TileTypes.PHONE_SCREEN, R.string.tile_phone_screen, SizeLimits(4, 3), 6 to 4, R.string.tile_phone_screen_help),
     TileSpec(TileTypes.APP_WINDOW, R.string.tile_app_window, SizeLimits(5, 4), 10 to 7, R.string.tile_app_window_help),
     TileSpec(TileTypes.PROJECTION, R.string.tile_projection, SizeLimits(4, 2), 6 to 2, R.string.tile_projection_help),
@@ -260,7 +261,7 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
             val withWeather = hasWeather &&
                 if (tall) room(pill = true) >= CLOCK_MIN_FONT * CLOCK_LINE else maxWidth.value - corner.value >= width(CLOCK_MIN_FONT)
             val timeWidth = if (withWeather && !tall) maxWidth - corner else maxWidth
-            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = 104f, extraChars = extra)
+            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = if (maxHeight > CLOCK_HUGE_FROM) 220f else 104f, extraChars = extra)
             // Que la hora, la fecha y la píldora quepan juntas a lo alto (sin bajar de la letra más chica)…
             var size = minOf(fits, room(withWeather && tall) / CLOCK_LINE / fontScale).coerceAtLeast(CLOCK_MIN_FONT / fontScale)
             // …y a lo ancho con la a.m./p.m. a su tamaño real (con letra chica pesa más de lo que supone fitFont).
@@ -279,6 +280,8 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
 
 /** Lo que ocupa el clima en la esquina del reloj (ícono y temperatura) y la letra más chica de la hora. */
 private val CLOCK_WEATHER_WIDTH = 80.dp
+/** Desde este alto el reloj es el protagonista de la página y su hora puede crecer al doble. */
+private val CLOCK_HUGE_FROM = 320.dp
 private const val CLOCK_MIN_FONT = 28f
 /** Alto de la línea de la fecha y de la píldora del clima con su margen (dp), y alto de renglón de la hora. */
 private const val CLOCK_DATE_HEIGHT = 22f
@@ -287,6 +290,17 @@ private const val CLOCK_LINE = 1.2f
 
 /** Desde este alto útil, el acceso directo va centrado con el ícono grande. */
 private val ROOMY_SHORTCUT = 180.dp
+
+/** El interruptor de claro y oscuro: dice el modo de ahora y un toque pone el otro (también quita «Día y noche»). */
+@Composable
+fun ThemeTile(prefs: Preferences) {
+    val dark = LocalColors.current.dark
+    ShortcutTile(
+        // El modo de ahora, en corto (el nombre largo se cortaba en el tamaño mínimo).
+        if (dark) Icons.moon else Icons.sun, stringResource(if (dark) R.string.theme_dark else R.string.theme_light), null,
+        onClick = { prefs.theme = if (dark) ThemeMode.LIGHT else ThemeMode.DARK },
+    )
+}
 
 /**
  * Tarjeta de acceso grande (Teléfono, Android Auto y los widgets sin permiso o sin datos): ícono blanco en

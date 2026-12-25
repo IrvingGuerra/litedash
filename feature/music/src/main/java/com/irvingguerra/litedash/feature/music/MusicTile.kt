@@ -31,8 +31,11 @@ fun MusicTile(
     skip: Boolean = true,
     /** Un toque fuera de los botones: la pantalla Música en grande (en su pestaña). */
     onOpen: (() -> Unit)? = null,
+    /** Las ondas que eligió el widget ([WaveStyle.stored]); null = sin ondas (de fábrica). */
+    waves: String? = null,
 ) {
     val c = LocalColors.current
+    val wave = WaveStyle.of(waves)
     val song = repo.song
     val label = sourceLabel(repo, song)
     PhoneOnlySound(repo)
@@ -55,6 +58,7 @@ fun MusicTile(
         tinted = true,
         onNext = { repo.next() },
         onPrevious = { repo.previous() },
+        overlay = wave?.let { style -> { MusicWaves(style, song?.playing == true) } },
     )
 }
 

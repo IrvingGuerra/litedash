@@ -58,6 +58,7 @@ internal object PrefKeys {
     const val DESIGN = "design"
     const val DESIGN_UNDO = "design_undo"
     const val DESIGN_WALLPAPER = "design_wallpaper"
+    const val DESIGN_KEPT = "design_kept"
     const val MY_DESIGNS = "my_designs"
     const val BARE_CLOCK_DESIGNS = "bare_clock_designs"
     const val TRIP_HISTORY = "trip_history"
@@ -599,6 +600,9 @@ class Preferences(context: Context) {
 
     /** El fondo de LiteDash de un Diseño que espera internet para bajarse (solo una vez); null = ninguno. */
     var designWallpaper by string(PrefKeys.DESIGN_WALLPAPER)
+
+    /** Lo que tenías antes de que un Diseño te lo impusiera ([DesignKept]); null = nada. */
+    var designKept by string(PrefKeys.DESIGN_KEPT)
 
     /** Los Diseños que guardaste ([MyDesign], en JSON); null = ninguno. */
     var myDesigns by string(PrefKeys.MY_DESIGNS)
