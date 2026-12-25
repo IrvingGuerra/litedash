@@ -203,6 +203,7 @@
     <string name="model_generic">Седан (рисунок)</string>
     <string name="download_mb">Скачать · %.1f МБ</string>
     <string name="catalog_error">Не удалось скачать. Проверь подключение и попробуй снова.</string>
+    <string name="car_needs_update">Для этой машины нужна последняя версия LiteDash. Обнови приложение и попробуй снова.</string>
     <string name="model_credit">3D-модель: %1$s · %2$s</string>
     <string name="show_hidden">Показать скрытые (%d)</string>
     <string name="hide_hidden">Спрятать скрытые (%d)</string>

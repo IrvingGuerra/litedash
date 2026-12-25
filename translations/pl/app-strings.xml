@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (rysunek)</string>
     <string name="download_mb">Pobierz · %.1f MB</string>
     <string name="catalog_error">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="car_needs_update">Ten samochód wymaga najnowszej wersji LiteDash. Zaktualizuj ją i spróbuj ponownie.</string>
     <string name="model_credit">Model 3D: %1$s · %2$s</string>
     <string name="show_hidden">Pokaż ukryte (%d)</string>
     <string name="hide_hidden">Schowaj ukryte (%d)</string>

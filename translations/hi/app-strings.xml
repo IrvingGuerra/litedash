@@ -203,6 +203,7 @@
     <string name="model_generic">सेडान (ड्रॉइंग)</string>
     <string name="download_mb">डाउनलोड · %.1f MB</string>
     <string name="catalog_error">डाउनलोड नहीं हुआ। कनेक्शन देखें और फिर कोशिश करें।</string>
+    <string name="car_needs_update">इस कार के लिए LiteDash का सबसे नया वर्शन चाहिए। अपडेट करें और फिर कोशिश करें।</string>
     <string name="model_credit">3D मॉडल: %1$s · %2$s</string>
     <string name="show_hidden">छिपे हुए दिखाएँ (%d)</string>
     <string name="hide_hidden">छिपे हुए छिपाएँ (%d)</string>

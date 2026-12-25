@@ -203,6 +203,7 @@
     <string name="model_generic">Limousine (Zeichnung)</string>
     <string name="download_mb">Laden · %.1f MB</string>
     <string name="catalog_error">Download fehlgeschlagen. Prüfe deine Verbindung und versuch es erneut.</string>
+    <string name="car_needs_update">Dieses Auto braucht die neueste Version von LiteDash. Aktualisiere sie und versuch es erneut.</string>
     <string name="model_credit">3D-Modell: %1$s · %2$s</string>
     <string name="show_hidden">Ausgeblendete zeigen (%d)</string>
     <string name="hide_hidden">Ausgeblendete verbergen (%d)</string>

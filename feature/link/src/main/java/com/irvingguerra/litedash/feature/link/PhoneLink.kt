@@ -168,6 +168,12 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
      */
     var onPackage: ((id: String, kind: String, file: File?) -> Unit)? = null
 
+    /** El celular consiguió lo que hacía falta para abrir un paquete cerrado (§5f-bis): versión de llaves y su parte. */
+    var onPackageKey: ((file: String, kid: Int, half: String) -> Unit)? = null
+
+    /** Esta pantalla abre paquetes cerrados de autos (lo pone la app; sale en los `caps`). */
+    @Volatile var sealedCars = false
+
     /** El celular compartió un lugar (`place`, §5l), ya revisado; en el hilo principal. */
     var onPlace: ((PhonePlace) -> Unit)? = null
 
@@ -274,8 +280,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
      * Cómo va lo que pidió el celular de su auto (`carJob`, §5e): [step] `download` (con [progress]), `need`,
      * `install`, `done` o `failed` (con [why], corto, para el usuario).
      */
-    fun sendCarJob(id: String, kind: String, step: String, progress: Float? = null, why: String? = null) {
+    fun sendCarJob(id: String, kind: String, step: String, progress: Float? = null, why: String? = null, ask: JSONObject? = null) {
         val message = JSONObject().put("t", "carJob").put("id", id).put("kind", kind).put("step", step)
+        // Con `need` de un paquete cerrado: el pedido que el celular lleva por la pantalla (§5f-bis).
+        if (ask != null) message.put("ask", ask)
         if (progress != null) message.put("progress", hundredths(progress.coerceIn(0f, 1f)))
         if (why != null) message.put("why", why)
         session?.let { send(it, message) }
@@ -1043,7 +1051,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                 val ready = Session(open, channel, address, key, id) { video -> bind(video, host) }
                 ready.send(
                     JSONObject().put("t", "info").put("role", "screen").put("app", info.app).put("car", info.car)
-                        .put("carId", info.carId).put("screen", info.screen).put("caps", JSONArray(SCREEN_CAPS)),
+                        .put("carId", info.carId).put("screen", info.screen).put("caps", JSONArray(if (sealedCars) SCREEN_CAPS + CAP_SEALED else SCREEN_CAPS)),
                 )
                 // Ya hubo conexión: cuando se cierre o se caiga, este intento termina aquí.
                 served = true
@@ -1240,6 +1248,12 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                         main.post { if (attempt === this) onSetCar?.invoke(edit) }
                     }
                     "pkg" -> receive(message)
+                    "pkgKey" -> {
+                        val kid = message.optInt("kid")
+                        val half = message.optString("half")
+                        val file = message.optString("file")
+                        if (kid in 1..255 && PACKAGE_HALF.matches(half)) main.post { if (attempt === this) onPackageKey?.invoke(file, kid, half) }
+                    }
                     "setLook" -> main.post { if (attempt === this) onSetLook?.invoke(message) }
                     "setWall" -> {
                         val id = message.optString("id")
@@ -1381,6 +1395,9 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Lo más que pesa una foto de fondo (el celular la manda reducida: unos cientos de KB). */
         const val WALL_MAX_BYTES = 3L * 1024 * 1024
         private val SHA_HEX = Regex("[0-9a-f]{64}")
+        /** Solo si esta APK abre paquetes cerrados (§5f-bis). */
+        private const val CAP_SEALED = "carSealed"
+        private val PACKAGE_HALF = Regex("[0-9a-f]{64}")
         /** Lo que entiende esta pantalla (§5, §5b, §5e–§5m). */
         private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT)
         /** El id de un reporte del celular: 32 hex. */

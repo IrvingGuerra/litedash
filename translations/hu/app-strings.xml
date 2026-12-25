@@ -203,6 +203,7 @@
     <string name="model_generic">Szedán (rajz)</string>
     <string name="download_mb">Letöltés · %.1f MB</string>
     <string name="catalog_error">Nem sikerült letölteni. Nézd meg a kapcsolatot, és próbáld újra.</string>
+    <string name="car_needs_update">Ehhez az autóhoz a LiteDash legújabb verziója kell. Frissítsd, és próbáld újra.</string>
     <string name="model_credit">3D modell: %1$s · %2$s</string>
     <string name="show_hidden">Rejtettek mutatása (%d)</string>
     <string name="hide_hidden">Rejtettek elrejtése (%d)</string>

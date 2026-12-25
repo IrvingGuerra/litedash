@@ -203,6 +203,7 @@
     <string name="model_generic">Sedan (gambar)</string>
     <string name="download_mb">Unduh · %.1f MB</string>
     <string name="catalog_error">Gagal mengunduh. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="car_needs_update">Mobil ini memerlukan versi LiteDash terbaru. Perbarui lalu coba lagi.</string>
     <string name="model_credit">Model 3D: %1$s · %2$s</string>
     <string name="show_hidden">Tampilkan yang tersembunyi (%d)</string>
     <string name="hide_hidden">Sembunyikan yang tersembunyi (%d)</string>

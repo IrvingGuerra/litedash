@@ -203,6 +203,7 @@
     <string name="model_generic">Σεντάν (σχέδιο)</string>
     <string name="download_mb">Λήψη · %.1f MB</string>
     <string name="catalog_error">Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="car_needs_update">Αυτό το αυτοκίνητο χρειάζεται την πιο πρόσφατη έκδοση του LiteDash. Ενημερώστε το και δοκιμάστε ξανά.</string>
     <string name="model_credit">Μοντέλο 3D: %1$s · %2$s</string>
     <string name="show_hidden">Εμφάνιση κρυφών (%d)</string>
     <string name="hide_hidden">Απόκρυψη κρυφών (%d)</string>
