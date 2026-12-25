@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.39] - 2026-12-24
+
+### Changed
+- **Car catalog:** the cars you already know can now also come in sealed packages with nothing changing for you: the one you have stays the same (no update prompt, it keeps its finishes) and a phone with an older LiteDash Connect can still send it.
+- If the list of new cars can't be read for a moment, the last one that arrived is used.
+
 ## [1.14.38] - 2026-12-24
 
 ### Added
