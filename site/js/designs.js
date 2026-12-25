@@ -43,6 +43,15 @@
   root.addEventListener('pointerleave', play);
   root.addEventListener('focusin', stop);
   root.addEventListener('focusout', play);
+  // Short video of a Design being applied: it loads and plays only when it is on screen.
+  const video = root.querySelector('.ld-apply-video');
+  if (video) {
+    if (still.matches || !('IntersectionObserver' in window)) { video.src = video.dataset.src; video.controls = true; }
+    else new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!video.src) video.src = video.dataset.src; video.play().catch(() => { video.controls = true; }); }
+      else video.pause();
+    }, { threshold: 0.4 }).observe(video);
+  }
   if ('IntersectionObserver' in window) {
     // The section owns the page colour while it is on screen; the hero demo takes it back above.
     new IntersectionObserver(([e]) => {
