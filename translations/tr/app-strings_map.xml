@@ -27,6 +27,7 @@
     <string name="map_palette">Palet</string>
     <string name="map_palette_interface">Arayüzüm gibi</string>
     <string name="map_palette_custom">Kendi rengim</string>
+    <string name="map_palette_coast">Sahil</string>
     <string name="map_route_flow">Rotayı canlandır</string>
     <string name="map_route_flow_help">Rotadaki oklar gittiğiniz yöne doğru akar. Belleği az olan ekranlarda sabit kalır.</string>
     <string name="map_cross">Kesişen sokaklar</string>

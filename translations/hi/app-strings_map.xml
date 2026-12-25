@@ -27,6 +27,7 @@
     <string name="map_palette">रंग-पट्टी</string>
     <string name="map_palette_interface">मेरे इंटरफ़ेस जैसा</string>
     <string name="map_palette_custom">अपना रंग</string>
+    <string name="map_palette_coast">तट</string>
     <string name="map_route_flow">रास्ता एनिमेट करें</string>
     <string name="map_route_flow_help">रास्ते के तीर आपकी दिशा में आगे बढ़ते हैं। कम मेमोरी वाली स्क्रीन पर वे रुके रहते हैं।</string>
     <string name="map_cross">आने वाली क्रॉस सड़कें</string>

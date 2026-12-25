@@ -26,6 +26,7 @@
     <string name="map_palette">配色</string>
     <string name="map_palette_interface">インターフェースと同じ</string>
     <string name="map_palette_custom">自分の色</string>
+    <string name="map_palette_coast">海岸</string>
     <string name="map_route_flow">ルートをアニメーション</string>
     <string name="map_route_flow_help">ルート上の矢印が進む方向へ流れます。メモリの少ない画面では止まったままです。</string>
     <string name="map_cross">交差する道路</string>

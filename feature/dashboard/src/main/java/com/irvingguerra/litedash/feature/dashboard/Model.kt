@@ -1036,9 +1036,9 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.SPEEDOMETER, 0, 0, left, rows - low, gauge, plain = true)
                 place(TileTypes.MUSIC, 0, rows - low, left, low)
                 val car = rows - phone - 1
-                // En pantallas angostas (menos de 10 columnas) un auto de menos de 2×3 no va: su alto se lo queda la
+                // Un auto de menos de 2×3 no va (pantallas muy bajas o angostas): su alto se lo queda la
                 // proyección.
-                val noCar = cols < 10 && (car < 2 || right < 3)
+                val noCar = car < 2 || right < 3
                 firstFree(listOf(TileTypes.PROJECTION), left, 0, right, if (noCar) phone + car else phone)
                 place(TileTypes.VOLUME, left, if (noCar) phone + car else phone, right, 1, plain = false)
                 if (!noCar) place(TileTypes.CAR, left, phone + 1, right, car)

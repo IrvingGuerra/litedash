@@ -26,6 +26,7 @@
     <string name="map_palette">ชุดสี</string>
     <string name="map_palette_interface">เหมือนอินเทอร์เฟซของฉัน</string>
     <string name="map_palette_custom">สีของฉันเอง</string>
+    <string name="map_palette_coast">ชายฝั่ง</string>
     <string name="map_route_flow">เคลื่อนไหวเส้นทาง</string>
     <string name="map_route_flow_help">ลูกศรบนเส้นทางจะไหลไปทางที่คุณกำลังไป บนหน้าจอที่มีหน่วยความจำน้อยจะหยุดนิ่ง</string>
     <string name="map_cross">ถนนที่ตัดผ่าน</string>

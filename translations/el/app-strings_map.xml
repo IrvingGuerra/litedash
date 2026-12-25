@@ -27,6 +27,7 @@
     <string name="map_palette">Παλέτα</string>
     <string name="map_palette_interface">Όπως η διεπαφή μου</string>
     <string name="map_palette_custom">Δικό μου χρώμα</string>
+    <string name="map_palette_coast">Ακτή</string>
     <string name="map_route_flow">Κίνηση διαδρομής</string>
     <string name="map_route_flow_help">Τα βέλη της διαδρομής κινούνται προς τα εκεί που πας. Σε οθόνες με λίγη μνήμη μένουν ακίνητα.</string>
     <string name="map_cross">Κάθετοι δρόμοι</string>

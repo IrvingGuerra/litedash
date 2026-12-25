@@ -28,6 +28,7 @@
     <string name="map_palette">Paletă</string>
     <string name="map_palette_interface">Ca interfața mea</string>
     <string name="map_palette_custom">Culoarea mea</string>
+    <string name="map_palette_coast">Coastă</string>
     <string name="map_route_flow">Animează traseul</string>
     <string name="map_route_flow_help">Săgețile de pe traseu înaintează spre destinație. Pe ecranele cu puțină memorie rămân pe loc.</string>
     <string name="map_cross">Străzi care se intersectează</string>
