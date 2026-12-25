@@ -912,7 +912,10 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                     place(TileTypes.WEATHER, side + mid, 0, right, weather)
                     place(tripType, side + mid, weather, right, rows - low - weather, tripData)
                 }
-                place(TileTypes.MUSIC, side, rows - low, rest, low)
+                // La música a todo lo ancho se veía vacía: bajo la columna derecha va otra pieza (llantas, radio…).
+                val extra = if (right > 0 && low >= 2) right else 0
+                place(TileTypes.MUSIC, side, rows - low, rest - extra, low)
+                if (extra > 0) firstFree(listOf(TileTypes.TIRES, TileTypes.RADIO, TileTypes.PROJECTION), side + mid, rows - low, extra, low)
             }
         }
         Template.DESIGN_MOSAIC -> {
