@@ -4,6 +4,27 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.0] - 2026-12-25
+
+### Agregado
+- **Seis Diseños nuevos** en Ajustes → Inicio y apariencia → Diseño: **Cenit** (tu auto desde arriba con los faros prendidos), **Mosaico** (todo en tarjetas de vidrio), **Aro** (un arco enorme con tu velocidad), **Malecón** (rosa neón y mar turquesa, con su propio mapa), **Cabina** (aguja y mapa, como un tablero) y **Horizonte** (la hora enorme sobre el paisaje).
+- **Tonos por Diseño:** casi todos traen dos o tres colores; se eligen con los puntos de su tarjeta.
+- **Los Diseños de siempre tienen ahora su pieza propia:** Grafito un arco blanco, Nube una barra de velocidad, Esmeralda una esfera de cuadros, Pista el clima bajo la aguja y Navidad la hora grande sobre el bosque.
+- **Al aplicar un Diseño vuelves al inicio y los medidores se mueven unos segundos**, para verlo completo.
+- **Ondas en el widget de Música** (opciones del widget → Ondas: Onda, Barras, Cuadros o Arena). Vienen apagadas; se mueven mientras suena la música y son un adorno: no leen el sonido ni piden permisos.
+- **Widget «Claro y oscuro»:** un toque cambia toda la app de modo.
+- **Widget del auto: «Vista del auto»** (en 3D o desde arriba) y **«Faros prendidos»** en la vista desde arriba.
+- **Mapa: paleta «Costa»** (noche morada, mar turquesa y la ruta en rosa).
+
+### Cambiado
+- Los velocímetros de aguja y de arco se ven más gruesos cuando el widget es grande, y un reloj muy alto crece más; los chicos quedan igual.
+- Un Diseño puede mover la barra, poner la plataforma del auto o fijar el modo claro u oscuro. Al pasar a otro Diseño que no lo hace, regresa lo que tenías (también «Día y noche»).
+- Nube y Malecón van siempre en su modo (claro y oscuro).
+- El auto 3D en un widget muy ancho deja aire abajo: ya no se mete bajo el widget de abajo.
+
+### Corregido
+- Un Diseño tuyo guardado ya no sale «con tus cambios» recién aplicado.
+
 ## [1.14.39] - 2026-12-24
 
 ### Cambiado

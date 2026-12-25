@@ -3,6 +3,27 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.0] - 2026-12-25
+
+### Added
+- **Six new Designs** in Settings → Home & look → Design: **Zenith** (your car from above with its headlights on), **Mosaic** (everything in glass cards), **Ring** (a huge arc with your speed), **Boardwalk** (neon pink and teal sea, with its own map), **Cockpit** (needle and map, like a dashboard) and **Horizon** (a huge clock over the landscape).
+- **Tones per Design:** most come in two or three colors; pick one with the dots on its card.
+- **The Designs you knew now have a piece of their own:** Graphite a white arc, Cloud a speed bar, Emerald a blocks dial, Track the weather under the needle and Christmas a big clock over the forest.
+- **Applying a Design takes you back home and the gauges move for a few seconds**, so you see all of it.
+- **Waves in the Music widget** (widget options → Waves: Wave, Bars, Blocks or Sand). Off by default; they move while music plays and are decoration: they don't read the sound or ask for permissions.
+- **"Light and dark" widget:** one tap switches the whole app.
+- **Car widget: "Car view"** (3D or from above) and **"Headlights on"** in the view from above.
+- **Map: "Coast" palette** (purple night, teal sea and the route in pink).
+
+### Changed
+- Needle and arc speedometers look thicker when the widget is large, and a very tall clock grows more; small ones are unchanged.
+- A Design can move the bar, set the car platform or fix light or dark mode. When you switch to a Design that doesn't, what you had comes back (including "Day and night").
+- Cloud and Boardwalk always use their own mode (light and dark).
+- The 3D car in a very wide widget leaves room below: it no longer slides under the widget beneath it.
+
+### Fixed
+- A Design you saved no longer shows "with your changes" right after applying it.
+
 ## [1.14.39] - 2026-12-24
 
 ### Changed
