@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.14.38] - 2026-12-24
+
+### Added
+- **New car in the catalog: Nissan Qashqai 2010–2013.** Find it in Settings → Your car → Models → Nissan.
+
+### Changed
+- **New catalog cars come in sealed packages** that only LiteDash opens. Nothing changes for you: you download and switch them as always, from the screen or from LiteDash Connect (1.3.0 or newer). The first time you download one, the screen or the phone needs internet; after that it opens offline. The cars you already have don't change.
+
 ## [1.14.37] - 2026-12-23
 
 ### Changed

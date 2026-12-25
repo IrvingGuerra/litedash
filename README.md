@@ -96,6 +96,11 @@ tools/spin.sh                      # qué tan fluido gira el auto (cuadros por s
 tools/measure.sh                   # medir arranque, memoria y fluidez en un equipo conectado
 ```
 
+Los autos nuevos del catálogo vienen en paquetes cerrados que solo abre la APK oficial (la de Releases o la de
+Google Play). Si compilas desde este código todo funciona igual, pero esos autos no salen en el catálogo; los
+demás sí. *New catalog cars come in sealed packages that only the official APK opens; a build from this source
+works the same but doesn't list them.*
+
 Hay dos variantes del mismo código, con el mismo paquete y número de versión: `play` (Google Play,
 que se actualiza desde la tienda) y `github` (el APK de Releases, que trae su propio actualizador:
 busca la versión nueva en Ajustes, la verifica con SHA-256 y la instala con tu confirmación). Las
