@@ -28,8 +28,14 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun sixDesignsWithTheirOwnLayoutsAndGraphiteFirst() {
-        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald"), DESIGNS.map { it.id })
+    fun designsWithTheirOwnLayoutsAndGraphiteFirst() {
+        assertEquals(
+            listOf("graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            DESIGNS.map { it.id },
+        )
+        // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
+        assertEquals(listOf("cloud" to ThemeMode.LIGHT, "boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
+        assertEquals(listOf("boardwalk"), DESIGNS.filter { it.stage != null }.map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (Columna se queda sin Diseño y Bosque solo lo
         // usa el de Navidad, que va aparte: las páginas que ya las tienen se siguen armando con ellas; la de Arena es
         // ahora la de Esmeralda).
@@ -170,8 +176,9 @@ class DesignsTest {
         val sun = mine.copy(theme = ThemeMode.SUN)
         for (design in DESIGNS) {
             val after = design.over(sun, ownCar = false)
-            // Se queda «Día y noche»; lo demás del Diseño sí se pone.
-            assertEquals(ThemeMode.SUN, after.theme)
+            // Se queda «Día y noche», salvo en los de un solo modo (Nube solo claro, Malecón solo oscuro), que ponen
+            // el suyo; lo demás del Diseño sí se pone.
+            assertEquals(if (design.fixedTheme) design.theme else ThemeMode.SUN, after.theme)
             assertEquals(design.accent?.toArgb(), after.accent)
             assertEquals(design.cardStyle, after.cardStyle)
             // Conservarlo no cuenta como «con tus cambios».
