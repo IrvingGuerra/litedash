@@ -65,9 +65,12 @@ data class CatalogEntry(
     /** La huella del modelo 3D que se guarda al instalarlo: la misma llegue abierto o cerrado. */
     val model get() = plain.ifEmpty { sha256 }
 
-    /** [other] es este mismo modelo en su paquete abierto (lo manda un celular que no sabe de los cerrados). */
+    /**
+     * Esta es la entrada abierta del auto que [other] trae cerrado tras pasarlo del catálogo de siempre. Puede ser de un
+     * modelo anterior (el cerrado se actualizó después): se instala igual y luego se ofrece el nuevo.
+     */
     fun isOpenTwinOf(other: CatalogEntry) =
-        id == other.id && !url.endsWith(CarVault.SEALED) && other.url.endsWith(CarVault.SEALED) && sha256 == other.plain
+        id == other.id && !url.endsWith(CarVault.SEALED) && other.url.endsWith(CarVault.SEALED) && other.plain.isNotEmpty()
 
     /** El auto se ve igual en [y]: está dentro de su rango de años. */
     fun covers(y: Int): Boolean {
@@ -107,7 +110,7 @@ data class CatalogEntry(
                 finish = a.optJSONObject(a.named(CarJson2.FINISH, CarJson.FINISH))?.let(::extraOf),
                 years = a.optString(a.named(CarJson2.YEARS, CarJson.YEARS))
                     .ifBlank { a.optInt(a.named(CarJson2.YEAR, CarJson.YEAR)).toString() },
-                plain = a.optString(CarJson2.PLAIN),
+                plain = a.optString(CarJson2.PLAIN).lowercase(),
             )
         }
 
@@ -125,8 +128,12 @@ private val YEAR_NUMBER = Regex("\\d{4}")
 
 /** Las entradas de un catálogo: sus autos y, en el segundo, los que se pasaron del primero. Una mal escrita se salta. */
 internal fun catalogEntries(root: JSONObject): List<CatalogEntry> {
-    val lists = listOfNotNull(root.optJSONArray(CarJson2.CARS) ?: root.getJSONArray(CarJson.CARS), root.optJSONArray(CarJson2.MOVED))
-    return lists.flatMap { cars -> (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() } }
+    val moved = root.optJSONArray(CarJson2.MOVED)
+    val cars = root.optJSONArray(CarJson2.CARS) ?: if (moved == null) root.getJSONArray(CarJson.CARS) else root.optJSONArray(CarJson.CARS)
+    return listOfNotNull(cars, moved)
+        .flatMap { list -> (0 until list.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(list.getJSONObject(i)) }.getOrNull() } }
+        // Un id repetido se queda con el primero: nunca dos veces en la lista.
+        .distinctBy { it.id }
 }
 
 /** Los dos catálogos en uno: un auto que está en los dos se toma del segundo, en el lugar que tenía; los demás, al final. */
@@ -338,8 +345,11 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
                 connection.readTimeout = SEALED_CATALOG_MS
                 connection.setRequestProperty("User-Agent", "LiteDash")
                 val code = connection.responseCode
-                if (code == 404 || code == 410) kept.delete()
-                if (code in 400..499) return emptyList()
+                // Solo «no existe» es que no hay segundo catálogo; cualquier otra respuesta (403, 429 de GitHub…) es pasajera.
+                if (code == 404 || code == 410) {
+                    kept.delete()
+                    return emptyList()
+                }
                 if (code != 200) throw IOException("HTTP $code")
                 connection.inputStream.bufferedReader().use { it.readText() }
             } finally {

@@ -190,8 +190,9 @@ internal class PhoneCarEdit(
     private fun need(j: Job) {
         if (job !== j) return
         j.step = NEED
-        // Un celular que no sabe de paquetes cerrados manda el abierto del mismo modelo: se espera ese (su tamaño y huella).
-        entries[j.id]?.takeIf { it.isOpenTwinOf(j.entry) }?.let { j.entry = it }
+        // El celular manda el paquete de SU entrada: si es el mismo auto por el otro camino (abierto, de un celular que no
+        // sabe de cerrados; o cerrado, si a esta pantalla no le llegó el segundo catálogo), se espera ese tamaño y huella.
+        entries[j.id]?.takeIf { it.isOpenTwinOf(j.entry) || (cars.opensSealed && j.entry.isOpenTwinOf(it)) }?.let { j.entry = it }
         expecting = true
         link.expectPackage(j.id, j.kind, if (j.kind == CAR) j.entry.bytes else j.entry.finish?.bytes ?: 0)
         askFor(j)

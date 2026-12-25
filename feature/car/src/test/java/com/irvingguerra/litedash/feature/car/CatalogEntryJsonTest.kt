@@ -71,6 +71,10 @@ class CatalogEntryJsonTest {
         // Un auto que nació cerrado no tiene gemelo abierto y su huella es la del paquete.
         assertEquals("b".repeat(64), second.first().model)
         assertFalse(car("x/y").put("plain", "nope").let(CatalogEntry::fromJson).isSafe)
+        // La huella se compara en minúsculas, venga como venga; un catálogo solo con "moved" se lee; un id repetido, una vez.
+        assertEquals(sha, car("x/y").put("plain", sha.uppercase()).let(CatalogEntry::fromJson).model)
+        val onlyMoved = JSONObject().put("moved", org.json.JSONArray().put(car("a/b").put("plain", sha)).put(car("a/b").put("plain", sha)))
+        assertEquals(listOf("a/b"), catalogEntries(onlyMoved).map { it.id })
     }
 
     private val sha = "707145da6072c3f6e76d25066b4f7f77b41a03f158a59dcc4af02fa4da8de24f"
