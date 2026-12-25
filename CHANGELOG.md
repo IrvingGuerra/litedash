@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.39] - 2026-12-24
+
+### Cambiado
+- **Catálogo de autos:** los autos que ya conoces podrán llegar también en paquetes cerrados sin que cambie nada para ti: el que ya tienes sigue siendo el mismo (no pide actualizarse y conserva sus acabados) y un celular con una versión anterior de LiteDash Connect lo sigue pudiendo mandar.
+- Si la lista de autos nuevos no se puede leer por un momento, se usa la última que sí llegó.
+
 ## [1.14.38] - 2026-12-24
 
 ### Agregado

@@ -1051,7 +1051,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                 val ready = Session(open, channel, address, key, id) { video -> bind(video, host) }
                 ready.send(
                     JSONObject().put("t", "info").put("role", "screen").put("app", info.app).put("car", info.car)
-                        .put("carId", info.carId).put("screen", info.screen).put("caps", JSONArray(if (sealedCars) SCREEN_CAPS + CAP_SEALED else SCREEN_CAPS)),
+                        .put("carId", info.carId).put("screen", info.screen).put("caps", JSONArray(if (sealedCars) SCREEN_CAPS + CAP_SEALED + CAP_MOVED else SCREEN_CAPS)),
                 )
                 // Ya hubo conexión: cuando se cierre o se caiga, este intento termina aquí.
                 served = true
@@ -1397,6 +1397,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         private val SHA_HEX = Regex("[0-9a-f]{64}")
         /** Solo si esta APK abre paquetes cerrados (§5f-bis). */
         private const val CAP_SEALED = "carSealed"
+        /** Además sabe que un auto del catálogo de siempre puede venir cerrado (lista `moved`, con la huella del abierto). */
+        private const val CAP_MOVED = "carMoved"
         private val PACKAGE_HALF = Regex("[0-9a-f]{64}")
         /** Lo que entiende esta pantalla (§5, §5b, §5e–§5m). */
         private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT)
