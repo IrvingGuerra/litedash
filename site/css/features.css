@@ -1,0 +1,30 @@
+/* Features mosaic: replaces the step-by-step tour. Each card is a real screenshot with one short idea. */
+.ld-feat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.ld-feat-card { grid-column: span 2; display: flex; flex-direction: column; overflow: hidden; margin: 0;
+  background: var(--panel, #16181d); border: 1px solid var(--linea-2); border-radius: 20px;
+  transition: border-color .25s ease, transform .25s ease; }
+.ld-feat-card:hover { border-color: color-mix(in srgb, var(--mundo) 55%, var(--linea-2)); transform: translateY(-2px); }
+.ld-feat-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0d1014; }
+.ld-feat-text { padding: 20px 22px 22px; }
+.ld-feat-kicker { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mundo); margin-bottom: 8px; }
+.ld-feat-card h3 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 8px; color: var(--blanco); }
+.ld-feat-card p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto); }
+.ld-feat-card p a { color: var(--blanco); }
+.ld-feat-wide { grid-column: span 4; flex-direction: row-reverse; }
+.ld-feat-wide img { width: 60%; height: auto; aspect-ratio: auto; align-self: stretch; }
+.ld-feat-wide .ld-feat-text { width: 40%; align-self: center; padding: 28px; }
+.ld-feat-wide h3 { font-size: clamp(24px, 2.6vw, 32px); }
+.ld-feat-half { grid-column: span 3; }
+.ld-feat-note { justify-content: center; background: linear-gradient(160deg, color-mix(in srgb, var(--mundo) 14%, transparent), transparent 60%), var(--panel, #16181d); }
+.ld-feat-note .ld-feat-text { padding: 32px; }
+.ld-feat-note h3 { font-size: clamp(24px, 2.6vw, 32px); }
+.ld-feat-note .chips { margin-top: 22px; }
+@media (max-width: 900px) {
+  .ld-feat-card, .ld-feat-wide, .ld-feat-half { grid-column: span 3; }
+  .ld-feat-wide, .ld-feat-note { grid-column: span 6; }
+  .ld-feat-wide { flex-direction: column; }
+  .ld-feat-wide img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .ld-feat-wide .ld-feat-text { width: auto; padding: 20px 22px 22px; }
+}
+@media (max-width: 600px) { .ld-feat-card, .ld-feat-half { grid-column: span 6; } }
+@media (prefers-reduced-motion: reduce) { .ld-feat-card { transition: none; } .ld-feat-card:hover { transform: none; } }
