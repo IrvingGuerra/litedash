@@ -13,6 +13,7 @@
 /* ── Design tokens (one set per Design) ── */
 .ld-home { --ld-accent: #ffb224; --ld-ink: #f4f6f8; --ld-soft: rgb(244 246 248 / .62); --ld-glass: rgb(22 26 32 / .34); --ld-edge: rgb(255 255 255 / .16);
   --ld-hi: rgb(255 255 255 / .22); --ld-track: rgb(255 255 255 / .16); --ld-map: #1a1f27; --ld-block: #222833; --ld-road: #3a4250; --ld-btn: #f4f6f8; --ld-btn-ink: #111; --ld-shade: rgb(0 0 0 / .32); }
+.ld-home[data-design="malecon"] { --ld-accent: #ff4fa3; --ld-glass: rgb(59 20 112 / .42); --ld-edge: rgb(255 170 230 / .26); --ld-hi: rgb(255 210 240 / .3); --ld-map: #1d1038; --ld-block: #14656b; --ld-road: #ff6fb5; --ld-shade: rgb(20 0 40 / .5); }
 .ld-home[data-design="nube"] { --ld-accent: #ff9f0a; --ld-ink: #16191e; --ld-soft: rgb(22 25 30 / .6); --ld-glass: rgb(255 255 255 / .5); --ld-edge: rgb(255 255 255 / .75);
   --ld-hi: rgb(255 255 255 / .9); --ld-track: rgb(22 25 30 / .14); --ld-map: #eef0f2; --ld-block: #e1e5ea; --ld-road: #fff; --ld-btn: #16191e; --ld-btn-ink: #fff; --ld-shade: rgb(60 70 90 / .16); }
 .ld-home[data-design="pista"] { --ld-accent: #ff453a; --ld-glass: rgb(18 14 16 / .66); --ld-edge: rgb(255 255 255 / .12); }

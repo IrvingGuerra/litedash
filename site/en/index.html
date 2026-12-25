@@ -19,12 +19,13 @@
   <meta property="og:url" content="https://litedash.dev/en/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" as="image" href="../img/inicio-oscuro-en.webp">
-  <link rel="stylesheet" href="../landing.css?v=20261205">
-  <link rel="stylesheet" href="../css/home.css?v=20261207">
+  <link rel="preload" as="image" href="../img/designs/boardwalk-en.webp">
+  <link rel="stylesheet" href="../landing.css?v=20261226">
+  <link rel="stylesheet" href="../css/home.css?v=20261226">
   <link rel="stylesheet" href="../css/beforeafter.css?v=20261207">
   <link rel="stylesheet" href="../css/map.css?v=20261207">
   <link rel="stylesheet" href="../css/tour.css?v=20261225">
+  <link rel="stylesheet" href="../css/designs.css?v=20261226">
   <link rel="stylesheet" href="../css/compat.css?v=20261207">
   <link rel="stylesheet" href="../css/reviews.css?v=20261207">
   <script>document.documentElement.classList.add('js')</script>
@@ -203,26 +204,56 @@
         <p class="nota tras-descarga" style="margin:14px 0 0;font-size:14px;color:var(--suave)" hidden>Installed it? If you like it, <a href="https://github.com/IrvingGuerra/litedash">give it a ★ on GitHub</a>: it helps more people find it.</p>
         <p class="nota">Android 6.0 or newer · No accounts, no tracking · Now on Google Play</p>
 
-        <div class="ld-home" data-demo="home" data-design="grafito">
+        <div class="ld-home" data-demo="home" data-design="malecon">
           <div class="ld-home-frame">
             <div class="ld-home-screen">
-              <img class="ld-home-fallback" src="../img/inicio-oscuro-en.webp" alt="LiteDash home screen: the silver Lancer Evolution X in 3D, speedometer, music and map" width="1280" height="720" fetchpriority="high">
+              <img class="ld-home-fallback" src="../img/designs/boardwalk-en.webp" alt="Boardwalk Design: neon pink and teal sea, the car on its platform, its own map and an arc speedometer" width="1280" height="720" fetchpriority="high">
             </div>
           </div>
           <p class="ld-home-note">Demo in your browser · On your screen it looks the same, with your real data</p>
         </div>
 
         <div class="cifras" aria-label="LiteDash in numbers">
-          <div><b><data class="apk-mb" value="2.6">2.7</data><span>MB</span></b><small>download size</small></div>
-          <div><b>0.2<span>s</span></b><small>to open</small></div>
-          <div><b>33<span>MB</span></b><small>of memory</small></div>
-          <div><b>0<span>%</span></b><small>CPU at rest</small></div>
-          <div><b class="gh-estrellas">249</b><small>GitHub stars</small></div>
-          <div><b class="gh-descargas">16,200+</b><small>downloads</small></div>
+          <div><b><data class="apk-mb" value="2.6">2.7</data><span>MB</span></b><small>the whole app</small></div>
+          <div><b>12</b><small>one-tap Designs</small></div>
+          <div><b>83</b><small>countries offline</small></div>
+          <div><b>29</b><small>cars in 3D</small></div>
+          <div><b>0</b><small>ads or accounts</small></div>
         </div>
-        <p class="fuente">Measured with LiteDash 1.4.92 on a 7" screen emulator (median of 10 launches). Stars and downloads, live from GitHub.</p>
       </div>
     </div>
+
+    <!-- ── Twelve Designs: the page takes the colour of the one on screen ── -->
+    <section id="designs" class="ld-designs-wrap">
+      <div class="contenedor">
+        <div class="titulo centro aparece">
+          <span class="sobre">New in 1.15</span>
+          <h2>One launcher, <em>twelve worlds.</em></h2>
+          <p>Each <b>Design</b> changes the layout, colors, map and wallpaper in one tap. Most come in several tones, and day and night follow the clock, the light sensor or your headlights.</p>
+        </div>
+        <div class="ld-designs aparece" data-demo="designs">
+          <div class="ld-designs-frame"><div class="ld-designs-screen">
+            <img src="../img/designs/boardwalk-en.webp" alt="Boardwalk Design: neon pink and teal sea, the car on its platform, its own map and an arc speedometer" width="1280" height="720" loading="lazy">
+          </div></div>
+          <p class="ld-designs-cap" aria-live="polite"><span class="ld-designs-name">Boardwalk</span> <span class="ld-designs-tag">Neon pink and teal sea, always at night.</span></p>
+          <ul class="ld-designs-list" role="group" aria-label="The twelve Designs" style="list-style:none;padding:0;margin:0">
+            <li><button type="button" data-id="boardwalk" data-c="#FF4FA3" data-name="Boardwalk" data-tag="Neon pink and teal sea, always at night." data-alt="Boardwalk Design: neon pink and teal sea, the car on its platform, its own map and an arc speedometer" aria-pressed="true" style="--c:#FF4FA3"><img src="../img/designs/thumb/boardwalk.webp" alt="" width="352" height="198" loading="lazy">Boardwalk</button></li>
+            <li><button type="button" data-id="zenith" data-c="#5AA9FF" data-name="Zenith" data-tag="Your car from above, everything at hand." data-alt="Zenith Design: the car from above with headlights on, map, weather, tachometer, music and tires" aria-pressed="false" style="--c:#5AA9FF"><img src="../img/designs/thumb/zenith.webp" alt="" width="352" height="198" loading="lazy">Zenith</button></li>
+            <li><button type="button" data-id="mosaic" data-c="#FF7A45" data-name="Mosaic" data-tag="All in cards, over the sunset." data-alt="Mosaic Design: everything in glass cards over a sunset: map, clock, weather, needle and music" aria-pressed="false" style="--c:#FF7A45"><img src="../img/designs/thumb/mosaic.webp" alt="" width="352" height="198" loading="lazy">Mosaic</button></li>
+            <li><button type="button" data-id="ring" data-c="#FF8A3D" data-name="Ring" data-tag="A huge arc shows your speed." data-alt="Ring Design: a huge arc with your speed, the car in 3D and music" aria-pressed="false" style="--c:#FF8A3D"><img src="../img/designs/thumb/ring.webp" alt="" width="352" height="198" loading="lazy">Ring</button></li>
+            <li><button type="button" data-id="cockpit" data-c="#35D0FF" data-name="Cockpit" data-tag="A car’s dashboard: the needle and the map." data-alt="Cockpit Design: needle on the left and a large map, with tachometer, music and weather below" aria-pressed="false" style="--c:#35D0FF"><img src="../img/designs/thumb/cockpit.webp" alt="" width="352" height="198" loading="lazy">Cockpit</button></li>
+            <li><button type="button" data-id="horizon" data-c="#6E8BFF" data-name="Horizon" data-tag="A huge clock over the landscape." data-alt="Horizon Design: a huge clock over the landscape, with weather, music and speed below" aria-pressed="false" style="--c:#6E8BFF"><img src="../img/designs/thumb/horizon.webp" alt="" width="352" height="198" loading="lazy">Horizon</button></li>
+            <li><button type="button" data-id="graphite" data-c="#FFB224" data-name="Graphite" data-tag="Dark and refined. The default." data-alt="Graphite Design: large map, music, a white arc speedometer and weather" aria-pressed="false" style="--c:#FFB224"><img src="../img/designs/thumb/graphite.webp" alt="" width="352" height="198" loading="lazy">Graphite</button></li>
+            <li><button type="button" data-id="cloud" data-c="#FF9F0A" data-name="Cloud" data-tag="Light, airy and calm." data-alt="Cloud Design: light theme with the car in 3D, map, music, speed bar and weather" aria-pressed="false" style="--c:#FF9F0A"><img src="../img/designs/thumb/cloud.webp" alt="" width="352" height="198" loading="lazy">Cloud</button></li>
+            <li><button type="button" data-id="track" data-c="#FF453A" data-name="Track" data-tag="Sporty, black and red." data-alt="Track Design: red needle in the middle over a sunset, the car on the road, tachometer and music" aria-pressed="false" style="--c:#FF453A"><img src="../img/designs/thumb/track.webp" alt="" width="352" height="198" loading="lazy">Track</button></li>
+            <li><button type="button" data-id="route" data-c="#9D8CFF" data-name="Route" data-tag="The map is the page." data-alt="Route Design: the map is the whole page, with the car, weather, music and speed on top" aria-pressed="false" style="--c:#9D8CFF"><img src="../img/designs/thumb/route.webp" alt="" width="352" height="198" loading="lazy">Route</button></li>
+            <li><button type="button" data-id="neon" data-c="#C06BFF" data-name="Neon" data-tag="Night mode with a glow." data-alt="Neon Design: purple with a moon, neon speedometer, large music, map and weather" aria-pressed="false" style="--c:#C06BFF"><img src="../img/designs/thumb/neon.webp" alt="" width="352" height="198" loading="lazy">Neon</button></li>
+            <li><button type="button" data-id="emerald" data-c="#3DDBB4" data-name="Emerald" data-tag="Aurora at night, mist by day." data-alt="Emerald Design: green aurora, the car in 3D, a blocks dial, music and map" aria-pressed="false" style="--c:#3DDBB4"><img src="../img/designs/thumb/emerald.webp" alt="" width="352" height="198" loading="lazy">Emerald</button></li>
+          </ul>
+          <p class="ld-designs-note">Real screenshots. Not convinced? “Undo”. And your own home screen is saved as <b>Your Design</b>, with a name.</p>
+        </div>
+      </div>
+    </section>
 
     <!-- ── Sound familiar? + before/after (W4) ──────────────── -->
     <section id="sound-familiar">
@@ -298,31 +329,9 @@
               </div>
             </li>
             <li class="ld-tour-step">
-              <figure class="ld-tour-shot"><img src="../img/designs/boardwalk-en.webp" alt="Boardwalk Design: neon pink and teal sea, the car on its platform, its own map and an arc speedometer" width="1280" height="720" loading="lazy"></figure>
-              <div>
-                <span class="ld-tour-n">02 <span class="ld-tour-new">New in 1.15</span></span>
-                <h3>Twelve Designs, one tap.</h3>
-                <p>Each <b>Design</b> changes the layout, colors, map and wallpaper at once, and most come in several tones. Apply one and you are back home, with the gauges moving for a few seconds so you see all of it. Not convinced? Undo. And your own home can be saved as one of <b>Your Designs</b>, with a name.</p>
-                <div class="ld-tour-views" role="group" aria-label="The twelve Designs">
-                  <button type="button" data-img="designs/boardwalk" data-alt="Boardwalk Design: neon pink and teal sea, the car on its platform, its own map and an arc speedometer" aria-pressed="true">Boardwalk</button>
-                  <button type="button" data-img="designs/zenith" data-alt="Zenith Design: the car from above with headlights on, map, weather, tachometer, music and tires" aria-pressed="false">Zenith</button>
-                  <button type="button" data-img="designs/mosaic" data-alt="Mosaic Design: everything in glass cards over a sunset: map, clock, weather, needle and music" aria-pressed="false">Mosaic</button>
-                  <button type="button" data-img="designs/ring" data-alt="Ring Design: a huge arc with your speed, the car in 3D and music" aria-pressed="false">Ring</button>
-                  <button type="button" data-img="designs/cockpit" data-alt="Cockpit Design: needle on the left and a large map, with tachometer, music and weather below" aria-pressed="false">Cockpit</button>
-                  <button type="button" data-img="designs/horizon" data-alt="Horizon Design: a huge clock over the landscape, with weather, music and speed below" aria-pressed="false">Horizon</button>
-                  <button type="button" data-img="designs/graphite" data-alt="Graphite Design: large map, music, a white arc speedometer and weather" aria-pressed="false">Graphite</button>
-                  <button type="button" data-img="designs/cloud" data-alt="Cloud Design: light theme with the car in 3D, map, music, speed bar and weather" aria-pressed="false">Cloud</button>
-                  <button type="button" data-img="designs/track" data-alt="Track Design: red needle in the middle over a sunset, the car on the road, tachometer and music" aria-pressed="false">Track</button>
-                  <button type="button" data-img="designs/route" data-alt="Route Design: the map is the whole page, with the car, weather, music and speed on top" aria-pressed="false">Route</button>
-                  <button type="button" data-img="designs/neon" data-alt="Neon Design: purple with a moon, neon speedometer, large music, map and weather" aria-pressed="false">Neon</button>
-                  <button type="button" data-img="designs/emerald" data-alt="Emerald Design: green aurora, the car in 3D, a blocks dial, music and map" aria-pressed="false">Emerald</button>
-                </div>
-              </div>
-            </li>
-            <li class="ld-tour-step">
               <figure class="ld-tour-shot"><img src="../img/musica-en.webp" alt="Full-screen music: cover art, “Midnight Drive”, progress bar and controls" width="1280" height="720" loading="lazy"></figure>
               <div>
-                <span class="ld-tour-n">03</span>
+                <span class="ld-tour-n">02</span>
                 <h3>Music and the factory radio.</h3>
                 <p>Your USB drive with its own player, your unit's Bluetooth or your music app, with cover art and controls. And your unit's <b>FM radio</b> in its own widget, without opening its app, on TopWay, NWD and HCN.</p>
               </div>
@@ -330,7 +339,7 @@
             <li class="ld-tour-step">
               <figure class="ld-tour-shot"><img src="../img/mapa-en.webp" alt="LiteDash 3D map: named streets, main roads highlighted in amber and the arrow at a roundabout" width="1280" height="720" loading="lazy"></figure>
               <div>
-                <span class="ld-tour-n">04</span>
+                <span class="ld-tour-n">03</span>
                 <h3>Offline navigation.</h3>
                 <p>Search for a place, get a route and follow it with <b>voice guidance</b>, the speed limit and alerts for speed bumps, stop signs and cameras. OpenStreetMap maps of 83 countries, no internet or accounts. Using Maps or Waze? Their next turn shows up in your widget.</p>
               </div>
@@ -338,7 +347,7 @@
             <li class="ld-tour-step">
               <figure class="ld-tour-shot"><img src="../img/taller-en.webp" alt="LiteDash Workshop: the car from above with an amber dot on the engine and a red one at the back; cards for engine, fuel and air, cooling, battery, transmission and emissions" width="1280" height="720" loading="lazy"></figure>
               <div>
-                <span class="ld-tour-n">05</span>
+                <span class="ld-tour-n">04</span>
                 <h3>The Workshop and your tires.</h3>
                 <p>Plug an ELM327 adapter into the OBD port and you're set: your car's health at a glance, trouble codes in plain words, whether you'll pass inspection and live charts. Plus each tire's pressure from USB or Bluetooth TPMS kits or over OBD, with an alert if one drops.</p>
                 <div class="ld-tour-views" role="group" aria-label="Other views">
@@ -351,7 +360,7 @@
             <li class="ld-tour-step">
               <figure class="ld-tour-shot"><img src="../img/celular-en.webp" alt="LiteDash home with the Phone screen widget showing the LiteDash Connect app, next to the clock, music, speedometer and weather" width="1280" height="720" loading="lazy"></figure>
               <div>
-                <span class="ld-tour-n">06 <span class="ld-tour-new">New in 1.10</span></span>
+                <span class="ld-tour-n">05 <span class="ld-tour-new">New in 1.10</span></span>
                 <h3>Your phone on the screen.</h3>
                 <p>With <b>LiteDash Connect</b>, your phone's screen in a widget on your home. Send a place from your phone to the screen, and whatever plays on your phone shows up with its cover art and controls. <a href="connect/">Meet Connect →</a></p>
               </div>
@@ -600,10 +609,11 @@
     }));
   })();
   </script>
-  <script src="../js/home.js?v=20261224" defer></script>
+  <script src="../js/home.js?v=20261226" defer></script>
   <script src="../js/beforeafter.js?v=20261207" defer></script>
   <script src="../js/map.js?v=20261222" defer></script>
-  <script src="../js/tour.js?v=20261207" defer></script>
+  <script src="../js/designs.js?v=20261226" defer></script>
+  <script src="../js/tour.js?v=20261226" defer></script>
   <script src="../js/compat.js?v=20261207" defer></script>
 </body>
 </html>

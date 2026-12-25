@@ -14,20 +14,21 @@
       demo: 'Demo del inicio de LiteDash', design: 'Diseño', car: 'Tu auto', models: '29 modelos en la app',
       hint: 'Arrástralo para girarlo', src: 'ARCHIVOS', play: 'Reproducir', pause: 'Pausar', next: 'Siguiente canción', prev: 'Canción anterior',
       unit: 'km/h', street: 'Calle Amberes', spin: 'en 3D: arrástralo o usa las flechas para girarlo',
-      designs: { grafito: 'Grafito', nube: 'Nube', pista: 'Pista', neon: 'Neón', esmeralda: 'Esmeralda' },
+      designs: { malecon: 'Malecón', grafito: 'Grafito', nube: 'Nube', pista: 'Pista', neon: 'Neón', esmeralda: 'Esmeralda' },
       tracks: ['Midnight Drive', 'Luces de la ciudad', 'Carretera 15']
     },
     en: {
       demo: 'LiteDash home screen demo', design: 'Design', car: 'Your car', models: '29 models in the app',
       hint: 'Drag to spin it', src: 'FILES', play: 'Play', pause: 'Pause', next: 'Next song', prev: 'Previous song',
       unit: 'mph', street: 'Amberes St', spin: 'in 3D: drag it or use the arrow keys to spin it',
-      designs: { grafito: 'Graphite', nube: 'Cloud', pista: 'Track', neon: 'Neon', esmeralda: 'Emerald' },
+      designs: { malecon: 'Boardwalk', grafito: 'Graphite', nube: 'Cloud', pista: 'Track', neon: 'Neon', esmeralda: 'Emerald' },
       tracks: ['Midnight Drive', 'City Lights', 'Highway 15']
     }
   }[EN ? 'en' : 'es'];
 
   // Each Design: its background (img/home/<id>.webp, a lighter copy of the app's wallpaper), thumb and accent.
   const DESIGNS = [
+    { id: 'malecon', thumb: 'malecon-neon', c: '#FF4FA3' },
     { id: 'grafito', thumb: 'grafito-cielo', c: '#FFB224' },
     { id: 'nube', thumb: 'nube-dunas', c: '#FF9F0A' },
     { id: 'pista', thumb: 'pista-ocaso', c: '#FF453A' },
@@ -229,8 +230,11 @@
 
     // ── Designs: background crossfade + tokens (accent, glass, light/dark) all at once
     let design = root.dataset.design || 'grafito', bgToken = 0;
+    // La página toma el color del Diseño elegido (--mundo en landing.css).
+    const world = id => { const d = DESIGNS.find(x => x.id === id); if (d) document.documentElement.style.setProperty('--mundo', d.c); };
+    world(design);
     const setDesign = id => {
-      design = id; root.dataset.design = id;
+      design = id; root.dataset.design = id; world(id);
       const token = ++bgToken, on = live.querySelector('.ld-home-bg.is-on'), off = on === bgs[0] ? bgs[1] : bgs[0];
       off.src = bgSrc(id);
       const swap = () => { if (token !== bgToken) return; off.classList.add('is-on'); on.classList.remove('is-on'); };

@@ -1,0 +1,39 @@
+/* "Twelve Designs": one big real screenshot, twelve thumbnails. The page takes the colour of the Design on screen (--mundo). */
+.ld-designs-wrap { position: relative; isolation: isolate; overflow-x: clip; }
+.ld-designs-wrap::before { content: ""; position: absolute; inset: 8% -20% 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(52% 46% at 50% 44%, color-mix(in srgb, var(--mundo) 20%, transparent), transparent 72%); }
+.ld-designs-wrap .sobre { color: var(--mundo); }
+.ld-designs-wrap h2 em { font-style: normal; background: linear-gradient(90deg, var(--ambar), var(--mundo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ld-designs-wrap h2 { font-size: clamp(36px, 6vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+
+.ld-designs { width: min(1040px, 100%); margin-inline: auto; }
+.ld-designs-frame { position: relative; padding: 9px; border-radius: 26px; background: linear-gradient(160deg, #0b0d10, #030405);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .07), 0 40px 90px -20px rgb(0 0 0 / .7), 0 0 120px -30px color-mix(in srgb, var(--mundo) 55%, transparent); transition: box-shadow .7s ease; }
+.ld-designs-screen { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #0d1014; }
+.ld-designs-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .55s ease; }
+.ld-designs-screen img.is-on { opacity: 1; }
+
+.ld-designs-cap { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin: 26px 0 22px; text-align: center; min-height: 2.4em; }
+.ld-designs-name { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; color: var(--mundo); }
+.ld-designs-tag { font-size: clamp(16px, 1.8vw, 19px); color: var(--texto); }
+
+.ld-designs-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.ld-designs-list button { all: unset; box-sizing: border-box; cursor: pointer; display: block; padding: 5px 5px 9px; border-radius: 14px; border: 1px solid var(--linea);
+  background: var(--grafito-2); text-align: center; font-size: 13.5px; font-weight: 600; color: var(--texto); transition: border-color .2s, color .2s, transform .2s, background .2s; }
+.ld-designs-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; margin-bottom: 7px; }
+.ld-designs-list button:hover { border-color: var(--suave); transform: translateY(-2px); }
+.ld-designs-list button[aria-pressed="true"] { border-color: var(--c); color: var(--blanco); background: var(--grafito-3); box-shadow: 0 0 0 1px var(--c), 0 10px 30px -12px var(--c); }
+.ld-designs-list button:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.ld-designs-note { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--suave); }
+
+@media (max-width: 900px) { .ld-designs-list { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) {
+  .ld-designs-frame { padding: 6px; border-radius: 18px; }
+  .ld-designs-screen { border-radius: 12px; }
+  .ld-designs-list { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ld-designs-list button { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-designs-screen img, .ld-designs-frame, .ld-designs-list button { transition: none; }
+  .ld-designs-list button:hover { transform: none; }
+}
