@@ -618,6 +618,8 @@
     <string name="image_empty">Without a photo the LiteDash logo is shown.</string>
     <string name="tile_music_help">What\'s playing, with controls; tap to open it big</string>
     <string name="tile_clock_help">Time, date and weather</string>
+    <string name="tile_theme">Light and dark</string>
+    <string name="tile_theme_help">One tap switches the whole app between light and dark</string>
     <string name="tile_phone_help">Opens the dialer or the calling app you choose</string>
     <string name="tile_app_help">Any installed app, one tap away</string>
     <string name="logo_intro_help">When LiteDash opens, the LiteDash logo builds itself or your image (like your brand\'s logo) shows for a few seconds. It\'s separate from the image widgets.</string>

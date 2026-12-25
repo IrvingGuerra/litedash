@@ -56,11 +56,13 @@ class Design(
     val barPosition: BarPosition? = null,
     /** Sus otros tonos: el mismo acomodo con otros colores (en la galería, los puntos de su tarjeta). */
     val tones: List<Tone> = emptyList(),
+    /** Solo luce en su [theme] (claro u oscuro): al ponerlo, «Día y noche» se cambia por ese modo. */
+    val fixedTheme: Boolean = false,
 ) {
     /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
     fun toned(tone: Tone) = Design(
         id, name, tagline, template, theme, tone.wallpaper ?: wallpaper, tone.carColor ?: carColor, cardStyle, cardOpacity,
-        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones,
+        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones, fixedTheme,
     )
 
     /** Él y sus tonos, en el orden de los puntos de su tarjeta. */
@@ -94,7 +96,7 @@ val DESIGNS = listOf(
     Design(
         "cloud", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT,
         wallpaper = "nube-dunas", carColor = Color(0xFFF4F6F8), accent = Color(0xFFFF9F0A),
-        tones = tones(0xFF0A84FF, 0xFFFF375F, 0xFF30B37A),
+        tones = tones(0xFF0A84FF, 0xFFFF375F, 0xFF30B37A), fixedTheme = true,
     ),
     Design(
         "track", R.string.design_track, R.string.design_track_tagline, Template.DESIGN_TRACK, ThemeMode.DARK,
@@ -153,15 +155,16 @@ val DESIGNS = listOf(
         wallpaper = "grafito-cinta", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.9f),
         accent = Color(0xFFFF3B30), barPosition = BarPosition.SIDE, tones = tones(0xFFFFB224, 0xFF35D0FF, 0xFF34C759),
     ),
-    // El rosa de la costa: cambia solo con el día (atardecer morado de noche, cielo durazno de día), el mapa también.
+    // El rosa de la costa, siempre de noche: el atardecer morado es lo suyo (en claro se apaga).
     Design(
-        "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.SUN,
+        "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.DARK,
         wallpaper = "malecon-neon", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.42f), cardColor = Color(0xFF3B1470), accent = Color(0xFFFF4FA3),
         mapPalette = MapPalettes.COAST, barPosition = BarPosition.BOTTOM,
         tones = listOf(
             Tone(Color(0xFF2EE6D0), cardColor = Color(0xFF0E3A5C)),
             Tone(Color(0xFFFF9A3D), cardColor = Color(0xFF5A1E3C)),
         ),
+        fixedTheme = true,
     ),
     // El tablero de un auto: aguja gruesa, mapa al centro, todo en placas lisas y oscuras con un cian frío.
     Design(
@@ -275,7 +278,7 @@ fun Preferences.put(l: DesignLook) {
  * del Diseño ya salen de claro u oscuro. En la bienvenida va sin [keepSun]: ahí se pone el tema del Diseño tal cual.
  */
 fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now.copy(
-    theme = if (keepSun && now.theme == ThemeMode.SUN) ThemeMode.SUN else theme,
+    theme = if (keepSun && !fixedTheme && now.theme == ThemeMode.SUN) ThemeMode.SUN else theme,
     accent = accent?.toArgb(),
     cards = cardColor?.toArgb(),
     cardStyle = cardStyle,
@@ -459,7 +462,7 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     prefs.designWallpaper = null
     val own = design.wallpaper ?: return
     // Con «Día y noche» puesto el tema no cambia: va la pareja del tema de ahora; si no, el fondo del Diseño tal cual.
-    val id = if (keepSun && now.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)
+    val id = if (keepSun && !design.fixedTheme && now.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)
     val page = before.page
     val key = newPageKey()
     // Termina aunque se cierre quien lo pidió (el panel, o el paso de la bienvenida): si no, la pareja no se guardaba.

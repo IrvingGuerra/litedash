@@ -137,7 +137,11 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                                     res.getString(R.string.design_apply),
                                     res.getString(R.string.design_apply_message),
                                     destructive = false,
-                                ) { applyDesign(d, context, scope, variant, dark = c.dark) },
+                                ) {
+                                    applyDesign(d, context, scope, variant, dark = c.dark)
+                                    // Al inicio, a verlo puesto.
+                                    close()
+                                },
                             )
                         }
                     }
@@ -166,7 +170,10 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                                     res.getString(R.string.design_apply),
                                     res.getString(R.string.design_apply_message),
                                     destructive = false,
-                                ) { applyMyDesign(d, context, scope, own) },
+                                ) {
+                                    applyMyDesign(d, context, scope, own)
+                                    close()
+                                },
                             )
                         }
                     }

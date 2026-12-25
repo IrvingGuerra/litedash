@@ -35,6 +35,7 @@
     <string name="map_palette">Palette</string>
     <string name="map_palette_interface">Like my interface</string>
     <string name="map_palette_custom">My own color</string>
+    <string name="map_palette_coast">Coast</string>
     <string name="map_route_flow">Animate the route</string>
     <string name="map_route_flow_help">The arrows on the route flow toward where you\'re going. On screens with little memory they stay still.</string>
     <string name="map_cross">Cross streets</string>

@@ -101,6 +101,7 @@ val TileSpecs = listOf(
     TileSpec(TileTypes.SPEEDOMETER, R.string.tile_speedometer, SizeLimits(4, 2), 6 to 4, R.string.tile_speedometer_help),
     TileSpec(TileTypes.GAUGE, R.string.tile_gauge, SizeLimits(4, 2), 6 to 4, R.string.tile_gauge_help),
     TileSpec(TileTypes.WORKSHOP, R.string.workshop, SizeLimits(2, 2), 4 to 2, R.string.tile_workshop_help),
+    TileSpec(TileTypes.THEME, R.string.tile_theme, SizeLimits(2, 2), 4 to 2, R.string.tile_theme_help),
     TileSpec(TileTypes.PHONE_SCREEN, R.string.tile_phone_screen, SizeLimits(4, 3), 6 to 4, R.string.tile_phone_screen_help),
     TileSpec(TileTypes.APP_WINDOW, R.string.tile_app_window, SizeLimits(5, 4), 10 to 7, R.string.tile_app_window_help),
     TileSpec(TileTypes.PROJECTION, R.string.tile_projection, SizeLimits(4, 2), 6 to 2, R.string.tile_projection_help),
@@ -295,6 +296,17 @@ private val ROOMY_SHORTCUT = 180.dp
  * un círculo de [tint], título y detalle. [image] pone otra cosa en lugar del círculo (el ícono real de
  * una app) y [chevron] una flecha tenue a la derecha.
  */
+/** El interruptor de claro y oscuro: dice el modo de ahora y un toque pone el otro (también quita «Día y noche»). */
+@Composable
+fun ThemeTile(prefs: Preferences) {
+    val dark = LocalColors.current.dark
+    ShortcutTile(
+        // El modo de ahora, en corto (el nombre largo se cortaba en el tamaño mínimo).
+        if (dark) Icons.moon else Icons.sun, stringResource(if (dark) R.string.theme_dark else R.string.theme_light), null,
+        onClick = { prefs.theme = if (dark) ThemeMode.LIGHT else ThemeMode.DARK },
+    )
+}
+
 @Composable
 fun ShortcutTile(
     icon: ImageVector,

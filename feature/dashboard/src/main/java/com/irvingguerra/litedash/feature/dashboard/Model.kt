@@ -219,6 +219,8 @@ object TileTypes {
     /** Un dato del auto por OBD; [Tile.data] dice cuál (una señal del bus). */
     const val GAUGE = "gauge"
     const val WORKSHOP = "workshop"
+    /** Un interruptor: un toque pasa la app de claro a oscuro y de regreso. */
+    const val THEME = "theme"
     const val PROJECTION = "projection"
     /** Presión de las cuatro llantas (módulo de llantas). */
     const val TIRES = "tires"
@@ -739,6 +741,15 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.WEATHER, s, y, cols - s, 2)
                 place(TileTypes.MUSIC, s, y + 2, cols - s, 1)
                 place(TileTypes.SPEEDOMETER, s, y + 3, cols - s, 1, "style=digital")
+            } else if (cols >= 11 && rows >= 5) {
+                // Con espacio: tu auto y la música (de dos filas, con su portada) de un lado; del otro, una columna
+                // angosta con el clima arriba y la velocidad abajo. En medio queda libre el mapa, contigo.
+                val s = maxOf(4, rnd(cols * 0.38))
+                val r = maxOf(3, rnd(cols * 0.23))
+                firstFree(STACK_DRIVE, 0, 0, s, rows - 2)
+                place(TileTypes.MUSIC, 0, rows - 2, s, 2)
+                place(TileTypes.WEATHER, cols - r, 0, r, 2)
+                place(TileTypes.SPEEDOMETER, cols - r, rows - 2, r, 2, "style=digital")
             } else {
                 // Tu auto, grande: casi la mitad del ancho y todo el alto menos la fila de la música.
                 val s = maxOf(4, rnd(cols * 0.45))
@@ -907,8 +918,20 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 mapOr(TileTypes.CLOCK, 0, car, half, map)
                 place(TileTypes.SPEEDOMETER, half, car, cols - half, map, gauge, plain = true)
                 place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map)
+            } else if (cols - 2 * maxOf(3, rnd(cols * 0.26)) >= 4 && rows >= 4) {
+                // El acomodo de Irving (2026-12-24): tu auto al centro sobre el atardecer con la música debajo, y a
+                // los lados dos columnas en vidrio: la hora y el minimapa, el clima y la velocidad. Nada amontonado.
+                val side = maxOf(3, rnd(cols * 0.26))
+                val low = if (rows >= 5) 2 else 1
+                val top = rows / 2
+                place(TileTypes.CLOCK, 0, 0, side, top, plain = false)
+                mapOr(TileTypes.TRIP, 0, top, side, rows - top)
+                place(TileTypes.CAR, side, 0, cols - side * 2, rows - low)
+                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low)
+                place(TileTypes.WEATHER, cols - side, 0, side, top)
+                place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "style=digital")
             } else {
-                // Arriba solo tu auto, a todo lo ancho; abajo la franja del juego: minimapa, música y velocidad.
+                // Pantalla chica: arriba solo tu auto; abajo la franja del juego: minimapa, música y velocidad.
                 val low = if (rows >= 6) 3 else 2
                 val side = maxOf(3, rnd(cols * 0.3))
                 place(TileTypes.CAR, 0, 0, cols, rows - low)

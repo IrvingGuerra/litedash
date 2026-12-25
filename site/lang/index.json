@@ -3,7 +3,7 @@
   {
    "lang": "id",
    "name": "Bahasa Indonesia",
-   "progress": 100,
+   "progress": 98,
    "bytes": 82760,
    "sha256": "dd00e865442aa07eea04fb0e2eb6613f66f811ef8e7caa6ac09bb599cc32c41f",
    "base": 11403999,
@@ -13,7 +13,7 @@
   {
    "lang": "de",
    "name": "Deutsch",
-   "progress": 100,
+   "progress": 98,
    "bytes": 87308,
    "sha256": "39ce892d350e3fbfa08375932c8b049e24b7eca7fb208a248594d96de486a807",
    "base": 11403999,
@@ -23,7 +23,7 @@
   {
    "lang": "fr",
    "name": "Français",
-   "progress": 100,
+   "progress": 98,
    "bytes": 91477,
    "sha256": "dde2b637c64371db9bb8ffb08d964e38ce6835e7dfd4d2b912909e0911e32662",
    "base": 11403999,
@@ -33,7 +33,7 @@
   {
    "lang": "it",
    "name": "Italiano",
-   "progress": 100,
+   "progress": 98,
    "bytes": 85951,
    "sha256": "0d2631c3beae8981b576b8c06039919965cffc3de8a20fea95d7313b7a193d52",
    "base": 11403999,
@@ -43,7 +43,7 @@
   {
    "lang": "hu",
    "name": "Magyar",
-   "progress": 100,
+   "progress": 98,
    "bytes": 91026,
    "sha256": "83207638fab46c30c3decb96e7e7cd4f8c1ba2ff49bd705d115e1de4e53eb8ee",
    "base": 11403999,
@@ -53,7 +53,7 @@
   {
    "lang": "nl",
    "name": "Nederlands",
-   "progress": 100,
+   "progress": 98,
    "bytes": 85496,
    "sha256": "3ca03e1cbae40668a9530c4d50267c36558521051ce37a595635fb7a26b08d56",
    "base": 11403999,
@@ -63,7 +63,7 @@
   {
    "lang": "pl",
    "name": "Polski",
-   "progress": 100,
+   "progress": 98,
    "bytes": 87188,
    "sha256": "61790fa32eee283f1ee66078cde68b587e74c27801cbc3f9997b90f94ef70553",
    "base": 11403999,
@@ -73,7 +73,7 @@
   {
    "lang": "pt",
    "name": "Português",
-   "progress": 100,
+   "progress": 98,
    "bytes": 85744,
    "sha256": "7f5518670c39c1c066fe322f8464cd01686bb6a6e37bc6cbfcb53900df9ff27d",
    "base": 11403999,
@@ -83,7 +83,7 @@
   {
    "lang": "ro",
    "name": "Română",
-   "progress": 100,
+   "progress": 98,
    "bytes": 88419,
    "sha256": "6ff8b621639dda4e299874cc1bc85ebb2e2ce15bed73219e013f6bb396d94c01",
    "base": 11403999,
@@ -93,7 +93,7 @@
   {
    "lang": "sv",
    "name": "Svenska",
-   "progress": 100,
+   "progress": 98,
    "bytes": 83606,
    "sha256": "d0b7433d1bce4d128872a98fad93d458c16d9f4658d6d5e6dde7a89830c5f973",
    "base": 11403999,
@@ -103,7 +103,7 @@
   {
    "lang": "vi",
    "name": "Tiếng Việt",
-   "progress": 100,
+   "progress": 98,
    "bytes": 95432,
    "sha256": "e76d9a1a1e40310ebeb3f128b84ba32c6c7db5730624bbb5ca6765bba49a131c",
    "base": 11403999,
@@ -113,7 +113,7 @@
   {
    "lang": "tr",
    "name": "Türkçe",
-   "progress": 100,
+   "progress": 98,
    "bytes": 86268,
    "sha256": "e2fe700041de71dc88a331074f7a20970cfff188b95075ce5607835265f11ab3",
    "base": 11403999,
@@ -125,7 +125,7 @@
   {
    "lang": "cs",
    "name": "Čeština",
-   "progress": 100,
+   "progress": 98,
    "bytes": 85864,
    "sha256": "817194f94d4a99cb16178a67c1d8226df1943eaf24483791b882c85a97e786e1",
    "base": 11403999,
@@ -135,7 +135,7 @@
   {
    "lang": "el",
    "name": "Ελληνικά",
-   "progress": 100,
+   "progress": 98,
    "bytes": 132812,
    "sha256": "2828a76118a3b0148422900eae1c51c5fa6cc18f93cd896a8f28e2e94b969bfd",
    "base": 11403999,
@@ -145,7 +145,7 @@
   {
    "lang": "ru",
    "name": "Русский",
-   "progress": 100,
+   "progress": 98,
    "bytes": 124048,
    "sha256": "2257b5cd36755190f3ee0a394555b92427e8f31b462ece0302e1d29f26321c10",
    "base": 11403999,
@@ -155,7 +155,7 @@
   {
    "lang": "uk",
    "name": "Українська",
-   "progress": 100,
+   "progress": 98,
    "bytes": 130905,
    "sha256": "e28366d859bbb05930a984e37db0c9f919b2760d9edeed2e9bcb08cb97de36d6",
    "base": 11403999,
@@ -167,7 +167,7 @@
   {
    "lang": "hi",
    "name": "हिन्दी",
-   "progress": 100,
+   "progress": 98,
    "bytes": 147462,
    "sha256": "c94857f57392d7a087d2319ce972ab73373a3122135fa2b128c66daa0adfe3c9",
    "base": 11403999,
@@ -177,7 +177,7 @@
   {
    "lang": "th",
    "name": "ไทย",
-   "progress": 100,
+   "progress": 98,
    "bytes": 148069,
    "sha256": "1c118847651cfcdd34ee3ed9254c1a6cffdd36a31d943e8c5827b45ea45efe4c",
    "base": 11403999,
@@ -187,7 +187,7 @@
   {
    "lang": "ja",
    "name": "日本語",
-   "progress": 100,
+   "progress": 98,
    "bytes": 101809,
    "sha256": "918cfb399b35f64d3ca070a2597dbb16c4675afca8509d4b9eba727baa846416",
    "base": 11403999,
@@ -197,7 +197,7 @@
   {
    "lang": "zh-CN",
    "name": "简体中文",
-   "progress": 100,
+   "progress": 98,
    "bytes": 79576,
    "sha256": "638cadbb34514eb96987a8541432e9f2839d036a601381cd8d237cf4db0397b6",
    "base": 11403999,
@@ -207,7 +207,7 @@
   {
    "lang": "ko",
    "name": "한국어",
-   "progress": 100,
+   "progress": 98,
    "bytes": 90414,
    "sha256": "90d4dde3e9fda3ed2b88adb8be031d5bcaed39a5e19ab4c0419954f1963b46f2",
    "base": 11403999,
