@@ -172,4 +172,4 @@ La música del Bluetooth de las pantallas QF (`QfBluetoothLink.kt`, `FactoryBlue
 LiteDash es un proyecto independiente, no afiliado a Google, Apple ni a ningún fabricante. *Android Auto* y *Google Play* son marcas de Google LLC y *CarPlay* de Apple Inc. Configúralo con el auto estacionado.
 
 <br>
-<a href="https://litedash.dev/"><img src="brand/readme/closing.webp" alt="LiteDash: un launcher, doce mundos" width="100%"></a>
+<a href="https://litedash.dev/"><img src="brand/readme/closing.webp" alt="LiteDash: un launcher, mundos infinitos" width="100%"></a>

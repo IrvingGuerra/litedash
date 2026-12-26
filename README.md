@@ -172,4 +172,4 @@ Bluetooth music on QF units (`QfBluetoothLink.kt`, `FactoryBluetooth.kt`) follow
 LiteDash is an independent project, not affiliated with Google, Apple or any car maker. *Android Auto* and *Google Play* are trademarks of Google LLC and *CarPlay* of Apple Inc. Set it up while parked.
 
 <br>
-<a href="https://litedash.dev/en/"><img src="brand/readme/closing-en.webp" alt="LiteDash: one launcher, twelve worlds" width="100%"></a>
+<a href="https://litedash.dev/en/"><img src="brand/readme/closing-en.webp" alt="LiteDash: one launcher, infinite worlds" width="100%"></a>
