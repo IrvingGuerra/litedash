@@ -1108,8 +1108,10 @@ private fun rememberGlide(
             glide.trips++
             return@LaunchedEffect
         }
-        // Con otra ruta (o la primera) no hay de dónde deslizar lo recorrido: entra directo.
-        glide.from.set(now.lat, now.lon, now.bearing, path, if (now.path === path) now.along else along)
+        // Con otra ruta (o la primera) no hay de dónde deslizar lo recorrido, y si salta mucho más que tu flecha (una vuelta
+        // en U, salirte de la ruta) la línea barrería todo ese tramo: entra directo.
+        val slides = now.path === path && alongSlides((along - now.along) * EQUATOR_METERS * cos(Math.toRadians(lat)), meters)
+        glide.from.set(now.lat, now.lon, now.bearing, path, if (slides) now.along else along)
         glide.to.set(lat, lon, heading, path, along)
         glide.t = 0f
         glide.trips++

@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.map
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +33,14 @@ class RoutePathTest {
             before = out.along
         }
         assertEquals(3.5, route.pointAt(out.along), 1e-6)
+    }
+
+    @Test fun aLongJumpAlongTheRouteDoesNotSweep() {
+        assertTrue(alongSlides(14.0, 14.0))
+        assertTrue(alongSlides(20.0, 14.0)) // una esquina: la flecha corta en recta
+        assertTrue(alongSlides(-3.0, 1.0))
+        assertFalse(alongSlides(300.0, 12.0)) // vuelta en U o lazo
+        assertFalse(alongSlides(-250.0, 14.0)) // fuera de la ruta: regresa al inicio del tramo
     }
 
     @Test fun aNewRouteIsNotMixedWithTheOldOne() {

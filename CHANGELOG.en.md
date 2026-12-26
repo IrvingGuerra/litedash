@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.1] - 2026-12-26
+
+### Fixed
+- **3D car view: lane markings no longer flicker.** They stay fixed on the road as you drive, in curves and roundabouts too, and it moves more smoothly on older screens.
+- **Arrow view: the route line no longer jumps.** It moves along with your arrow instead of skipping with every GPS reading.
+
 ## [1.15.0] - 2026-12-25
 
 ### Added

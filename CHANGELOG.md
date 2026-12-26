@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.1] - 2026-12-26
+
+### Corregido
+- **Vista del auto en 3D: las rayas de los carriles ya no parpadean.** Se quedan fijas en la calle mientras avanzas, también en curvas y glorietas, y en pantallas viejas se mueve más fluida.
+- **Vista de flecha: la línea de la ruta ya no brinca.** Avanza pegada a tu flecha en lugar de saltar con cada lectura del GPS.
+
 ## [1.15.0] - 2026-12-25
 
 ### Agregado

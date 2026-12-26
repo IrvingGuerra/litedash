@@ -14,7 +14,6 @@ import kotlin.math.atan
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
-import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.sin
 import kotlin.math.sinh
@@ -97,7 +96,11 @@ const val HEADING_DEADBAND_DEG = 4f
  */
 internal class RoutePath(world: DoubleArray) {
     private val upTo = DoubleArray(world.size / 2).also { d ->
-        for (i in 1 until d.size) d[i] = d[i - 1] + hypot(world[2 * i] - world[2 * i - 2], world[2 * i + 1] - world[2 * i - 1])
+        for (i in 1 until d.size) d[i] = d[i - 1] + run {
+            val dx = world[2 * i] - world[2 * i - 2]
+            val dy = world[2 * i + 1] - world[2 * i - 1]
+            sqrt(dx * dx + dy * dy)
+        }
     }
 
     /** Lo que llevas de la ruta en [point] (punto + fracción hacia el siguiente). */
@@ -116,6 +119,9 @@ internal class RoutePath(world: DoubleArray) {
         return if (span <= 0.0) i.toDouble() else i + ((along - upTo[i]) / span).coerceIn(0.0, 1.0)
     }
 }
+
+/** ¿Lo recorrido avanzó ([alongM]) más o menos lo que se movió tu flecha ([movedM])? En una vuelta cerrada, algo más. */
+internal fun alongSlides(alongM: Double, movedM: Double): Boolean = abs(alongM) <= 2 * movedM + 10
 
 /** Distancia en km sobre la Tierra (haversine). */
 fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
