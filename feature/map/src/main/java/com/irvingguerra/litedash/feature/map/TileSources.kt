@@ -32,6 +32,9 @@ interface TileSource {
     /** El color de la ruta y de tu flecha (ARGB); null = el azul de siempre. */
     val trace: Int? get() = null
 
+    /** A escala real, el asfalto de las calles (ARGB); null = no dibuja calles a escala real. */
+    val asphalt: Int? get() = null
+
     /** Pedir comprimido y guardarlo así (se descomprime al usarlo). */
     val gzip: Boolean
 
@@ -99,6 +102,8 @@ class VectorTiles(
     override val label = palette.label
     override val halo = palette.halo
     override val trace = palette.trace
+    private val realLook = if (luminance(palette.land) < 0.2) REAL_DARK else REAL_LIGHT
+    override val asphalt = if (realRoadDp > 0f) realLook[2] else null
     override val gzip = true
 
     /**
@@ -153,6 +158,8 @@ class VectorTiles(
         val z = keyZ(key)
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.RGB_565)
         drawMinimal(Canvas(bitmap), tile, 1 shl (z - keyZ(origin)), pieceX(key, origin), pieceY(key, origin), z, keyDrop(key))
+        // Inclinado, lo lejano se dibuja mucho más chico: sin versiones reducidas, sus líneas delgadas titilan al avanzar.
+        if (realRoadDp > 0f) bitmap.setHasMipMap(true)
         return bitmap.asImageBitmap()
     }
 
@@ -220,8 +227,7 @@ class VectorTiles(
         canvas: Canvas, t: VectorTile, tiers: List<RoadTier>, real: Float, z: Int, scale: Float,
         path: Path, stroke: Paint, l: Float, tp: Float, r: Float, b: Float,
     ) {
-        val dark = luminance(palette.land) < 0.2
-        val look = if (dark) REAL_DARK else REAL_LIGHT
+        val look = realLook
         // Las rayas y orillas se adelgazan al alejarse, pero nunca menos de un px.
         val line = (1.6f * density * 2.0.pow((z - realZoom).coerceAtMost(0)).toFloat()).coerceAtLeast(1f)
         fun draw(shapes: List<Shape>, widthPx: Float, color: Int, only: BooleanArray? = null, want: Boolean = true) {

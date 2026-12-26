@@ -181,6 +181,9 @@ class LaneLayout(private val lanes: RouteLanes, private val atM: DoubleArray, pr
         (0 until g.count).filter { g.isGood(it) }.minByOrNull { kotlin.math.abs(it - mid) }
     }
 
+    /** A cuántos metros de la salida está el punto [point] de la ruta. */
+    fun meters(point: Int): Double = if (atM.isEmpty()) 0.0 else atM[point.coerceIn(0, atM.size - 1)]
+
     /** Del punto [point]: cuántos carriles (bits 8+) y en cuál vas (bits 0–7); 0 = menos de 2, sin rayas. */
     fun pack(point: Int): Int {
         if (atM.isEmpty()) return 0

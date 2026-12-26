@@ -18,6 +18,21 @@ class MapProjectionTest {
         MapProjection.of(w, h, atX, atY, turn, tilt, density)
 
     @Test
+    fun leanAfterRotateIsTheWholeProjection() {
+        for (tilt in floatArrayOf(0f, 0.5f, 1f)) {
+            val p = projection(1024f, 600f, 512f, 468f, turn = 37f, tilt = tilt)
+            for ((x, y) in listOf(512f to 468f, 300f to -900f, 1400f to 600f)) {
+                val rx = p.rotate[0] * x + p.rotate[1] * y + p.rotate[2]
+                val ry = p.rotate[3] * x + p.rotate[4] * y + p.rotate[5]
+                for (r in 0..2) {
+                    val whole = p.values[3 * r] * x + p.values[3 * r + 1] * y + p.values[3 * r + 2]
+                    assertEquals(whole, p.lean[3 * r] * rx + p.lean[3 * r + 1] * ry + p.lean[3 * r + 2], 0.05f)
+                }
+            }
+        }
+    }
+
+    @Test
     fun flatIsTheScreenRectangle() {
         // 1024 × 600 con tu posición al centro de una tesela de 256: 5 columnas (−2…+2) y 3 filas.
         val t = tiles(projection(1024f, 600f, 512f, 360f, turn = 0f, tilt = 0f))

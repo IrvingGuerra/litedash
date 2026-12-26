@@ -58,16 +58,15 @@ private const val ROUTE_NEAR = 0.3f
 /** La franja de la ruta empieza este múltiplo del ancho del auto atrás de donde vas: queda debajo de todo el auto. */
 private const val UNDER_CAR = 3.6f
 
-/** Carriles a escala real, en anchos de la ruta (≈ tu auto con su aire): ancho del carril (~3.5 m), raya y hueco. */
+/** Carriles a escala real, en anchos de la ruta (≈ tu auto con su aire): ancho del carril (~3.5 m) y de su raya. */
 private const val LANE_WIDTH = 1.75f
 private const val LANE_LINE = 0.07f
-private const val LANE_DASH = 1.6f
-private const val LANE_GAP = 2.8f
+
+/** Cada cuántos metros de la ruta empieza una raya entre carriles y cuánto mide (contados desde la salida: ver [eachDash]). */
+internal const val LANE_PERIOD_M = 20.0
+internal const val LANE_DASH_M = 7.5
 private const val LANE_NIGHT = 0xCCFFFFFF.toInt()
 private const val LANE_DAY = 0xE6FFFFFF.toInt()
-
-/** Cuánto (fracción del ancho) puede cambiar la ruta antes de rehacer el efecto de las rayas de carril. */
-private const val LANE_EFFECT_SLACK = 0.02f
 
 /** A lo más tantos nombres de calles a la vez (más, es ruido). */
 private const val MAX_LABELS = 14
@@ -87,6 +86,8 @@ internal class MapFrame : ScreenPoint {
     val projection = MapProjection()
     val plan = TilePlan()
     private val matrix = AndroidMatrix()
+    /** Solo la inclinación, para lo que ya viene girado ([MapProjection.lean]). */
+    private val lean = AndroidMatrix()
 
     /** Lo que mide el mundo entero en px del plano del mapa (tesela × 2^zoom): un arrastre se vuelve movimiento. */
     var worldPx = 0.0
@@ -192,25 +193,43 @@ internal class MapFrame : ScreenPoint {
 
     /**
      * Los carriles a escala real (vista Auto): [laneLayout] dice cuántos hay y en cuál vas en cada punto; los tramos del
-     * listón se guardan con ese dato ([laneSegs]: x0, y0, x1, y1 en el plano; [lanePacks]; [laneJoined] = sigue al
-     * anterior) y de ellos salen las rayas entre carriles ([laneDash], punteadas) y las orillas ([laneEdge]).
+     * listón se guardan con ese dato ([laneSegs]: x0, y0, x1, y1 en el plano ya girado, con lo de adelante arriba; [laneMeters] = a cuántos metros de la salida
+     * empieza y acaba; [lanePacks]; [laneJoined] = sigue al anterior) y de ellos salen las rayas entre carriles
+     * ([laneDash]), las orillas ([laneEdge]) y el asfalto de abajo ([laneBed]).
      */
     private var laneLayout: LaneLayout? = null
     private var laneSegs = FloatArray(4 * 64)
+    private var laneMeters = DoubleArray(2 * 64)
     private var lanePacks = IntArray(64)
     private var laneJoined = BooleanArray(64)
     private var laneN = 0
+    /** Donde acabó el último tramo guardado: el siguiente que empieza ahí va de corrido. */
+    private var laneX = Float.NaN
+    private var laneY = Float.NaN
+    /** El tramo de la ruta que se está trazando: el punto donde empieza y sus metros al empezar y al acabar. */
     private var lanePoint = 0
-    private val laneDash = android.graphics.Path()
-    private val laneEdge = android.graphics.Path()
-    /** Las rayas ya rellenas y pasadas a la pantalla (como la franja: Android ≤ 8.1 no dibuja trazos grandes). */
-    private val laneFill = android.graphics.Path()
-    private val laneScratch = android.graphics.Path()
+    private var fromM = 0.0
+    private var toM = 0.0
+    /** Se trazan solo los carriles (lo de atrás de tu auto), sin la franja. */
+    private var lanesOnly = false
+    /**
+     * Todo va como líneas sueltas en el plano, no como figuras: en Android ≤ 8.1 una figura que cambia la pinta el
+     * procesador en cada cuadro (con los carriles, 60 ms); las líneas las dibuja directo la GPU. Y van ya giradas: ese
+     * Android decide qué se ve con el rectángulo que las encierra, y uno chueco se sale por detrás de la cámara (no
+     * pintaba nada).
+     */
+    private val laneDash = Segments()
+    private val laneEdge = Segments()
+    /** La parte del tramo donde cabe la raya ([parallelSpan]). */
+    private val laneSpan = FloatArray(2)
+    /**
+     * El asfalto de tus carriles, debajo de ellos: tapa las rayas de la imagen del mapa (la del centro, los bordes), que
+     * no caen donde los carriles y se veían dobles.
+     */
+    private val laneBed = Segments()
     private val lanePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         style = android.graphics.Paint.Style.STROKE
     }
-    private var laneEffect: android.graphics.PathEffect? = null
-    private var laneEffectFor = Float.NaN
 
     /**
      * Arma la ruta ([world] = sus puntos en el mundo, zoom 0) desde donde vas ([done] = punto + fracción al siguiente).
@@ -223,6 +242,8 @@ internal class MapFrame : ScreenPoint {
         ribbonLine.rewind()
         ribbon.rewind()
         ribbonX = Float.NaN
+        laneX = Float.NaN
+        lanesOnly = false
         if (world == null || world.size < 4) return
         val count = world.size / 2
         // Lo que se sale de la vista por este margen (el grosor de la línea o de la franja) ya no se traza.
@@ -246,37 +267,79 @@ internal class MapFrame : ScreenPoint {
             return
         }
         // Como Tesla, la franja pasa por debajo de todo tu auto: empieza un largo de auto atrás de donde vas.
-        var left = routeWide * UNDER_CAR
-        var fromX = hx
-        var fromY = hy
-        var i = split
-        while (i >= 0) {
-            val x = planeX(world, n, i)
-            val y = planeY(world, n, i)
-            val d = kotlin.math.hypot(x - fromX, y - fromY)
-            if (d >= left) {
-                val t = left / d
-                fromX += (x - fromX) * t
-                fromY += (y - fromY) * t
-                break
-            }
-            left -= d
-            fromX = x
-            fromY = y
-            i--
+        val hm = metersAt(split) + (metersAt(next) - metersAt(split)) * f
+        val at = walkBack(world, n, split, hx, hy, hm, routeWide * UNDER_CAR)
+        val fromX = backX
+        val fromY = backY
+        val fromM = backM
+        // Los carriles siguen hacia atrás hasta salirse de la vista: si no, se verían acabar detrás de tu auto.
+        if (laneLayout != null) {
+            val behind = walkBack(world, n, at, fromX, fromY, fromM, height)
+            lanesOnly = true
+            traceRun(world, n, (behind + 1).coerceIn(1, count - 1), at, backX, backY, routeAhead, fromX, fromY, backM, fromM)
+            lanesOnly = false
         }
-        traceRun(world, n, (i + 1).coerceIn(1, count - 1), count - 1, fromX, fromY, routeAhead)
+        traceRun(world, n, (at + 1).coerceIn(1, count - 1), count - 1, fromX, fromY, routeAhead, startM = fromM)
         outlineRibbon()
     }
 
-    /** Guarda un tramo del listón con sus carriles (crece de a doble: casi nunca, nada por cuadro). */
-    private fun addLaneSeg(seg: FloatArray, pack: Int, joined: Boolean) {
+    /** Dónde quedó [walkBack] (en el plano) y a cuántos metros de la salida. */
+    private var backX = 0f
+    private var backY = 0f
+    private var backM = 0.0
+
+    /**
+     * Desde ([x], [y]), a [m] metros de la salida y pasando el punto [from] de la ruta, camina [distance] px hacia atrás (o
+     * hasta la salida). Deja el lugar en [backX], [backY] y [backM] y regresa el punto que queda justo antes (−1 = la salida).
+     */
+    private fun walkBack(world: DoubleArray, n: Double, from: Int, x: Float, y: Float, m: Double, distance: Float): Int {
+        backX = x; backY = y; backM = m
+        var left = distance
+        var i = from
+        while (i >= 0) {
+            val px = planeX(world, n, i)
+            val py = planeY(world, n, i)
+            val d = kotlin.math.hypot(px - backX, py - backY)
+            if (d >= left) {
+                val t = if (d > 0f) left / d else 0f
+                backX += (px - backX) * t
+                backY += (py - backY) * t
+                backM += (metersAt(i) - backM) * t
+                return i
+            }
+            left -= d
+            backX = px; backY = py; backM = metersAt(i)
+            i--
+        }
+        return -1
+    }
+
+    /** Los metros desde la salida del punto [point] (0 si no se dibujan carriles: no hacen falta). */
+    private fun metersAt(point: Int): Double = laneLayout?.meters(point) ?: 0.0
+
+    /**
+     * Guarda un tramo del listón ([seg], ya recortado de ([x0], [y0])–([x1], [y1])) con sus carriles y sus metros (crece
+     * de a doble: casi nunca, nada por cuadro).
+     */
+    private fun addLaneSeg(seg: FloatArray, pack: Int, x0: Float, y0: Float, x1: Float, y1: Float) {
+        val joined = seg[0] == laneX && seg[1] == laneY
+        laneX = seg[2]
+        laneY = seg[3]
         if (laneN == lanePacks.size) {
+            laneMeters = laneMeters.copyOf(laneMeters.size * 2)
             laneSegs = laneSegs.copyOf(laneSegs.size * 2)
             lanePacks = lanePacks.copyOf(lanePacks.size * 2)
             laneJoined = laneJoined.copyOf(laneJoined.size * 2)
         }
-        System.arraycopy(seg, 0, laneSegs, 4 * laneN, 4)
+        val turn = projection.rotate
+        for (k in 0..2 step 2) {
+            laneSegs[4 * laneN + k] = turn[0] * seg[k] + turn[1] * seg[k + 1] + turn[2]
+            laneSegs[4 * laneN + k + 1] = turn[3] * seg[k] + turn[4] * seg[k + 1] + turn[5]
+        }
+        val len = kotlin.math.hypot(x1 - x0, y1 - y0)
+        val perPx = if (len > 0f) (toM - fromM) / len else 0.0
+        laneMeters[2 * laneN] = fromM + perPx * kotlin.math.hypot(seg[0] - x0, seg[1] - y0)
+        laneMeters[2 * laneN + 1] = fromM + perPx * kotlin.math.hypot(seg[2] - x0, seg[3] - y0)
         lanePacks[laneN] = pack
         laneJoined[laneN] = joined
         laneN++
@@ -285,18 +348,26 @@ internal class MapFrame : ScreenPoint {
     /**
      * Las rayas de los carriles, en el plano: por cada raya posible (de la orilla izquierda a la derecha, contando desde
      * tu carril) un trazo que sigue los tramos y salta donde cambia el número de carriles. La raya entre los carriles
-     * k−1 y k va a (k − tuyo − ½) anchos de carril de tu centro; las de los extremos son las orillas, lisas.
+     * k−1 y k va a (k − tuyo − ½) anchos de carril de tu centro; las de los extremos son las orillas, lisas. Las rayas
+     * van a metros fijos de la ruta ([eachDash]): se quedan en la calle y tu auto las va pasando. Donde la curva es más
+     * cerrada que la raya, esa parte no se pinta ([parallelSpan]).
      */
     private fun traceLanes() {
-        laneDash.rewind()
-        laneEdge.rewind()
-        laneFill.rewind()
+        laneDash.clear()
+        laneEdge.clear()
+        laneBed.clear()
         if (laneN == 0 || routeWide <= 0f) return
         val w = routeWide * LANE_WIDTH
         for (r in -MAX_LANES..MAX_LANES + 1) {
-            // 0 = nada, 1 = raya, 2 = orilla, en el tramo anterior (para seguir el trazo o empezar otro).
+            val off = (r - 0.5f) * w
+            // Lo último pintado llegó hasta el final de su tramo (1 = raya, 2 = orilla; 0 = no) y ahí acabó: por fuera de
+            // una curva el siguiente empieza un poco más allá, y se unen para que la línea no salga partida.
             var before = 0
+            var endX = 0f
+            var endY = 0f
             for (k in 0 until laneN) {
+                val open = if (laneJoined[k]) before else 0
+                before = 0
                 val pack = lanePacks[k]
                 val count = pack shr 8
                 val at = (pack and 0xFF) + r
@@ -305,39 +376,76 @@ internal class MapFrame : ScreenPoint {
                     at == 0 || at == count -> 2
                     else -> 1
                 }
-                if (kind == 0) { before = 0; continue }
+                if (kind == 0 || !parallelSpan(laneSegs, laneJoined, laneN, k, off, laneSpan)) continue
+                val o = 4 * k
+                val x0 = laneSegs[o]; val y0 = laneSegs[o + 1]
+                val dx = laneSegs[o + 2] - x0; val dy = laneSegs[o + 3] - y0
+                val len = kotlin.math.hypot(dx, dy)
+                val nx = x0 - dy / len * off
+                val ny = y0 + dx / len * off
+                val t0 = laneSpan[0]
+                val t1 = laneSpan[1]
+                if (kind == 2) {
+                    if (open == 2 && t0 == 0f) laneEdge.add(endX, endY, nx, ny)
+                    laneEdge.add(nx + dx * t0, ny + dy * t0, nx + dx * t1, ny + dy * t1)
+                    if (t1 == 1f) { before = 2; endX = nx + dx; endY = ny + dy }
+                    continue
+                }
+                val m0 = laneMeters[2 * k]
+                val perM = laneMeters[2 * k + 1] - m0
+                val from = m0 + perM * t0
+                val to = m0 + perM * t1
+                eachDash(from, to) { a, b ->
+                    val ta = ((a - m0) / perM).toFloat()
+                    val tb = ((b - m0) / perM).toFloat()
+                    if (open == 1 && t0 == 0f && a == from) laneDash.add(endX, endY, nx, ny)
+                    laneDash.add(nx + dx * ta, ny + dy * ta, nx + dx * tb, ny + dy * tb)
+                    if (t1 == 1f && b == to) { before = 1; endX = nx + dx; endY = ny + dy }
+                }
+            }
+        }
+        traceBed(w)
+    }
+
+    /** El asfalto, carril por carril (de [w] px cada uno; se pintan un poco más anchos para que no quede raya entre dos). */
+    private fun traceBed(w: Float) {
+        for (lane in -MAX_LANES..MAX_LANES) {
+            val off = lane * w
+            // La dirección del tramo anterior: en cada quiebre, por fuera queda una cuña sin tapar.
+            var ux = 0f
+            var uy = 0f
+            for (k in 0 until laneN) {
+                val pack = lanePacks[k]
+                val count = pack shr 8
                 val o = 4 * k
                 val x0 = laneSegs[o]; val y0 = laneSegs[o + 1]; val x1 = laneSegs[o + 2]; val y1 = laneSegs[o + 3]
                 val len = kotlin.math.hypot(x1 - x0, y1 - y0)
+                if (count < 2 || (pack and 0xFF) + lane !in 0 until count) { ux = 0f; uy = 0f; continue }
                 if (len < 0.01f) continue
-                val off = (r - 0.5f) * w
-                val nx = -(y1 - y0) / len * off
-                val ny = (x1 - x0) / len * off
-                val path = if (kind == 1) laneDash else laneEdge
-                if (before != kind || !laneJoined[k]) path.moveTo(x0 + nx, y0 + ny) else path.lineTo(x0 + nx, y0 + ny)
-                path.lineTo(x1 + nx, y1 + ny)
-                before = kind
+                val vx = (x1 - x0) / len
+                val vy = (y1 - y0) / len
+                if (laneJoined[k] && (ux != 0f || uy != 0f)) bedJoint(x0, y0, ux, uy, vx, vy, off, w / 2)
+                laneBed.add(x0 - vy * off, y0 + vx * off, x1 - vy * off, y1 + vx * off)
+                ux = vx
+                uy = vy
             }
         }
-        // Del plano a la pantalla como relleno (igual que la franja): un trazo con perspectiva más grande que la textura
-        // de la GPU no se dibuja en Android ≤ 8.1.
-        // El efecto de las rayas se rehace solo si el ancho cambió más de 2 % (al acercar cambia cada cuadro); la primera
-        // vez laneEffectFor es NaN y la comparación da false.
-        if (laneEffect == null || !(kotlin.math.abs(laneEffectFor - routeWide) <= routeWide * LANE_EFFECT_SLACK)) {
-            laneEffectFor = routeWide
-            laneEffect = android.graphics.DashPathEffect(floatArrayOf(routeWide * LANE_DASH, routeWide * LANE_GAP), 0f)
-        }
-        lanePaint.style = android.graphics.Paint.Style.STROKE
-        lanePaint.strokeWidth = routeWide * LANE_LINE
-        lanePaint.pathEffect = laneEffect
-        if (!laneDash.isEmpty) lanePaint.getFillPath(laneDash, laneFill)
-        lanePaint.pathEffect = null
-        if (!laneEdge.isEmpty) {
-            laneScratch.rewind()
-            lanePaint.getFillPath(laneEdge, laneScratch)
-            laneFill.addPath(laneScratch)
-        }
-        laneFill.transform(matrix)
+    }
+
+    /**
+     * Tapa la cuña del quiebre en ([x], [y]) (de la dirección ([ux], [uy]) a la ([vx], [vy])) con un pedazo de banda a
+     * media dirección, tan largo como la cuña en la orilla más lejana.
+     */
+    private fun bedJoint(x: Float, y: Float, ux: Float, uy: Float, vx: Float, vy: Float, off: Float, half: Float) {
+        val mx = ux + vx
+        val my = uy + vy
+        val m = kotlin.math.hypot(mx, my)
+        if (m < 0.1f) return
+        val long = kotlin.math.hypot(vx - ux, vy - uy) / 2 * (abs(off) + half)
+        if (long < 0.5f) return
+        val cx = x - my / m * off
+        val cy = y + mx / m * off
+        laneBed.add(cx - mx / m * long, cy - my / m * long, cx + mx / m * long, cy + my / m * long)
     }
 
     /** Une los tramos de lo que falta en un trazo: los que siguen al anterior van de corrido. */
@@ -375,10 +483,11 @@ internal class MapFrame : ScreenPoint {
      */
     private fun traceRun(
         world: DoubleArray, n: Double, from: Int, to: Int, startX: Float, startY: Float, out: Segments,
-        endX: Float = Float.NaN, endY: Float = Float.NaN,
+        endX: Float = Float.NaN, endY: Float = Float.NaN, startM: Double = 0.0, endM: Double = 0.0,
     ) {
         var lastX = startX
         var lastY = startY
+        fromM = startM
         var outside = 0
         val step = 2 * unit
         lanePoint = from - 1
@@ -386,13 +495,16 @@ internal class MapFrame : ScreenPoint {
             val x = planeX(world, n, i)
             val y = planeY(world, n, i)
             if (i < to && abs(x - lastX) + abs(y - lastY) < step) continue
+            toM = metersAt(i)
             if (traceSegment(lastX, lastY, x, y, out)) outside = 0
             // Ya se fue lejos: lo que sigue de la ruta no se revisa (si regresa, se verá al acercarte).
             else if ((out.size > 0 || !ribbonX.isNaN()) && ++outside > ROUTE_OUT_POINTS) return
             lastX = x
             lastY = y
+            fromM = toM
             lanePoint = i
         }
+        toM = endM
         if (!endX.isNaN()) traceSegment(lastX, lastY, endX, endY, out)
     }
 
@@ -404,7 +516,8 @@ internal class MapFrame : ScreenPoint {
         val seg = routeSeg
         if (!clipToView(projection.values, width, height, routeMargin, x0, y0, x1, y1, seg)) return false
         if (routeWide > 0f) {
-            laneLayout?.let { addLaneSeg(seg, it.pack(lanePoint), seg[0] == ribbonX && seg[1] == ribbonY) }
+            laneLayout?.let { addLaneSeg(seg, it.pack(lanePoint), x0, y0, x1, y1) }
+            if (lanesOnly) return true
             if (seg[0] != ribbonX || seg[1] != ribbonY) ribbonLine.moveTo(seg[0], seg[1])
             ribbonLine.lineTo(seg[2], seg[3])
             ribbonX = seg[2]
@@ -488,12 +601,15 @@ internal class MapFrame : ScreenPoint {
             ringStroke = Stroke(2 * density)
         }
         val turned = projection.set(width, height, atX, atY, turn, tilt, density)
-        if (turned) matrix.setValues(projection.values)
+        if (turned) {
+            matrix.setValues(projection.values)
+            lean.setValues(projection.lean)
+        }
         val moved = turned || fx != this.fx || fy != this.fy || zoom != this.zoom || ts != this.ts
         if (moved) {
             this.fx = fx; this.fy = fy; this.zoom = zoom; this.ts = ts
             this.atX = atX; this.atY = atY; this.width = width; this.height = height
-            plan.fill(projection, fx, fy, zoom, atX, atY, ts)
+            plan.fill(projection, fx, fy, zoom, atX, atY, ts, glide = tilt > 0f)
             if (keysChanged()) {
                 wanted = plan.orderedKeys()
                 if (wantsView) view = viewBox()
@@ -575,8 +691,20 @@ internal class MapFrame : ScreenPoint {
         drawIntoCanvas { canvas ->
             canvas.save()
             canvas.nativeCanvas.concat(matrix)
+            canvas.translate(plan.shiftX, plan.shiftY)
             drawTiles(store, plan)
             canvas.restore()
+            // El asfalto de tus carriles, sobre la imagen del mapa y debajo de la ruta.
+            val asphalt = store.source.asphalt
+            if (laneBed.size > 0 && asphalt != null) {
+                canvas.save()
+                canvas.nativeCanvas.concat(lean)
+                lanePaint.color = asphalt
+                lanePaint.strokeCap = android.graphics.Paint.Cap.BUTT
+                lanePaint.strokeWidth = routeWide * (LANE_WIDTH + LANE_LINE)
+                canvas.nativeCanvas.drawLines(laneBed.points, 0, laneBed.size, lanePaint)
+                canvas.restore()
+            }
             // A escala real la ruta va acostada como una calle más: una franja azul lisa, como Tesla.
             if (routeWide > 0f && !ribbonX.isNaN()) {
                 routePaint.style = android.graphics.Paint.Style.FILL
@@ -584,10 +712,18 @@ internal class MapFrame : ScreenPoint {
                 canvas.nativeCanvas.drawPath(ribbon, routePaint)
             }
             // Los carriles, pintados en el plano (con la perspectiva del mapa): rayas punteadas y orillas lisas.
-            if (routeWide > 0f && !laneFill.isEmpty) {
-                lanePaint.style = android.graphics.Paint.Style.FILL
-                lanePaint.color = if (dark) LANE_NIGHT else LANE_DAY
-                canvas.nativeCanvas.drawPath(laneFill, lanePaint)
+            if (laneDash.size + laneEdge.size > 0) {
+                canvas.save()
+                canvas.nativeCanvas.concat(lean)
+                // Sobre el asfalto, el color ya mezclado: donde se enciman dos tramos no se nota.
+                val line = if (dark) LANE_NIGHT else LANE_DAY
+                lanePaint.color = if (asphalt != null) over(line, asphalt) else line
+                lanePaint.strokeWidth = routeWide * LANE_LINE
+                // Cada pedazo, un poco más largo: tapa el quiebre entre tramo y tramo.
+                lanePaint.strokeCap = if (asphalt != null) android.graphics.Paint.Cap.SQUARE else android.graphics.Paint.Cap.BUTT
+                canvas.nativeCanvas.drawLines(laneDash.points, 0, laneDash.size, lanePaint)
+                canvas.nativeCanvas.drawLines(laneEdge.points, 0, laneEdge.size, lanePaint)
+                canvas.restore()
             }
         }
         fade?.let { drawRect(it) }
@@ -852,6 +988,96 @@ private const val MARKER_MAX_DP = 240f
 /** Puntos seguidos fuera del alcance para dejar de revisar (la ruta ya se fue lejos). */
 private const val ROUTE_OUT_POINTS = 1500
 
+/**
+ * Las rayas (y pedazos de raya) entre los metros [from] y [to] de la ruta: una de [LANE_DASH_M] cada [LANE_PERIOD_M],
+ * contadas siempre desde la salida. Antes se contaban desde tu auto: iban contigo y brincaban de lugar al avanzar.
+ */
+internal inline fun eachDash(from: Double, to: Double, dash: (from: Double, to: Double) -> Unit) {
+    if (to <= from) return
+    var start = kotlin.math.floor(from / LANE_PERIOD_M) * LANE_PERIOD_M
+    while (start < to) {
+        val a = maxOf(from, start)
+        val b = minOf(to, start + LANE_DASH_M)
+        if (b > a) dash(a, b)
+        start += LANE_PERIOD_M
+    }
+}
+
+/**
+ * La parte (0–1, en [out]) del tramo [k] de [segs] donde una raya paralela a [off] px del centro se puede pintar; false si
+ * en ninguna. Por dentro de una curva más cerrada que [off] la paralela se regresa y se cruza a sí misma (picos en las
+ * vueltas, «estrellas» en las glorietas): ahí queda más cerca de otro tramo que [off], y eso se recorta. Solo se mira lo
+ * que va de corrido ([joined]) y a la distancia en que puede estorbar.
+ */
+internal fun parallelSpan(segs: FloatArray, joined: BooleanArray, n: Int, k: Int, off: Float, out: FloatArray): Boolean {
+    val o = 4 * k
+    val x0 = segs[o]; val y0 = segs[o + 1]
+    val dx = segs[o + 2] - x0; val dy = segs[o + 3] - y0
+    val len = kotlin.math.hypot(dx, dy)
+    if (len < 0.01f) return false
+    val nx = x0 - dy / len * off
+    val ny = y0 + dx / len * off
+    fun clear(t: Float) = clearOfOthers(segs, joined, n, k, nx + dx * t, ny + dy * t, len * t, abs(off))
+    val step = (abs(off) * SPAN_STEP / len).coerceAtMost(0.5f)
+    var a = 0f
+    while (!clear(a)) {
+        a += step
+        if (a > 1f) return false
+    }
+    var b = 1f
+    while (b > a && !clear(b)) b -= step
+    if (b <= a) return false
+    out[0] = a
+    out[1] = b
+    return true
+}
+
+/** ¿([x], [y]), que va a [off] px del tramo [k] y a [along] px de su inicio, no queda más cerca de ningún tramo vecino? */
+private fun clearOfOthers(
+    segs: FloatArray, joined: BooleanArray, n: Int, k: Int, x: Float, y: Float, along: Float, off: Float,
+): Boolean {
+    val least = off * SPAN_SLACK * off * SPAN_SLACK
+    val reach = off * SPAN_REACH
+    var far = along
+    var i = k
+    while (i > 0 && joined[i] && far < reach) {
+        i--
+        if (distance2(segs, i, x, y) < least) return false
+        far += kotlin.math.hypot(segs[4 * i + 2] - segs[4 * i], segs[4 * i + 3] - segs[4 * i + 1])
+    }
+    far = kotlin.math.hypot(segs[4 * k + 2] - segs[4 * k], segs[4 * k + 3] - segs[4 * k + 1]) - along
+    i = k + 1
+    while (i < n && joined[i] && far < reach) {
+        if (distance2(segs, i, x, y) < least) return false
+        far += kotlin.math.hypot(segs[4 * i + 2] - segs[4 * i], segs[4 * i + 3] - segs[4 * i + 1])
+        i++
+    }
+    return true
+}
+
+/** La distancia (al cuadrado) de ([x], [y]) al tramo [i]. */
+private fun distance2(segs: FloatArray, i: Int, x: Float, y: Float): Float {
+    val ax = segs[4 * i]; val ay = segs[4 * i + 1]
+    val dx = segs[4 * i + 2] - ax; val dy = segs[4 * i + 3] - ay
+    val l2 = dx * dx + dy * dy
+    val t = if (l2 > 0f) (((x - ax) * dx + (y - ay) * dy) / l2).coerceIn(0f, 1f) else 0f
+    val ex = x - ax - dx * t
+    val ey = y - ay - dy * t
+    return ex * ex + ey * ey
+}
+
+/** El color ARGB [top] encima de [base] (opaco). */
+private fun over(top: Int, base: Int): Int {
+    val a = top ushr 24
+    fun mix(shift: Int) = (((top shr shift and 0xFF) * a + (base shr shift and 0xFF) * (255 - a)) / 255) shl shift
+    return (0xFF shl 24) or mix(16) or mix(8) or mix(0)
+}
+
+/** Al recortar una raya, cada cuánto se prueba, cuánto más cerca se perdona y hasta dónde se busca (en veces su distancia al centro). */
+private const val SPAN_STEP = 0.1f
+private const val SPAN_SLACK = 0.96f
+private const val SPAN_REACH = 3.5f
+
 /** Tramos sueltos (x0, y0, x1, y1 cada uno) que se reusan cuadro a cuadro; [size] = cuántos números hay. */
 private class Segments {
     var points = FloatArray(1024)
@@ -924,8 +1150,15 @@ private fun chevronPath(u: Float) = android.graphics.Path().apply {
  * Las teselas a dibujar alrededor del centro, de lo lejano a lo cercano (lo cercano encima): su zoom, columna, fila y
  * dónde van en el plano del mapa (en px, ya redondeado), las primeras [count] de cada arreglo. Inclinado, lo lejano va
  * con menos detalle ([detailDrop]). Se rellena cada vez sin crear nada (los arreglos solo crecen).
+ *
+ * Inclinado, las teselas van en px enteros contadas desde una fija y todo el plano se recorre la fracción que falte
+ * ([shiftX], [shiftY]): avanzan parejo. Redondeando cada una donde le toca, brincaban de px en px contra la ruta y los
+ * carriles, que van con fracción, y las líneas temblaban.
  */
 internal class TilePlan {
+    var shiftX = 0f; private set
+    var shiftY = 0f; private set
+
     var count = 0
         private set
     var z = IntArray(0); private set
@@ -953,7 +1186,14 @@ internal class TilePlan {
     fun orderedKeys(): Set<Long> = LinkedHashSet<Long>(count * 2).also { for (i in 0 until count) it += keys[i] }
 
     /** Las teselas de [projection] con el centro en ([fx], [fy]) del zoom [zoom], tu posición en ([atX], [atY]) y teselas de [ts] px. */
-    fun fill(projection: MapProjection, fx: Double, fy: Double, zoom: Int, atX: Float, atY: Float, ts: Float) {
+    fun fill(projection: MapProjection, fx: Double, fy: Double, zoom: Int, atX: Float, atY: Float, ts: Float, glide: Boolean = false) {
+        // De dónde se cuentan los px: de ti, o (inclinado) de la esquina de tu tesela, con lo que falte aparte.
+        val ox = if (glide) kotlin.math.floor(fx) else fx
+        val oy = if (glide) kotlin.math.floor(fy) else fy
+        shiftX = if (glide) (atX - (fx - ox) * ts).toFloat() else 0f
+        shiftY = if (glide) (atY - (fy - oy) * ts).toFloat() else 0f
+        val baseX = if (glide) 0f else atX
+        val baseY = if (glide) 0f else atY
         projection.visibleTiles(fx, fy, ts, span)
         // Cada tesela visible, o la de menos detalle que la cubre (una sola vez aunque cubra varias).
         candidates = 0
@@ -990,10 +1230,10 @@ internal class TilePlan {
                 x[count] = Math.floorMod(ax, 1 shl dz)
                 y[count] = ay
                 // Bordes redondeados a píxel con el de la siguiente: sin rayas entre teselas.
-                left[count] = (atX + (ax * scale - fx) * ts).roundToInt()
-                top[count] = (atY + (ay * scale - fy) * ts).roundToInt()
-                right[count] = (atX + (ax * scale - fx) * ts + size).roundToInt()
-                bottom[count] = (atY + (ay * scale - fy) * ts + size).roundToInt()
+                left[count] = (baseX + (ax * scale - ox) * ts).roundToInt()
+                top[count] = (baseY + (ay * scale - oy) * ts).roundToInt()
+                right[count] = (baseX + (ax * scale - ox) * ts + size).roundToInt()
+                bottom[count] = (baseY + (ay * scale - oy) * ts + size).roundToInt()
                 keys[count] = ck[i]
                 count++
             }

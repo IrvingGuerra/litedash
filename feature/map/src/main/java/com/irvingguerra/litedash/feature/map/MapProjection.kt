@@ -32,7 +32,9 @@ internal class MapProjection {
     val values = FloatArray(9)
     private val inverse = FloatArray(9)
     // Para armar la matriz sin crear arreglos.
-    private val rotate = FloatArray(9)
+    /** Solo el giro (del plano al plano con lo de adelante arriba) y solo la inclinación: [values] = [lean] · [rotate]. */
+    val rotate = FloatArray(9)
+    val lean = FloatArray(9)
     private val step = FloatArray(9)
     private val m1 = FloatArray(9)
     private val m2 = FloatArray(9)
@@ -93,11 +95,13 @@ internal class MapProjection {
             multiplyInto(step, m1, m2)
             fill(step, 1f, 0f, atX, 0f, 1f, atY, 0f, 0f, 1f)
             multiplyInto(step, m2, values)
+            fill(lean, 1f, -atX * s / camera, atX * atY * s / camera, 0f, c - atY * s / camera, atY - c * atY + atY * atY * s / camera, 0f, -s / camera, 1f + atY * s / camera)
             edge = atY - far * c / (1f + far * s / camera)
             top = edge.coerceAtLeast(0f)
         } else {
             far = REACH * side
             rotate.copyInto(values)
+            fill(lean, 1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
             edge = 0f
             top = 0f
         }
