@@ -236,7 +236,7 @@ internal class MapFrame : ScreenPoint {
      * A escala real ([routeWide] > 0) queda en el plano del mapa y empieza debajo de tu auto; si no, en pantalla, con lo
      * recién recorrido aparte. Solo lo de cerca, recortado tramo por tramo.
      */
-    private fun traceRoute(world: DoubleArray?, n: Double, done: Float) {
+    private fun traceRoute(world: DoubleArray?, n: Double, done: Double) {
         routeAhead.clear()
         routeBehind.clear()
         ribbonLine.rewind()
@@ -249,14 +249,14 @@ internal class MapFrame : ScreenPoint {
         // Lo que se sale de la vista por este margen (el grosor de la línea o de la franja) ya no se traza.
         // Con carriles las rayas llegan varios carriles a los lados: si el tramo se recortara antes, desaparecerían de golpe.
         routeMargin = if (routeWide <= 0f) 12 * unit else if (laneLayout != null) routeWide * LANE_WIDTH * (MAX_LANES + 1) else routeWide
-        if (done <= 0f) {
+        if (done <= 0.0) {
             traceRun(world, n, 1, count - 1, planeX(world, n, 0), planeY(world, n, 0), routeAhead)
             outlineRibbon()
             return
         }
         val split = done.toInt().coerceIn(0, count - 1)
         val next = (split + 1).coerceAtMost(count - 1)
-        val f = (done - split).coerceIn(0f, 1f)
+        val f = (done - split).coerceIn(0.0, 1.0).toFloat()
         val hx = planeX(world, n, split) + (planeX(world, n, next) - planeX(world, n, split)) * f
         val hy = planeY(world, n, split) + (planeY(world, n, next) - planeY(world, n, split)) * f
         if (routeWide <= 0f) {
@@ -588,7 +588,7 @@ internal class MapFrame : ScreenPoint {
         sky: Color, arrowBearing: Float, ringKm: Float?, centerLat: Double,
         pinX: Double = Double.NaN, pinY: Double = Double.NaN,
         routeWorld: DoubleArray? = null,
-        routeDone: Float = 0f,
+        routeDone: Double = 0.0,
         routePlaneWidth: Float = 0f,
         routeArrows: Boolean = false,
         lanes: LaneLayout? = null,

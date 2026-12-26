@@ -607,6 +607,7 @@ fun MapCanvas(
     val routeWorld = remember(route) {
         route?.let { r -> DoubleArray(r.size) { i -> if (i % 2 == 0) tileX(r[i + 1] / 1e6, 0) else tileY(r[i - 1] / 1e6, 0) } }
     }
+    val path = remember(routeWorld) { routeWorld?.let(::RoutePath) }
     val c = LocalColors.current
     val driveZoom = store.source.maxZoom
     // Navegando (sin «Ver ruta») te sigue la cámara inclinada; a escala real (tu auto) siempre va inclinado y cerca.
@@ -682,7 +683,7 @@ fun MapCanvas(
     val accent = c.accent
     // Si el mapa gira, con el rumbo quieto (banda muerta); al norte fijo la flecha sigue al GPS tal cual, igual que la
     // calle en la que vas.
-    val glide = rememberGlide(lat, lon, rememberSteadyHeading(bearing, steadyHeading && !northUp), active, creeping = kmh != null && kmh < CREEP_KMH)
+    val glide = rememberGlide(lat, lon, rememberSteadyHeading(bearing, steadyHeading && !northUp), active, creeping = kmh != null && kmh < CREEP_KMH, path, routeDone)
     // Con tu auto en vez de la flecha, siempre gira el mapa: el auto va de espaldas hacia arriba y no se gira.
     val headingUp = look.orientation == MapOrientation.HEADING || youMarker != null || tilted3d
     // «Automático»: al norte detenido y hacia donde vas de viaje (mirando un lugar o con zoom fijo, al norte); gira despacio.
@@ -916,7 +917,8 @@ fun MapCanvas(
                         // Siempre flecha: hacia arriba con el mapa girado, o con el último rumbo (sin rumbo aún, al norte).
                         sky, bearing + turn, ringKm, if (ringKm == null) 0.0 else tileLat(tileY(pose.lat, 0) + panY, 0),
                         pin?.let { tileX(it.second, zoom) } ?: Double.NaN, pin?.let { tileY(it.first, zoom) } ?: Double.NaN,
-                        routeWorld, routeDone,
+                        // Lo recorrido se desliza con tu flecha: si no, la línea brincaba con cada lectura del GPS.
+                        routeWorld, if (path != null && pose.path === path) path.pointAt(pose.along) else routeDone.toDouble(),
                         routeWidth?.let { it.toPx() * ts * n.toFloat() / (tilePx(density) * 2f.pow(driveZoom)) } ?: 0f,
                         routeArrows = canFlow,
                         lanes = lanes,
@@ -1050,14 +1052,18 @@ private class Shown {
     var gone = false
 }
 
-/** Dónde se ve tu posición: latitud, longitud y rumbo (NaN = sin rumbo). Se reusa. */
+/** Dónde se ve tu posición: latitud, longitud y rumbo (NaN = sin rumbo), y cuánto llevas de la ruta. Se reusa. */
 internal class Pose {
     var lat = 0.0
     var lon = 0.0
     var bearing = Float.NaN
+    /** La ruta y lo que llevas de ella ([RoutePath.alongAt]); null = sin ruta. */
+    var path: RoutePath? = null
+    var along = 0.0
 
-    fun set(lat: Double, lon: Double, bearing: Float) {
+    fun set(lat: Double, lon: Double, bearing: Float, path: RoutePath? = null, along: Double = 0.0) {
         this.lat = lat; this.lon = lon; this.bearing = bearing
+        this.path = path; this.along = along
     }
 }
 
@@ -1084,23 +1090,27 @@ private class Glide(lat: Double, lon: Double, bearing: Float) {
 }
 
 @Composable
-private fun rememberGlide(lat: Double, lon: Double, bearing: Float?, active: Boolean, creeping: Boolean): Glide {
+private fun rememberGlide(
+    lat: Double, lon: Double, bearing: Float?, active: Boolean, creeping: Boolean, path: RoutePath?, done: Float,
+): Glide {
     val heading = bearing ?: Float.NaN
     val glide = remember { Glide(lat, lon, heading) }
-    LaunchedEffect(lat, lon, bearing, active) {
+    LaunchedEffect(lat, lon, bearing, active, path, done) {
+        val along = path?.alongAt(done.toDouble()) ?: 0.0
         val now = Pose()
         between(glide.from, glide.to, glide.t, now)
         val meters = distanceKm(now.lat, now.lon, lat, lon) * 1000
         val turned = if (now.bearing.isNaN() || heading.isNaN()) 0f else abs(shortTurn(now.bearing, heading))
         if (!active || creeping || meters > SNAP_METERS || (meters < STILL_METERS && turned < STILL_DEGREES)) {
-            glide.from.set(lat, lon, heading)
-            glide.to.set(lat, lon, heading)
+            glide.from.set(lat, lon, heading, path, along)
+            glide.to.set(lat, lon, heading, path, along)
             glide.t = 1f
             glide.trips++
             return@LaunchedEffect
         }
-        glide.from.set(now.lat, now.lon, now.bearing)
-        glide.to.set(lat, lon, heading)
+        // Con otra ruta (o la primera) no hay de dónde deslizar lo recorrido: entra directo.
+        glide.from.set(now.lat, now.lon, now.bearing, path, if (now.path === path) now.along else along)
+        glide.to.set(lat, lon, heading, path, along)
         glide.t = 0f
         glide.trips++
         val start = withFrameNanos { it }
@@ -1131,7 +1141,8 @@ internal fun between(from: Pose, to: Pose, t: Float, out: Pose) {
         from.bearing.isNaN() -> to.bearing
         else -> from.bearing + shortTurn(from.bearing, to.bearing) * t
     }
-    out.set(from.lat + (to.lat - from.lat) * t, from.lon + (to.lon - from.lon) * t, b)
+    out.set(from.lat + (to.lat - from.lat) * t, from.lon + (to.lon - from.lon) * t, b, to.path,
+        if (from.path === to.path) from.along + (to.along - from.along) * t else to.along)
 }
 
 /**
