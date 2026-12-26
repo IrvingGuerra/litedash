@@ -31,10 +31,10 @@ private const val CAMERA_PER_HEIGHT = 1.25f
 internal class MapProjection {
     val values = FloatArray(9)
     private val inverse = FloatArray(9)
-    // Para armar la matriz sin crear arreglos.
     /** Solo el giro (del plano al plano con lo de adelante arriba) y solo la inclinación: [values] = [lean] · [rotate]. */
     val rotate = FloatArray(9)
     val lean = FloatArray(9)
+    // Para armar la matriz sin crear arreglos.
     private val step = FloatArray(9)
     private val m1 = FloatArray(9)
     private val m2 = FloatArray(9)

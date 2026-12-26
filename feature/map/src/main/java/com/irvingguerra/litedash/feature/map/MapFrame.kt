@@ -357,6 +357,12 @@ internal class MapFrame : ScreenPoint {
         laneEdge.clear()
         laneBed.clear()
         if (laneN == 0 || routeWide <= 0f) return
+        // Tras una vuelta, una orilla puede quedar mucho más atrás que tu carril: lo que pasa de la cámara no se guarda.
+        val lean = projection.lean
+        val behind = if (lean[7] < 0f) (ROUTE_NEAR - lean[8]) / lean[7] else Float.MAX_VALUE
+        laneDash.maxY = behind
+        laneEdge.maxY = behind
+        laneBed.maxY = behind
         val w = routeWide * LANE_WIDTH
         for (r in -MAX_LANES..MAX_LANES + 1) {
             val off = (r - 0.5f) * w
@@ -1085,11 +1091,17 @@ private class Segments {
     var size = 0
         private set
 
+    /** Lo que pase de aquí hacia abajo se recorta ([add]). */
+    var maxY = Float.MAX_VALUE
+
     fun clear() {
         size = 0
     }
 
     fun add(x0: Float, y0: Float, x1: Float, y1: Float) {
+        if (y0 > maxY && y1 > maxY) return
+        if (y0 > maxY) return add(x0 + (x1 - x0) * (maxY - y0) / (y1 - y0), maxY, x1, y1)
+        if (y1 > maxY) return add(x0, y0, x0 + (x1 - x0) * (maxY - y0) / (y1 - y0), maxY)
         if (size + 4 > points.size) points = points.copyOf(points.size * 2)
         points[size] = x0; points[size + 1] = y0; points[size + 2] = x1; points[size + 3] = y1
         size += 4
@@ -1432,10 +1444,11 @@ internal fun clipToView(
         if (a < 0f) t0 = maxOf(t0, a / (a - b)) else if (b < 0f) t1 = minOf(t1, a / (a - b))
     }
     if (t1 - t0 < 1e-6f) return false
-    out[0] = x0 + (x1 - x0) * t0
-    out[1] = y0 + (y1 - y0) * t0
-    out[2] = x0 + (x1 - x0) * t1
-    out[3] = y0 + (y1 - y0) * t1
+    // Sin recortar, la punta tal cual: con el redondeo, el tramo siguiente ya no empezaría donde acaba este.
+    out[0] = if (t0 == 0f) x0 else x0 + (x1 - x0) * t0
+    out[1] = if (t0 == 0f) y0 else y0 + (y1 - y0) * t0
+    out[2] = if (t1 == 1f) x1 else x0 + (x1 - x0) * t1
+    out[3] = if (t1 == 1f) y1 else y0 + (y1 - y0) * t1
     return true
 }
 
