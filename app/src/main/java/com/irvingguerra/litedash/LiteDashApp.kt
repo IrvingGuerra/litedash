@@ -31,6 +31,7 @@ import com.irvingguerra.litedash.feature.music.NotificationService
 import com.irvingguerra.litedash.feature.navigation.NavigationRepository
 import com.irvingguerra.litedash.feature.dashboard.DashboardStore
 import com.irvingguerra.litedash.feature.dashboard.DashboardState
+import kotlinx.coroutines.launch
 
 /** Más rápido que esto (GPS u OBD), el auto se mueve. */
 private const val MOVING_KMH = 10f
@@ -58,6 +59,8 @@ class LiteDashApp : Application() {
             wirePhoneLook(link, this) { dependencies }
             wirePhoneWall(link, this) { dependencies }
             wirePhoneNavigation(link, this) { dependencies }
+            link.accountPass = BuildConfig.PASS_KEY.isNotEmpty()
+            link.onAccountPass = { pass -> phoneScope.launch { d.pro.accept(pass) } }
             // Si ya hay una ventana a la vista (lo normal: lo crea onResume), el enlace lo sabe desde el principio.
             if (MainActivity.anyVisible) link.visible(true)
         }

@@ -46,6 +46,9 @@ val CATALOG_URL = (findProperty("catalog") as String?)
 // Idiomas descargables (lista + paquetes, ver tools/lang.py). Para probar uno local en el emulador (solo debug deja http):
 // ./gradlew ... -Planguages=http://10.0.2.2:8765/
 val LANGUAGES_URL = (findProperty("languages") as String?) ?: "https://litedash.dev/lang/"
+// Llave pública (X.509 en base64) que comprueba el pase de la cuenta (ver AccountPass). Vacía = esta APK no lo acepta.
+// Para probar con un servidor local: ./gradlew ... -PpassKey=<llave pública de prueba>
+val PASS_KEY = (findProperty("passKey") as String?) ?: ""
 val hasSigning = signingValue("storeFile", "LITEDASH_STORE_FILE") != null
 
 android {
@@ -60,6 +63,7 @@ android {
         versionName = appVersionName
         buildConfigField("String", "CATALOG_URL", "\"$CATALOG_URL\"")
         buildConfigField("String", "LANGUAGES_URL", "\"$LANGUAGES_URL\"")
+        buildConfigField("String", "PASS_KEY", "\"$PASS_KEY\"")
         buildConfigField("String", "RELEASE_NOTES", buildConfigText(releaseNotes))
         buildConfigField("String", "RELEASE_NOTES_EN", buildConfigText(releaseNotesEn))
     }

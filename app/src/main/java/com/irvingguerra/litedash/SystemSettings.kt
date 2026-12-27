@@ -113,16 +113,29 @@ private fun ScreenInfo(d: Dependencies, openMaps: (String) -> Unit) {
     if (!reportFirst) SendReport(d, openMaps)
 }
 
-/** «Código de desarrollador»: activarlo con un código o, si ya está, quitarlo de esta pantalla (solo lo local). */
+/** Pro de la cuenta del celular (llega solo por LiteDash Connect) o, si no hay, el código de prueba. */
 @Composable
 private fun ProCard(pro: ProAccess) {
+    val c = LocalColors.current
+    if (pro.byAccount || (pro.accountExpired && !pro.byCode)) SettingsCard(stringResource(R.string.pro_account_title)) {
+        if (pro.byAccount) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.done, c.accent, 24.dp)
+            Label(stringResource(R.string.pro_account_active), Typography.body)
+        } else Label(stringResource(R.string.pro_account_expired), Typography.small, c.danger)
+    }
+    if (!pro.byAccount) CodeCard(pro)
+}
+
+/** «Código de desarrollador»: activarlo con un código o, si ya está, quitarlo de esta pantalla (solo lo local). */
+@Composable
+private fun CodeCard(pro: ProAccess) {
     val c = LocalColors.current
     val scope = rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
     var checking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     SettingsCard(stringResource(R.string.pro_title)) {
-        if (pro.isPro) {
+        if (pro.byCode) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.done, c.accent, 24.dp)
                 Label(stringResource(R.string.pro_active), Typography.body)

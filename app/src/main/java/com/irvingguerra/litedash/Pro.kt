@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.irvingguerra.litedash.feature.link.AccountPass
+import com.irvingguerra.litedash.feature.link.PhoneLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,7 +22,8 @@ import java.security.MessageDigest
 enum class ProResult { ACTIVE, INVALID, TAKEN, OFFLINE }
 
 /**
- * LiteDash Pro en prueba: se activa con un código que el dueño guarda en Firestore como
+ * LiteDash Pro, por dos caminos: el pase de la cuenta que trae LiteDash Connect ([accept]; firmado, para esta pantalla y
+ * con vencimiento: se comprueba sin internet) o un código de prueba, que el dueño guarda en Firestore como
  * `pro_codes/{sha256}` (el código nunca sale de la pantalla, solo su huella). Un código se liga
  * a una sola pantalla (un id al azar propio, aparte del de estadísticas, que se puede apagar).
  * Se revisa a lo más cada 12 h; sin internet sigue hasta 30 días desde la última revisión.
@@ -34,7 +37,18 @@ class ProAccess(private val context: Context) {
     private var lastAttempt = 0L
 
     /** Pro activo en esta pantalla: lo leen las funciones Pro. Empieza en false hasta [refresh]. */
-    var isPro by mutableStateOf(false)
+    val isPro get() = byAccount || byCode
+
+    /** Por el pase de la cuenta del celular. */
+    var byAccount by mutableStateOf(false)
+        private set
+
+    /** Por un código de prueba. */
+    var byCode by mutableStateOf(false)
+        private set
+
+    /** Hay un pase, pero venció sin que el celular trajera otro (lo dice la tarjeta de Ajustes). */
+    var accountExpired by mutableStateOf(false)
         private set
 
     /** Pro se quitó solo por pasar 30 días sin poder revisarlo (lo dice la tarjeta de Ajustes). */
@@ -42,12 +56,18 @@ class ProAccess(private val context: Context) {
         private set
 
     /** Al arrancar y al volver al inicio: lee lo guardado y, si toca, revisa el código en la nube. */
-    suspend fun refresh() = lock.withLock {
+    suspend fun refresh() {
+        // Aparte del código: el pase no usa red ni espera a nadie.
+        readPass()
+        refreshCode()
+    }
+
+    private suspend fun refreshCode() = lock.withLock {
         val now = SystemClock.elapsedRealtime()
         val canAttempt = lastAttempt == 0L || now - lastAttempt >= ProCheck.RECHECK_MS
         val state = withContext(Dispatchers.IO) { revalidate(canAttempt) }
         if (state.attempted) lastAttempt = now
-        isPro = state.pro
+        byCode = state.pro
         if (state.expired) expired = true
     }
 
@@ -55,7 +75,7 @@ class ProAccess(private val context: Context) {
     suspend fun activate(code: String): ProResult = lock.withLock {
         val result = withContext(Dispatchers.IO) { bind(code) }
         if (result == ProResult.ACTIVE) {
-            isPro = true
+            byCode = true
             expired = false
         }
         result
@@ -64,8 +84,26 @@ class ProAccess(private val context: Context) {
     /** "Quitar de esta pantalla": solo borra lo local; el código sigue ligado a esta pantalla en la nube. */
     suspend fun remove() = lock.withLock {
         withContext(Dispatchers.IO) { clear() }
-        isPro = false
+        byCode = false
     }
+
+    /** Llegó el pase de la cuenta ([PhoneLink.onAccountPass]): se guarda si es bueno; vacío = esa cuenta ya no da Pro aquí. */
+    suspend fun accept(pass: String) {
+        withContext(Dispatchers.IO) {
+            if (pass.isEmpty()) store.edit { remove(KEY_PASS) }
+            else if (until(pass) != null) store.edit { putString(KEY_PASS, pass) }
+        }
+        readPass()
+    }
+
+    private suspend fun readPass() {
+        val until = withContext(Dispatchers.IO) { store.getString(KEY_PASS, null)?.let(::until) }
+        byAccount = until != null && System.currentTimeMillis() < until
+        accountExpired = until != null && !byAccount
+    }
+
+    private fun until(pass: String): Long? =
+        PhoneLink.screenId(context)?.let { AccountPass.until(pass, it, BuildConfig.PASS_KEY) }
 
     private class Refreshed(val pro: Boolean, val attempted: Boolean = false, val expired: Boolean = false)
 
@@ -145,6 +183,7 @@ class ProAccess(private val context: Context) {
         const val KEY_HASH = "code_hash"
         const val KEY_LAST_CHECK = "last_check"
         const val KEY_SCREEN = "screen_id"
+        const val KEY_PASS = "account_pass"
 
         fun field(doc: JSONObject, name: String) = doc.optJSONObject("fields")?.optJSONObject(name)
         fun isActive(doc: JSONObject) = field(doc, "active")?.optBoolean("booleanValue") == true
