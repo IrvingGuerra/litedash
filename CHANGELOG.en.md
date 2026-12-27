@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.6] - 2026-12-27
+
+### Added
+- **Choose the size of your car on the map: Small, Medium or Large.** It is in Settings → Navigation → Map look, when "Your car" replaces the arrow. It also applies while guiding.
+
+### Improved
+- **TopWay units: day and night follow your car's lights, without "Learn headlights".** Choose "Car headlights" under "When is it night?" and turn the headlights on once; until then, the sun's schedule is used.
+
 ## [1.15.5] - 2026-12-27
 
 ### Fixed

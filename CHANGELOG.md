@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.6] - 2026-12-27
+
+### Agregado
+- **Elige el tamaño de tu auto en el mapa: Chico, Mediano o Grande.** Está en Ajustes → Navegación → Aspecto del mapa, al poner «Tu auto» en lugar de la flecha. También vale mientras te guía.
+
+### Mejorado
+- **Pantallas TopWay: día y noche con las luces de tu auto, sin «Aprender luces».** Elige «Luces del auto» en «¿Cuándo es de noche?» y prende los faros una vez; mientras tanto se usa la hora del sol.
+
 ## [1.15.5] - 2026-12-27
 
 ### Corregido
