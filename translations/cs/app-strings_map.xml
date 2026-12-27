@@ -236,6 +236,8 @@
     <string name="speed_beep">Pípnout při překročení</string>
     <string name="speed_beep_help">Jedno pípnutí, když značka zčervená, a další každých 5 sekund, pokud jedete ještě o %1$s rychleji.</string>
     <string name="speed_beep_test">Vyzkoušet pípnutí</string>
+    <string name="speed_beep_testing">Zkouším…</string>
+    <string name="speed_beep_failed">Nenašli jsme způsob, který by byl slyšet. Nic se nezměnilo; pošlete nám hlášení.</string>
     <string name="speed_beep_path">Pípnutí hraje přes</string>
     <string name="speed_beep_path_help">Pokud ho přes tovární rádio neslyšíte, zkuste Navigaci.</string>
     <string name="speed_beep_quiet">Ztišit opakované pípání po</string>

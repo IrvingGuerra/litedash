@@ -232,6 +232,8 @@
     <string name="speed_beep">सीमा पार करने पर बीप</string>
     <string name="speed_beep_help">साइन लाल होने पर एक बीप, और अगर आप उससे भी %1$s ज़्यादा तेज़ चलें तो हर 5 सेकंड में एक और।</string>
     <string name="speed_beep_test">बीप जाँचें</string>
+    <string name="speed_beep_testing">जाँच हो रही है…</string>
+    <string name="speed_beep_failed">ऐसा कोई तरीका नहीं मिला जो सुनाई दे। कुछ नहीं बदला; हमें रिपोर्ट भेजें।</string>
     <string name="speed_beep_path">बीप इससे बजे</string>
     <string name="speed_beep_path_help">अगर फ़ैक्टरी रेडियो के साथ सुनाई न दे, तो नेविगेशन आज़माएँ।</string>
     <string name="speed_beep_quiet">दोहराई जाने वाली बीप इसके बाद बंद करें</string>

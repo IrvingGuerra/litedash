@@ -236,6 +236,8 @@
     <string name="speed_beep">Сигнал при перевищенні</string>
     <string name="speed_beep_help">Один сигнал, коли знак стане червоним, і ще кожні 5 секунд, якщо їдете ще на %1$s швидше.</string>
     <string name="speed_beep_test">Перевірити сигнал</string>
+    <string name="speed_beep_testing">Перевірка…</string>
+    <string name="speed_beep_failed">Не знайшли способу, за якого сигнал чути. Нічого не змінено; надішліть нам звіт.</string>
     <string name="speed_beep_path">Сигнал звучить через</string>
     <string name="speed_beep_path_help">Якщо його не чути поверх штатного радіо, виберіть «Навігація».</string>
     <string name="speed_beep_quiet">Вимкнути повторні сигнали через</string>

@@ -236,6 +236,8 @@
     <string name="speed_beep">Sygnał po przekroczeniu</string>
     <string name="speed_beep_help">Jeden sygnał, gdy znak zmieni kolor na czerwony, i kolejny co 5 sekund, jeśli jedziesz jeszcze o %1$s szybciej.</string>
     <string name="speed_beep_test">Sprawdź sygnał</string>
+    <string name="speed_beep_testing">Sprawdzanie…</string>
+    <string name="speed_beep_failed">Nie znaleźliśmy sposobu, który słychać. Nic nie zmieniono; wyślij nam zgłoszenie z ekranu informacji o aplikacji.</string>
     <string name="speed_beep_path">Sygnał odtwarzany przez</string>
     <string name="speed_beep_path_help">Jeśli nie słychać go przy fabrycznym radiu, wybierz Nawigację.</string>
     <string name="speed_beep_quiet">Wycisz powtarzane sygnały po</string>

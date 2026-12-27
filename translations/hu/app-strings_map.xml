@@ -232,6 +232,8 @@
     <string name="speed_beep">Sípolás túllépéskor</string>
     <string name="speed_beep_help">Egy sípszó, amikor a tábla pirosra vált, és 5 másodpercenként újabb, ha még %1$s-val gyorsabban mész.</string>
     <string name="speed_beep_test">Hangjelzés kipróbálása</string>
+    <string name="speed_beep_testing">Kipróbálás…</string>
+    <string name="speed_beep_failed">Nem találtunk hallható módot. Semmi sem változott; küldj nekünk jelentést.</string>
     <string name="speed_beep_path">A sípszó ezen szól</string>
     <string name="speed_beep_path_help">Ha a gyári rádió mellett nem hallod, próbáld a Navigációt.</string>
     <string name="speed_beep_quiet">Ismételt sípszó elnémítása ennyi után</string>

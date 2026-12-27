@@ -232,6 +232,8 @@
     <string name="speed_beep">Beep when you go over</string>
     <string name="speed_beep_help">One beep when the sign turns red, and another every 5 seconds if you go %1$s faster still.</string>
     <string name="speed_beep_test">Test the beep</string>
+    <string name="speed_beep_testing">Testing…</string>
+    <string name="speed_beep_failed">We couldn\'t find a way you can hear. Nothing was changed; send us a report from About.</string>
     <string name="speed_beep_path">Beep plays through</string>
     <string name="speed_beep_path_help">If you can\'t hear it over the factory radio, try Navigation.</string>
     <string name="speed_beep_quiet">Silence repeated beeps after</string>

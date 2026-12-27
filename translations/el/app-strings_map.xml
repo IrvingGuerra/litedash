@@ -232,6 +232,8 @@
     <string name="speed_beep">Ήχος όταν ξεπερνάς το όριο</string>
     <string name="speed_beep_help">Ένας ήχος όταν η πινακίδα γίνει κόκκινη και άλλος κάθε 5 δευτερόλεπτα αν πας ακόμη %1$s πιο γρήγορα.</string>
     <string name="speed_beep_test">Δοκιμή ήχου</string>
+    <string name="speed_beep_testing">Δοκιμή…</string>
+    <string name="speed_beep_failed">Δεν βρήκαμε τρόπο που να ακούγεται. Δεν άλλαξε τίποτα· στείλτε μας μια αναφορά.</string>
     <string name="speed_beep_path">Ο ήχος παίζει μέσω</string>
     <string name="speed_beep_path_help">Αν δεν τον ακούς πάνω από το εργοστασιακό ραδιόφωνο, δοκίμασε Πλοήγηση.</string>
     <string name="speed_beep_quiet">Σίγαση επαναλαμβανόμενων ήχων μετά από</string>

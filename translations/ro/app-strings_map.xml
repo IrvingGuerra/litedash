@@ -234,6 +234,8 @@
     <string name="speed_beep">Bip la depășire</string>
     <string name="speed_beep_help">Un bip când indicatorul devine roșu și încă unul la fiecare 5 secunde dacă mergi încă cu %1$s mai repede.</string>
     <string name="speed_beep_test">Testează bipul</string>
+    <string name="speed_beep_testing">Se testează…</string>
+    <string name="speed_beep_failed">Nu am găsit o variantă care să se audă. Nimic nu s-a schimbat; trimite-ne un raport.</string>
     <string name="speed_beep_path">Bipul se aude prin</string>
     <string name="speed_beep_path_help">Dacă nu-l auzi peste radioul original, încearcă Navigație.</string>
     <string name="speed_beep_quiet">Oprește bipurile repetate după</string>

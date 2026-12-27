@@ -232,6 +232,8 @@
     <string name="speed_beep">Aşınca bip sesi</string>
     <string name="speed_beep_help">Tabela kırmızıya dönünce bir bip, %1$s daha da hızlı gidersen her 5 saniyede bir daha.</string>
     <string name="speed_beep_test">Bip sesini dene</string>
+    <string name="speed_beep_testing">Deneniyor…</string>
+    <string name="speed_beep_failed">Duyulan bir yol bulamadık. Hiçbir şey değişmedi; bize bir rapor gönderin.</string>
     <string name="speed_beep_path">Bip sesi şuradan çalar</string>
     <string name="speed_beep_path_help">Fabrika radyosunun üstünde duyamıyorsan Gezinme\'yi dene.</string>
     <string name="speed_beep_quiet">Tekrarlanan bip seslerini şu süreden sonra sustur</string>

@@ -87,6 +87,7 @@ internal object PrefKeys {
     const val SPEED_BEEP = "speed_beep"
     const val SPEED_BEEP_PATH = "speed_beep_path"
     const val SPEED_BEEP_QUIET = "speed_beep_quiet"
+    const val SPEED_BEEP_MARGIN = "speed_beep_margin"
     const val ALERT_STOPS = "alert_stops"
     const val ALERT_BUMPS = "alert_bumps"
     const val ALERT_CAMERAS = "alert_cameras"
@@ -711,6 +712,9 @@ class Preferences(context: Context) {
 
     /** Por dónde suena el pitido: nombre de [com.irvingguerra.litedash.BeepPath]; null = de fábrica (como música). */
     var speedBeepPath by string(PrefKeys.SPEED_BEEP_PATH)
+
+    /** Con la radio de una NWD sonando, cuántos ms esperar para repetir el pitido (se aprende en «Probar el pitido»). */
+    var speedBeepMargin by int(PrefKeys.SPEED_BEEP_MARGIN, 0)
 
     /** Tras cuánto tiempo seguido pasado deja de pitar: nombre de [com.irvingguerra.litedash.BeepQuiet]; null = nunca. */
     var speedBeepQuiet by string(PrefKeys.SPEED_BEEP_QUIET)

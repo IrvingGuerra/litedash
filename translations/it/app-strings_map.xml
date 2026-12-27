@@ -233,6 +233,8 @@
     <string name="speed_beep">Bip al superamento</string>
     <string name="speed_beep_help">Un bip quando il cartello diventa rosso e un altro ogni 5 secondi se vai ancora %1$s più veloce.</string>
     <string name="speed_beep_test">Prova il bip</string>
+    <string name="speed_beep_testing">Prova in corso…</string>
+    <string name="speed_beep_failed">Non abbiamo trovato un modo che si senta. Nulla è cambiato; inviaci una segnalazione.</string>
     <string name="speed_beep_path">Il bip suona tramite</string>
     <string name="speed_beep_path_help">Se con la radio di serie non lo senti, prova Navigazione.</string>
     <string name="speed_beep_quiet">Silenzia i bip ripetuti dopo</string>

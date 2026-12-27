@@ -230,6 +230,8 @@
     <string name="speed_beep">超えたらビープ音</string>
     <string name="speed_beep_help">標識が赤くなったときに1回、そこからさらに%1$s速く走ると5秒ごとに鳴ります。</string>
     <string name="speed_beep_test">ビープ音を試す</string>
+    <string name="speed_beep_testing">テスト中…</string>
+    <string name="speed_beep_failed">聞こえる方法が見つかりませんでした。設定は変わっていません。レポートを送ってください。</string>
     <string name="speed_beep_path">ビープ音の出力先</string>
     <string name="speed_beep_path_help">純正ラジオで聞こえない場合は「ナビ」を試してください。</string>
     <string name="speed_beep_quiet">繰り返しのビープ音を止めるまで</string>

@@ -234,6 +234,8 @@
     <string name="speed_beep">Pitar al pasarte</string>
     <string name="speed_beep_help">Un pitido cuando el letrero se pone rojo y otro cada 5 segundos si vas todavía %1$s más rápido.</string>
     <string name="speed_beep_test">Probar el pitido</string>
+    <string name="speed_beep_testing">Probando…</string>
+    <string name="speed_beep_failed">No encontramos una forma que se oiga. Se quedó como estaba; mándanos un reporte desde Acerca de.</string>
     <string name="speed_beep_path">El pitido sale por</string>
     <string name="speed_beep_path_help">Si con la radio de fábrica no lo oyes, prueba Navegación.</string>
     <string name="speed_beep_quiet">Callar los pitidos repetidos tras</string>

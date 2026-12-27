@@ -232,6 +232,8 @@
     <string name="speed_beep">Piepen bij overschrijden</string>
     <string name="speed_beep_help">Eén piep als het bord rood wordt, en elke 5 seconden nog een als je nog %1$s harder rijdt.</string>
     <string name="speed_beep_test">Piep testen</string>
+    <string name="speed_beep_testing">Testen…</string>
+    <string name="speed_beep_failed">We vonden geen manier die te horen is. Er is niets gewijzigd; stuur ons een rapport.</string>
     <string name="speed_beep_path">De piep klinkt via</string>
     <string name="speed_beep_path_help">Hoor je hem niet boven de fabrieksradio uit, probeer dan Navigatie.</string>
     <string name="speed_beep_quiet">Herhaalde piepjes dempen na</string>

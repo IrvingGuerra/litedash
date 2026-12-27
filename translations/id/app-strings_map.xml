@@ -230,6 +230,8 @@
     <string name="speed_beep">Bunyi saat melebihi batas</string>
     <string name="speed_beep_help">Satu bunyi saat rambu menjadi merah, dan lagi setiap 5 detik jika kamu melaju %1$s lebih cepat lagi.</string>
     <string name="speed_beep_test">Coba bunyi bip</string>
+    <string name="speed_beep_testing">Menguji…</string>
+    <string name="speed_beep_failed">Kami tidak menemukan cara yang terdengar. Tidak ada yang diubah; kirimkan laporan kepada kami.</string>
     <string name="speed_beep_path">Bunyi bip lewat</string>
     <string name="speed_beep_path_help">Jika tidak terdengar saat radio bawaan menyala, coba Navigasi.</string>
     <string name="speed_beep_quiet">Bisukan bip berulang setelah</string>
