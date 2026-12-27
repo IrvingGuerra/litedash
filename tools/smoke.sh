@@ -26,7 +26,9 @@ for serial in $serials; do
   name=$(adb emu avd name 2>/dev/null | head -1 | tr -d '\r' || true)
   [ -n "$name" ] || name=$(adb shell getprop ro.product.model | tr -d '\r')
   printf '%-28s API %-3s ' "$name" "$sdk"
-  adb install -r -t "$APK" >/dev/null 2>&1 || { echo "FALLÓ instalar"; failed=1; continue; }
+  # En Android 6 `adb install` acaba bien aunque la rechace (otra firma): se probaba la versión que ya estaba.
+  installed=$(adb install -r -t "$APK" 2>&1 || true)
+  grep -q '^Success' <<<"$installed" || { echo "FALLÓ instalar: $(grep -m1 Failure <<<"$installed")"; failed=1; continue; }
   adb shell am force-stop $PKG
   adb logcat -c
   adb shell am start -W -n $ACT >/dev/null
