@@ -246,4 +246,19 @@ class CardsTest {
             assertTrue("tema oscuro=${theme.dark} tarjeta=$color", contrast(c.text, seen) >= 4.5f)
         }
     }
+
+    // 74D9AB: Grafito en tema claro: la fecha y los íconos se perdían sobre la nube oscura de su fondo.
+    @Test
+    fun report74D9AB_theDateIsReadableOverADarkPatchInLightTheme() {
+        val cloud = Color(0xFFAAAEB5)
+        val sky = Color(0xFFE2E4E8)
+        assertTrue(contrast(LightColors.textMuted, cloud) < 3f)
+        val bar = colorsOverImage(LightColors, listOf(sky, cloud, sky), 0f)
+        assertEquals(LightColors.text, bar.textMuted)
+        assertTrue(contrast(bar.textMuted, cloud) >= 4.5f)
+        // Donde ya se lee, nada cambia; y en tema oscuro sobre algo claro el texto blanco se vería peor: tampoco.
+        assertEquals(LightColors, colorsOverImage(LightColors, listOf(sky, sky), 0f))
+        assertEquals(DarkColors, colorsOverImage(DarkColors, listOf(Color(0xFF20262E)), 0f))
+        assertEquals(DarkColors, colorsOverImage(DarkColors, listOf(sky), 0f))
+    }
 }

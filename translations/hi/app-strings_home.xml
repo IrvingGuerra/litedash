@@ -28,7 +28,7 @@
     <string name="page_move_to">पेज पर ले जाएँ</string>
     <string name="page_no_room">उस पेज पर जगह नहीं है</string>
     <string name="page_remove_question">पेज %1$d हटाएँ?</string>
-    <string name="page_remove_message">इसके विजेट हट जाएँगे; आपका पहला पेज और बाकी पेज रहेंगे।</string>
+    <string name="page_remove_message">इसके विजेट हट जाएँगे; बाकी पेज रहेंगे।</string>
     <string name="page_background_title">पेज %1$d का बैकग्राउंड</string>
     <string name="page_background_image">इमेज</string>
     <string name="page_background_map">मैप</string>

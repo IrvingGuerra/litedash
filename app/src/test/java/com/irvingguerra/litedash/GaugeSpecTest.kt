@@ -46,4 +46,29 @@ class GaugeSpecTest {
         val rate = spec(Signal.FUEL_RATE)
         assertEquals((0..8).map { "$it" }, (0..rate.ticksFor(imperial)).map { rate.label(it, imperial, Locale.US) })
     }
+
+    // BDDD10: consumo en km/galón y l/100 km, sin importar las unidades de velocidad.
+    @Test
+    fun reportBDDD10_consumptionInEveryUnit() {
+        val fuel = spec(Signal.CONSUMPTION)
+        fun text(v: Float, e: FuelEconomy, base: UnitChoice = metric) = gaugeText(fuel, v, base.copy(economy = e), Locale.US)
+        assertEquals("12.5", text(12.5f, FuelEconomy.AUTO))
+        assertEquals("29.4", text(12.5f, FuelEconomy.AUTO, imperial))
+        assertEquals("47.3", text(12.5f, FuelEconomy.KM_PER_GAL))
+        assertEquals("8.0", text(12.5f, FuelEconomy.L_PER_100KM, imperial))
+        assertEquals("12.5", text(12.5f, FuelEconomy.KM_PER_L, imperial))
+        // Parado: ni infinito ni un número de cinco cifras.
+        assertEquals("99.9", text(0f, FuelEconomy.L_PER_100KM))
+        assertEquals("99.9", text(0.2f, FuelEconomy.L_PER_100KM))
+    }
+
+    @Test
+    fun consumptionArcFollowsWhatIsShown() {
+        val fuel = spec(Signal.TRIP_CONSUMPTION)
+        val liters = metric.copy(economy = FuelEconomy.L_PER_100KM)
+        assertEquals(listOf("0", "5", "10", "15", "20", "25", "30"), (0..fuel.ticksFor(liters)).map { fuel.label(it, liters, Locale.US) })
+        assertEquals(0.5f, fuel.fraction(100f / 15f, liters), 0.001f)
+        val gallons = metric.copy(economy = FuelEconomy.KM_PER_GAL)
+        assertEquals("120", fuel.label(fuel.ticksFor(gallons), gallons, Locale.US))
+    }
 }

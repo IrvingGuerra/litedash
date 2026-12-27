@@ -29,10 +29,37 @@ fun Float.toFahrenheit(imperial: Boolean): Float = toDouble().toFahrenheit(imper
 
 /**
  * Las unidades que se ven: [miles] = mph, millas, mpg y galones (si no, km/h, km, km/l y
- * litros); [fahrenheit] = °F (si no, °C). [fuelTankL] = litros del tanque si la gasolina se ve
+ * litros); [economy] = cómo se dice el consumo (AUTO = mpg o km/l según [miles]); [fahrenheit] = °F (si no, °C). [fuelTankL] = litros del tanque si la gasolina se ve
  * en volumen (0 = en %, de fábrica). Sale de [Preferences.units].
  */
-data class UnitChoice(val miles: Boolean, val fahrenheit: Boolean, val fuelTankL: Float = 0f)
+data class UnitChoice(val miles: Boolean, val fahrenheit: Boolean, val fuelTankL: Float = 0f, val economy: FuelEconomy = FuelEconomy.AUTO)
+
+/** Cómo se dice el consumo; AUTO = con las unidades de velocidad (km/l, o mpg con millas). Los galones son de EE. UU. */
+enum class FuelEconomy(val stored: String) {
+    AUTO("auto"), KM_PER_L("km_l"), KM_PER_GAL("km_gal"), L_PER_100KM("l_100km"), MPG("mpg");
+
+    companion object {
+        fun fromStored(value: String?) = entries.firstOrNull { it.stored == value } ?: AUTO
+    }
+}
+
+/** La unidad de consumo que se ve de verdad (nunca AUTO). */
+val UnitChoice.shownEconomy: FuelEconomy
+    get() = if (economy != FuelEconomy.AUTO) economy else if (miles) FuelEconomy.MPG else FuelEconomy.KM_PER_L
+
+/** Lo más que se muestra en l/100 km: parado o arrancando el consumo por distancia se va al infinito. */
+private const val MAX_L_PER_100KM = 99.9f
+
+/** Un consumo del bus (km/l) en la unidad que se ve. */
+fun economyShown(kmPerL: Float, units: UnitChoice): Float = when (units.shownEconomy) {
+    FuelEconomy.KM_PER_GAL -> kmPerL / GAL_PER_L
+    FuelEconomy.L_PER_100KM -> if (kmPerL <= 0f) MAX_L_PER_100KM else (100f / kmPerL).coerceAtMost(MAX_L_PER_100KM)
+    FuelEconomy.MPG -> kmPerL * MPG_PER_KML
+    else -> kmPerL
+}
+
+/** km/l → millas por galón. */
+internal const val MPG_PER_KML = 2.352f
 
 /** Galones (EE. UU.) que hay en un litro. */
 internal const val GAL_PER_L = 0.2642f

@@ -79,4 +79,24 @@ class RemovePageTest {
         assertEquals("k4", other["page_image_3"])
         assertEquals(setOf("page_image_0", "page_image_1", "page_image_3"), other.keys.filter { it.startsWith("page_image_") }.toSet())
     }
+
+    // F255F2: la primera también se puede quitar; la 2 toma su lugar con las llaves de siempre.
+    @Test
+    fun reportF255F2_theFirstPageCanGoAndTheSecondTakesItsPlace() {
+        val all = saved(3)
+        val after = applied(all, withoutPage(all, page = 0, count = 3))
+        assertEquals("page1", after["fine_layout_8x6"])
+        assertEquals("page1-vertical", after["fine_layout_6x8"])
+        assertEquals("page2", after["page_layout_1_8x6"])
+        assertEquals(null, after["page_layout_2_8x6"])
+        assertEquals("bg1", after["page_background_0"])
+    }
+
+    @Test
+    fun theOldGridOfTheFirstPageDoesNotComeBack() {
+        val all = saved(2) + mapOf("layout_5x3" to "a\tclock\t0\t0\t1\t1\t", "saved_at_5x3" to 7L, "fine_layout_10x6" to "x", "fine_saved_at_10x6" to 7L)
+        val after = applied(all, withoutPage(all, page = 0, count = 2))
+        assertEquals(null, after["fine_layout_10x6"])
+        assertEquals(emptyMap<String, Any>(), fineCopies(after))
+    }
 }

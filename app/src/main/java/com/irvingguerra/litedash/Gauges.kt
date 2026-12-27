@@ -122,21 +122,25 @@ class GaugeSpec(
     val imperial: ImperialScale? = null,
     /** Las marcas van en miles (las rpm: «8» por 8000). */
     val thousands: Boolean = false,
+    /** Un arco en la unidad que se ve ([ShownScale]); null = el de [min] a [max]. */
+    val scale: ((UnitChoice) -> ShownScale)? = null,
 ) {
     /** Hasta dónde llega el arco (unidad del bus) con estas unidades. */
     fun maxFor(units: UnitChoice) = imperial?.takeIf { units.miles }?.max ?: max
 
     /** Cuántas marcas lleva con estas unidades. */
-    fun ticksFor(units: UnitChoice) = imperial?.takeIf { units.miles }?.ticks ?: ticks
+    fun ticksFor(units: UnitChoice) = scale?.invoke(units)?.ticks ?: imperial?.takeIf { units.miles }?.ticks ?: ticks
 
     /** Qué tanto del arco se llena, con el valor del bus. */
-    fun fraction(v: Float, units: UnitChoice) = (v - min) / (maxFor(units) - min)
+    fun fraction(v: Float, units: UnitChoice) =
+        scale?.invoke(units)?.let { shown(v, units) / it.max } ?: ((v - min) / (maxFor(units) - min))
 
     /** Dónde empieza la zona roja (0–1). */
     fun redFrom(units: UnitChoice) = red?.let { fraction(it, units) } ?: 0.8f
 
     /** El número de la marca [i], en la unidad que se ve (las rpm en miles). */
     fun label(i: Int, units: UnitChoice, locale: Locale): String {
+        scale?.invoke(units)?.let { return String.format(locale, "%.0f", it.max * i / it.ticks) }
         val max = maxFor(units)
         val v = shown(min + (max - min) * i / ticksFor(units), units).let { if (thousands) it / 1000f else it }
         // Un cero con error de redondeo (-0.000001) no sale como "-0".
@@ -147,8 +151,23 @@ class GaugeSpec(
 /** El rango en millas de un medidor: hasta [max] (unidad del bus) en [ticks] marcas. */
 class ImperialScale(val max: Float, val ticks: Int)
 
-// km/l → millas por galón.
-private const val MPG_PER_KML = 2.352f
+/** El arco cuando lo que se ve no crece igual que el valor del bus (l/100 km) o pide números redondos propios: 0 a [max] ya en la unidad que se ve. */
+class ShownScale(val max: Float, val ticks: Int)
+
+/** El arco del consumo en cada unidad. */
+private fun economyScale(units: UnitChoice) = when (units.shownEconomy) {
+    FuelEconomy.KM_PER_GAL -> ShownScale(120f, 6)
+    FuelEconomy.L_PER_100KM -> ShownScale(30f, 6)
+    FuelEconomy.MPG -> ShownScale(70f, 7)
+    else -> ShownScale(30f, 6)
+}
+
+private fun economyUnit(units: UnitChoice) = when (units.shownEconomy) {
+    FuelEconomy.KM_PER_GAL -> R.string.unit_kmgal
+    FuelEconomy.L_PER_100KM -> R.string.unit_l100
+    FuelEconomy.MPG -> R.string.unit_mpg
+    else -> R.string.unit_kml
+}
 
 val GaugeSpecs = listOf(
     GaugeSpec(
@@ -174,15 +193,14 @@ val GaugeSpecs = listOf(
     ),
     GaugeSpec(
         Signal.CONSUMPTION, R.string.gauge_consumption, R.string.gauge_consumption_tag, Icons.drop, ticks = 6,
-        shown = { v, u -> if (u.miles) v * MPG_PER_KML else v }, unit = { if (it.miles) R.string.unit_mpg else R.string.unit_kml }, decimals = 1,
-        // 0–70 mpg de 10 en 10.
-        min = 0f, max = 30f, imperial = ImperialScale(70f / MPG_PER_KML, 7),
+        shown = ::economyShown, unit = ::economyUnit, decimals = 1,
+        min = 0f, max = 30f, scale = ::economyScale,
     ),
     // El promedio del viaje en curso: igual que el instantáneo (unidades, marcas y rango).
     GaugeSpec(
         Signal.TRIP_CONSUMPTION, R.string.gauge_trip_consumption, R.string.gauge_trip_consumption_tag, Icons.drop, ticks = 6,
-        shown = { v, u -> if (u.miles) v * MPG_PER_KML else v }, unit = { if (it.miles) R.string.unit_mpg else R.string.unit_kml }, decimals = 1,
-        min = 0f, max = 30f, imperial = ImperialScale(70f / MPG_PER_KML, 7),
+        shown = ::economyShown, unit = ::economyUnit, decimals = 1,
+        min = 0f, max = 30f, scale = ::economyScale,
     ),
     GaugeSpec(
         Signal.BOOST, R.string.gauge_boost, R.string.gauge_boost_tag, Icons.turbo, ticks = 8,

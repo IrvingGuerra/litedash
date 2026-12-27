@@ -28,7 +28,7 @@
     <string name="page_move_to">Перемістити на сторінку</string>
     <string name="page_no_room">Не вміщується на цій сторінці</string>
     <string name="page_remove_question">Видалити сторінку %1$d?</string>
-    <string name="page_remove_message">Її віджети зникнуть; ваша перша сторінка та інші залишаться.</string>
+    <string name="page_remove_message">Її віджети зникнуть; інші сторінки залишаться.</string>
     <string name="page_background_title">Фон сторінки %1$d</string>
     <string name="page_background_image">Зображення</string>
     <string name="page_background_map">Карта</string>

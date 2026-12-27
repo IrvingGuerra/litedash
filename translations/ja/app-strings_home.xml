@@ -29,7 +29,7 @@
     <string name="page_move_to">移動先のページ</string>
     <string name="page_no_room">そのページには収まりません</string>
     <string name="page_remove_question">ページ %1$d を削除しますか？</string>
-    <string name="page_remove_message">このページのウィジェットはなくなります。最初のページとほかのページは残ります。</string>
+    <string name="page_remove_message">このページのウィジェットはなくなります。ほかのページは残ります。</string>
     <string name="page_background_title">ページ %1$d の背景</string>
     <string name="page_background_image">画像</string>
     <string name="page_background_map">地図</string>

@@ -31,7 +31,7 @@
     <string name="page_move_to">Mover para a página</string>
     <string name="page_no_room">Não cabe nessa página</string>
     <string name="page_remove_question">Remover a página %1$d?</string>
-    <string name="page_remove_message">Os widgets dela somem; sua primeira página e as outras ficam.</string>
+    <string name="page_remove_message">Os widgets dela somem; as outras páginas ficam.</string>
     <string name="page_background_title">Fundo da página %1$d</string>
     <string name="page_background_image">Imagem</string>
     <string name="page_background_map">Mapa</string>

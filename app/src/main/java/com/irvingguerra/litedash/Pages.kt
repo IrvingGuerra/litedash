@@ -149,8 +149,8 @@ private fun Dot(on: Boolean) {
 private val DOT_TOUCH_HEIGHT = 32.dp
 
 /**
- * Al acomodar, junto al título: las páginas (tocar una la edita), «+» agrega una vacía y ✕ quita la que se ve (no la
- * primera, que es tu inicio de siempre; con confirmación).
+ * Al acomodar, junto al título: las páginas (tocar una la edita), «+» agrega una vacía y ✕ quita la que se ve (si
+ * hay más de una; con confirmación).
  */
 @Composable
 internal fun PageBar(pages: DashboardState, moving: String? = null, onMoved: (Boolean) -> Unit = {}, modifier: Modifier = Modifier) {
@@ -172,7 +172,7 @@ internal fun PageBar(pages: DashboardState, moving: String? = null, onMoved: (Bo
             PageChip(if (on) c.accent else c.surfaceHigh, label, { pages.goTo(i) }) { Label("${i + 1}", Typography.subtitle, if (on) c.onPrimary else c.text) }
         }
         if (pages.pageCount < MAX_PAGES) PageChip(c.surfaceHigh, stringResource(R.string.page_add), { pages.addPage() }) { Icon(Icons.plus, c.text, 20.dp) }
-        if (pages.page > 0) {
+        if (pages.pageCount > 1) {
             val page = pages.page
             val alert = Alert(
                 stringResource(R.string.page_remove_question, page + 1),
@@ -187,7 +187,7 @@ internal fun PageBar(pages: DashboardState, moving: String? = null, onMoved: (Bo
 /** Lo que ocupa [PageBar] con [pages] (para saber si cabe la ayuda junto al título). */
 internal fun pageBarWidth(pages: DashboardState, moving: Boolean = false): Dp {
     val chips = if (moving) pages.pageCount - 1 + (if (pages.pageCount < MAX_PAGES) 1 else 0)
-    else (if (pages.pageCount > 1) pages.pageCount else 0) + (if (pages.pageCount < MAX_PAGES) 1 else 0) + (if (pages.page > 0) 1 else 0)
+    else (if (pages.pageCount > 1) pages.pageCount else 0) + (if (pages.pageCount < MAX_PAGES) 1 else 0) + (if (pages.pageCount > 1) 1 else 0)
     return CHIP * chips + 6.dp * (chips - 1).coerceAtLeast(0)
 }
 

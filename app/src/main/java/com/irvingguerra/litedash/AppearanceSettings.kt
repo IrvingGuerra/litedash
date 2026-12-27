@@ -319,7 +319,7 @@ private fun NightSourceCard(prefs: Preferences) {
     }
 }
 
-/** Unidades: velocidad y distancia y temperatura (la presión va en Llantas). Automático = según idioma y región. */
+/** Unidades: velocidad y distancia, temperatura y consumo (la presión va en Llantas). Automático = según idioma y región. */
 @Composable
 private fun UnitsSettings(prefs: Preferences) {
     val c = LocalColors.current
@@ -343,6 +343,18 @@ private fun UnitsSettings(prefs: Preferences) {
         ),
         prefs.tempUnits,
         { prefs.tempUnits = it },
+    )
+    Label(stringResource(R.string.gauge_consumption), Typography.label, c.textMuted)
+    Segmented(
+        listOf(
+            FuelEconomy.AUTO to stringResource(R.string.units_auto),
+            FuelEconomy.KM_PER_L to stringResource(R.string.unit_kml),
+            FuelEconomy.KM_PER_GAL to stringResource(R.string.unit_kmgal),
+            FuelEconomy.L_PER_100KM to stringResource(R.string.unit_l100),
+            FuelEconomy.MPG to stringResource(R.string.unit_mpg),
+        ),
+        prefs.fuelEconomy,
+        { prefs.fuelEconomy = it },
     )
     if (prefs.speedUnits == SpeedUnits.AUTO || prefs.tempUnits == TempUnits.AUTO) {
         Label(

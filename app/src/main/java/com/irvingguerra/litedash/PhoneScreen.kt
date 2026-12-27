@@ -33,13 +33,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.Icon
+import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Typography
+import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.link.PhoneLink
 import com.irvingguerra.litedash.feature.link.PhoneMirror
 import kotlinx.coroutines.delay
@@ -67,6 +70,44 @@ fun PhoneScreenTile(d: Dependencies, data: String, editing: Boolean) {
             editing -> Waiting(stringResource(R.string.tile_phone_screen))
             else -> OneAtATime { Mirror(link, fill) }
         }
+    }
+}
+
+/**
+ * El celular empezó a proyectar y su widget no está en esta página: un aviso para verla ([onSee] con la página que tiene el
+ * widget, o null = en grande). Antes no pasaba nada y parecía que no servía (reporte AE037C). La ✕ lo quita hasta que vuelva
+ * a proyectar.
+ */
+@Composable
+fun PhoneScreenNotice(d: Dependencies, onSee: (Int?) -> Unit) {
+    // Sin celular vinculado no hay enlace que crear.
+    val link = d.phoneIfCreated() ?: return
+    val on = link.projection != null
+    LaunchedEffect(on) { if (!on) noticeClosed = false }
+    if (!on || noticeClosed || d.dashboard.shown.any { it.type == TileTypes.PHONE_SCREEN }) return
+    Notice(stringResource(R.string.tile_phone_screen), Icons.mobile, onClose = { noticeClosed = true }) {
+        Button(stringResource(R.string.tires_see), {
+            noticeClosed = true
+            onSee(d.dashboard.pageWhere { _, tiles -> tiles.any { it.type == TileTypes.PHONE_SCREEN } })
+        }, primary = true)
+    }
+}
+
+/** Ya se vio o se cerró el aviso de esta proyección. */
+private var noticeClosed by mutableStateOf(false)
+
+/** La pantalla del celular en grande (sin tener su widget puesto). Se cierra sola al dejar de proyectar. */
+@Composable
+fun PhoneExpanded(d: Dependencies, close: () -> Unit, modifier: Modifier = Modifier) {
+    val link = d.phoneIfCreated()
+    val on = link?.projection != null
+    LaunchedEffect(on) { if (!on) close() }
+    Box(modifier.fillMaxSize()) {
+        Card(Modifier.fillMaxSize()) { if (link != null && on) OneAtATime { Mirror(link, fill = false) } }
+        IconButton(
+            Icons.close, close, Modifier.align(Alignment.TopEnd).padding(8.dp), size = 56.dp,
+            background = LocalColors.current.surfaceHigh, label = stringResource(R.string.close),
+        )
     }
 }
 
@@ -155,13 +196,13 @@ private fun Mirror(link: PhoneLink, fill: Boolean) {
             modifier = with(density) { Modifier.requiredSize(w.toDp(), h.toDp()) },
         )
         if (mirror?.showing != true) Label(stringResource(R.string.phone_screen_loading), Typography.small, Color.White.copy(alpha = 0.7f))
-        else Notice()
+        else MirrorNotice()
     }
 }
 
 /** «Úsala para mapas y música» (PC-D4): una vez por arranque de LiteDash, unos segundos. */
 @Composable
-private fun Notice() {
+private fun MirrorNotice() {
     var visible by remember { mutableStateOf(!noticeShown) }
     LaunchedEffect(Unit) {
         if (!visible) return@LaunchedEffect

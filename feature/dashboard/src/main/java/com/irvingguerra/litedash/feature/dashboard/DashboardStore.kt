@@ -104,12 +104,11 @@ class DashboardStore(context: Context) {
 
     /**
      * Quita la página [page] (lo pidió el usuario, con confirmación): las de después se recorren una hacia atrás con
-     * sus acomodos y su fondo. Lo de la última, que ya quedó copiado, se suelta. La primera no se quita: es tu inicio
-     * de siempre (y sus llaves son las de antes de las páginas).
+     * sus acomodos y su fondo. Lo de la última, que ya quedó copiado, se suelta. La única página no se quita.
      */
     fun removePage(page: Int) {
         val count = pages
-        if (page !in 1 until count) return
+        if (count < 2 || page !in 0 until count) return
         val edit = prefs.edit()
         for ((key, value) in withoutPage(prefs.all, page, count)) when (value) {
             null -> edit.remove(key)
@@ -204,6 +203,14 @@ internal fun withoutPage(all: Map<String, *>, page: Int, count: Int): Map<String
         (all[BACKGROUND_PREFIX + (p + 1)] as? String)?.let { out[BACKGROUND_PREFIX + p] = it }
         (all[TEMPLATE_PREFIX + (p + 1)] as? String)?.let { out[TEMPLATE_PREFIX + p] = it }
         (all[IMAGE_PREFIX + (p + 1)] as? String)?.let { out[IMAGE_PREFIX + p] = it }
+    }
+    // La primera también tiene los acomodos de 96 dp de antes ([fineCopies]): se marcan como ya copiados, si no la página
+    // quitada volvería al reiniciar.
+    if (page == 0) for (key in all.keys) {
+        val old = key.takeIf { it.startsWith(OLD_LAYOUT_PREFIX) }?.let { parseGrid(it.removePrefix(OLD_LAYOUT_PREFIX)) } ?: continue
+        val fine = SAVED_AT_PREFIX + Grid(old.columns * FINE, old.rows * FINE).key
+        val oldAt = all[OLD_SAVED_AT_PREFIX + old.key] as? Long ?: 0L
+        out[fine] = maxOf(out[fine] as? Long ?: 0L, oldAt)
     }
     return out
 }

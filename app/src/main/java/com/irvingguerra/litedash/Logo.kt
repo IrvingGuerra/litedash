@@ -104,9 +104,12 @@ import com.irvingguerra.litedash.core.ui.Blurred
 import com.irvingguerra.litedash.core.ui.blurredCopy
 import com.irvingguerra.litedash.core.ui.canvasVeil
 import com.irvingguerra.litedash.core.ui.glassVeil
+import com.irvingguerra.litedash.core.ui.Colors
+import com.irvingguerra.litedash.core.ui.colorsOverImage
 import com.irvingguerra.litedash.core.ui.legibleVeil
 import com.irvingguerra.litedash.core.ui.lowMemoryDevice
 import com.irvingguerra.litedash.core.ui.meanColor
+import com.irvingguerra.litedash.core.ui.topColors
 import com.irvingguerra.litedash.core.ui.scaledDecode
 import com.irvingguerra.litedash.feature.dashboard.Tile
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
@@ -578,6 +581,16 @@ fun HomeWallpaper(prefs: Preferences, asInWindow: Boolean = false, key: String? 
     Image(image, null, Modifier.fillMaxSize().drawWithContent { drawContent(); drawRect(c.background.copy(alpha = maxOf(prefs.wallpaperDim, floor))) }, contentScale = ContentScale.Crop)
 }
 
+/** Los colores de la barra de arriba sobre la imagen que se ve en el inicio ([colorsOverImage]); sin imagen, los del tema. */
+@Composable
+fun rememberBarColors(prefs: Preferences, onImage: Boolean): Colors {
+    val c = LocalColors.current
+    // Con los colores que ya sacó el fondo ([rememberLegibleFloor]): aquí no se lee ni se calcula la imagen.
+    val tone = wallpaperTone?.takeIf { onImage && it.image === slot(shownKey).image } ?: return c
+    val dim = prefs.wallpaperDim
+    return remember(c, tone, dim) { colorsOverImage(c, tone.top, maxOf(dim, legibleVeil(c, tone.mean))) }
+}
+
 /**
  * Lo menos que se vela [image] en el inicio para que el texto del tema se lea sin tarjeta ([legibleVeil] sobre su
  * color medio, calculado una vez por imagen y fuera del hilo principal). 0 sin imagen o mientras se calcula.
@@ -585,13 +598,13 @@ fun HomeWallpaper(prefs: Preferences, asInWindow: Boolean = false, key: String? 
 @Composable
 private fun rememberLegibleFloor(image: ImageBitmap?): Float {
     val c = LocalColors.current
-    val mean by produceState(wallpaperMean?.takeIf { it.first === image }?.second, image) {
+    val tone by produceState(wallpaperTone?.takeIf { it.image === image }, image) {
         value = image?.let { src ->
-            wallpaperMean?.takeIf { it.first === src }?.second
-                ?: withContext(Dispatchers.Default) { meanColor(src.asAndroidBitmap()) }.also { wallpaperMean = src to it }
+            wallpaperTone?.takeIf { it.image === src }
+                ?: withContext(Dispatchers.Default) { src.asAndroidBitmap().let { WallpaperTone(src, meanColor(it), topColors(it)) } }.also { wallpaperTone = it }
         }
     }
-    return remember(mean, c) { mean?.let { legibleVeil(c, it) } ?: 0f }
+    return remember(tone, c) { tone?.let { legibleVeil(c, it.mean) } ?: 0f }
 }
 
 /**
@@ -656,12 +669,15 @@ fun rememberWallpaperBackdrop(wanted: Boolean, key: String? = shownKey, frosted:
  */
 private var blurredWallpaper: Pair<ImageBitmap, Blurred>? = null
 private var clearWallpaper: Pair<ImageBitmap, Blurred>? = null
-private var wallpaperMean: Pair<ImageBitmap, Color>? = null
+
+/** El color medio de una imagen del inicio y los de su franja de arriba ([topColors]). */
+private class WallpaperTone(val image: ImageBitmap, val mean: Color, val top: List<Color>)
+private var wallpaperTone by mutableStateOf<WallpaperTone?>(null)
 
 private fun forgetWallpaperCopies() {
     blurredWallpaper = null
     clearWallpaper = null
-    wallpaperMean = null
+    wallpaperTone = null
 }
 
 /** El velo de partida del lienzo: más cerrado que el del inicio, encima van listas y textos largos. */

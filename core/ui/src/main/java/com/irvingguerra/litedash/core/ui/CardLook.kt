@@ -207,6 +207,20 @@ fun glassVeil(c: Colors, extreme: Color, base: Float, frosted: Boolean = false):
 fun legibleVeil(c: Colors, mean: Color): Float = veilUntil(c.text, c, mean, 0f, PLAIN_CONTRAST, VEIL_MAX)
 
 /**
+ * Los colores de lo que va directo sobre tu imagen del inicio (la barra de arriba): el velo ([legibleVeil]) solo cuida el
+ * texto normal, así que donde lo apagado (la fecha, los íconos) no se distingue de la imagen con el velo [veil],
+ * va como el texto normal (reporte 74D9AB: Grafito en tema claro, la fecha sobre una nube oscura). [behind] = los
+ * pedazos de la imagen que quedan detrás ([topColors]): basta uno donde no se lea, y solo si el normal se lee mejor ahí.
+ */
+fun colorsOverImage(c: Colors, behind: List<Color>, veil: Float): Colors {
+    val lost = behind.any {
+        val seen = c.background.copy(alpha = veil).compositeOver(it)
+        contrast(c.textMuted, seen).let { muted -> muted < BAR_CONTRAST && muted < contrast(c.text, seen) }
+    }
+    return if (lost) c.copy(textMuted = c.text) else c
+}
+
+/**
  * El velo del lienzo (Ajustes, paneles) sobre tu fondo desenfocado. En tema oscuro, [base] tal cual (como en la 1.5.14:
  * tu fondo se sigue viendo detrás de Ajustes con cualquier imagen). En tema claro, donde el menú no se leía, de [base]
  * lo que haga falta para que lo apagado ([Colors.textMuted]: las secciones sin elegir) dé contraste ≥ 4.5 sobre la
@@ -707,6 +721,21 @@ internal fun extremes(px: IntArray): Pair<Color, Color> {
     val quarter = (byLight.size / 4).coerceAtLeast(1)
     return average(byLight.takeLast(quarter)) to average(byLight.take(quarter))
 }
+
+/** El color de cada pedazo ([TOP_PIECES], a lo ancho) de la franja de arriba de [src], donde va la barra del inicio. */
+fun topColors(src: Bitmap): List<Color> {
+    val height = (src.height * TOP_PART).toInt().coerceAtLeast(1)
+    return List(TOP_PIECES) { i ->
+        val x = src.width * i / TOP_PIECES
+        val piece = Bitmap.createBitmap(src, x, 0, (src.width * (i + 1) / TOP_PIECES - x).coerceAtLeast(1), height)
+        meanColor(piece).also { if (piece !== src) piece.recycle() }
+    }
+}
+
+/** Más que [PLAIN_CONTRAST]: la fecha va en letra chica y cada pedazo ([topColors]) promedia su parte peor. */
+private const val BAR_CONTRAST = 4f
+private const val TOP_PIECES = 8
+private const val TOP_PART = 0.14f
 
 /**
  * El color medio de [src], de una muestra de unos [MEAN_SAMPLES] puntos por lado leída renglón por renglón (no copia

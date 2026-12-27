@@ -172,15 +172,19 @@ class DashboardState(private val store: DashboardStore) {
         return moveToPage(id, pageCount - 1)
     }
 
-    /** Quita la página [p] (no la primera) y queda en la de antes. */
+    /** Quita la página [p] (nunca la única) y queda en la de antes; si era la primera, en la que toma su lugar. */
     fun removePage(p: Int) {
-        if (p !in 1 until pageCount) return
+        if (pageCount < 2 || p !in 0 until pageCount) return
+        // La primera sin acomodo guardado se llena con la plantilla: la 2, al pasar a ser la primera, se guarda como está
+        // (una vacía sigue vacía).
+        val c = grid
+        if (p == 0 && c != null) store.save(c, pageTiles[1] ?: if (page == 1) tiles else load(c, 1), 1)
         store.removePage(p)
         pageCount = store.pages
         backgrounds = List(pageCount) { store.background(it) }
         images = List(pageCount) { store.image(it) }
         pageTiles.clear()
-        page = if (page >= p) page - 1 else page
+        page = if (page >= p) (page - 1).coerceAtLeast(0) else page
         tiles = grid?.let { load(it, page) }.orEmpty()
         onLayoutsChanged()
     }

@@ -144,7 +144,7 @@ import kotlin.math.roundToInt
  * Lo que se ve en grande sobre el tablero, a pantalla completa (la barra de apps se queda): crece desde su widget
  * (o desde el centro, si se abrió con la barra o el volante).
  */
-enum class Expanded { MEDIA, MAP }
+enum class Expanded { MEDIA, MAP, PHONE }
 
 /** Qué panel está abierto encima del inicio (uno a la vez). */
 sealed interface Panel {
@@ -990,7 +990,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             // adaptador guardado no hay qué mostrar: la barra no aparta lugar vacío).
                             val carData = d.prefs.hasTopCarData() && d.obdAuto
                             val barHidden = !editing && !showTime && !carData
-                            TopBar(
+                            CompositionLocalProvider(LocalColors provides rememberBarColors(d.prefs, onImage = d.dashboard.background == PageBackground.WALLPAPER)) { TopBar(
                                 editing = editing,
                                 showTime = showTime,
                                 driverName = d.prefs.driverName,
@@ -1011,7 +1011,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         panel = Panel.Workshop
                                     }
                                 }) else null,
-                            )
+                            ) }
                             // Sin barra abajo (va al costado o está oculta) el tablero lleva su propio aire inferior
                             // (en pantallas sin barra de gestos las piezas quedaban pegadas al borde).
                             val barBelow = barShown && !rail
@@ -1078,6 +1078,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 if (shownBig != null) ExpandedLayer(expandedFrom?.let { tileBounds[it.id] }, { expandProgress.value }) {
                                     val close = { expanded = null }
                                     when (shownBig) {
+                                        Expanded.PHONE -> PhoneExpanded(d, close, Modifier.padding(6.dp))
                                         Expanded.MEDIA -> MediaScreen(
                                             d, mediaTab, onTab = { mediaTab = it; mediaBrowse = false }, close = close,
                                             onRadioSettings = { openRadioSettings(); panel = Panel.AppsSettings },
@@ -1117,6 +1118,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
                                         if (calm && !isShortScreen()) ServiceDistanceBanner(d)
+                                        if (calm) PhoneScreenNotice(d) { page -> if (page == null) expand(Expanded.PHONE, null) else d.dashboard.goTo(page) }
                                         if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
                                         val newModel = d.cars.outdated?.takeIf { it.id == car?.id }
                                         if (calm && car != null && newModel != null && carNoticeClosed != newModel.id) {
