@@ -966,6 +966,9 @@
     <string name="gauge_rim_smooth">기본</string>
     <string name="gauge_rim_neon">네온</string>
     <string name="gauge_rim_blocks">블록</string>
+    <string name="pro_account_title">LiteDash Pro</string>
+    <string name="pro_account_active">휴대폰 계정으로 활성화되어 있어요</string>
+    <string name="pro_account_expired">Pro를 계속 사용하려면 인터넷이 연결된 휴대폰에서 LiteDash Connect를 열고 이 화면에 연결하세요.</string>
     <string name="pro_title">개발자 코드</string>
     <string name="pro_help">개발 버전을 테스트하는 분을 위한 기능이에요.</string>
     <string name="pro_code">코드</string>

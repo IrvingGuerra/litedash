@@ -993,6 +993,9 @@
     <string name="gauge_rim_smooth">Gładka</string>
     <string name="gauge_rim_neon">Neon</string>
     <string name="gauge_rim_blocks">Bloki</string>
+    <string name="pro_account_title">LiteDash Pro</string>
+    <string name="pro_account_active">Aktywne dzięki kontu w telefonie</string>
+    <string name="pro_account_expired">Aby zachować Pro, otwórz LiteDash Connect na telefonie z internetem i połącz go z tym ekranem.</string>
     <string name="pro_title">Kod dewelopera</string>
     <string name="pro_help">Dla osób testujących wersje deweloperskie.</string>
     <string name="pro_code">Kod</string>

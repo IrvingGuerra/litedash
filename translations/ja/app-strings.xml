@@ -966,6 +966,9 @@
     <string name="gauge_rim_smooth">シンプル</string>
     <string name="gauge_rim_neon">ネオン</string>
     <string name="gauge_rim_blocks">ブロック</string>
+    <string name="pro_account_title">LiteDash Pro</string>
+    <string name="pro_account_active">スマホのアカウントで有効です</string>
+    <string name="pro_account_expired">Proを使い続けるには、インターネットに接続したスマホでLiteDash Connectを開き、この画面に接続してください。</string>
     <string name="pro_title">開発者コード</string>
     <string name="pro_help">開発版をテストする方向けです。</string>
     <string name="pro_code">コード</string>

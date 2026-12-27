@@ -966,6 +966,9 @@
     <string name="gauge_rim_smooth">Trơn</string>
     <string name="gauge_rim_neon">Neon</string>
     <string name="gauge_rim_blocks">Khối</string>
+    <string name="pro_account_title">LiteDash Pro</string>
+    <string name="pro_account_active">Đang hoạt động bằng tài khoản trên điện thoại</string>
+    <string name="pro_account_expired">Để tiếp tục dùng Pro, hãy mở LiteDash Connect trên điện thoại có internet và kết nối với màn hình này.</string>
     <string name="pro_title">Mã nhà phát triển</string>
     <string name="pro_help">Dành cho người thử nghiệm bản phát triển.</string>
     <string name="pro_code">Mã</string>

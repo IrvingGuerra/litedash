@@ -966,6 +966,9 @@
     <string name="gauge_rim_smooth">简洁</string>
     <string name="gauge_rim_neon">霓虹</string>
     <string name="gauge_rim_blocks">方块</string>
+    <string name="pro_account_title">LiteDash Pro</string>
+    <string name="pro_account_active">已通过手机上的账号激活</string>
+    <string name="pro_account_expired">要继续使用 Pro，请在联网的手机上打开 LiteDash Connect 并连接到此屏幕。</string>
     <string name="pro_title">开发者代码</string>
     <string name="pro_help">供测试开发版本的人使用。</string>
     <string name="pro_code">代码</string>
