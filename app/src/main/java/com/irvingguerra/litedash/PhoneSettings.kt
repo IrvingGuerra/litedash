@@ -90,6 +90,7 @@ internal fun PhoneSettings(d: Dependencies) {
             else -> StatusTitle(Mark.INFO, stringResource(R.string.phone_waiting))
         }
     }
+    AccountPro(d.pro)
     // El historial de viajes es para verlo en el celular: solo tiene caso con uno vinculado.
     if (link.paired) SettingsCard {
         SwitchRow(stringResource(R.string.trip_history), d.prefs.tripHistory, { d.prefs.tripHistory = it }, stringResource(R.string.trip_history_help))
@@ -98,6 +99,18 @@ internal fun PhoneSettings(d: Dependencies) {
 
 /** Cómo va algo: verde = bien, ámbar = falta o se está buscando, gris = sin dato. */
 private enum class Mark { OK, WARN, INFO }
+
+/** El Pro de la cuenta del celular: activo o vencido sin que el celular trajera otro pase; sin él, nada. */
+@Composable
+private fun AccountPro(pro: ProAccess) {
+    if (pro.byAccount || (pro.accountExpired && !pro.byCode)) SettingsCard {
+        CheckRow(
+            if (pro.byAccount) Mark.OK else Mark.WARN,
+            stringResource(R.string.pro_account_title),
+            stringResource(if (pro.byAccount) R.string.pro_account_active else R.string.pro_account_expired),
+        )
+    }
+}
 
 @Composable
 private fun Mark.color(): Color = when (this) {
