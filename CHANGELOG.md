@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.7] - 2026-12-27
+
+### Agregado
+- **LiteDash reconoce el Pro de tu cuenta.** Si tu cuenta de LiteDash Connect tiene Pro, la pantalla lo activa sola al conectar tu celular y sigue funcionando sin internet. Necesita LiteDash Connect 1.3.2 o más nueva.
+
 ## [1.15.6] - 2026-12-27
 
 ### Agregado

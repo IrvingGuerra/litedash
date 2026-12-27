@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.7] - 2026-12-27
+
+### Added
+- **LiteDash recognizes your account's Pro.** If your LiteDash Connect account has Pro, the screen turns it on by itself when your phone connects, and it keeps working without internet. It needs LiteDash Connect 1.3.2 or newer.
+
 ## [1.15.6] - 2026-12-27
 
 ### Added
