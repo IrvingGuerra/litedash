@@ -32,6 +32,8 @@ internal interface FactoryRadio {
     val audioAt: Long
     /** Un play solo se puede confirmar por el audio de Android (la radio no dice si tiene el audio). */
     val confirmsByAudio: Boolean get() = false
+    /** Dice que tiene el audio, pero no está comprobado que así suene: se le pregunta a la persona una vez. */
+    val unsure: Boolean get() = false
 
     /** Se conecta; false si la pantalla no lo deja. */
     fun open(): Boolean

@@ -1319,7 +1319,9 @@ class MusicRepository(internal val context: Context) {
             f.started()
             trace("${f.tag} suena sin abrir")
         }
-        if (play.verifyProfile) return@Runnable fmCalibration.heard(confirmed || androidAudio)
+        if (play.verifyProfile) {
+            return@Runnable if (confirmed && f.unsure) fmCalibration.doubt() else fmCalibration.heard(confirmed || androidAudio)
+        }
         if (confirmed) return@Runnable
         trace("${f.tag} no confirmó: se abre ${play.pkg}")
         openAndReturn(verify = false)

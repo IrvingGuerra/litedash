@@ -119,6 +119,13 @@ internal class SoundCalibration(
         handle(engine.signal(heard), heard)
     }
 
+    /** La fuente aceptó, pero no está comprobado que así suene ([FactoryRadio.unsure]): se le pregunta a la persona. */
+    fun doubt() {
+        if (!engine.pending || engine.asking) return
+        trace("calibración ${piece.key}: ${engine.current} aceptada, sin comprobar que suene")
+        handle(engine.doubt(), heard = true)
+    }
+
     fun answer(yes: Boolean) {
         if (!engine.asking) return
         show(null)

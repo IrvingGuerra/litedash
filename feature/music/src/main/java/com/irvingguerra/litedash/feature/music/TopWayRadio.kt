@@ -16,7 +16,11 @@ import java.lang.reflect.Method
  * abrir su app: se le pide el audio como lo hace ella al abrirse ("actividad" 0x9E00, fuente de audio
  * 769 y foco 0x9E11). Lo que dice el sintonizador va al registro para los reportes.
  */
-internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: (String) -> Unit) : BaseFactoryRadio(onState) {
+internal class TopWayRadio(
+    private val store: SharedPreferences,
+    onState: (BroadcastMeta) -> Unit,
+    private val trace: (String) -> Unit,
+) : BaseFactoryRadio(onState) {
     override val tag = "topway"
     private var util: Any? = null
     private var write3: Method? = null
@@ -27,8 +31,17 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
     private var band = 0
     /** "FM 91.1"; null si no ha dicho. */
     override val station get() = stationText(band == BAND_AM, frequency)
-    /** El número de la radio en "actividad" y fuente: 1 en las TS18; se aprende de lo que manda. */
-    private var source = SOURCE_RADIO
+    /**
+     * El número de la radio en "actividad" y fuente: 1 en las TS18; se aprende de lo que manda su app y se guarda (el
+     * perfil se vuelve a armar cada vez que LiteDash regresa a la vista y pedía otra vez el 1, reporte 22B193).
+     */
+    private var source = savedSource(store)
+    /** La última "actividad" que escribió LiteDash y cuándo: el enlace la reparte de vuelta y de esa no se aprende. */
+    private var wrote = 0
+    private var wroteAt = 0L
+
+    /** Con el 10, la pantalla acepta la fuente pero nadie ha comprobado que suene sin abrir su app: se pregunta. */
+    override val unsure get() = source == SOURCE_RADIO_ALT
     private val seen = HashSet<Int>()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
@@ -41,14 +54,15 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
                 m.what == RADIO && m.arg1 == 2 -> frequency = m.arg2
                 m.what == RDS -> name = (m.obj as? String)?.trim().orEmpty()
                 m.what == AUDIO -> {
-                    on = m.arg1 == 1
+                    on = holdsAudio(m.arg1, source)
                     if (on == true) audioAt = SystemClock.elapsedRealtime()
                 }
                 // Actividad: el número de la radio al entrar (1 o 0x0A) y con 0x80 al salir (0x81 o 0x8A).
                 m.what == ACTIVITY -> {
                     onActivity?.invoke(m.arg1)
                     val radio = m.arg1 == SOURCE_RADIO || m.arg1 == SOURCE_RADIO_ALT
-                    if (radio) source = m.arg1
+                    val echo = m.arg1 == wrote && SystemClock.elapsedRealtime() - wroteAt < FACTORY_ANSWER_MS
+                    if (radio && !echo) learn(m.arg1)
                     on = radio
                 }
                 else -> return
@@ -58,6 +72,13 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
     }
 
     override val open get() = util != null
+
+    private fun learn(number: Int) {
+        if (number == source) return
+        source = number
+        store.edit().putInt(KEY_SOURCE, number).apply()
+        trace("topway: la radio es la fuente $number")
+    }
 
     /** Cada "actividad" que manda el MCU (quién tiene el audio), en el hilo principal; la usa la receta del Bluetooth. */
     var onActivity: ((Int) -> Unit)? = null
@@ -147,6 +168,8 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
     /** La "actividad" va con write de dos números (como la radio de fábrica); si no existe, con tres. */
     private fun activity(value: Int) {
         val u = util ?: return
+        wrote = value
+        wroteAt = SystemClock.elapsedRealtime()
         write2?.let { m -> runCatching { m.invoke(u, ACTIVITY, value) }.onFailure { trace("topway write $ACTIVITY falló") } } ?: write(ACTIVITY, value, 0)
     }
 
@@ -167,6 +190,8 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
         const val PACKAGE = "com.tw.radio"
         /** Marca de "abriendo TopWay" en el store de música: si se queda puesta, la app se cerró al abrirlo. */
         private const val KEY_OPENING = "topway_opening"
+        /** El número de la radio que se aprendió en esta pantalla ([SOURCE_RADIO] si no hay). */
+        private const val KEY_SOURCE = "topway_radio_source"
         private const val CLASS = "android.tw.john.TWUtil"
         private const val RADIO = 1025
         private const val STATION = 1026
@@ -191,6 +216,15 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
             Command.PREVIOUS -> 21
         }
 
+        private fun savedSource(store: SharedPreferences) = store.getInt(KEY_SOURCE, SOURCE_RADIO)
+
+        /**
+         * ¿La fuente de audio [value] (mensaje 769) es la radio? El 1, como siempre; el 10 solo en las pantallas donde la
+         * radio es el 10 ([source]): ahí el play por el perfil nunca se confirmaba y se abría su app (reporte 22B193).
+         */
+        internal fun holdsAudio(value: Int, source: Int) =
+            value == SOURCE_RADIO || value == SOURCE_RADIO_ALT && source == SOURCE_RADIO_ALT
+
         /** La pantalla trae el enlace de TopWay. */
         val available: Boolean by lazy { runCatching { Class.forName(CLASS) }.isSuccess }
 
@@ -204,7 +238,7 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
         fun describe(store: SharedPreferences, radio: TopWayRadio?, bluetoothRecipe: String?): String =
             "TopWay: abierto=${yes(radio?.open == true)} estación=${radio?.station ?: "-"} " +
                 "nombre=${radio?.name?.ifEmpty { "-" } ?: "-"} audio=${radio?.on?.let(::yes) ?: "?"} " +
-                "se cerró=${yes(crashedBefore(store))} " +
+                "fuente radio=${savedSource(store)} se cerró=${yes(crashedBefore(store))} " +
                 "fuente bluetooth=${if (bluetoothRecipe == Recipes.TW_SOURCE8) "pedida" else "no"}"
 
         /**
@@ -219,7 +253,7 @@ internal class TopWayRadio(onState: (BroadcastMeta) -> Unit, private val trace: 
                 return null
             }
             store.edit().putBoolean(KEY_OPENING, true).commit()
-            val tw = TopWayRadio(onState, trace)
+            val tw = TopWayRadio(store, onState, trace)
             val opened = tw.open()
             store.edit().putBoolean(KEY_OPENING, false).apply()
             return tw.takeIf { opened }

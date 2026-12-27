@@ -173,6 +173,25 @@ internal class Calibrator(
         else -> Step.Done
     }
 
+    /**
+     * La pantalla aceptó la receta pero no está comprobado que así suene (radio TopWay con la fuente 10, reporte 22B193):
+     * se pregunta, también si ya estaba guardada por la señal o el catálogo (pudo ser un "suena" falso, así que se olvida).
+     * Si la guardó la persona, no se vuelve a preguntar.
+     */
+    fun doubt(): Step = when (phase) {
+        Phase.SAVED -> if (store.saved?.by == SavedBy.USER) {
+            phase = Phase.IDLE
+            Step.Done
+        } else {
+            store.save(null)
+            phase = Phase.ASK_CATALOG
+            Step.Ask
+        }
+        Phase.CATALOG -> Step.Ask.also { phase = Phase.ASK_CATALOG }
+        Phase.TRYING -> Step.Ask.also { phase = Phase.ASK }
+        else -> Step.Done
+    }
+
     /** La respuesta a "¿Se escucha?". */
     fun answer(yes: Boolean): Step {
         val id = current
