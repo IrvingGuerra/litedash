@@ -1,4 +1,4 @@
-// Tu cuenta en la web: plan, autos vinculados y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
+// Tu cuenta en la web: plan, compra de Pro, autos vinculados y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { $, attempt, auth, lang, say, show } from "/js/account.js";
 
@@ -23,6 +23,13 @@ const TEXT = {
     used: "Esta cuenta ya había usado ese código.",
     tooMany: "Demasiados intentos. Prueba otra vez en una hora.",
     notSent: "No pudimos canjearlo. Revisa tu internet e inténtalo de nuevo.",
+    bought: "¡Gracias! Ya tienes LiteDash Pro.",
+    alreadyPro: "Esta cuenta ya tiene LiteDash Pro.",
+    pending: "Tu pago está en proceso. Pro se activa solo en cuanto se acredite.",
+    unpaid: "El pago no se completó.",
+    noPayment: "No encontramos ese pago en esta cuenta. Si ya pagaste, entra con la cuenta con la que lo hiciste.",
+    notConfirmed: "No pudimos confirmar tu pago todavía. Si ya pagaste, Pro se activa solo; vuelve a entrar en unos minutos.",
+    noCheckout: "No pudimos abrir Mercado Pago. Inténtalo de nuevo en un momento.",
   },
   en: {
     free: "LiteDash free",
@@ -40,11 +47,21 @@ const TEXT = {
     used: "This account already used that code.",
     tooMany: "Too many attempts. Try again in an hour.",
     notSent: "We couldn't redeem it. Check your internet and try again.",
+    bought: "Thank you! You now have LiteDash Pro.",
+    alreadyPro: "This account already has LiteDash Pro.",
+    pending: "Your payment is being processed. Pro turns on by itself once it clears.",
+    unpaid: "The payment wasn't completed.",
+    noPayment: "We couldn't find that payment on this account. If you already paid, sign in with the account you used.",
+    notConfirmed: "We couldn't confirm your payment yet. If you already paid, Pro turns on by itself; check back in a few minutes.",
+    noCheckout: "We couldn't open Mercado Pago. Try again in a moment.",
   },
 };
 const t = TEXT[lang];
 
 const codeForm = $("code-form");
+
+/** Lo que trajo Mercado Pago al regresar ({ state, id }); se atiende una sola vez. */
+let returned = readReturn();
 
 /** Pide algo al servidor con la sesión de [user]. Si la sesión ya no sirve, sale y avisa (regresa null). */
 async function call(user, path, options = {}) {
@@ -64,7 +81,7 @@ async function call(user, path, options = {}) {
 /** Salió (o entró otra cuenta) mientras el servidor contestaba. */
 const gone = (user) => auth.currentUser?.uid !== user.uid;
 
-async function load(user, done = "") {
+async function load(user, done = "", isError = false) {
   show("loading");
   try {
     const response = await call(user, "/v1/me");
@@ -73,7 +90,7 @@ async function load(user, done = "") {
     const account = await response.json();
     if (gone(user)) return;
     fill(user, account);
-    say(done);
+    say(done, isError);
     show("signed-in");
   } catch (error) {
     if (gone(user)) return;
@@ -83,14 +100,64 @@ async function load(user, done = "") {
   }
 }
 
+const post = (user, path, body) => call(user, path, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+function readReturn() {
+  const query = new URLSearchParams(location.search);
+  const state = query.get("payment");
+  if (!state) return null;
+  // Fuera de la dirección: al recargar no se repite.
+  history.replaceState(null, "", location.pathname);
+  const id = query.get("payment_id") ?? "";
+  return { state, id: /^\d{1,20}$/.test(id) ? id : null };
+}
+
+/** Al volver de pagar no se espera el aviso de Mercado Pago: se le pregunta por ese pago al servidor. */
+async function confirm(user, { state, id }) {
+  // Sin número no hubo pago: se arrepintió en la página de Mercado Pago.
+  if (!id) return load(user, state === "failure" ? t.unpaid : t.notConfirmed, true);
+  show("loading");
+  let result;
+  try {
+    const response = await post(user, "/v1/checkout/confirm", { payment: id });
+    if (!response || gone(user)) return;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    ({ result } = await response.json());
+  } catch (error) {
+    console.error(error);
+  }
+  if (gone(user)) return;
+  const text = { ok: t.bought, pending: t.pending, unpaid: t.unpaid, unknown: t.noPayment }[result] ?? t.notConfirmed;
+  await load(user, text, result !== "ok" && result !== "pending");
+}
+
+async function buy(user) {
+  let answer;
+  try {
+    const response = await post(user, "/v1/checkout", { lang });
+    if (!response || gone(user)) return;
+    if (response.status === 429) return say(t.tooMany, true);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    answer = await response.json();
+  } catch (error) {
+    console.error(error);
+    if (!gone(user)) say(t.noCheckout, true);
+    return;
+  }
+  if (gone(user)) return;
+  // Ya lo compró en otra pestaña: que no pague dos veces.
+  if (answer.result === "already_pro") return load(user, t.alreadyPro);
+  location.assign(answer.url);
+}
+
 async function redeem(user, code) {
   let result;
   try {
-    const response = await call(user, "/v1/redeem", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
-    });
+    const response = await post(user, "/v1/redeem", { code });
     if (!response || gone(user)) return;
     if (response.status === 429) return say(t.tooMany, true);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -109,10 +176,12 @@ async function redeem(user, code) {
 
 const formatDate = (date) => date.toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
-function fill(user, { email, pro, screens }) {
+function fill(user, { email, pro, offer, screens }) {
   $("email").textContent = email || user.displayName || user.uid;
   $("plan").textContent = pro.active ? t.pro(formatDate(new Date(pro.since))) : t.free;
   codeForm.hidden = pro.active;
+  $("offer").hidden = !offer;
+  if (offer) $("price").textContent = `$${offer.amount} ${offer.currency}`;
   $("screens").replaceChildren(...(screens.length ? screens.map(carCard) : [element("p", t.noScreens)]));
 }
 
@@ -142,11 +211,16 @@ function carCard({ model, launcher, since, car }) {
 }
 
 onAuthStateChanged(auth, (user) => {
-  if (user) load(user);
-  else show("signed-out");
+  if (!user) return show("signed-out");
+  const payment = returned;
+  returned = null;
+  if (payment) confirm(user, payment);
+  else load(user);
 });
 
 $("retry").addEventListener("click", () => attempt(() => load(auth.currentUser)));
+
+$("buy").addEventListener("click", () => attempt(() => buy(auth.currentUser)));
 
 codeForm.addEventListener("submit", (event) => {
   event.preventDefault();
