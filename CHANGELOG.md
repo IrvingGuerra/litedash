@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.4] - 2026-12-26
+
+### Agregado
+- **Elige cómo ver el consumo: km/L, km/gal, L/100 km o mpg**, sin importar si usas kilómetros o millas. Está en Ajustes → Inicio y apariencia → Idioma y unidades.
+- **La pantalla te avisa cuando tu celular empieza a proyectar** con LiteDash Connect: toca «Ver» y se abre en grande, aunque no tengas puesto su widget.
+- **Ya puedes quitar la página 1** si tienes más de una: la 2 toma su lugar.
+
+### Corregido
+- **La fecha y los íconos de la barra de arriba se leen de día** cuando el fondo tiene partes oscuras, como en el Diseño Grafito.
+
 ## [1.15.3] - 2026-12-26
 
 ### Agregado

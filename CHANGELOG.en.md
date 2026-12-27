@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.4] - 2026-12-26
+
+### Added
+- **Choose how fuel economy is shown: km/L, km/gal, L/100 km or mpg**, whether you use kilometers or miles. It is in Settings → Home & look → Language & units.
+- **Your unit tells you when your phone starts sharing its screen** with LiteDash Connect: tap "View" and it opens large, even without its widget on your home.
+- **You can now remove page 1** if you have more than one: page 2 takes its place.
+
+### Fixed
+- **The date and icons in the top bar are readable in light mode** when the wallpaper has dark areas, as in the Graphite Design.
+
 ## [1.15.3] - 2026-12-26
 
 ### Added
