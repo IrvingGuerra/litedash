@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash.feature.music
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.media.session.PlaybackState
@@ -19,6 +20,7 @@ internal fun MusicRepository.describeCalibration(): String {
  * perfil de Bluetooth de fábrica. [usable] y [applied] se toman en el hilo
  * principal (las recetas se preguntan ahí); lo demás pregunta al sistema y va en otro hilo.
  */
+@SuppressLint("MissingPermission") // sin el permiso, el perfil sale «sin leer» (runCatching)
 internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: String?): String = buildString {
     val adapter = runCatching { context.getSystemService(BluetoothManager::class.java)?.adapter }.getOrNull()
     val service = bluetoothService
