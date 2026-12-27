@@ -36,10 +36,13 @@
 .cuenta-autos article > div { min-width: 0; overflow-wrap: anywhere; }
 .cuenta-autos h2 { margin: 0 0 4px; font-size: 18px; }
 .cuenta-autos p { margin: 0; color: var(--suave); font-size: 15px; }
+.cuenta-compra { padding: 20px; margin-bottom: 24px; border: 1px solid var(--ambar); border-radius: 16px; }
+.cuenta-compra h2 { margin: 0 0 8px; font-size: 20px; }
+.cuenta-compra p { color: var(--suave); font-size: 15px; }
 .cuenta-codigo { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
 @media (max-width: 480px) {
   .cuenta-autos article { flex-direction: column; align-items: stretch; }
   .cuenta-autos img { width: 100%; max-width: 280px; margin: 0 auto; }
-  .cuenta-acciones .boton, .cuenta-codigo .boton { width: 100%; }
+  .cuenta-acciones .boton, .cuenta-codigo .boton, .cuenta-compra .boton { width: 100%; }
   .texto h1 { font-size: 32px; }
 }
