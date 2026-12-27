@@ -18,4 +18,23 @@ class NwdBluetoothLinkTest {
         assertEquals(listOf(Recipes.NWD_APP_BT, Recipes.PLAIN, Recipes.OPEN_FACTORY), HeadUnit.NWD.bluetoothRecipes)
         for (family in HeadUnit.entries - HeadUnit.NWD) assertEquals(family.name, false, Recipes.NWD_APP_BT in family.bluetoothRecipes)
     }
+
+    /** Su «play» alterna: con el celular ya sonando lo pausaba y luego se preguntaba «¿Se escucha?». */
+    @Test
+    fun reportsA3C776andAF35B0_playNeverPausesAPhoneThatIsAlreadyPlaying() {
+        assertEquals(false, NwdBluetoothLink.playGoes(playing = true, before = null, heldMs = null))
+        assertEquals(false, NwdBluetoothLink.playGoes(playing = true, before = Command.NEXT, heldMs = null))
+        // En pausa, o si el servicio no sabe contestar: como siempre.
+        assertEquals(true, NwdBluetoothLink.playGoes(playing = false, before = null, heldMs = null))
+        assertEquals(true, NwdBluetoothLink.playGoes(playing = null, before = null, heldMs = null))
+    }
+
+    @Test
+    fun aWrongAnswerNeverLeavesPlayDead() {
+        // Lo acabamos de pausar: el servicio puede tardar en enterarse.
+        assertEquals(true, NwdBluetoothLink.playGoes(playing = true, before = Command.PAUSE, heldMs = null))
+        // La persona insiste.
+        assertEquals(true, NwdBluetoothLink.playGoes(playing = true, before = Command.PLAY, heldMs = 3_000))
+        assertEquals(false, NwdBluetoothLink.playGoes(playing = true, before = Command.PLAY, heldMs = NwdBluetoothLink.INSIST_MS))
+    }
 }
