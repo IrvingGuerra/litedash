@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Βέλος</string>
     <string name="map_you_car">Το αυτοκίνητό σας</string>
     <string name="map_you_help">Το αυτοκίνητό σας από πίσω, και ο χάρτης γυρίζει προς την κατεύθυνσή σας. Χωρίς κατεβασμένο αυτοκίνητο εμφανίζεται το βέλος.</string>
+    <string name="map_car_size">Μέγεθος του αυτοκινήτου σας</string>
+    <string name="map_car_small">Μικρό</string>
+    <string name="map_car_medium">Μεσαίο</string>
+    <string name="map_car_large">Μεγάλο</string>
     <string name="map_guide_zoom">Ζουμ κατά την πλοήγηση</string>
     <string name="guide_tab">Πλοήγηση</string>
     <string name="speed_limit_title">Όριο ταχύτητας</string>

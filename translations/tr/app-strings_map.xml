@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Ok</string>
     <string name="map_you_car">Arabanız</string>
     <string name="map_you_help">Arabanız arkadan görünür ve harita gittiğiniz yöne döner. İndirilmiş bir araba yoksa ok gösterilir.</string>
+    <string name="map_car_size">Arabanızın boyutu</string>
+    <string name="map_car_small">Küçük</string>
+    <string name="map_car_medium">Orta</string>
+    <string name="map_car_large">Büyük</string>
     <string name="map_guide_zoom">Yol tarifinde yakınlaştırma</string>
     <string name="guide_tab">Yol tarifi</string>
     <string name="speed_limit_title">Hız sınırı</string>

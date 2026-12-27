@@ -224,6 +224,10 @@
     <string name="map_you_arrow">Flèche</string>
     <string name="map_you_car">Votre voiture</string>
     <string name="map_you_help">Votre voiture vue de derrière, et la carte tourne vers où vous allez. Sans voiture téléchargée, c\'est la flèche.</string>
+    <string name="map_car_size">Taille de votre voiture</string>
+    <string name="map_car_small">Petite</string>
+    <string name="map_car_medium">Moyenne</string>
+    <string name="map_car_large">Grande</string>
     <string name="map_guide_zoom">Zoom pendant le guidage</string>
     <string name="guide_tab">Guidage</string>
     <string name="speed_limit_title">Limitation de vitesse</string>

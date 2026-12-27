@@ -219,6 +219,10 @@
     <string name="map_you_arrow">箭头</string>
     <string name="map_you_car">你的车</string>
     <string name="map_you_help">从后方显示你的车，地图随行驶方向旋转。没有下载车辆时显示箭头。</string>
+    <string name="map_car_size">车辆大小</string>
+    <string name="map_car_small">小</string>
+    <string name="map_car_medium">中</string>
+    <string name="map_car_large">大</string>
     <string name="map_guide_zoom">导航时的缩放</string>
     <string name="guide_tab">导航</string>
     <string name="speed_limit_title">限速</string>

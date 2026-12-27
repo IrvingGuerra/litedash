@@ -225,6 +225,10 @@
     <string name="map_you_arrow">Стрілка</string>
     <string name="map_you_car">Ваше авто</string>
     <string name="map_you_help">Ваше авто позаду, а карта повертається за напрямком руху. Якщо авто не завантажено, використовується стрілка.</string>
+    <string name="map_car_size">Розмір вашого авто</string>
+    <string name="map_car_small">Малий</string>
+    <string name="map_car_medium">Середній</string>
+    <string name="map_car_large">Великий</string>
     <string name="map_guide_zoom">Масштаб під час ведення</string>
     <string name="guide_tab">Навігація</string>
     <string name="speed_limit_title">Обмеження швидкості</string>

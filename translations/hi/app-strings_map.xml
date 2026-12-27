@@ -221,6 +221,10 @@
     <string name="map_you_arrow">तीर</string>
     <string name="map_you_car">आपकी कार</string>
     <string name="map_you_help">आपकी कार पीछे से दिखती है, और मैप आपकी दिशा की ओर घूमता है। कोई कार डाउनलोड न हो तो तीर दिखता है।</string>
+    <string name="map_car_size">आपकी कार का आकार</string>
+    <string name="map_car_small">छोटा</string>
+    <string name="map_car_medium">मध्यम</string>
+    <string name="map_car_large">बड़ा</string>
     <string name="map_guide_zoom">नेविगेशन के समय ज़ूम</string>
     <string name="guide_tab">नेविगेशन</string>
     <string name="speed_limit_title">गति सीमा</string>

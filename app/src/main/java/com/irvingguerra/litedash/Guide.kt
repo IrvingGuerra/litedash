@@ -372,7 +372,7 @@ private fun CarView(d: Dependencies, session: DriveSession, modifier: Modifier, 
     val s = session.state
     BoxWithConstraints(modifier.clipToBounds().then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
         // Tu auto mide lo mismo que en el mapa de fondo ([markerWidthDp]): las calles y la ruta, a su escala.
-        val carDp = markerWidthDp(minOf(maxWidth, maxHeight).value)
+        val carDp = markerWidthDp(minOf(maxWidth, maxHeight).value, look.carSize)
         // Un almacén por tamaño (el ancho de las calles cambia con él); al terminar la guía se sueltan todos.
         val store = rememberTileStore(d, look, c.dark, carViewKey(carDp), realRoadDp = carDp)
         val density = LocalDensity.current

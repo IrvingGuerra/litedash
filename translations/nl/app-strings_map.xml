@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Pijl</string>
     <string name="map_you_car">Je auto</string>
     <string name="map_you_help">Je auto van achteren gezien, en de kaart draait mee waar je heen gaat. Zonder gedownloade auto zie je de pijl.</string>
+    <string name="map_car_size">Grootte van je auto</string>
+    <string name="map_car_small">Klein</string>
+    <string name="map_car_medium">Gemiddeld</string>
+    <string name="map_car_large">Groot</string>
     <string name="map_guide_zoom">Zoom tijdens navigatie</string>
     <string name="guide_tab">Navigatie</string>
     <string name="speed_limit_title">Snelheidslimiet</string>

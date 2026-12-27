@@ -224,6 +224,10 @@
     <string name="map_you_arrow">Seta</string>
     <string name="map_you_car">Seu carro</string>
     <string name="map_you_help">Seu carro visto de trás, e o mapa gira para onde você vai. Sem um carro baixado, fica a seta.</string>
+    <string name="map_car_size">Tamanho do seu carro</string>
+    <string name="map_car_small">Pequeno</string>
+    <string name="map_car_medium">Médio</string>
+    <string name="map_car_large">Grande</string>
     <string name="map_guide_zoom">Zoom ao navegar</string>
     <string name="guide_tab">Navegação</string>
     <string name="speed_limit_title">Limite de velocidade</string>

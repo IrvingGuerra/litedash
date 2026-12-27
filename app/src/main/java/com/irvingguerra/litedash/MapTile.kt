@@ -87,6 +87,7 @@ import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.snapshot
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.map.CarSize
 import com.irvingguerra.litedash.feature.map.IndexState
 import com.irvingguerra.litedash.feature.map.MapCamera
 import com.irvingguerra.litedash.feature.map.MapCanvas
@@ -965,7 +966,17 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
         listOf(false to stringResource(R.string.map_you_arrow), true to stringResource(R.string.map_you_car)),
         look.car, { set(look.copy(car = it)) },
     )
-    if (look.car) Label(stringResource(R.string.map_you_help), Typography.small, c.textMuted)
+    if (look.car) {
+        Label(stringResource(R.string.map_you_help), Typography.small, c.textMuted)
+        Label(stringResource(R.string.map_car_size), Typography.label, c.textMuted)
+        Segmented(
+            listOf(
+                CarSize.SMALL to stringResource(R.string.map_car_small), CarSize.MEDIUM to stringResource(R.string.map_car_medium),
+                CarSize.LARGE to stringResource(R.string.map_car_large),
+            ),
+            look.carSize, { set(look.copy(carSize = it)) },
+        )
+    }
     Label(stringResource(R.string.map_guide_zoom), Typography.label, c.textMuted)
     Segmented(
         listOf(

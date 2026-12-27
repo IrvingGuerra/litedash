@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Nyíl</string>
     <string name="map_you_car">Az autód</string>
     <string name="map_you_help">Az autód hátulról, és a térkép a haladási irányba fordul. Letöltött autó nélkül a nyíl látszik.</string>
+    <string name="map_car_size">Az autód mérete</string>
+    <string name="map_car_small">Kicsi</string>
+    <string name="map_car_medium">Közepes</string>
+    <string name="map_car_large">Nagy</string>
     <string name="map_guide_zoom">Nagyítás navigáláskor</string>
     <string name="guide_tab">Navigáció</string>
     <string name="speed_limit_title">Sebességkorlát</string>

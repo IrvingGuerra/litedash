@@ -219,6 +219,10 @@
     <string name="map_you_arrow">Panah</string>
     <string name="map_you_car">Mobil Anda</string>
     <string name="map_you_help">Mobil Anda terlihat dari belakang, dan peta berputar ke arah tujuan Anda. Tanpa mobil yang diunduh, panah yang dipakai.</string>
+    <string name="map_car_size">Ukuran mobil Anda</string>
+    <string name="map_car_small">Kecil</string>
+    <string name="map_car_medium">Sedang</string>
+    <string name="map_car_large">Besar</string>
     <string name="map_guide_zoom">Zoom saat navigasi</string>
     <string name="guide_tab">Navigasi</string>
     <string name="speed_limit_title">Batas kecepatan</string>

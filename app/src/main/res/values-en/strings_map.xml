@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Arrow</string>
     <string name="map_you_car">Your car</string>
     <string name="map_you_help">Your car seen from behind, and the map turns to where you are going. Without a downloaded car, the arrow is used.</string>
+    <string name="map_car_size">Size of your car</string>
+    <string name="map_car_small">Small</string>
+    <string name="map_car_medium">Medium</string>
+    <string name="map_car_large">Large</string>
     <string name="map_guide_zoom">Zoom while guiding</string>
     <string name="guide_tab">Guidance</string>
     <string name="speed_limit_title">Speed limit</string>

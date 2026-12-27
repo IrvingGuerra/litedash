@@ -219,6 +219,10 @@
     <string name="map_you_arrow">矢印</string>
     <string name="map_you_car">あなたの車</string>
     <string name="map_you_help">あなたの車を後ろから表示し、地図は進行方向に回転します。車をダウンロードしていない場合は矢印になります。</string>
+    <string name="map_car_size">車の大きさ</string>
+    <string name="map_car_small">小</string>
+    <string name="map_car_medium">中</string>
+    <string name="map_car_large">大</string>
     <string name="map_guide_zoom">ナビ中のズーム</string>
     <string name="guide_tab">ナビ</string>
     <string name="speed_limit_title">制限速度</string>

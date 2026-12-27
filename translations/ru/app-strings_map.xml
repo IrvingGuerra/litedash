@@ -225,6 +225,10 @@
     <string name="map_you_arrow">Стрелка</string>
     <string name="map_you_car">Твоя машина</string>
     <string name="map_you_help">Твоя машина сзади, а карта поворачивается по ходу движения. Без загруженной машины показывается стрелка.</string>
+    <string name="map_car_size">Размер твоей машины</string>
+    <string name="map_car_small">Маленький</string>
+    <string name="map_car_medium">Средний</string>
+    <string name="map_car_large">Большой</string>
     <string name="map_guide_zoom">Масштаб при навигации</string>
     <string name="guide_tab">Навигация</string>
     <string name="speed_limit_title">Ограничение скорости</string>

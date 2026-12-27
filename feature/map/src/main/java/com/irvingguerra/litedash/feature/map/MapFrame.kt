@@ -692,7 +692,7 @@ internal class MapFrame : ScreenPoint {
      */
     fun draw(
         scope: DrawScope, store: TileStore, accent: Color, marker: ImageBitmap? = null, focus: Rect? = null,
-        dark: Boolean = true, flow: Float = 0f,
+        dark: Boolean = true, flow: Float = 0f, carSize: CarSize = CarSize.LARGE,
     ) = with(scope) {
         drawIntoCanvas { canvas ->
             canvas.save()
@@ -763,11 +763,11 @@ internal class MapFrame : ScreenPoint {
         labelPaint?.let { paint -> drawIntoCanvas { drawLabels(it.nativeCanvas, layout.placed, paint, within) } }
         drawMarks(within)
         if (crossShown > 0) {
-            youBox(marker, focus)
+            youBox(marker, focus, carSize)
             drawIntoCanvas { drawCrossings(it.nativeCanvas, within, layout.placed, labelPaint?.textSize ?: 0f) }
         }
         if (pinShown) drawPin(accent)
-        if (youShown) drawArrow(marker, focus, store.source.trace ?: 0)
+        if (youShown) drawArrow(marker, focus, store.source.trace ?: 0, carSize)
     }
 
     /** La caja de las teselas del zoom del mapa (lo lejano de la vista inclinada, de menos zoom, no cuenta). */
@@ -931,12 +931,12 @@ internal class MapFrame : ScreenPoint {
      * [youBox] = lo que dibuja [drawArrow] (con un margen de 4 dp), o vacío si no se ve tu posición. Así un globito no
      * roza la flecha, sobre todo en mapas angostos como la vista previa de Aspecto del mapa.
      */
-    private fun DrawScope.youBox(marker: ImageBitmap?, focus: Rect?) {
+    private fun DrawScope.youBox(marker: ImageBitmap?, focus: Rect?, carSize: CarSize) {
         if (!youShown) return youBox.setEmpty()
         val pad = 4 * unit
         if (marker != null) {
             val side = if (focus == null) minOf(size.width, size.height) else minOf(size.width * focus.width, size.height * focus.height)
-            val w = markerWidthDp(side / unit) * unit
+            val w = markerWidthDp(side / unit, carSize) * unit
             val h = w * marker.height / marker.width
             youBox.set(you[0] - w * 0.55f - pad, you[1] - h * 0.6f - pad, you[0] + w * 0.55f + pad, you[1] + h * 0.58f + pad)
         } else {
@@ -949,12 +949,12 @@ internal class MapFrame : ScreenPoint {
      * Tu posición: la flecha redondeada con el rumbo, un poco acostada si está inclinado; o, con [marker], tu
      * auto visto de atrás, siempre derecho (con él el mapa gira hacia donde vas: el auto no se gira).
      */
-    private fun DrawScope.drawArrow(marker: ImageBitmap?, focus: Rect?, tint: Int) {
+    private fun DrawScope.drawArrow(marker: ImageBitmap?, focus: Rect?, tint: Int, carSize: CarSize) {
         translate(you[0], you[1]) {
             if (marker != null) {
                 // Proporcional al hueco donde va (como el auto de Tesla o Waze): se ve igual de grande en 7" que en 12".
                 val side = if (focus == null) minOf(size.width, size.height) else minOf(size.width * focus.width, size.height * focus.height)
-                val w = markerWidthDp(side / unit) * unit
+                val w = markerWidthDp(side / unit, carSize) * unit
                 val h = w * marker.height / marker.width
                 // Su sombra en la calle (la foto va sin piso), y el auto encima.
                 drawOval(Color.Black.copy(alpha = 0.35f), Offset(-w * 0.55f, h * 0.22f), Size(w * 1.1f, h * 0.36f))
@@ -981,10 +981,10 @@ internal class MapFrame : ScreenPoint {
 
 /**
  * Lo ancho de tu auto (dp) en un mapa cuyo lado corto libre mide [shortSideDp]: el 22 %, entre 96 y 240 dp y nunca más
- * del 40 % de ese lado (en un hueco chico no lo tapa todo). La guía mide con esto sus calles a escala real.
+ * del 40 % de ese lado (en un hueco chico no lo tapa todo), por el tamaño elegido ([carSize]). La guía mide con esto sus calles a escala real.
  */
-fun markerWidthDp(shortSideDp: Float): Float =
-    (shortSideDp * MARKER_SHARE).coerceIn(MARKER_MIN_DP, MARKER_MAX_DP).coerceAtMost(shortSideDp * MARKER_MAX_SHARE)
+fun markerWidthDp(shortSideDp: Float, carSize: CarSize = CarSize.LARGE): Float =
+    (shortSideDp * MARKER_SHARE).coerceIn(MARKER_MIN_DP, MARKER_MAX_DP).coerceAtMost(shortSideDp * MARKER_MAX_SHARE) * carSize.scale
 
 private const val MARKER_SHARE = 0.22f
 private const val MARKER_MAX_SHARE = 0.4f

@@ -221,6 +221,10 @@
     <string name="map_you_arrow">Pfeil</string>
     <string name="map_you_car">Dein Auto</string>
     <string name="map_you_help">Dein Auto von hinten, und die Karte dreht sich in Fahrtrichtung. Ohne heruntergeladenes Auto erscheint der Pfeil.</string>
+    <string name="map_car_size">Größe deines Autos</string>
+    <string name="map_car_small">Klein</string>
+    <string name="map_car_medium">Mittel</string>
+    <string name="map_car_large">Groß</string>
     <string name="map_guide_zoom">Zoom beim Navigieren</string>
     <string name="guide_tab">Navigation</string>
     <string name="speed_limit_title">Tempolimit</string>

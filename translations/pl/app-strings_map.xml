@@ -225,6 +225,10 @@
     <string name="map_you_arrow">Strzałka</string>
     <string name="map_you_car">Twoje auto</string>
     <string name="map_you_help">Twoje auto widziane od tyłu, a mapa obraca się w kierunku jazdy. Bez pobranego auta widać strzałkę.</string>
+    <string name="map_car_size">Rozmiar twojego auta</string>
+    <string name="map_car_small">Mały</string>
+    <string name="map_car_medium">Średni</string>
+    <string name="map_car_large">Duży</string>
     <string name="map_guide_zoom">Powiększenie podczas nawigacji</string>
     <string name="guide_tab">Nawigacja</string>
     <string name="speed_limit_title">Ograniczenie prędkości</string>

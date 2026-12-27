@@ -219,6 +219,10 @@
     <string name="map_you_arrow">화살표</string>
     <string name="map_you_car">내 차</string>
     <string name="map_you_help">내 차를 뒤에서 보여 주고, 지도가 진행 방향으로 돌아가요. 내려받은 차가 없으면 화살표가 나와요.</string>
+    <string name="map_car_size">내 차 크기</string>
+    <string name="map_car_small">작게</string>
+    <string name="map_car_medium">보통</string>
+    <string name="map_car_large">크게</string>
     <string name="map_guide_zoom">길 안내 중 확대</string>
     <string name="guide_tab">길 안내</string>
     <string name="speed_limit_title">제한 속도</string>

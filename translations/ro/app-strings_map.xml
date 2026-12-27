@@ -223,6 +223,10 @@
     <string name="map_you_arrow">Săgeată</string>
     <string name="map_you_car">Mașina ta</string>
     <string name="map_you_help">Mașina ta văzută din spate, iar harta se rotește în direcția în care mergi. Fără o mașină descărcată apare săgeata.</string>
+    <string name="map_car_size">Mărimea mașinii tale</string>
+    <string name="map_car_small">Mică</string>
+    <string name="map_car_medium">Medie</string>
+    <string name="map_car_large">Mare</string>
     <string name="map_guide_zoom">Zoom în timpul navigării</string>
     <string name="guide_tab">Navigare</string>
     <string name="speed_limit_title">Limită de viteză</string>

@@ -223,6 +223,10 @@
     <string name="map_you_arrow">Flecha</string>
     <string name="map_you_car">Tu auto</string>
     <string name="map_you_help">Tu auto visto por detrás, y el mapa gira hacia donde vas. Sin un auto bajado va la flecha.</string>
+    <string name="map_car_size">Tamaño de tu auto</string>
+    <string name="map_car_small">Chico</string>
+    <string name="map_car_medium">Mediano</string>
+    <string name="map_car_large">Grande</string>
     <string name="map_guide_zoom">Zoom al guiar</string>
     <string name="guide_tab">Guía</string>
     <string name="speed_limit_title">Límite de velocidad</string>

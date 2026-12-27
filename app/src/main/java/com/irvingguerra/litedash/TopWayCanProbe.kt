@@ -6,7 +6,6 @@ import android.os.HandlerThread
 import android.os.Message
 import android.os.SystemClock
 import java.util.Locale
-import com.irvingguerra.litedash.feature.music.OpenGuard
 
 /**
  * Diagnóstico del CAN de las pantallas TopWay (etapa C0 de PLAN_CANBUS), solo para el reporte de «Día y noche /
@@ -19,26 +18,19 @@ import com.irvingguerra.litedash.feature.music.OpenGuard
  * como la barra de fábrica.
  */
 internal object TopWayCanProbe {
-    private const val CLASS = "android.tw.john.TWUtil"
     private val CODES = intArrayOf(0x20B, 0x9F1C, 0x204, 0x505, 0x507, 0x508, 0x509, 0x50C, 0x501, 0x202, 0x9F10, 0x10A)
-    private const val LIGHTS = 0x204
     private const val OUTSIDE_TEMP = 0x508
-    private const val ASK = 0xFF
     private const val MAX_LINES = 80
     private const val MAX_BYTES = 16
     /** Lo escuchado se queda para el reporte hasta 10 min (se manda al terminar de escribir la nota). */
     private const val KEEP_MS = 10 * 60_000L
-    /** Marca de «abriendo» ([OpenGuard]). */
-    private const val KEY_OPENING = "topway_can_opening"
-    private const val STORE = "car_bus"
 
     /** La pantalla trae el enlace de TopWay. */
-    val available: Boolean by lazy { runCatching { Class.forName(CLASS) }.isSuccess }
+    val available: Boolean get() = TopWayLink.available
 
     /** Un enlace abierto con su hilo: cada `close()` suelta el suyo, aunque ya se haya abierto otro (abrir y cerrar rápido). */
     private class Session(val thread: HandlerThread) {
-        var util: Any? = null
-        var listener: Handler? = null
+        val link = TopWayLink("litedash-can", thread.looper, ::heard)
     }
 
     private var session: Session? = null
@@ -49,10 +41,6 @@ internal object TopWayCanProbe {
     private var dropped = 0
     private var last: String? = null
 
-    private fun crashedBefore(context: Context) = OpenGuard(store(context), KEY_OPENING).blocked
-
-    private fun store(context: Context) = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
-
     /** Empieza a escuchar (en su propio hilo). Nada si la pantalla no es TopWay, ya escucha o la app se cerró antes al abrirlo. */
     @Synchronized
     fun start(context: Context) {
@@ -60,10 +48,6 @@ internal object TopWayCanProbe {
         val app = context.applicationContext
         lines.clear(); dropped = 0; last = null; failure = null
         startedAt = SystemClock.elapsedRealtime(); stoppedAt = 0L
-        if (crashedBefore(app)) {
-            failure = "la app se cerró una vez al abrirlo: ya no se intenta"
-            return
-        }
         val s = Session(HandlerThread("topway-can").also { it.start() })
         session = s
         Handler(s.thread.looper).post { open(app, s) }
@@ -76,46 +60,14 @@ internal object TopWayCanProbe {
         session = null
         stoppedAt = SystemClock.elapsedRealtime()
         Handler(s.thread.looper).post {
-            close(s)
+            s.link.close()
             s.thread.quitSafely()
         }
     }
 
     private fun open(context: Context, s: Session) {
-        val guard = OpenGuard(store(context), KEY_OPENING)
-        guard.begin()
-        runCatching {
-            val cls = Class.forName(CLASS)
-            // Primero sin argumentos (el de la radio, TWUtil(1), es otro dispositivo y con él no llega lo del auto).
-            val u = runCatching { cls.getConstructor().newInstance() }.getOrElse { cls.getConstructor(Int::class.javaPrimitiveType).newInstance(0) }
-            val result = cls.getMethod("open", ShortArray::class.java).invoke(u, CODES.map { it.toShort() }.toShortArray()) as Int
-            check(result == 0) { "open = $result" }
-            cls.getMethod("start").invoke(u)
-            val h = object : Handler(s.thread.looper) {
-                override fun handleMessage(m: Message) = heard(m)
-            }
-            cls.getMethod("addHandler", String::class.java, Handler::class.java).invoke(u, "litedash-can", h)
-            s.util = u
-            s.listener = h
-            val write = cls.getMethod("write", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
-            for (code in intArrayOf(LIGHTS, OUTSIDE_TEMP)) runCatching { write.invoke(u, code, ASK, 0) }
-        }.onFailure {
-            synchronized(this) { failure = "no abre: ${it.cause?.message ?: it.message ?: it.javaClass.simpleName}" }
-            close(s)
-        }
-        guard.end()
-    }
-
-    /** Se suelta en orden (quitar el handler, stop, close): si no, cada vez se acumula otro enlace. */
-    private fun close(s: Session) {
-        val u = s.util ?: return
-        s.util = null
-        val h = s.listener
-        s.listener = null
-        h?.removeCallbacksAndMessages(null)
-        if (h != null) runCatching { u.javaClass.getMethod("removeHandler", String::class.java).invoke(u, "litedash-can") }
-        runCatching { u.javaClass.getMethod("stop").invoke(u) }
-        runCatching { u.javaClass.getMethod("close").invoke(u) }
+        val error = s.link.open(context, CODES, intArrayOf(TopWayLink.LIGHTS, OUTSIDE_TEMP))
+        if (error != null) synchronized(this) { failure = error }
     }
 
     @Synchronized

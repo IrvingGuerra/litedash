@@ -58,6 +58,15 @@ class MapLookTest {
         assertEquals(false, MapLook.parse("orientation=heading;view=tilt").car)
     }
 
+    /** D#147: el tamaño de tu auto se guarda y se lee; Grande (lo de siempre) no se escribe. */
+    @Test
+    fun discussion147_carSizeIsSavedAndReadBack() {
+        assertEquals("you=car", MapLook(car = true, carSize = CarSize.LARGE).encode())
+        assertEquals("you=car;carsize=small", MapLook(car = true, carSize = CarSize.SMALL).encode())
+        assertEquals(CarSize.MEDIUM, MapLook.parse("you=car;carsize=medium").carSize)
+        assertEquals(CarSize.LARGE, MapLook.parse("you=car;carsize=raro").carSize)
+    }
+
     /** #70: «Zoom al guiar» se guarda y se lee; Cerca (lo de siempre) no se escribe. */
     @Test
     fun issue70_guideZoomIsSavedAndReadBack() {

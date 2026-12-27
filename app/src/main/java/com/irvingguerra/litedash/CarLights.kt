@@ -177,6 +177,8 @@ fun rememberLightsNight(prefs: Preferences): Boolean? {
     val learned = remember(prefs.lightsKey) { LightsKey.fromStored(prefs.lightsKey) }
     // Sin luces aprendidas, las de fábrica de la pantalla (NWD), si las trae: cero pasos para la persona.
     val factory = remember(learned) { if (learned == null) factoryLights(context) else null }
+    // TopWay avisa de los faros por su propio enlace, no por un ajuste: solo sin nada aprendido.
+    if (learned == null && factory == null) return rememberTopWayLights()
     val key = learned ?: factory?.first ?: return null
     val on = (if (learned != null) prefs.lightsOnValue else factory?.second) ?: return null
     var night by remember(key, on) { mutableStateOf(lightsAreOn(on, key.read(context))) }
@@ -392,6 +394,6 @@ internal fun lightsReport(context: Context, learned: String?, theme: ThemeMode, 
     val rows = listOf("system", "global", "secure").joinToString { t -> "$t ${all.keys.count { it.startsWith("$t/") }}" }
     // El ajuste aprendido va aquí y no en pantalla (es una clave interna de la pantalla).
     return "Sensor de luz: ${sensor?.name ?: "no"}\nLuces: ${found.joinToString().ifEmpty { "—" }}\n" +
-        "Luces aprendidas: ${learned ?: "no"}; de fábrica (NWD): ${NWD_LIGHTS.read(context) ?: "no"}\nAprender: ${lastLearn ?: "sin intentar"}\n" +
+        "Luces aprendidas: ${learned ?: "no"}; de fábrica (NWD): ${NWD_LIGHTS.read(context) ?: "no"}${TopWayLights.describe()}\nAprender: ${lastLearn ?: "sin intentar"}\n" +
         "Tema: ${theme.stored}, noche por: ${night.stored}\nAjustes leídos: $rows"
 }

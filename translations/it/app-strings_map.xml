@@ -222,6 +222,10 @@
     <string name="map_you_arrow">Freccia</string>
     <string name="map_you_car">La tua auto</string>
     <string name="map_you_help">La tua auto vista da dietro, e la mappa ruota verso dove vai. Senza un\'auto scaricata si usa la freccia.</string>
+    <string name="map_car_size">Dimensione della tua auto</string>
+    <string name="map_car_small">Piccola</string>
+    <string name="map_car_medium">Media</string>
+    <string name="map_car_large">Grande</string>
     <string name="map_guide_zoom">Zoom durante la guida</string>
     <string name="guide_tab">Navigazione</string>
     <string name="speed_limit_title">Limite di velocità</string>

@@ -927,7 +927,7 @@ fun MapCanvas(
                     )
                 }
                 // Leer el avance aquí solo vuelve a pintar (no rehace el cuadro).
-                onDrawBehind { frame.draw(this, store, accent, youMarker, focus, dark, flow.floatValue) }
+                onDrawBehind { frame.draw(this, store, accent, youMarker, focus, dark, flow.floatValue, look.carSize) }
             },
         )
         if (underArrow != null) Box(
@@ -942,7 +942,7 @@ fun MapCanvas(
                         val holeTop = (f.top * cons.maxHeight).roundToInt()
                         val holeBottom = (f.bottom * cons.maxHeight).roundToInt() - creditsHeight
                         val you = if (youMarker == null) YouExtent(0f, ARROW_REACH_DP * density)
-                        else youExtent(youMarker, cons.maxWidth * f.width, cons.maxHeight * f.height, density)
+                        else youExtent(youMarker, cons.maxWidth * f.width, cons.maxHeight * f.height, density, look.carSize)
                         val gap = UNDER_ARROW_GAP.roundToPx()
                         val below = (at.y + you.below).roundToInt() + gap
                         val y = if (below + p.height <= holeBottom) below else (at.y - you.above).roundToInt() - gap - p.height
@@ -962,7 +962,7 @@ fun MapCanvas(
             var creditsSize by remember { mutableStateOf(IntSize.Zero) }
             val holeW = boxW * focus.width
             val holeH = boxH * focus.height
-            val you = youExtent(youMarker, holeW, holeH, LocalDensity.current.density)
+            val you = youExtent(youMarker, holeW, holeH, LocalDensity.current.density, look.carSize)
             // Dónde vas tú dentro del hueco (inclinado va más abajo), en pasos de 5 %: no recompone en cada paso de la inclinación.
             val anchor by remember(focus, boxH) {
                 derivedStateOf {
@@ -991,9 +991,9 @@ fun MapCanvas(
 internal class YouExtent(val halfWidth: Float, val below: Float, val above: Float = below)
 
 /** Las mismas medidas con que [MapFrame] dibuja tu auto ([marker]) en un hueco de [holeW] × [holeH] px, o la flecha. */
-internal fun youExtent(marker: ImageBitmap?, holeW: Float, holeH: Float, density: Float): YouExtent {
+internal fun youExtent(marker: ImageBitmap?, holeW: Float, holeH: Float, density: Float, carSize: CarSize): YouExtent {
     if (marker == null || marker.width == 0) return YouExtent(ARROW_GLOW * density, ARROW_GLOW * density)
-    val w = markerWidthDp(minOf(holeW, holeH) / density) * density
+    val w = markerWidthDp(minOf(holeW, holeH) / density, carSize) * density
     val h = w * marker.height / marker.width
     return YouExtent(w * 0.55f, h * MARKER_BELOW, h * MARKER_ABOVE)
 }

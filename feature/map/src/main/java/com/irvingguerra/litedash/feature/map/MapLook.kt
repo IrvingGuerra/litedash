@@ -14,6 +14,9 @@ enum class MapZoom(val stored: String, val level: Int?) { AUTO("auto", null), NE
 /** Qué tan lejos se ve guiando: [drop] niveles más lejos que la cámara de la guía (Cerca = la de siempre; #70). */
 enum class GuideZoom(val stored: String, val drop: Int) { NEAR("near", 0), MID("mid", 1), FAR("far", 2) }
 
+/** Qué tan grande va tu auto en el mapa (D#147): [scale] de lo que mide de fábrica ([markerWidthDp]). */
+enum class CarSize(val stored: String, val scale: Float) { SMALL("small", 0.5f), MEDIUM("medium", 0.75f), LARGE("large", 1f) }
+
 /** Los colores: como el tema de LiteDash (día y noche), o siempre claros u oscuros. */
 enum class MapStyle(val stored: String) { THEME("theme"), LIGHT("light"), DARK("dark") }
 
@@ -45,6 +48,8 @@ data class MapLook(
     val tilted: Boolean = false,
     /** Tu auto de espaldas en vez de la flecha (si hay un modelo bajado; si no, la flecha). El mapa gira hacia donde vas. */
     val car: Boolean = false,
+    /** El tamaño de tu auto; Grande = el de siempre. */
+    val carSize: CarSize = CarSize.LARGE,
     /** Guiando (widget, en grande y de fondo): Cerca (de fábrica), Medio o Lejos. */
     val guideZoom: GuideZoom = GuideZoom.NEAR,
     /** Los nombres de las calles que vas a cruzar, en globitos (de tus mapas bajados); apagado de fábrica. */
@@ -66,6 +71,7 @@ data class MapLook(
         "$FLOW=off".takeIf { !flow },
         "$VIEW=$TILT".takeIf { tilted },
         "$YOU=$CAR".takeIf { car },
+        carSize.takeIf { it != CarSize.LARGE }?.let { "$CAR_SIZE=${it.stored}" },
         guideZoom.takeIf { it != GuideZoom.NEAR }?.let { "$GUIDE=${it.stored}" },
         "$CROSS=on".takeIf { cross },
     ).joinToString(";")
@@ -95,6 +101,7 @@ data class MapLook(
         private const val TILT = "tilt"
         private const val YOU = "you"
         private const val CAR = "car"
+        private const val CAR_SIZE = "carsize"
         private const val GUIDE = "guide"
         private const val CROSS = "cross"
 
@@ -112,6 +119,7 @@ data class MapLook(
                 flow = f[FLOW] != "off",
                 tilted = f[VIEW] == TILT,
                 car = f[YOU] == CAR,
+                carSize = CarSize.entries.firstOrNull { it.stored == f[CAR_SIZE] } ?: CarSize.LARGE,
                 guideZoom = GuideZoom.entries.firstOrNull { it.stored == f[GUIDE] } ?: GuideZoom.NEAR,
                 cross = f[CROSS] == "on",
             )

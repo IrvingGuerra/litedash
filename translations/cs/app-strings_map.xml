@@ -225,6 +225,10 @@
     <string name="map_you_arrow">Šipka</string>
     <string name="map_you_car">Tvoje auto</string>
     <string name="map_you_help">Tvoje auto zezadu a mapa se otáčí ve směru jízdy. Bez staženého auta se ukáže šipka.</string>
+    <string name="map_car_size">Velikost tvého auta</string>
+    <string name="map_car_small">Malé</string>
+    <string name="map_car_medium">Střední</string>
+    <string name="map_car_large">Velké</string>
     <string name="map_guide_zoom">Přiblížení při navigaci</string>
     <string name="guide_tab">Navigace</string>
     <string name="speed_limit_title">Rychlostní limit</string>
