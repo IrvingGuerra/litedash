@@ -1,6 +1,5 @@
 package com.irvingguerra.litedash.feature.music
 
-import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
@@ -32,16 +31,42 @@ internal class TopWayRadio(
     /** "FM 91.1"; null si no ha dicho. */
     override val station get() = stationText(band == BAND_AM, frequency)
     /**
-     * El número de la radio en "actividad" y fuente: 1 en las TS18; se aprende de lo que manda su app y se guarda (el
-     * perfil se vuelve a armar cada vez que LiteDash regresa a la vista y pedía otra vez el 1, reporte 22B193).
+     * El número de la radio en "actividad" y fuente: 1 en las TS18, 10 en otras; se aprende de lo que manda su app y se
+     * guarda (el perfil se vuelve a armar cada vez que LiteDash regresa a la vista y pedía otra vez el 1, reporte 22B193).
      */
     private var source = savedSource(store)
     /** La última "actividad" que escribió LiteDash y cuándo: el enlace la reparte de vuelta y de esa no se aprende. */
     private var wrote = 0
     private var wroteAt = 0L
 
-    /** Con el 10, la pantalla acepta la fuente pero nadie ha comprobado que suene sin abrir su app: se pregunta. */
-    override val unsure get() = source == SOURCE_RADIO_ALT
+    /**
+     * Que la pantalla conteste «769 1» solo dice que aceptó: la del 22B193 también aceptaba el 1 y no sonaba. Mientras su
+     * app no haya dicho que ese es su número se pregunta (una vez), y con cualquier otro que el 1, también.
+     */
+    override val unsure get() = source != SOURCE_RADIO || !store.contains(KEY_SOURCE)
+    override val tellsOwner get() = true
+
+    /** Hasta cuándo lo que pida la app de radio, recién abierta por LiteDash, enseña su número; y el que ya pidió. */
+    private var learnUntil = 0L
+    private var candidate = 0
+
+    override fun learnFor(ms: Long) {
+        learnUntil = SystemClock.elapsedRealtime() + ms
+        candidate = 0
+    }
+
+    override fun recipes(hint: String?): List<String> = profiles(learned(store), hint)
+
+    override fun use(recipe: String) {
+        source = Recipes.number(recipe) ?: SOURCE_RADIO
+    }
+
+    override fun takeLearned(): Boolean {
+        if (!store.getBoolean(KEY_NEWS, false)) return false
+        store.edit().remove(KEY_NEWS).apply()
+        return true
+    }
+
     private val seen = HashSet<Int>()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
@@ -54,15 +79,19 @@ internal class TopWayRadio(
                 m.what == RADIO && m.arg1 == 2 -> frequency = m.arg2
                 m.what == RDS -> name = (m.obj as? String)?.trim().orEmpty()
                 m.what == AUDIO -> {
+                    // Su app pidió un número que no se conoce y la pantalla le dio el audio con él: ese es.
+                    if (candidate != 0 && m.arg1 == candidate) learn(candidate)
                     on = holdsAudio(m.arg1, source)
                     if (on == true) audioAt = SystemClock.elapsedRealtime()
                 }
                 // Actividad: el número de la radio al entrar (1 o 0x0A) y con 0x80 al salir (0x81 o 0x8A).
                 m.what == ACTIVITY -> {
                     onActivity?.invoke(m.arg1)
-                    val radio = m.arg1 == SOURCE_RADIO || m.arg1 == SOURCE_RADIO_ALT
-                    val echo = m.arg1 == wrote && SystemClock.elapsedRealtime() - wroteAt < FACTORY_ANSWER_MS
+                    val now = SystemClock.elapsedRealtime()
+                    val radio = m.arg1 == SOURCE_RADIO || m.arg1 == SOURCE_RADIO_ALT || m.arg1 == source
+                    val echo = m.arg1 == wrote && now - wroteAt < FACTORY_ANSWER_MS
                     if (radio && !echo) learn(m.arg1)
+                    candidate = if (!radio && !echo && now < learnUntil && couldBeRadio(m.arg1)) m.arg1 else 0
                     on = radio
                 }
                 else -> return
@@ -74,9 +103,11 @@ internal class TopWayRadio(
     override val open get() = util != null
 
     private fun learn(number: Int) {
-        if (number == source) return
+        candidate = 0
         source = number
-        store.edit().putInt(KEY_SOURCE, number).apply()
+        val before = learned(store)
+        if (number == before) return
+        store.edit().putInt(KEY_SOURCE, number).putBoolean(KEY_NEWS, (before ?: SOURCE_RADIO) != number).apply()
         trace("topway: la radio es la fuente $number")
     }
 
@@ -192,6 +223,8 @@ internal class TopWayRadio(
         private const val KEY_OPENING = "topway_opening"
         /** El número de la radio que se aprendió en esta pantalla ([SOURCE_RADIO] si no hay). */
         private const val KEY_SOURCE = "topway_radio_source"
+        /** Se aprendió otro número y aún no se le ha dado play con él. */
+        private const val KEY_NEWS = "topway_radio_source_new"
         private const val CLASS = "android.tw.john.TWUtil"
         private const val RADIO = 1025
         private const val STATION = 1026
@@ -216,20 +249,37 @@ internal class TopWayRadio(
             Command.PREVIOUS -> 21
         }
 
-        private fun savedSource(store: SharedPreferences) = store.getInt(KEY_SOURCE, SOURCE_RADIO)
+        private fun savedSource(store: SharedPreferences) = learned(store) ?: SOURCE_RADIO
+
+        /** El número que dijo su app en esta pantalla; null = aún no lo dice. */
+        private fun learned(store: SharedPreferences): Int? = store.getInt(KEY_SOURCE, 0).takeIf { it != 0 }
+
+        /** Un número que puede ser de la radio: ni el silencio, ni el Bluetooth, ni los de salir ([RELEASE]). */
+        internal fun couldBeRadio(value: Int) = value in 1 until RELEASE && value != SOURCE_BT
 
         /**
-         * ¿La fuente de audio [value] (mensaje 769) es la radio? El 1, como siempre; el 10 solo en las pantallas donde la
-         * radio es el 10 ([source]): ahí el play por el perfil nunca se confirmaba y se abría su app (reporte 22B193).
+         * Con qué número dar play: el que dijo su app ([learned]); si aún no lo dice, el que les sirvió a pantallas iguales
+         * ([hint], del catálogo) y luego el de fábrica.
+         */
+        internal fun profiles(learned: Int?, hint: String?): List<String> =
+            if (learned != null) listOf(Recipes.profile(learned.takeIf { it != SOURCE_RADIO }))
+            else listOfNotNull(hint?.takeIf { Recipes.number(it)?.let(::couldBeRadio) == true }, Recipes.PROFILE).distinct()
+
+        /** «Calibrar otra vez»: el enlace se vuelve a intentar aunque la app se haya cerrado al abrirlo. */
+        fun tryAgain(store: SharedPreferences) = OpenGuard(store, KEY_OPENING).end()
+
+        /**
+         * ¿La fuente de audio [value] (mensaje 769) es la radio? El 1, como siempre; otro solo en las pantallas donde la
+         * radio es ese ([source]): ahí el play por el perfil nunca se confirmaba y se abría su app (reporte 22B193).
          */
         internal fun holdsAudio(value: Int, source: Int) =
-            value == SOURCE_RADIO || value == SOURCE_RADIO_ALT && source == SOURCE_RADIO_ALT
+            value == SOURCE_RADIO || value == source
 
         /** La pantalla trae el enlace de TopWay. */
         val available: Boolean by lazy { runCatching { Class.forName(CLASS) }.isSuccess }
 
-        /** Alguna vez la app de la pantalla se cerró al abrir el enlace (desde entonces ya no se abre). */
-        fun crashedBefore(store: SharedPreferences) = store.getBoolean(KEY_OPENING, false)
+        /** La app se cerró al abrir el enlace: ya no se abre ([OpenGuard]). */
+        fun crashedBefore(store: SharedPreferences) = OpenGuard(store, KEY_OPENING).blocked
 
         /**
          * Para los reportes (si la pantalla trae el enlace): el perfil abierto ([radio]), si la app se cerró alguna vez al
@@ -238,7 +288,7 @@ internal class TopWayRadio(
         fun describe(store: SharedPreferences, radio: TopWayRadio?, bluetoothRecipe: String?): String =
             "TopWay: abierto=${yes(radio?.open == true)} estación=${radio?.station ?: "-"} " +
                 "nombre=${radio?.name?.ifEmpty { "-" } ?: "-"} audio=${radio?.on?.let(::yes) ?: "?"} " +
-                "fuente radio=${savedSource(store)} se cerró=${yes(crashedBefore(store))} " +
+                "fuente radio=${learned(store) ?: "$SOURCE_RADIO (sin confirmar)"} se cerró=${yes(crashedBefore(store))} " +
                 "fuente bluetooth=${if (bluetoothRecipe == Recipes.TW_SOURCE8) "pedida" else "no"}"
 
         /**
@@ -246,16 +296,16 @@ internal class TopWayRadio(
          * firmware tumba la app a medio abrir, la marca se queda y no se vuelve a intentar. null si no abre. En el
          * hilo de los perfiles (reflexión y disco).
          */
-        @SuppressLint("ApplySharedPref") // commit a propósito: debe quedar escrito antes de abrir
         fun openGuarded(store: SharedPreferences, onState: (BroadcastMeta) -> Unit, trace: (String) -> Unit): TopWayRadio? {
             if (crashedBefore(store)) {
                 trace("topway apagado: la app se cerró al abrirlo")
                 return null
             }
-            store.edit().putBoolean(KEY_OPENING, true).commit()
+            val guard = OpenGuard(store, KEY_OPENING)
+            guard.begin()
             val tw = TopWayRadio(store, onState, trace)
             val opened = tw.open()
-            store.edit().putBoolean(KEY_OPENING, false).apply()
+            guard.end()
             return tw.takeIf { opened }
         }
     }

@@ -63,7 +63,7 @@ private val STACKED_MAX_WIDTH = 320.dp
 /** La receta de [piece] en palabras (Ajustes → Apps → Música → Calibrar sonido); [id] null = aún sin calibrar. */
 @Composable
 fun recipeLabel(piece: SoundPiece, id: String?): String = stringResource(
-    when (id) {
+    when (id?.let(Recipes::base)) {
         null -> R.string.recipe_none
         Recipes.PLAIN -> R.string.recipe_plain
         Recipes.TW_SOURCE8 -> R.string.recipe_tw_source8

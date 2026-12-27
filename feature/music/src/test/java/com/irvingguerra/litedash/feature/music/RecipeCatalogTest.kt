@@ -41,4 +41,13 @@ class RecipeCatalogTest {
         assertNull(RecipeCatalog.match("""{"version":2,"recipes":[{"bluetooth":"com.tw.bt","bt":"plain"}]}""", "com.tw.bt", "x"))
         assertNull(RecipeCatalog.match("no es json", "com.tw.bt", "x"))
     }
+
+    @Test
+    fun report22B193_sameAppsWithAnotherNumberGoByPlatform() {
+        val both = """{"version":1,"recipes":[{"bluetooth":"com.tw.bt","radio":"com.tw.radio","bt":"tw.source8","fm":"profile"}],
+            "byPlatform":[{"platform":"board10","bluetooth":"com.tw.bt","radio":"com.tw.radio","fm":"profile:10"}]}"""
+        fun fm(platform: String) = RecipeCatalog.match(both, "com.tw.bt", "com.tw.radio", platform)
+        assertEquals(CatalogRecipe(Recipes.TW_SOURCE8, "profile:10"), fm("board10"))
+        for (other in listOf("", "board1")) assertEquals(CatalogRecipe(Recipes.TW_SOURCE8, Recipes.PROFILE), fm(other))
+    }
 }

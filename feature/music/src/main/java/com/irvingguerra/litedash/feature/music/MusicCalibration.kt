@@ -11,6 +11,8 @@ private const val POSTPONED_RETRIES = 9
 /** Tras ceder a lo que suena en Android ([yieldsToAndroidAudio]): cada cuánto se vuelve a mirar y cuántas veces. */
 private const val YIELD_RECHECK_MS = 5_000L
 private const val YIELD_RECHECKS = 6
+/** Cuánto vale un aviso de que el celular suena. */
+private const val NOTICE_FRESH_MS = 10 * 60_000L
 
 internal fun MusicRepository.showCheck(piece: SoundPiece, check: SoundCheck?) {
     if (check != null || soundCheck?.piece == piece) soundCheck = check
@@ -20,12 +22,16 @@ internal fun MusicRepository.showCheck(piece: SoundPiece, check: SoundCheck?) {
 internal fun MusicRepository.calibrateBluetooth() {
     if (!bluetoothCalibrates) return
     // De quién es esta calibración: la que ya va conserva lo suyo (sus pasos llegan después del toque).
-    if (!btCalibration.pending) calibrationAsked = SystemClock.elapsedRealtime() - askedAt < ASKED_MS
+    if (!btCalibration.pending) {
+        calibratingSince = SystemClock.elapsedRealtime()
+        calibrationAsked = calibratingSince - askedAt < ASKED_MS
+    }
     // El celular ya suena por el Bluetooth de Android y Android tiene el audio: no hay nada que calibrar
     // (reporte E3F104: "plain no suena" con la sesión de com.android.bluetooth sonando).
     if (avrcpController?.playbackState?.state == PlaybackState.STATE_PLAYING && musicActive()) return trace("calibración bt: ya suena por Android")
     val available = bluetoothKind.recipes.filter { btRecipes[it]?.available() == true }
     if (btCalibration.play(available, catalog?.bluetooth)) return
+    btStore.saved?.id?.takeIf { it != Recipes.FAILED && it !in available && !btCalibration.pending }?.let { trace("calibración bt: $it ahora no se puede") }
     // Nada funcionó antes: la receta de la marca de todos modos (lo que se hacía antes de calibrar);
     // sin receta de marca, nada que probar.
     if (btStore.saved?.id == Recipes.FAILED && !btCalibration.pending) {
@@ -107,6 +113,10 @@ fun MusicRepository.askBluetoothSound() {
 /** Un aviso de Bluetooth dijo si el celular suena ([was] → [now]): si acaba de empezar, quizá se pide la entrada ([phoneStartAsks]). */
 internal fun MusicRepository.phoneStarted(was: Boolean?, now: Boolean?) {
     val at = SystemClock.elapsedRealtime()
+    if (now != null) {
+        phoneNotice = now
+        phoneNoticeAt = at
+    }
     val radioOn = radio.song?.playing == true || factoryFor(radio)?.on == true
     if (!phoneStartAsks(bluetoothKind, mode == MusicMode.BLUETOOTH, was, now, btStore.saved?.id, at - phoneStartedAt, inCall(), radioOn)) return
     phoneStartedAt = at
@@ -139,12 +149,31 @@ internal fun MusicRepository.useBluetooth(id: String?): Long? {
  * llevaría a guardar [Recipes.FAILED] con un "No" que no era culpa de la pantalla.
  */
 internal fun MusicRepository.bluetoothHeard(): Boolean? {
-    val song = music.song
-    val playing = phoneState.onBluetooth && modeState == MusicMode.BLUETOOTH ||
-        avrcpController?.playbackState?.state == PlaybackState.STATE_PLAYING ||
-        song?.playing == true && !song.blind
-    if (!playing) return null
+    if (!phonePlaying()) return null
     return bluetoothAudible()
+}
+
+/** Algo dice de verdad que el celular suena: Connect, el Bluetooth de Android, la canción de su app o un aviso ([phoneTold]). */
+internal fun MusicRepository.phonePlaying(): Boolean {
+    val song = music.song
+    return phoneState.onBluetooth && modeState == MusicMode.BLUETOOTH ||
+        avrcpController?.playbackState?.state == PlaybackState.STATE_PLAYING ||
+        song?.playing == true && !song.blind ||
+        phoneTold() == true
+}
+
+/** Lo último que un aviso de Bluetooth dijo de si el celular suena, si aún vale ([noticeTells]). */
+internal fun MusicRepository.phoneTold(): Boolean? = noticeTells(phoneNotice, phoneNoticeAt, calibratingSince, SystemClock.elapsedRealtime())
+
+/**
+ * ¿Suena el celular según su aviso [notice], de las [at]? «Suena» vale un rato; «en pausa», solo si llegó después de dar
+ * play ([since]): si no, es de antes. Las NWD lo avisan (`ACTION_BT_MUSIC_PLAY`/`PAUSE`) y no se usaba: con el celular en
+ * pausa se preguntaba «¿Se escucha?» hasta guardar que nada funcionaba (reporte A3C776).
+ */
+internal fun noticeTells(notice: Boolean?, at: Long, since: Long, now: Long): Boolean? = when (notice) {
+    true -> true.takeIf { now - at < NOTICE_FRESH_MS }
+    false -> false.takeIf { at >= since }
+    null -> null
 }
 
 /** Android tiene audio y no es de una app fuera del grupo del Bluetooth ([bluetoothSounds]). */
@@ -156,7 +185,7 @@ internal fun MusicRepository.bluetoothAudible(): Boolean =
  * app de marca muestra la canción de verdad. Sin nada de eso (TopWay con chip propio, reporte E48170) no se sabe nunca.
  */
 internal fun MusicRepository.bluetoothKnowable(): Boolean =
-    phoneState.here || avrcpController != null || music.song?.let { !it.blind } == true
+    phoneState.here || avrcpController != null || music.song?.let { !it.blind } == true || phoneTold() != null
 
 /** La radio de la pantalla tomó la salida de audio: la receta del Bluetooth se vuelve a pedir la próxima vez. */
 internal fun MusicRepository.bluetoothSourceTaken() = btApplied?.sourceTaken()

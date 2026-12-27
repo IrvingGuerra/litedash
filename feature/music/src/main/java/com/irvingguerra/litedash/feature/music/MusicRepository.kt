@@ -68,6 +68,13 @@ private const val APP_RETURN_MS = 4_000L
 internal const val ASSUME_MAX_MS = 3 * 60 * 60_000L
 /** Cuántos eventos guarda el registro de "Enviar un reporte". */
 private const val TRACE_SIZE = 60
+/** Un renglón igual a alguno de los últimos tantos solo sube su cuenta. */
+private const val REPEAT_WINDOW = 3
+
+/** Un renglón del registro: cuándo pasó y, si se repitió enseguida, cuántas veces y la última. */
+internal data class Traced(val at: Long, val event: String, val times: Int = 1, val last: Long = at) {
+    override fun toString() = "${at}s $event" + if (times > 1) " (×$times, última ${last}s)" else ""
+}
 /** Un aviso (broadcast) de qué suena vale como respaldo durante este rato. */
 private const val BROADCAST_FRESH_MS = 10 * 60_000L
 /** Una carátula del Bluetooth que no se encontró se vuelve a pedir tras este rato (no en cada lectura de AVRCP). */
@@ -113,7 +120,10 @@ class MusicRepository(internal val context: Context) {
         private set
 
     // La última app que sonó (nunca LiteDash): sin app elegida, play la despierta aunque ya no esté abierta.
-    internal val store = context.getSharedPreferences(MUSIC_STORE, Context.MODE_PRIVATE)
+    internal val store = context.getSharedPreferences(MUSIC_STORE, Context.MODE_PRIVATE).also {
+        OpenGuard.boot = { Settings.Global.getInt(context.contentResolver, "boot_count", OpenGuard.UNKNOWN) }
+        forgetOtherScreen(it)
+    }
     // Spotify avisa a cada rato: solo se escribe al disco cuando cambia la app.
     private var lastSavedApp: String? = store.getString(KEY_LAST_APP, null)
 
@@ -343,6 +353,11 @@ class MusicRepository(internal val context: Context) {
 
     /** La calibración en curso empezó con ese toque al aviso ([calibrateBluetooth]); ver [holdsForMotion]. */
     internal var calibrationAsked = false
+    /** Cuándo empezó la calibración del Bluetooth que va (o la última). */
+    internal var calibratingSince = 0L
+    /** Lo último que un aviso de Bluetooth dijo de si el celular suena, y cuándo (hilo principal). */
+    internal var phoneNotice: Boolean? = null
+    internal var phoneNoticeAt = 0L
 
     /**
      * Lo que preguntan al sistema [bluetoothService], [knownBluetooth] y [headUnit] (decenas de consultas al instalador en
@@ -1320,7 +1335,9 @@ class MusicRepository(internal val context: Context) {
             trace("${f.tag} suena sin abrir")
         }
         if (play.verifyProfile) {
-            return@Runnable if (confirmed && f.unsure) fmCalibration.doubt() else fmCalibration.heard(confirmed || androidAudio)
+            // La radio dice que el audio lo tiene otro: que Android suene no es ella.
+            val byAndroid = androidAudio && !(f.tellsOwner && f.on == false)
+            return@Runnable if (confirmed && f.unsure && fmStore.saved == null) fmCalibration.doubt() else fmCalibration.heard(confirmed || byAndroid)
         }
         if (confirmed) return@Runnable
         trace("${f.tag} no confirmó: se abre ${play.pkg}")
@@ -1412,6 +1429,7 @@ class MusicRepository(internal val context: Context) {
     /** "Calibrar otra vez" de [piece]: se olvida solo lo suyo; se vuelve a probar la próxima vez que suene. */
     fun recalibrate(piece: SoundPiece) {
         (if (piece == SoundPiece.MUSIC) btCalibration else fmCalibration).reset()
+        TopWayRadio.tryAgain(store)
         if (soundCheck?.piece == piece) soundCheck = null
         trace("calibración ${piece.key}: otra vez")
     }
@@ -1464,7 +1482,7 @@ class MusicRepository(internal val context: Context) {
             trace("se abre $pkg un momento${if (over) " y se regresa" else ""}")
         }
         override fun musicActive() = this@MusicRepository.musicActive()
-        override fun avrcpPlaying() = avrcpController?.playbackState?.state == PlaybackState.STATE_PLAYING
+        override fun phonePlaying() = this@MusicRepository.phonePlaying()
         override fun avrcpPlay() {
             runCatching { avrcpController?.transportControls?.play() }.onFailure { trace("play por AVRCP falló (${it.javaClass.simpleName})") }
         }
@@ -1490,13 +1508,20 @@ class MusicRepository(internal val context: Context) {
 
     // Lo último que pasó con las órdenes, los avisos y el despertar (solo en memoria, para los reportes).
     // Con candado: se escribe en el hilo principal y el reporte lo copia en otro.
-    private val traceLog = ArrayDeque<String>()
+    private val traceLog = ArrayDeque<Traced>()
 
     internal fun trace(event: String) {
-        val line = "${SystemClock.elapsedRealtime() / 1000 % 100_000}s $event"
+        val at = SystemClock.elapsedRealtime() / 1000 % 100_000
         synchronized(traceLog) {
-            traceLog.addLast(line)
-            while (traceLog.size > TRACE_SIZE) traceLog.removeFirst()
+            // Lo que se repite seguido (avisos del celular, el ecualizador) llenaba el registro y tapaba lo que sirve.
+            val again = traceLog.takeLast(REPEAT_WINDOW).indexOfLast { it.event == event }
+            if (again >= 0) {
+                val i = traceLog.size - minOf(REPEAT_WINDOW, traceLog.size) + again
+                traceLog[i] = traceLog[i].let { it.copy(times = it.times + 1, last = at) }
+            } else {
+                traceLog.addLast(Traced(at, event))
+                while (traceLog.size > TRACE_SIZE) traceLog.removeFirst()
+            }
         }
     }
 

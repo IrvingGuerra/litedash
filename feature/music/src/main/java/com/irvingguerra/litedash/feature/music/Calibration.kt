@@ -17,7 +17,10 @@ internal object Recipes {
     const val NWD_APP_BT = "nwd.appbt"
     /** Abrir la app de fábrica (Bluetooth o radio) y regresar a LiteDash. */
     const val OPEN_FACTORY = "open.factory"
-    /** Radio: el perfil de su marca, sin abrir la app. */
+    /**
+     * Radio: el perfil de su marca, sin abrir la app. Si en esta pantalla la radio usa otro número que el de fábrica, va en
+     * el id (`profile:10`, [profile]): así lo que aprende una pantalla viaja en las estadísticas y el catálogo.
+     */
     const val PROFILE = "profile"
     /** Nada funcionó. */
     const val FAILED = "failed"
@@ -26,6 +29,21 @@ internal object Recipes {
     val RADIO = setOf(PROFILE, OPEN_FACTORY, FAILED)
     /** Las de una marca (no "sin hacer nada" ni abrir su app). */
     val BRAND = setOf(TW_SOURCE8, FYT_TOGGLE, NWD_APP_BT)
+
+    /**
+     * Sube cuando hay recetas nuevas o se arregla cómo se prueban: un «nada funcionó» de antes se vuelve a probar una vez
+     * (12 reportes se quedaron ahí para siempre, aunque la causa ya se hubiera arreglado).
+     */
+    const val REVISION = 1
+
+    /** El id del perfil de la radio con el número [number]; null = el de fábrica. */
+    fun profile(number: Int?): String = if (number == null) PROFILE else "$PROFILE:$number"
+
+    /** Sin el número: `profile:10` → `profile`. */
+    fun base(id: String): String = if (number(id) != null) PROFILE else id
+
+    /** El número de `profile:10`; null si no trae uno que sirva. */
+    fun number(id: String): Int? = id.removePrefix("$PROFILE:").takeIf { it != id }?.toIntOrNull()?.takeIf { it in 1..0x7F }
 }
 
 /** Quién confirmó la receta guardada; [key] es lo que se guarda. */
@@ -38,7 +56,8 @@ internal enum class SavedBy(val key: String) {
     CATALOG("catalog"),
 }
 
-internal data class SavedRecipe(val id: String, val by: SavedBy, val fails: Int = 0)
+/** [revision] = con qué [Recipes.REVISION] se guardó (0 = antes de la 1.15.3). */
+internal data class SavedRecipe(val id: String, val by: SavedBy, val fails: Int = 0, val revision: Int = Recipes.REVISION)
 
 /** Dónde se guarda la receta de una pieza (Bluetooth o radio). */
 internal interface RecipeStore {
@@ -105,8 +124,17 @@ internal class Calibrator(
     fun play(available: List<String>, catalog: String?): Step {
         if (pending || available.isEmpty()) return Step.Done
         candidates = available
-        val saved = store.saved
+        var saved = store.saved
+        // El perfil se guardó con un número que ya no es el de esta pantalla: no dice nada del nuevo.
+        if (saved != null && saved.id !in available && Recipes.base(saved.id) == Recipes.PROFILE && available.any { Recipes.base(it) == Recipes.PROFILE }) {
+            store.save(null)
+            saved = null
+        }
         if (saved != null) {
+            if (saved.id == Recipes.FAILED && saved.revision < Recipes.REVISION) {
+                restart()
+                return next()
+            }
             if (saved.id == Recipes.FAILED) {
                 // Lo dijo la persona ("No" a la última): ya no se prueba. Si nadie contestó, una vez más por arranque.
                 if (saved.by == SavedBy.USER || retriedFailed) return Step.Done
@@ -174,19 +202,11 @@ internal class Calibrator(
     }
 
     /**
-     * La pantalla aceptó la receta pero no está comprobado que así suene (radio TopWay con la fuente 10, reporte 22B193):
-     * se pregunta, también si ya estaba guardada por la señal o el catálogo (pudo ser un "suena" falso, así que se olvida).
-     * Si la guardó la persona, no se vuelve a preguntar.
+     * La pantalla aceptó la receta pero no está comprobado que así suene (radio TopWay, reporte 22B193): se pregunta. Con
+     * la receta ya guardada no: esa ya se comprobó.
      */
     fun doubt(): Step = when (phase) {
-        Phase.SAVED -> if (store.saved?.by == SavedBy.USER) {
-            phase = Phase.IDLE
-            Step.Done
-        } else {
-            store.save(null)
-            phase = Phase.ASK_CATALOG
-            Step.Ask
-        }
+        Phase.SAVED -> Step.Done.also { phase = Phase.IDLE }
         Phase.CATALOG -> Step.Ask.also { phase = Phase.ASK_CATALOG }
         Phase.TRYING -> Step.Ask.also { phase = Phase.ASK }
         else -> Step.Done
@@ -276,18 +296,23 @@ internal data class CatalogRecipe(val bluetooth: String?, val radio: String?)
  * El catálogo de recetas que funcionaron en otras pantallas (`litedash.dev/audio/recipes.json`, estático y
  * revisado a mano): `{"version":1,"recipes":[{"bluetooth","radio"?,"bt"?,"fm"?}]}`. `bluetooth`/`radio` son los
  * paquetes de [FactoryAudio]; una entrada sin `radio` vale para cualquier radio y la que trae `radio` le gana.
- * Ids desconocidos se ignoran (una versión vieja de LiteDash no sabe aplicarlos).
+ * Ids desconocidos se ignoran (una versión vieja de LiteDash no sabe aplicarlos). `byPlatform` (desde la 1.15.3) trae
+ * entradas iguales con `platform` ([android.os.Build.BOARD]) y les gana a las demás: dos pantallas con las mismas apps
+ * pueden usar números distintos. Va aparte porque las versiones viejas las aplicarían a todas.
  */
 internal object RecipeCatalog {
-    fun match(json: String, bluetooth: String, radio: String): CatalogRecipe? = runCatching {
+    fun match(json: String, bluetooth: String, radio: String, platform: String = ""): CatalogRecipe? = runCatching {
         val root = JSONObject(json)
         if (root.optInt("version") != 1) return null
-        val list = root.optJSONArray("recipes") ?: return null
-        val entries = (0 until list.length()).mapNotNull { list.optJSONObject(it) }
-            .filter { it.optString("bluetooth") == bluetooth && (!it.has("radio") || it.optString("radio") == radio) }
-            // Primero las que nombran la radio: le ganan a las que valen para cualquiera.
-            .sortedByDescending { it.has("radio") }
-        fun pick(key: String, known: Set<String>) = entries.firstNotNullOfOrNull { e -> e.optString(key).takeIf { it in known } }
+        fun fitting(name: String): List<JSONObject> {
+            val list = root.optJSONArray(name) ?: return emptyList()
+            return (0 until list.length()).mapNotNull { list.optJSONObject(it) }
+                .filter { it.optString("bluetooth") == bluetooth && (!it.has("radio") || it.optString("radio") == radio) }
+                // Primero las que nombran la radio: le ganan a las que valen para cualquiera.
+                .sortedByDescending { it.has("radio") }
+        }
+        val entries = fitting("byPlatform").filter { platform.isNotEmpty() && it.optString("platform") == platform } + fitting("recipes")
+        fun pick(key: String, known: Set<String>) = entries.firstNotNullOfOrNull { e -> e.optString(key).takeIf { Recipes.base(it) in known } }
         CatalogRecipe(pick("bt", Recipes.BLUETOOTH), pick("fm", Recipes.RADIO)).takeIf { it.bluetooth != null || it.radio != null }
     }.getOrNull()
 }

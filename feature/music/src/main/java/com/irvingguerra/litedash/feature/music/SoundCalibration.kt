@@ -3,6 +3,7 @@ package com.irvingguerra.litedash.feature.music
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Handler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,9 +51,9 @@ internal class PrefsRecipeStore(private val prefs: SharedPreferences, piece: Sou
         saved = recipe
         prefs.edit().apply {
             if (recipe == null) {
-                remove(key).remove("${key}_by").remove("${key}_fails")
+                remove(key).remove("${key}_by").remove("${key}_fails").remove("${key}_revision")
             } else {
-                putString(key, recipe.id).putString("${key}_by", recipe.by.key).putInt("${key}_fails", recipe.fails)
+                putString(key, recipe.id).putString("${key}_by", recipe.by.key).putInt("${key}_fails", recipe.fails).putInt("${key}_revision", recipe.revision)
             }
         }.apply()
     }
@@ -60,7 +61,7 @@ internal class PrefsRecipeStore(private val prefs: SharedPreferences, piece: Sou
     private fun read(): SavedRecipe? {
         val id = prefs.getString(key, null) ?: return null
         val by = SavedBy.entries.firstOrNull { it.key == prefs.getString("${key}_by", null) } ?: SavedBy.SIGNAL
-        return SavedRecipe(id, by, prefs.getInt("${key}_fails", 0))
+        return SavedRecipe(id, by, prefs.getInt("${key}_fails", 0), prefs.getInt("${key}_revision", 0))
     }
 
     companion object {
@@ -236,8 +237,8 @@ internal interface SoundHost {
     /** Abre [pkg] encima de LiteDash y regresa en [FACTORY_RETURN_MS]. */
     fun openBriefly(pkg: String)
     fun musicActive(): Boolean
-    /** El celular dice por el Bluetooth de Android (AVRCP) que suena. */
-    fun avrcpPlaying(): Boolean
+    /** El celular dice que suena: por el Bluetooth de Android (AVRCP), su sesión o un aviso. */
+    fun phonePlaying(): Boolean
     fun avrcpPlay()
 }
 
@@ -277,8 +278,11 @@ private class TopWaySource8(private val host: SoundHost) : BluetoothRecipe(Recip
 
     // Si la app se cerró alguna vez al abrir el enlace ya no se abre: la receta no se puede (se probaba en cada play,
     // sin enlace, y nunca se pasaba a la siguiente: reporte 70F2D9).
+    // Basta con que la pantalla traiga su app: con otra enlazada nunca se ofrecía y todo acababa en «no se escucha» (4F2D4C).
     override fun available() =
-        TopWayRadio.available && host.bluetoothApp() == HeadUnit.TOPWAY_BLUETOOTH && !TopWayRadio.crashedBefore(host.store)
+        TopWayRadio.available && (host.bluetoothApp() == HeadUnit.TOPWAY_BLUETOOTH || installed) && !TopWayRadio.crashedBefore(host.store)
+
+    private val installed by lazy { host.context.hasPackage(HeadUnit.TOPWAY_BLUETOOTH) }
 
     override val stale: Boolean get() = held && lost
 
@@ -343,8 +347,8 @@ private class FytToggle(private val host: SoundHost) : BluetoothRecipe(Recipes.F
     }
 
     private val toggle = Runnable {
-        if (!host.avrcpPlaying() || host.musicActive()) return@Runnable
-        host.log("fyt: el celular suena por AVRCP pero no hay audio; se alterna la fuente")
+        if (!host.phonePlaying() || host.musicActive()) return@Runnable host.log("fyt: no se alterna la fuente (celular suena=${yes(host.phonePlaying())}, audio=${yes(host.musicActive())})")
+        host.log("fyt: el celular suena pero no hay audio; se alterna la fuente")
         runCatching {
             host.context.startService(Intent("com.syu.bt.byav.widgetPlayPause").setClassName(HeadUnit.FYT_BLUETOOTH, "com.syu.bt.broadcast.BtavPlayPauseService"))
         }.onFailure { host.log("fyt: no se pudo alternar la fuente: ${it.javaClass.simpleName}") }
@@ -453,7 +457,7 @@ internal fun loadRecipeCatalog(context: Context): CatalogRecipe? {
     val text = (if (fresh) null else runCatching { download(context, file) }.getOrNull())
         ?: runCatching { file.readText() }.getOrNull()
         ?: return null
-    return RecipeCatalog.match(text, FactoryAudio.bluetooth(context), FactoryAudio.radio(context))
+    return RecipeCatalog.match(text, FactoryAudio.bluetooth(context), FactoryAudio.radio(context), Build.BOARD.orEmpty())
 }
 
 private fun download(context: Context, file: File): String {
@@ -464,4 +468,22 @@ private fun download(context: Context, file: File): String {
     // Si no se pudo mover, la copia vieja seguiría vencida y se bajaría en cada arranque: se quita y se reintenta.
     if (!temp.renameTo(file) && !(file.delete() && temp.renameTo(file))) throw IOException("no se guardó $CATALOG_FILE")
     return text
+}
+
+/** De qué pantalla es lo aprendido (en el store de música). */
+private const val KEY_LEARNED_ON = "learned_on"
+
+/** Lo que se aprende de una pantalla y no vale en otra. */
+private val LEARNED_KEYS = SoundPiece.entries.flatMap { p -> listOf("", "_by", "_fails", "_revision").map { "${p.key}_recipe$it" } } +
+    listOf("fm_recipe_app", "topway_radio_source", "topway_radio_source_new", "topway_opening")
+
+/** El respaldo de Android puede llevar el store de música a otra pantalla: allá se aprende de nuevo. */
+internal fun forgetOtherScreen(store: SharedPreferences) {
+    val here = "${Build.MANUFACTURER}|${Build.MODEL}|${Build.DEVICE}|${Build.BOARD}"
+    val there = store.getString(KEY_LEARNED_ON, null)
+    if (there == here) return
+    store.edit().apply {
+        if (there != null) LEARNED_KEYS.forEach(::remove)
+        putString(KEY_LEARNED_ON, here)
+    }.apply()
 }

@@ -5,6 +5,8 @@ import android.view.KeyEvent
 import com.irvingguerra.litedash.feature.music.MusicRepository.Lens
 import com.irvingguerra.litedash.feature.music.MusicRepository.FmPlay
 
+/** La app de radio de la que es la receta guardada (`fm_recipe`). */
+private const val KEY_RECIPE_APP = "fm_recipe_app"
 /** Tras abrir la radio de fábrica, cuándo se revisa si Android tiene audio (el regreso es a los [FACTORY_RETURN_MS]). */
 private const val RADIO_VERIFY_MS = 2 * FACTORY_RETURN_MS
 /** Lo que tarda el sintonizador de fábrica en contestar (la estación o que ya tiene el audio). */
@@ -140,10 +142,15 @@ internal fun MusicRepository.releaseWithProfile(pkg: String) {
 internal fun MusicRepository.playRadio(pkg: String, f: FactoryRadio?) {
     fmPlay = FmPlay(pkg)
     bluetoothSourceTaken()
-    val available = listOfNotNull(
-        Recipes.PROFILE.takeIf { f != null },
-        Recipes.OPEN_FACTORY.takeIf { launchIntentFor(pkg, bluetooth = false) != null },
-    )
+    // La receta es de la radio con la que se calibró: con otra enlazada se empieza de nuevo.
+    val owner = store.getString(KEY_RECIPE_APP, null)
+    if (owner != pkg) {
+        store.edit().putString(KEY_RECIPE_APP, pkg).apply()
+        if (owner != null) fmCalibration.reset()
+    }
+    // Su app enseñó otro número: lo que se supuso sin él (abrir su app, casi siempre) se vuelve a probar.
+    if (f?.takeLearned() == true && fmStore.saved?.by != SavedBy.USER) fmCalibration.reset()
+    val available = f?.recipes(catalog?.radio).orEmpty() + listOfNotNull(Recipes.OPEN_FACTORY.takeIf { launchIntentFor(pkg, bluetooth = false) != null })
     if (fmCalibration.play(available, catalog?.radio)) return
     if (f != null) playFactory(f, verify = false) else openAndReturn(verify = false)
 }
@@ -151,8 +158,11 @@ internal fun MusicRepository.playRadio(pkg: String, f: FactoryRadio?) {
 /** Aplica la receta de la radio; la revisión llega sola (la confirmación del perfil o tras regresar de la app). */
 internal fun MusicRepository.useRadio(id: String?): Long? {
     if (fmPlay == null) return null
-    when (id) {
-        Recipes.PROFILE -> factoryFor(radio)?.let { playFactory(it, verify = true) } ?: fmCalibration.abort()
+    when (id?.let(Recipes::base)) {
+        Recipes.PROFILE -> factoryFor(radio)?.let {
+            it.use(id)
+            playFactory(it, verify = true)
+        } ?: fmCalibration.abort()
         Recipes.OPEN_FACTORY -> openAndReturn(verify = true)
     }
     return null
@@ -165,7 +175,7 @@ internal fun MusicRepository.useRadio(id: String?): Long? {
  */
 internal fun MusicRepository.radioSettled(heard: Boolean) {
     val f = factoryFor(radio)
-    val profile = fmCalibration.current == Recipes.PROFILE
+    val profile = fmCalibration.current?.let(Recipes::base) == Recipes.PROFILE
     if (heard || fmCalibration.store.saved?.by == SavedBy.USER) {
         if (profile) f?.started()
         return
@@ -181,6 +191,7 @@ internal fun MusicRepository.radioSettled(heard: Boolean) {
 internal fun MusicRepository.openAndReturn(verify: Boolean) {
     val play = fmPlay ?: return
     radio.starting = null
+    factoryFor(radio)?.learnFor(RADIO_VERIFY_MS)
     val over = openRadioOrStay(
         radioReturn,
         openOver = { openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } },

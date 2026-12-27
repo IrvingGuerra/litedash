@@ -34,6 +34,17 @@ internal interface FactoryRadio {
     val confirmsByAudio: Boolean get() = false
     /** Dice que tiene el audio, pero no está comprobado que así suene: se le pregunta a la persona una vez. */
     val unsure: Boolean get() = false
+    /** Siempre dice quién tiene el audio: si dice que otro, que Android suene no prueba que sea la radio. */
+    val tellsOwner: Boolean get() = false
+
+    /** Las formas de darle play sin abrir su app, en orden; [hint] = la que les sirvió a pantallas iguales (catálogo). */
+    fun recipes(hint: String?): List<String> = listOf(Recipes.PROFILE)
+    /** Se va a dar play con [recipe] (una de [recipes]). */
+    fun use(recipe: String) = Unit
+    /** LiteDash abrió la app de la radio: durante [ms] se aprende de lo que ella pide. */
+    fun learnFor(ms: Long) = Unit
+    /** Aprendió algo nuevo desde la última vez: lo que se guardó sin que la persona lo dijera ya no vale. Lo dice una vez. */
+    fun takeLearned(): Boolean = false
 
     /** Se conecta; false si la pantalla no lo deja. */
     fun open(): Boolean

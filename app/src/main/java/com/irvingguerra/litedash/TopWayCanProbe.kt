@@ -1,12 +1,12 @@
 package com.irvingguerra.litedash
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Message
 import android.os.SystemClock
 import java.util.Locale
+import com.irvingguerra.litedash.feature.music.OpenGuard
 
 /**
  * Diagnóstico del CAN de las pantallas TopWay (etapa C0 de PLAN_CANBUS), solo para el reporte de «Día y noche /
@@ -28,7 +28,7 @@ internal object TopWayCanProbe {
     private const val MAX_BYTES = 16
     /** Lo escuchado se queda para el reporte hasta 10 min (se manda al terminar de escribir la nota). */
     private const val KEEP_MS = 10 * 60_000L
-    /** Marca de «abriendo»: si se queda puesta, la app se cerró al abrir el enlace y ya no se vuelve a intentar. */
+    /** Marca de «abriendo» ([OpenGuard]). */
     private const val KEY_OPENING = "topway_can_opening"
     private const val STORE = "car_bus"
 
@@ -49,7 +49,7 @@ internal object TopWayCanProbe {
     private var dropped = 0
     private var last: String? = null
 
-    private fun crashedBefore(context: Context) = store(context).getBoolean(KEY_OPENING, false)
+    private fun crashedBefore(context: Context) = OpenGuard(store(context), KEY_OPENING).blocked
 
     private fun store(context: Context) = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
 
@@ -81,10 +81,9 @@ internal object TopWayCanProbe {
         }
     }
 
-    @SuppressLint("ApplySharedPref") // commit a propósito: debe quedar escrito antes de abrir
     private fun open(context: Context, s: Session) {
-        val store = store(context)
-        store.edit().putBoolean(KEY_OPENING, true).commit()
+        val guard = OpenGuard(store(context), KEY_OPENING)
+        guard.begin()
         runCatching {
             val cls = Class.forName(CLASS)
             // Primero sin argumentos (el de la radio, TWUtil(1), es otro dispositivo y con él no llega lo del auto).
@@ -104,7 +103,7 @@ internal object TopWayCanProbe {
             synchronized(this) { failure = "no abre: ${it.cause?.message ?: it.message ?: it.javaClass.simpleName}" }
             close(s)
         }
-        store.edit().putBoolean(KEY_OPENING, false).apply()
+        guard.end()
     }
 
     /** Se suelta en orden (quitar el handler, stop, close): si no, cada vez se acumula otro enlace. */
