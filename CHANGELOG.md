@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.2] - 2026-12-26
+
+### Corregido
+- **Radio de fábrica en algunas pantallas TopWay: el botón de play ya no acaba abriendo la app de radio.** La primera vez te pregunta si se escucha: con «Sí» queda guardado; con «No» abre la app como antes. Si sigue abriéndola, entra una vez a la radio de tu pantalla, regresa a LiteDash y toca play.
+
 ## [1.15.1] - 2026-12-26
 
 ### Corregido

@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.2] - 2026-12-26
+
+### Fixed
+- **Built-in radio on some TopWay units: the play button no longer ends up opening the radio app.** The first time, it asks whether you can hear it: "Yes" is remembered; "No" opens the app as before. If it still opens it, go into your unit's radio once, return to LiteDash and tap play.
+
 ## [1.15.1] - 2026-12-26
 
 ### Fixed
