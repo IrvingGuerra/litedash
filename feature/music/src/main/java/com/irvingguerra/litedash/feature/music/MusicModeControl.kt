@@ -15,6 +15,7 @@ internal fun MusicRepository.switchMode(v: MusicMode, silence: Boolean = true) {
         if (modeState == MusicMode.FILES && ownSourceNow?.invoke() == SourceKind.USB) ownStop?.invoke()
     }
     modeState = v
+    heardWithoutInput = false
     store.edit().putString(KEY_MODE, v.name).apply()
     // Al pasar a Bluetooth con el celular sonando, su música empieza aquí.
     if (v == MusicMode.BLUETOOTH) { if (phoneState.onBluetooth) phoneMusicStarted() } else releaseBluetoothRecipe()

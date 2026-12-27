@@ -81,7 +81,7 @@ private fun MusicRepository.askOrYield() {
 
 /** Se cedió hace [YIELD_RECHECK_MS] y el aviso sigue a la vista: si Android ya calló (y la radio no suena), se pide. */
 internal fun MusicRepository.recheckYield() {
-    if (!phoneOnly || !phoneOnlyAsked) return
+    if (!wantsInput || !phoneOnlyAsked) return
     if (radio.song?.playing == true || factoryFor(radio)?.on == true) return
     askOrYield()
 }
@@ -91,7 +91,7 @@ internal fun MusicRepository.recheckYield() {
  * pediría (no hay ▶). Se vuelve a pedir cada [POSTPONED_RETRY_MS], unas cuantas veces: al detenerse el auto, pasa.
  */
 internal fun MusicRepository.retryPostponed() {
-    if (!phoneOnly || !phoneOnlyAsked || !btCalibration.postponed || !retriesPostponed(speedUnknown(), calibrationAsked)) return
+    if (!wantsInput || !phoneOnlyAsked || !btCalibration.postponed || !retriesPostponed(speedUnknown(), calibrationAsked)) return
     if (phoneOnlyRetries++ >= POSTPONED_RETRIES) return
     if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) return trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
     calibrateBluetooth()

@@ -507,4 +507,31 @@ class MusicRulesTest {
         assertFalse(blindPlayYields(HeadUnit.TOPWAY, androidAudio = false, sinceAskedMs = 60_000))
         for (other in HeadUnit.entries.filter { it != HeadUnit.TOPWAY }) assertFalse(other.name, blindPlayYields(other, true, 60_000))
     }
+
+    // 22B193 (sp7731e, Android Auto con Spotify): `com.android.bluetooth` en pausa, sin título y con play, y la pieza sin botones.
+    @Test
+    fun report22B193_thePausedPhoneIsTakenIfItAcceptsPlay() {
+        val android = "com.android.bluetooth"
+        fun pick(v: SessionView, standIns: List<String> = listOf(android)) =
+            pickSession(listOf(v), { it }, "own", "com.tw.bt", anyApp = false, avrcp = null, standIns = standIns)
+        val paused = SessionView(android, titled = false, playing = false, busy = false)
+        assertNull(pick(paused))
+        assertEquals(android, pick(paused.copy(ready = true))?.pkg)
+        assertNull(pick(paused.copy(ready = true), standIns = emptyList()))
+        assertTrue(phoneReady(silentBrand = true, connected = true, paused = true, takesPlay = true))
+        // Con la app de marca que sí recibe play, sin celular, sin sesión en pausa o sin acciones: como antes.
+        assertFalse(phoneReady(false, true, true, true))
+        assertFalse(phoneReady(true, false, true, true))
+        assertFalse(phoneReady(true, true, false, true))
+        assertFalse(phoneReady(true, true, true, false))
+    }
+
+    // #87: pedir la fuente 8 calla Android Auto; el play a la sesión no la pide si ya se oía.
+    @Test
+    fun issue87_playOnTheSessionDoesNotMuteAndroidAuto() {
+        assertTrue(sessionPlayYields(HeadUnit.TOPWAY, sounding = true, heardWithout = false))
+        assertTrue(sessionPlayYields(HeadUnit.TOPWAY, sounding = false, heardWithout = true))
+        assertFalse(sessionPlayYields(HeadUnit.TOPWAY, sounding = false, heardWithout = false))
+        assertFalse(sessionPlayYields(HeadUnit.AUTOCHIPS, sounding = true, heardWithout = true))
+    }
 }

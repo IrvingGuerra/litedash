@@ -558,7 +558,7 @@ internal fun HeaderButton(icon: ImageVector, onClick: () -> Unit) {
 /** Al entrar a «Controla la música desde tu celular» se pide una vez la entrada de audio ([phoneOnlyShown]). */
 @Composable
 internal fun PhoneOnlySound(repo: MusicRepository) {
-    val on = repo.phoneOnly
+    val on = repo.wantsInput
     LaunchedEffect(on) { repo.phoneOnlyShown(on) }
 }
 

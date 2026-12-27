@@ -17,10 +17,13 @@ internal fun MusicRepository.syncDevices() {
 // El celular llegó o se fue: la música Bluetooth que se suponía sonando ya no suena.
 internal fun MusicRepository.phoneChanged(name: String?) {
     bluetoothDevice = name
+    heardWithoutInput = false
     // Solo Ajustes → Celular escuchando: nada de la música se toca.
     if (users == 0) return
     if (name != null) {
         avrcp?.connect()
+        // Su sesión en pausa ya se puede mostrar ([MusicRepository.idlePhone]).
+        if (mode == MusicMode.BLUETOOTH) choose(sessions())
         return
     }
     val app = bluetoothApp() ?: return

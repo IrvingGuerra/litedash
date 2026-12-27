@@ -381,8 +381,10 @@ class MusicRepository(internal val context: Context) {
             pkg?.let { keyReceiver(it); appLabel(it) }
             listOfNotNull(preferred, radioApp?.takeUnless(::isOwn)).forEach { keyReceiver(it); appLabel(it) }
             mainHandler.post {
+                val changed = silentBluetoothApp != silent
                 silentBluetoothApp = silent
                 if (users > 0) {
+                    if (changed) choose(sessions())
                     startAvrcp()
                     fyt?.open()
                 }
@@ -397,6 +399,19 @@ class MusicRepository(internal val context: Context) {
      */
     val phoneOnly: Boolean
         get() = mode == MusicMode.BLUETOOTH && silentBluetoothApp != null && !phoneState.here && music.song == null && !music.hasSession
+
+    /** La pieza necesita que se pida la entrada de audio sin esperar un play: [phoneOnly] o el celular en pausa ([Lens.waitsPlay]). */
+    internal val wantsInput: Boolean get() = phoneOnly || music.waitsPlay
+
+    /** Se pausó el celular cuando ya sonaba sin haber pedido la entrada de audio ([sessionPlayYields]). */
+    internal var heardWithoutInput = false
+
+    /** ¿[c] es el celular en pausa por el Bluetooth de Android, con la app de marca sin por dónde recibir play ([phoneReady])? */
+    private fun idlePhone(c: MediaController): Boolean {
+        if (mode != MusicMode.BLUETOOTH || c.packageName !in BluetoothAvrcp.ANDROID_PACKAGES) return false
+        val state = c.playbackState ?: return false
+        return phoneReady(silentBluetoothApp != null, bluetoothDevice != null, state.state == PlaybackState.STATE_PAUSED, state.actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE) != 0L)
+    }
 
     /**
      * La radio escogida (Ajustes → Apps → Radio): la de internet de LiteDash (true) o la FM de la
@@ -799,6 +814,10 @@ class MusicRepository(internal val context: Context) {
         internal var hasSession by mutableStateOf(false)
             private set
 
+        /** Lo que muestra es el celular en pausa por el Bluetooth de Android ([idlePhone]): aún nadie pidió su sonido. */
+        internal var waitsPlay by mutableStateOf(false)
+            private set
+
         /**
          * La app de la pantalla (Bluetooth, FM) a la que LiteDash le mandó play o pausa sin que
          * una sesión diga qué hace: se supone que obedeció ([assumedPlaying]) hasta que otra app
@@ -889,6 +908,7 @@ class MusicRepository(internal val context: Context) {
                     titled = c.metadata.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).isNotEmpty(),
                     playing = c.playbackState?.state == PlaybackState.STATE_PLAYING,
                     busy = c.busy(),
+                    ready = idlePhone(c),
                 )
             }
             val chosen = pickSession(views, { it.second }, ownPackage, fixed(), anyApp(), avrcpPackage, standIns(), bluetoothLike)?.first
@@ -915,6 +935,7 @@ class MusicRepository(internal val context: Context) {
             awaited.forEach { it.unregisterCallback(awaitedWatch) }
             awaited = emptyList()
             hasSession = false
+            waitsPlay = false
             song = null
         }
 
@@ -926,6 +947,7 @@ class MusicRepository(internal val context: Context) {
             }
             val c = controller
             val m = c?.metadata
+            waitsPlay = false
             if (c == null) {
                 song = fromBroadcast() ?: fromAssumed()
                 return
@@ -956,7 +978,9 @@ class MusicRepository(internal val context: Context) {
             // Sin título pero sonando = la música por Bluetooth de muchas pantallas (el
             // celular no manda la canción): se muestra con el nombre de la app y sus controles,
             // y sigue en pantalla al pausarla para poder darle play otra vez.
-            if (named.isBlank() && !playing && song?.pkg != c.packageName) {
+            // El celular en pausa que sí acepta órdenes se muestra, con su ▶ ([idlePhone]).
+            waitsPlay = !playing && idlePhone(c)
+            if (named.isBlank() && !playing && song?.pkg != c.packageName && !waitsPlay) {
                 song = null
                 return
             }
@@ -983,7 +1007,8 @@ class MusicRepository(internal val context: Context) {
                 actions = state?.customActions.orEmpty().map {
                     MediaAction(it.action, it.name.toString(), icon(c.packageName, it.icon))
                 },
-                source = sourceOf(c.packageName),
+                // Con el método Bluetooth, la del Bluetooth de Android es el celular aunque la enlazada sea la de marca.
+                source = sourceOf(c.packageName) ?: SourceKind.BLUETOOTH.takeIf { mode == MusicMode.BLUETOOTH && c.packageName in BluetoothAvrcp.ANDROID_PACKAGES },
                 buffering = state?.state == PlaybackState.STATE_BUFFERING || state?.state == PlaybackState.STATE_CONNECTING,
                 error = state?.takeIf { it.state == PlaybackState.STATE_ERROR }?.errorMessage?.toString(),
                 blind = assumed != null,
