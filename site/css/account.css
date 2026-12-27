@@ -1,4 +1,4 @@
-/* Eliminar la cuenta de LiteDash Connect (ES y EN) */
+/* Entrar con la cuenta: /account/ y /connect/delete-account/ (ES y EN) */
 .cuenta { margin-top: 12px; }
 .cuenta [hidden] { display: none !important; }
 .cuenta p { margin: 0 0 16px; }
@@ -25,6 +25,11 @@
 .cuenta-mensaje:empty { display: none; }
 .cuenta-mensaje.error { color: #ff8a8d; }
 #email { overflow-wrap: anywhere; }
+.cuenta-datos { margin: 0 0 20px; }
+.cuenta-datos > div { padding: 14px 0; border-bottom: 1px solid var(--linea); }
+.cuenta-datos > div:first-child { padding-top: 0; }
+.cuenta-datos dt { color: var(--suave); font-size: 15px; }
+.cuenta-datos dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .cuenta-acciones .boton { width: 100%; }
   .texto h1 { font-size: 32px; }
