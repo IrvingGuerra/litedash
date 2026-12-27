@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.5] - 2026-12-27
+
+### Fixed
+- **NWD units: tapping play no longer pauses the music** when your phone was already playing over Bluetooth.
+
 ## [1.15.4] - 2026-12-26
 
 ### Added

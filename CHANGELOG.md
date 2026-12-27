@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.5] - 2026-12-27
+
+### Corregido
+- **Pantallas NWD: tocar play ya no pausa la música** si tu celular ya estaba sonando por Bluetooth.
+
 ## [1.15.4] - 2026-12-26
 
 ### Agregado
