@@ -3,6 +3,19 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.3] - 2026-12-26
+
+### Added
+- **"Test the beep" now asks whether you can hear it.** If you say no, it tries another way and remembers the one that works on your unit. It helps most with the built-in radio playing on NWD units.
+
+### Improved
+- **Your unit learns how the radio and Bluetooth play sound.** If something did not work before, LiteDash tries again instead of giving up, and it may ask "Can you hear it?" to remember it.
+
+### Fixed
+- **Built-in radio on TopWay units: play no longer keeps opening the radio app**, and if the app does open once, the radio keeps playing when you return to LiteDash.
+- **Bluetooth music on some TopWay units: play, pause and next now show up** with the phone connected, no LiteDash Connect needed.
+- **Bluetooth on NWD units: it no longer asks whether you can hear it while the phone is paused.**
+
 ## [1.15.2] - 2026-12-26
 
 ### Fixed

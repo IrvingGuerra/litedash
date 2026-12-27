@@ -173,4 +173,25 @@ class TopWayRadioSourceTest {
         assertEquals(ids, lastIfUnlinked(ids) { true })
         assertEquals(listOf(Recipes.PLAIN, Recipes.TW_SOURCE8, Recipes.OPEN_FACTORY), lastIfUnlinked(ids) { it != Recipes.TW_SOURCE8 })
     }
+
+    // 91743A: al regresar de su app llegó `40448 138` (10 con 0x80) y la radio quedó muda.
+    @Test
+    fun report91743A_itsAppLettingGoIsRecognized() {
+        assertTrue(TopWayRadio.letGo(138, source = 10))
+        assertTrue(TopWayRadio.letGo(129, source = 1))
+        for (other in listOf(10, 0, 136, 129)) assertFalse("$other", TopWayRadio.letGo(other, source = 10))
+    }
+
+    // 91743A venía de la 1.15.2 con «abrir la app» guardado y el 10 aprendido: se calibra de nuevo y con «Sí» ya no se abre.
+    @Test
+    fun report91743A_openingTheAppGivesWayToTheLearnedNumber() {
+        val store = Memory(SavedRecipe(Recipes.OPEN_FACTORY, SavedBy.SIGNAL, revision = 0))
+        val c = Calibrator(store, trustsSignal = true) { false }
+        c.reset()
+        val available = TopWayRadio.profiles(learned = 10, hint = "profile") + Recipes.OPEN_FACTORY
+        assertEquals(Step.Apply("profile:10"), c.play(available, Recipes.PROFILE))
+        assertEquals(Step.Ask, c.doubt())
+        assertEquals(Step.Done, c.answer(yes = true))
+        assertEquals(SavedRecipe("profile:10", SavedBy.USER), store.saved)
+    }
 }

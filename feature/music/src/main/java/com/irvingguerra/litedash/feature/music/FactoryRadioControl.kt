@@ -199,7 +199,7 @@ internal fun MusicRepository.openAndReturn(verify: Boolean) {
     factoryFor(radio)?.learnFor(RADIO_VERIFY_MS)
     val over = openRadioOrStay(
         radioReturn,
-        openOver = { openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.started() } },
+        openOver = { openOver(play.pkg, FACTORY_RETURN_MS, radio = true) { factoryFor(radio)?.let { if (radioClaimedAt != null) it.returned() else it.started() } } },
         cancelReturn = { mainHandler.removeCallbacks(pendingReturn) },
         stay = { open(play.pkg, radio = true) },
         // Lo mismo que hace el regreso a los [FACTORY_RETURN_MS], sin regresar: el perfil sabe que la radio suena.

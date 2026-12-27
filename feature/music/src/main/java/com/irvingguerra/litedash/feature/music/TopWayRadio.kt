@@ -92,6 +92,12 @@ internal class TopWayRadio(
                     val now = SystemClock.elapsedRealtime()
                     val radio = m.arg1 == SOURCE_RADIO || m.arg1 == SOURCE_RADIO_ALT || m.arg1 == source
                     val echo = m.arg1 == wrote && now - wroteAt < FACTORY_ANSWER_MS
+                    if (!echo && now < reclaimUntil && letGo(m.arg1, source)) {
+                        trace("topway: su app soltó la radio al irse, se vuelve a pedir")
+                        takeAudio()
+                        publish()
+                        return
+                    }
                     if (radio && !echo) {
                         learn(m.arg1)
                         // Ya lo dijo: lo que pida otra app después no es la radio.
@@ -164,6 +170,7 @@ internal class TopWayRadio(
 
     /** Play sin abrir su app: pide el audio para la radio, como ella al abrirse, y la estación. */
     override fun takeAudio() {
+        reclaimUntil = 0
         activity(source)
         // Fuente de audio y foco (TS18).
         write(AUDIO, 0xC0, source)
@@ -173,6 +180,7 @@ internal class TopWayRadio(
 
     /** Pausa: suelta el audio de la radio, como su app al cerrarse. */
     override fun releaseAudio() {
+        reclaimUntil = 0
         activity(source or RELEASE)
         write(FOCUS, 0xC0, source or RELEASE)
         on = false
@@ -216,6 +224,17 @@ internal class TopWayRadio(
         refresh()
     }
 
+    /**
+     * Hasta cuándo, tras regresar de su app, que ella suelte la radio no es una pausa: en la del 22B193 la soltaba al irse
+     * al fondo (`40448 138`, reporte 91743A) y la radio que se acababa de prender quedaba muda hasta otro play.
+     */
+    private var reclaimUntil = 0L
+
+    override fun returned() {
+        started()
+        reclaimUntil = SystemClock.elapsedRealtime() + RECLAIM_MS
+    }
+
     private fun write(what: Int, a1: Int, a2: Int) {
         val u = util ?: return
         runCatching { write3?.invoke(u, what, a1, a2) }.onFailure { trace("topway write $what falló") }
@@ -250,6 +269,7 @@ internal class TopWayRadio(
         /** La música del Bluetooth de fábrica (`com.tw.bt`). */
         const val SOURCE_BT = 8
         private const val RELEASE = 0x80
+        private const val RECLAIM_MS = 3_000L
         private const val BAND_AM = 2
         /** Las teclas que el MCU pasa a la fuente que suena (`com.tw.bt` las manda así desde su sesión). */
         private const val KEY = 513
@@ -265,6 +285,9 @@ internal class TopWayRadio(
 
         /** El número que dijo su app en esta pantalla; null = aún no lo dice. */
         private fun learned(store: SharedPreferences): Int? = store.getInt(KEY_SOURCE, 0).takeIf { it != 0 }
+
+        /** ¿La "actividad" [value] es que alguien soltó la radio de número [source]? */
+        internal fun letGo(value: Int, source: Int) = value == source or RELEASE
 
         /** Un número que puede ser de la radio: ni el silencio, ni el Bluetooth, ni los de salir ([RELEASE]). */
         internal fun couldBeRadio(value: Int) = value in 1 until RELEASE && value != SOURCE_BT

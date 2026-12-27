@@ -61,6 +61,8 @@ internal interface FactoryRadio {
     fun releaseAudio()
     /** Se dio play abriendo su app: suena hasta que la radio diga otra cosa. */
     fun started()
+    /** LiteDash la abrió y ya regresó: como [started], y si su app suelta la radio al irse, se vuelve a pedir. */
+    fun returned() = started()
 }
 
 /**

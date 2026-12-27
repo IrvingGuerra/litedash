@@ -4,6 +4,19 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.3] - 2026-12-26
+
+### Agregado
+- **«Probar el pitido» ahora te pregunta si lo escuchas.** Si dices que no, prueba otra forma y guarda la que sirva en tu pantalla. Ayuda sobre todo con la radio de fábrica prendida en pantallas NWD.
+
+### Mejorado
+- **Tu pantalla aprende cómo suenan la radio y el Bluetooth.** Si algo no había funcionado antes, LiteDash lo vuelve a intentar en lugar de rendirse, y puede preguntarte «¿Se escucha?» para recordarlo.
+
+### Corregido
+- **Radio de fábrica en pantallas TopWay: el play ya no se queda abriendo la app de radio**, y si la app se abre una vez, la radio sigue sonando al regresar a LiteDash.
+- **Música por Bluetooth en algunas pantallas TopWay: aparecen play, pausa y siguiente** con el celular conectado, sin necesitar LiteDash Connect.
+- **Bluetooth en pantallas NWD: ya no pregunta si se escucha cuando el celular está en pausa.**
+
 ## [1.15.2] - 2026-12-26
 
 ### Corregido
