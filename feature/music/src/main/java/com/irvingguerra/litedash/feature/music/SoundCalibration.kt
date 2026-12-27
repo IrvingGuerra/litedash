@@ -239,12 +239,16 @@ internal interface SoundHost {
     fun musicActive(): Boolean
     /** El celular dice que suena: por el Bluetooth de Android (AVRCP), su sesión o un aviso. */
     fun phonePlaying(): Boolean
+    /** Hay por dónde darle play otra vez al celular ([avrcpPlay]). */
+    fun canReplay(): Boolean
     fun avrcpPlay()
 }
 
 /** Una receta para que suene el Bluetooth de la pantalla; [apply] dice en cuántos ms revisar si ya suena. */
 internal abstract class BluetoothRecipe(val id: String) {
     open fun available(): Boolean = true
+    /** La pantalla usa de verdad el Bluetooth de su marca. Si solo lo trae instalado, se prueba al final ([lastIfUnlinked]). */
+    open fun linked(): Boolean = true
     open fun apply(): Long = VERIFY_MS
     open fun release() = Unit
     /** La radio de la pantalla tomó la salida de audio: lo que puso la receta ya no está. */
@@ -281,6 +285,9 @@ private class TopWaySource8(private val host: SoundHost) : BluetoothRecipe(Recip
     // Basta con que la pantalla traiga su app: con otra enlazada nunca se ofrecía y todo acababa en «no se escucha» (4F2D4C).
     override fun available() =
         TopWayRadio.available && (host.bluetoothApp() == HeadUnit.TOPWAY_BLUETOOTH || installed) && !TopWayRadio.crashedBefore(host.store)
+
+    // Con el Bluetooth de Android, pedir la fuente 8 le quita el sonido (#87): solo si lo demás no sonó.
+    override fun linked() = host.bluetoothApp() == HeadUnit.TOPWAY_BLUETOOTH
 
     private val installed by lazy { host.context.hasPackage(HeadUnit.TOPWAY_BLUETOOTH) }
 
@@ -347,7 +354,10 @@ private class FytToggle(private val host: SoundHost) : BluetoothRecipe(Recipes.F
     }
 
     private val toggle = Runnable {
-        if (!host.phonePlaying() || host.musicActive()) return@Runnable host.log("fyt: no se alterna la fuente (celular suena=${yes(host.phonePlaying())}, audio=${yes(host.musicActive())})")
+        // Sin por dónde repetir el play tampoco: alternar puede dejar el celular en pausa.
+        if (!host.phonePlaying() || host.musicActive() || !host.canReplay()) {
+            return@Runnable host.log("fyt: no se alterna la fuente (celular suena=${yes(host.phonePlaying())}, audio=${yes(host.musicActive())}, play=${yes(host.canReplay())})")
+        }
         host.log("fyt: el celular suena pero no hay audio; se alterna la fuente")
         runCatching {
             host.context.startService(Intent("com.syu.bt.byav.widgetPlayPause").setClassName(HeadUnit.FYT_BLUETOOTH, "com.syu.bt.broadcast.BtavPlayPauseService"))
@@ -475,7 +485,7 @@ private const val KEY_LEARNED_ON = "learned_on"
 
 /** Lo que se aprende de una pantalla y no vale en otra. */
 private val LEARNED_KEYS = SoundPiece.entries.flatMap { p -> listOf("", "_by", "_fails", "_revision").map { "${p.key}_recipe$it" } } +
-    listOf("fm_recipe_app", "topway_radio_source", "topway_radio_source_new", "topway_opening")
+    listOf("fm_recipe_app", "topway_radio_source", "topway_radio_source_tried", "topway_opening")
 
 /** El respaldo de Android puede llevar el store de música a otra pantalla: allá se aprende de nuevo. */
 internal fun forgetOtherScreen(store: SharedPreferences) {
@@ -486,4 +496,10 @@ internal fun forgetOtherScreen(store: SharedPreferences) {
         if (there != null) LEARNED_KEYS.forEach(::remove)
         putString(KEY_LEARNED_ON, here)
     }.apply()
+}
+
+/** [ids] con las que no son [linked] después de las demás (solo antes de abrir la app de fábrica). */
+internal fun lastIfUnlinked(ids: List<String>, linked: (String) -> Boolean): List<String> {
+    val (open, others) = ids.partition { it == Recipes.OPEN_FACTORY }
+    return others.sortedBy { if (linked(it)) 0 else 1 } + open
 }

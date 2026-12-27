@@ -53,7 +53,8 @@ private data class BeepTrial(val ways: List<BeepWay>, val index: Int, val radio:
 internal fun BeepTest(d: Dependencies) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
-    var trial by remember { mutableStateOf<BeepTrial?>(null) }
+    // Cambiar el camino a mano a media prueba la termina: «Sí» lo regresaba al de la prueba.
+    var trial by remember(d.prefs.speedBeepPath) { mutableStateOf<BeepTrial?>(null) }
     var failed by remember { mutableStateOf(false) }
 
     fun play(t: BeepTrial) {

@@ -35,16 +35,13 @@ internal class TopWayRadio(
      * guarda (el perfil se vuelve a armar cada vez que LiteDash regresa a la vista y pedía otra vez el 1, reporte 22B193).
      */
     private var source = savedSource(store)
-    /** La última "actividad" que escribió LiteDash y cuándo: el enlace la reparte de vuelta y de esa no se aprende. */
-    private var wrote = 0
-    private var wroteAt = 0L
-
     /**
      * Que la pantalla conteste «769 1» solo dice que aceptó: la del 22B193 también aceptaba el 1 y no sonaba. Mientras su
      * app no haya dicho que ese es su número se pregunta (una vez), y con cualquier otro que el 1, también.
      */
     override val unsure get() = source != SOURCE_RADIO || !store.contains(KEY_SOURCE)
-    override val tellsOwner get() = true
+    override var deniedAt = 0L
+        private set
 
     /** Hasta cuándo lo que pida la app de radio, recién abierta por LiteDash, enseña su número; y el que ya pidió. */
     private var learnUntil = 0L
@@ -62,9 +59,14 @@ internal class TopWayRadio(
     }
 
     override fun takeLearned(): Boolean {
-        if (!store.getBoolean(KEY_NEWS, false)) return false
-        store.edit().remove(KEY_NEWS).apply()
+        val number = learned(store) ?: return false
+        if (number == store.getInt(KEY_TRIED, SOURCE_RADIO)) return false
+        store.edit().putInt(KEY_TRIED, number).apply()
         return true
+    }
+
+    override fun confirmed() {
+        if (source != SOURCE_RADIO && learned(store) == null) store.edit().putInt(KEY_SOURCE, source).putInt(KEY_TRIED, source).apply()
     }
 
     private val seen = HashSet<Int>()
@@ -82,7 +84,7 @@ internal class TopWayRadio(
                     // Su app pidió un número que no se conoce y la pantalla le dio el audio con él: ese es.
                     if (candidate != 0 && m.arg1 == candidate) learn(candidate)
                     on = holdsAudio(m.arg1, source)
-                    if (on == true) audioAt = SystemClock.elapsedRealtime()
+                    if (on == true) audioAt = SystemClock.elapsedRealtime() else deniedAt = SystemClock.elapsedRealtime()
                 }
                 // Actividad: el número de la radio al entrar (1 o 0x0A) y con 0x80 al salir (0x81 o 0x8A).
                 m.what == ACTIVITY -> {
@@ -90,7 +92,11 @@ internal class TopWayRadio(
                     val now = SystemClock.elapsedRealtime()
                     val radio = m.arg1 == SOURCE_RADIO || m.arg1 == SOURCE_RADIO_ALT || m.arg1 == source
                     val echo = m.arg1 == wrote && now - wroteAt < FACTORY_ANSWER_MS
-                    if (radio && !echo) learn(m.arg1)
+                    if (radio && !echo) {
+                        learn(m.arg1)
+                        // Ya lo dijo: lo que pida otra app después no es la radio.
+                        learnUntil = 0
+                    }
                     candidate = if (!radio && !echo && now < learnUntil && couldBeRadio(m.arg1)) m.arg1 else 0
                     on = radio
                 }
@@ -105,9 +111,8 @@ internal class TopWayRadio(
     private fun learn(number: Int) {
         candidate = 0
         source = number
-        val before = learned(store)
-        if (number == before) return
-        store.edit().putInt(KEY_SOURCE, number).putBoolean(KEY_NEWS, (before ?: SOURCE_RADIO) != number).apply()
+        if (number == learned(store)) return
+        store.edit().putInt(KEY_SOURCE, number).apply()
         trace("topway: la radio es la fuente $number")
     }
 
@@ -217,14 +222,21 @@ internal class TopWayRadio(
     }
 
     companion object {
+        /**
+         * La última "actividad" que escribió LiteDash y cuándo: el enlace la reparte de vuelta y de esa no se aprende. De
+         * todos los enlaces (la radio, el Bluetooth y sus teclas tienen cada uno el suyo y oyen lo de los demás).
+         */
+        @Volatile private var wrote = 0
+        @Volatile private var wroteAt = 0L
+
         /** La app de radio de fábrica. */
         const val PACKAGE = "com.tw.radio"
         /** Marca de "abriendo TopWay" en el store de música: si se queda puesta, la app se cerró al abrirlo. */
         private const val KEY_OPENING = "topway_opening"
         /** El número de la radio que se aprendió en esta pantalla ([SOURCE_RADIO] si no hay). */
         private const val KEY_SOURCE = "topway_radio_source"
-        /** Se aprendió otro número y aún no se le ha dado play con él. */
-        private const val KEY_NEWS = "topway_radio_source_new"
+        /** El último número con el que ya se calibró ([SOURCE_RADIO] si no hay): con otro se vuelve a calibrar. */
+        private const val KEY_TRIED = "topway_radio_source_tried"
         private const val CLASS = "android.tw.john.TWUtil"
         private const val RADIO = 1025
         private const val STATION = 1026

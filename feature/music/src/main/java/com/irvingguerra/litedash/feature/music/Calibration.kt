@@ -132,6 +132,9 @@ internal class Calibrator(
         }
         if (saved != null) {
             if (saved.id == Recipes.FAILED && saved.revision < Recipes.REVISION) {
+                // Desde ahora es un fallo sin contestar: si nadie responde, una vez por arranque y no en cada play.
+                store.save(SavedRecipe(Recipes.FAILED, SavedBy.SIGNAL))
+                retriedFailed = true
                 restart()
                 return next()
             }

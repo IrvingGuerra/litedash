@@ -127,8 +127,13 @@ class TopWayRadioSourceTest {
         val store = Memory(SavedRecipe(Recipes.FAILED, SavedBy.USER, revision = 0))
         val c = Calibrator(store, trustsSignal = false) { false }
         assertEquals(Step.Apply(Recipes.PLAIN), c.play(listOf(Recipes.PLAIN), null))
-        assertEquals(Step.Ask, c.signal(heard = false))
-        assertEquals(Step.Failed, c.answer(yes = false))
+        // Nadie contestó: no se repite en cada play, solo en el siguiente arranque.
+        c.abort()
+        assertEquals(Step.Done, c.play(listOf(Recipes.PLAIN), null))
+        val c2 = Calibrator(store, trustsSignal = false) { false }
+        assertEquals(Step.Apply(Recipes.PLAIN), c2.play(listOf(Recipes.PLAIN), null))
+        assertEquals(Step.Ask, c2.signal(heard = false))
+        assertEquals(Step.Failed, c2.answer(yes = false))
         assertEquals(SavedRecipe(Recipes.FAILED, SavedBy.USER), store.saved)
         assertEquals(Step.Done, Calibrator(store, trustsSignal = false) { false }.play(listOf(Recipes.PLAIN), null))
     }
@@ -159,5 +164,13 @@ class TopWayRadioSourceTest {
     fun repeatedLinesOnlyCount() {
         assertEquals("33528s topway 769 10 0", Traced(33528, "topway 769 10 0").toString())
         assertEquals("33528s topway 769 10 0 (×3, última 33530s)", Traced(33528, "topway 769 10 0", 3, 33530).toString())
+    }
+
+    // #87: con el Bluetooth de Android enlazado, la fuente 8 le quita el sonido: después de lo normal, antes de abrir la app.
+    @Test
+    fun report4F2D4C_theBrandRecipeWaitsIfItsAppIsNotTheLinkedOne() {
+        val ids = listOf(Recipes.TW_SOURCE8, Recipes.PLAIN, Recipes.OPEN_FACTORY)
+        assertEquals(ids, lastIfUnlinked(ids) { true })
+        assertEquals(listOf(Recipes.PLAIN, Recipes.TW_SOURCE8, Recipes.OPEN_FACTORY), lastIfUnlinked(ids) { it != Recipes.TW_SOURCE8 })
     }
 }

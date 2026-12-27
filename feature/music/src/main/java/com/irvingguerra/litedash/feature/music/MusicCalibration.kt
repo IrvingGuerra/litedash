@@ -29,13 +29,14 @@ internal fun MusicRepository.calibrateBluetooth() {
     // El celular ya suena por el Bluetooth de Android y Android tiene el audio: no hay nada que calibrar
     // (reporte E3F104: "plain no suena" con la sesión de com.android.bluetooth sonando).
     if (avrcpController?.playbackState?.state == PlaybackState.STATE_PLAYING && musicActive()) return trace("calibración bt: ya suena por Android")
-    val available = bluetoothKind.recipes.filter { btRecipes[it]?.available() == true }
-    if (btCalibration.play(available, catalog?.bluetooth)) return
+    fun linked(id: String) = btRecipes[id]?.linked() != false
+    val available = lastIfUnlinked(bluetoothKind.recipes.filter { btRecipes[it]?.available() == true }, ::linked)
+    if (btCalibration.play(available, catalog?.bluetooth?.takeIf(::linked))) return
     btStore.saved?.id?.takeIf { it != Recipes.FAILED && it !in available && !btCalibration.pending }?.let { trace("calibración bt: $it ahora no se puede") }
     // Nada funcionó antes: la receta de la marca de todos modos (lo que se hacía antes de calibrar);
     // sin receta de marca, nada que probar.
     if (btStore.saved?.id == Recipes.FAILED && !btCalibration.pending) {
-        bluetoothKind.recipes.firstOrNull { it in Recipes.BRAND && btRecipes[it]?.available() == true }?.let(::useBluetooth)
+        bluetoothKind.recipes.firstOrNull { it in Recipes.BRAND && it in available && linked(it) }?.let(::useBluetooth)
     }
 }
 
@@ -133,6 +134,7 @@ internal fun MusicRepository.releaseBluetoothRecipe() {
     mainHandler.removeCallbacks(phoneOnlyYield)
     btCalibration.abort()
     useBluetooth(null)
+    phoneNotice = null
     // Lo que se pidió ya no está: al volver al aviso se pide otra vez.
     phoneOnlyAsked = false
 }

@@ -148,9 +148,11 @@ internal fun MusicRepository.playRadio(pkg: String, f: FactoryRadio?) {
         store.edit().putString(KEY_RECIPE_APP, pkg).apply()
         if (owner != null) fmCalibration.reset()
     }
-    // Su app enseñó otro número: lo que se supuso sin él (abrir su app, casi siempre) se vuelve a probar.
-    if (f?.takeLearned() == true && fmStore.saved?.by != SavedBy.USER) fmCalibration.reset()
-    val available = f?.recipes(catalog?.radio).orEmpty() + listOfNotNull(Recipes.OPEN_FACTORY.takeIf { launchIntentFor(pkg, bluetooth = false) != null })
+    // Su app enseñó otro número: lo que se guardó sin saberlo (abrir su app, casi siempre) se vuelve a probar, también si lo
+    // dijo la persona: contestó de cuando aún no se podía.
+    if (f?.takeLearned() == true) fmCalibration.reset()
+    // El número que ya sirvió aquí le gana al del catálogo.
+    val available = f?.recipes(fmStore.saved?.id?.takeIf { Recipes.number(it) != null } ?: catalog?.radio).orEmpty() + listOfNotNull(Recipes.OPEN_FACTORY.takeIf { launchIntentFor(pkg, bluetooth = false) != null })
     if (fmCalibration.play(available, catalog?.radio)) return
     if (f != null) playFactory(f, verify = false) else openAndReturn(verify = false)
 }
@@ -177,7 +179,10 @@ internal fun MusicRepository.radioSettled(heard: Boolean) {
     val f = factoryFor(radio)
     val profile = fmCalibration.current?.let(Recipes::base) == Recipes.PROFILE
     if (heard || fmCalibration.store.saved?.by == SavedBy.USER) {
-        if (profile) f?.started()
+        if (profile) {
+            if (heard) f?.confirmed()
+            f?.started()
+        }
         return
     }
     if (profile && fmPlay != null) openAndReturn(verify = false)

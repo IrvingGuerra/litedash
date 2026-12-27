@@ -1336,8 +1336,8 @@ class MusicRepository(internal val context: Context) {
         }
         if (play.verifyProfile) {
             // La radio dice que el audio lo tiene otro: que Android suene no es ella.
-            val byAndroid = androidAudio && !(f.tellsOwner && f.on == false)
-            return@Runnable if (confirmed && f.unsure && fmStore.saved == null) fmCalibration.doubt() else fmCalibration.heard(confirmed || byAndroid)
+            val byAndroid = androidAudio && f.deniedAt < play.askedAt
+            return@Runnable if (confirmed && f.unsure && fmStore.saved.let { it == null || it.id == Recipes.FAILED }) fmCalibration.doubt() else fmCalibration.heard(confirmed || byAndroid)
         }
         if (confirmed) return@Runnable
         trace("${f.tag} no confirmó: se abre ${play.pkg}")
@@ -1483,8 +1483,9 @@ class MusicRepository(internal val context: Context) {
         }
         override fun musicActive() = this@MusicRepository.musicActive()
         override fun phonePlaying() = this@MusicRepository.phonePlaying()
+        override fun canReplay() = avrcpController != null || music.controller != null
         override fun avrcpPlay() {
-            runCatching { avrcpController?.transportControls?.play() }.onFailure { trace("play por AVRCP falló (${it.javaClass.simpleName})") }
+            runCatching { (avrcpController ?: music.controller)?.transportControls?.play() }.onFailure { trace("play por AVRCP falló (${it.javaClass.simpleName})") }
         }
     }
 
