@@ -30,7 +30,8 @@
 .cuenta-datos > div:first-child { padding-top: 0; }
 .cuenta-datos dt { color: var(--suave); font-size: 15px; }
 .cuenta-datos dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.cuenta-codigo { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
 @media (max-width: 480px) {
-  .cuenta-acciones .boton { width: 100%; }
+  .cuenta-acciones .boton, .cuenta-codigo .boton { width: 100%; }
   .texto h1 { font-size: 32px; }
 }
