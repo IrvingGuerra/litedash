@@ -1,4 +1,4 @@
-// Tu cuenta en la web: plan, pantallas vinculadas y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
+// Tu cuenta en la web: plan, autos vinculados y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { $, attempt, auth, lang, say, show } from "/js/account.js";
 
@@ -10,8 +10,10 @@ const TEXT = {
   es: {
     free: "LiteDash gratis",
     pro: (date) => `LiteDash Pro · desde el ${date}`,
-    noScreens: "Ninguna todavía. Vincula la tuya desde LiteDash Connect.",
-    screen: "Pantalla sin nombre",
+    noScreens: "Todavía no has vinculado ninguna pantalla. Hazlo desde LiteDash Connect.",
+    noCar: "Tu auto",
+    screen: (model) => `Pantalla ${model}`,
+    linked: (date) => `Vinculada desde el ${date}`,
     failed: "No pudimos leer tu cuenta. Revisa tu internet e inténtalo de nuevo.",
     relogin: "Tu sesión terminó. Vuelve a entrar.",
     noCode: "Escribe tu código.",
@@ -25,8 +27,10 @@ const TEXT = {
   en: {
     free: "LiteDash free",
     pro: (date) => `LiteDash Pro · since ${date}`,
-    noScreens: "None yet. Link yours from LiteDash Connect.",
-    screen: "Unnamed screen",
+    noScreens: "You haven't linked a screen yet. Do it from LiteDash Connect.",
+    noCar: "Your car",
+    screen: (model) => `Screen ${model}`,
+    linked: (date) => `Linked since ${date}`,
     failed: "We couldn't read your account. Check your internet and try again.",
     relogin: "Your session ended. Please sign in again.",
     noCode: "Enter your code.",
@@ -103,14 +107,38 @@ async function redeem(user, code) {
   await load(user, t.ok);
 }
 
+const formatDate = (date) => date.toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
+
 function fill(user, { email, pro, screens }) {
   $("email").textContent = email || user.displayName || user.uid;
-  const locale = lang === "en" ? "en-US" : "es-MX";
-  $("plan").textContent = pro.active
-    ? t.pro(new Date(pro.since).toLocaleDateString(locale, { dateStyle: "long" }))
-    : t.free;
+  $("plan").textContent = pro.active ? t.pro(formatDate(new Date(pro.since))) : t.free;
   codeForm.hidden = pro.active;
-  $("screens").textContent = screens.map(({ model }) => model || t.screen).join(", ") || t.noScreens;
+  $("screens").replaceChildren(...(screens.length ? screens.map(carCard) : [element("p", t.noScreens)]));
+}
+
+function element(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+
+/** Un auto vinculado: su foto del catálogo (si es de ahí) y los datos de la pantalla. */
+function carCard({ model, launcher, since, car }) {
+  const card = document.createElement("article");
+  if (car) {
+    const image = new Image();
+    image.alt = "";
+    image.src = car.image;
+    // Sin foto se ve igual de completo, solo sin ella.
+    image.addEventListener("error", () => image.remove());
+    card.append(image);
+  }
+  const details = document.createElement("div");
+  // La fecha llega como día (2026-11-10): a mediodía para que ninguna zona horaria la recorra.
+  const lines = [model && t.screen(model), launcher && `LiteDash ${launcher}`, since && t.linked(formatDate(new Date(`${since}T12:00`)))];
+  details.append(element("h2", car?.name || t.noCar), ...lines.filter(Boolean).map((line) => element("p", line)));
+  card.append(details);
+  return card;
 }
 
 onAuthStateChanged(auth, (user) => {

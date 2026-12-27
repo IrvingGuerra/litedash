@@ -23,7 +23,7 @@
   </header>
   <main class="contenedor texto">
     <h1>Tu cuenta</h1>
-    <p>Es la misma cuenta que usas en LiteDash Connect. Aquí ves tu plan y las pantallas que tienes vinculadas.</p>
+    <p>Es la misma cuenta que usas en LiteDash Connect. Aquí ves tu plan y los autos que tienes vinculados.</p>
 
     <section class="cuenta tarjeta" id="account" aria-live="polite">
       <p class="cuenta-espera" data-view="loading">Cargando…</p>
@@ -49,8 +49,8 @@
         <dl class="cuenta-datos">
           <div><dt>Cuenta</dt><dd id="email"></dd></div>
           <div><dt>Plan</dt><dd id="plan"></dd></div>
-          <div><dt>Pantallas</dt><dd id="screens"></dd></div>
         </dl>
+        <div class="cuenta-autos" id="screens"></div>
         <form class="cuenta-codigo" id="code-form" novalidate>
           <label>¿Tienes un código promocional? <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64"></label>
           <button type="submit" class="boton principal">Canjear</button>

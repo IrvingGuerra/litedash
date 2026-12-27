@@ -30,8 +30,16 @@
 .cuenta-datos > div:first-child { padding-top: 0; }
 .cuenta-datos dt { color: var(--suave); font-size: 15px; }
 .cuenta-datos dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.cuenta-autos { display: grid; gap: 12px; margin-bottom: 24px; }
+.cuenta-autos article { display: flex; align-items: center; gap: 20px; padding: 16px 20px; background: var(--grafito); border: 1px solid var(--linea); border-radius: 16px; }
+.cuenta-autos img { width: 180px; max-width: 45%; flex: none; }
+.cuenta-autos article > div { min-width: 0; overflow-wrap: anywhere; }
+.cuenta-autos h2 { margin: 0 0 4px; font-size: 18px; }
+.cuenta-autos p { margin: 0; color: var(--suave); font-size: 15px; }
 .cuenta-codigo { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
 @media (max-width: 480px) {
+  .cuenta-autos article { flex-direction: column; align-items: stretch; }
+  .cuenta-autos img { width: 100%; max-width: 280px; margin: 0 auto; }
   .cuenta-acciones .boton, .cuenta-codigo .boton { width: 100%; }
   .texto h1 { font-size: 32px; }
 }
