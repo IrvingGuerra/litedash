@@ -244,11 +244,13 @@ private fun Titles(title: String, text: String?, short: Boolean) {
 private val DESIGN_GAP = 12.dp
 private val DESIGN_NAME = 30.dp
 private val DESIGN_MIN = 120.dp
+/** Cuántos Diseños por fila se prueban (además de todos en una). */
+private val DESIGN_COLUMNS = listOf(2, 3, 4, 6)
 
 /**
  * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Grafito de fábrica). Tocar uno lo aplica a la página
- * como en el panel Diseños, sin su aviso de «Deshacer» (aquí basta con tocar otro). Se elige cuántos van por fila (2, 3 o
- * todos; los de la última fila, centrados) para que quepan todos sin desplazar y lo más grandes posible; en pantallas muy bajas, una
+ * como en el panel Diseños, sin su aviso de «Deshacer» (aquí basta con tocar otro). Se elige cuántos van por fila
+ * ([DESIGN_COLUMNS] o todos; los de la última fila, centrados) para que quepan todos sin desplazar y lo más grandes posible; en pantallas muy bajas, una
  * fila que se desliza.
  */
 @Composable
@@ -279,11 +281,12 @@ private fun DesignStep(d: Dependencies, modifier: Modifier) {
 }
 
 /** Cuántos Diseños por fila y de qué ancho para que quepan todos en [w]×[h] lo más grandes posible ([ratio] = ancho/alto). */
-private fun designFit(w: Dp, h: Dp, ratio: Float): Pair<Int, Dp> {
+internal fun designFit(w: Dp, h: Dp, ratio: Float): Pair<Int, Dp> {
     val pad = BRIEF_PADDING * 2
-    val (columns, width) = listOf(2, 3, DESIGNS.size).map { columns ->
+    val (columns, width) = (DESIGN_COLUMNS + DESIGNS.size).map { columns ->
         val rows = (DESIGNS.size + columns - 1) / columns
-        val byWidth = (w - DESIGN_GAP * (columns - 1)) / columns
+        // Un pelo menos: con el ancho justo, el redondeo a pixeles manda al último al renglón de abajo.
+        val byWidth = (w - DESIGN_GAP * (columns - 1)) / columns - 1.dp
         val byHeight = ((h - DESIGN_GAP * (rows - 1)) / rows - pad - DESIGN_NAME) * ratio + pad
         columns to minOf(byWidth, byHeight)
     }.maxBy { it.second.value }

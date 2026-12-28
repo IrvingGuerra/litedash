@@ -59,6 +59,8 @@ import com.irvingguerra.litedash.core.ui.fitFont
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.Source
 import com.irvingguerra.litedash.core.vehicle.VehicleBus
+import com.irvingguerra.litedash.core.vehicle.watch
+import com.irvingguerra.litedash.feature.obd.ObdState
 import kotlinx.coroutines.delay
 
 /** Un punto del GPS de hace menos que esto manda sobre la red. */
@@ -337,7 +339,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     /** De dónde llegó el último punto que se usó (gps, network, fused…) y su reloj de arranque (0 = ninguno). */
     private var lastFixProvider: String? = null
-    private var lastFixAt = 0L
+    internal var lastFixAt = 0L
+        private set
     /** Reloj de arranque del último punto que no es de GPS (red, fused) que se aceptó. */
     private var lastOtherAt = 0L
 
@@ -437,6 +440,16 @@ fun KeepTripRunning(trip: TripRepository) {
         trip.acquire()
         onStopOrDispose { trip.release() }
     }
+}
+
+/**
+ * La velocidad al día en el bus mientras esto exista, sin enseñarla: del escáner si está conectado y, si no, del GPS (solo
+ * con su permiso ya dado; no pide nada ni conecta el escáner). Para saber si el auto va en marcha.
+ */
+@Composable
+internal fun KeepSpeed(d: Dependencies) {
+    if (d.obdIfCreated()?.state != ObdState.ON && d.trip.precise) KeepTripRunning(d.trip)
+    d.bus.watch(Signal.SPEED)
 }
 
 /** Cuál de los ocho puntos cardinales ([R.array.compass_points], desde el norte) es el rumbo [bearing] en grados. */

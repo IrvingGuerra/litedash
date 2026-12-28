@@ -95,22 +95,35 @@ internal var obdStoppedByUser = false
 /** Las pestañas del Taller (para recordar la elegida), la de códigos y la del adaptador (la última). */
 private const val WORKSHOP_TABS = "workshop"
 private const val CODES_TAB = 1
-private const val ADAPTER_TAB = 4
-private const val TRIPS_TAB = 5
+internal const val ADAPTER_TAB = 4
+internal const val TRIPS_TAB = 5
 
-/** Tocaron las horas del motor en la barra de arriba: sin adaptador, el Taller abre esta vez en «Viajes y horas». */
-private var openOnTrips = false
+/** Desde dónde se abrió el Taller: otro lado, un dato de la barra de arriba que también lleva las horas, o las horas mismas. */
+internal enum class HoursTap { NONE, BAR, HOURS }
 
-/** La próxima vez que se abra el Taller sin adaptador, que sea en «Viajes y horas» (donde está el horómetro). */
-internal fun openWorkshopHours() {
-    openOnTrips = true
+private var hoursTap = HoursTap.NONE
+
+/**
+ * La próxima vez que se abra el Taller, que sea en «Viajes y horas» (donde está el horómetro): siempre si tocaron las
+ * horas ([HoursTap.HOURS]); si fue otro dato de esa barra, solo sin adaptador.
+ */
+internal fun openWorkshopHours(tap: HoursTap) {
+    hoursTap = tap
+}
+
+/** Con qué pestaña abre el Taller; null = la última que se usó. [linked] = conectado (o conectando) al adaptador. */
+internal fun workshopStart(tap: HoursTap, linked: Boolean): Int? = when {
+    tap == HoursTap.HOURS -> TRIPS_TAB
+    linked -> null
+    tap == HoursTap.BAR -> TRIPS_TAB
+    else -> ADAPTER_TAB
 }
 
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
  * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» (conexión, alertas,
  * gasolina y motor) y «Viajes y horas» (0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador»
- * (o en «Viajes y horas» si se tocaron las horas del motor de la barra de arriba). Mientras se ve, quiere el escáner y
+ * (tocando las horas del motor de la barra de arriba, siempre en «Viajes y horas»). Mientras se ve, quiere el escáner y
  * el OBD solo lee lo que hay aquí.
  */
 @Composable
@@ -162,12 +175,14 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
 
     // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris. Si llegaron tocando las horas
     // del motor, en «Viajes y horas»: ahí están el horómetro y «Servicio hecho».
-    val onTrips = remember { openOnTrips.also { openOnTrips = false } }
-    var showHours by remember { mutableStateOf(onTrips) }
+    val start = remember {
+        workshopStart(hoursTap, linked = obd.state == ObdState.ON || obd.state == ObdState.CONNECTING).also { hoursTap = HoursTap.NONE }
+    }
+    var showHours by remember { mutableStateOf(start == TRIPS_TAB) }
     val tab = tabs(
         listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours),
         WORKSHOP_TABS,
-        start = (if (onTrips) TRIPS_TAB else ADAPTER_TAB).takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
+        start = start,
     )
     when {
         // Donde se conecta: se ve aunque no haya adaptador.
@@ -788,11 +803,15 @@ fun sensorText(signal: String, v: Float, units: UnitChoice, locale: java.util.Lo
         Signal.TIMING -> String.format(locale, "%.1f°", v)
         // Horas y minutos (h:mm).
         Signal.RUN_TIME -> (v / 60).toInt().let { m -> String.format(locale, "%d:%02d", m / 60, m % 60) }
-        Signal.DISTANCE_MIL, Signal.DISTANCE_CLEARED -> if (units.miles) with(String.format(locale, "%.0f", v.toMiles(true)), R.string.unit_mi) else with(String.format(locale, "%.0f", v), R.string.unit_km)
+        Signal.DISTANCE_MIL, Signal.DISTANCE_CLEARED -> with(carDistanceText(v, units.miles, locale), if (units.miles) R.string.unit_mi else R.string.unit_km)
         // Admisión y ambiente.
         else -> tempText(v, units.fahrenheit)
     }
 }
+
+/** Un contador de distancia del auto; en su tope ya no sigue contando: «65535+». */
+internal fun carDistanceText(km: Float, miles: Boolean, locale: java.util.Locale): String =
+    String.format(locale, "%.0f", km.toMiles(miles)) + if (km >= CAR_COUNTER_FULL_KM) "+" else ""
 
 private fun monitorName(m: MonitorName) = when (m) {
     MonitorName.MISFIRE -> R.string.monitor_misfire

@@ -275,4 +275,12 @@ class SpeedLimitUiTest {
         val t = BeepTrace(BeepPath.MUSIC, 0, marginMs = 600).apply { nwd = true; before = 4; afterTone = 0; afterWait = 0; leftMs = 0; second = true }
         assertTrue(t.describe(1_000).contains("segundo pitido=sí (espera aprendida: 600 ms)"))
     }
+
+    @Test
+    fun audit07A2_noBeepWithoutARecentFix() {
+        assertFalse("sin ningún punto", recentFix(0L, 5_000))
+        assertTrue(recentFix(100_000, 100_000))
+        assertTrue(recentFix(100_000, 115_000))
+        assertFalse(recentFix(100_000, 115_001))
+    }
 }

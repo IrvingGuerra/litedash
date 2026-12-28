@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -60,5 +61,19 @@ class WidgetFlagsTest {
         assertTrue(WidgetFlags.carCard(tires))
         assertEquals(false, TileTires.parse(tires))
         assertEquals("", WidgetFlags.put("card=on", WidgetFlags.CARD, null))
+    }
+
+    @Test
+    fun audit03A2_theCarSeenFromAboveHasNoTirePressureAndKeepsWhatWasSaved() {
+        val saved = WidgetFlags.put("", TileTires.NAME, TileTires.value(false))
+        assertTrue(WidgetFlags.carriesTires(TileTypes.CAR, saved))
+        val top = WidgetFlags.put(saved, WidgetFlags.VIEW, WidgetFlags.VIEW_TOP)
+        assertFalse(WidgetFlags.carriesTires(TileTypes.CAR, top))
+        // Al regresar al 3D sigue lo que se había elegido.
+        val back = WidgetFlags.put(top, WidgetFlags.VIEW, null)
+        assertTrue(WidgetFlags.carriesTires(TileTypes.CAR, back))
+        assertEquals(false, TileTires.parse(back))
+        // Los demás widgets no tienen esa vista.
+        assertTrue(WidgetFlags.carriesTires(TileTypes.ROAD, top))
     }
 }

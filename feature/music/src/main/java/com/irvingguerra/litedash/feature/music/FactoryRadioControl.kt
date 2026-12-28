@@ -32,15 +32,9 @@ internal fun MusicRepository.radioChanged() {
  */
 internal fun MusicRepository.startRadio() {
     startFactory()
-    if (!store.getBoolean(KEY_SOURCES_GUESSED, false)) {
-        store.edit().putBoolean(KEY_SOURCES_GUESSED, true).apply()
-        Thread(::guessSources, "music-sources").start()
-    }
-    if (!store.getBoolean(KEY_RADIO_SCREEN_GUESSED, false)) {
-        store.edit().putBoolean(KEY_RADIO_SCREEN_GUESSED, true).apply()
-        Thread(::guessRadioScreen, "radio-screen").start()
-    }
-    // Esta se marca sola al terminar ([guessTopWayRadio]).
+    // Cada una se marca sola al terminar, y solo si Android contestó ([guessed]).
+    if (!store.getBoolean(KEY_SOURCES_GUESSED, false)) Thread(::guessSources, "music-sources").start()
+    if (!store.getBoolean(KEY_RADIO_SCREEN_GUESSED, false)) Thread(::guessRadioScreen, "radio-screen").start()
     if (!store.getBoolean(KEY_TOPWAY_RADIO_GUESSED, false)) Thread(::guessTopWayRadio, "radio-topway").start()
 }
 

@@ -18,6 +18,12 @@ object AccountPass {
     /** La marca de la cuenta que manda el celular junto al pase (`acct`): 16 hex, una huella que no dice quién es. */
     internal val ACCOUNT = Regex("[0-9a-f]{16}")
 
+    /**
+     * El pase que trae un mensaje `pro` (vacío = esa cuenta ya no da Pro). null si no lo trae como texto o es demasiado
+     * largo: ese mensaje se ignora, no quita nada.
+     */
+    internal fun of(message: JSONObject): String? = (message.opt("pass") as? String)?.takeIf { it.length <= MAX }
+
     /** Hasta cuándo vale [pass] en [screen] (hora de pared, ms); null si no es de esta pantalla o la firma no es buena. */
     fun until(pass: String, screen: String, publicKey: String): Long? {
         val parts = pass.split('.')

@@ -483,9 +483,10 @@ private fun download(context: Context, file: File): String {
 /** De qué pantalla es lo aprendido (en el store de música). */
 private const val KEY_LEARNED_ON = "learned_on"
 
-/** Lo que se aprende de una pantalla y no vale en otra. */
+/** Lo que se aprende de una pantalla y no vale en otra (también que ya se buscó su radio: las apps enlazadas no se tocan). */
 private val LEARNED_KEYS = SoundPiece.entries.flatMap { p -> listOf("", "_by", "_fails", "_revision").map { "${p.key}_recipe$it" } } +
-    listOf("fm_recipe_app", "topway_radio_source", "topway_radio_source_tried", "topway_opening")
+    listOf("fm_recipe_app", "topway_radio_source", "topway_radio_source_tried", "topway_opening") +
+    listOf(KEY_SOURCES_GUESSED, KEY_RADIO_SCREEN_GUESSED, KEY_TOPWAY_RADIO_GUESSED)
 
 /** El respaldo de Android puede llevar el store de música a otra pantalla: allá se aprende de nuevo. */
 internal fun forgetOtherScreen(store: SharedPreferences) {

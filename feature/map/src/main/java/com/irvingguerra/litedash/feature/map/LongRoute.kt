@@ -292,26 +292,18 @@ class LongRouter(private val from: Router, private val roads: Router, private va
 
         /** Las rutas de [legs] una detrás de otra como una sola, con la vuelta de cada costura donde había a dónde más ir ([choices], una por costura). */
         fun joined(legs: List<Route>, choices: List<Boolean>): Route {
-            val points = PointList()
-            val atM = ArrayList<Double>()
-            val atS = ArrayList<Double>()
+            val line = JoinedLine(legs)
+            val all = line.points
+            val atM = line.atM
             val maneuvers = ArrayList<Maneuver>()
             val alerts = ArrayList<RoadAlert>()
             var limits = SpeedLimits.NONE
             var lanes = RouteLanes.NONE
             var meters = 0.0
-            var seconds = 0.0
             // Las costuras: punto donde cae, metros, y los nombres de la calle de antes y la de después.
             val seams = ArrayList<Pair<Int, Pair<String, String>>>()
             for ((k, leg) in legs.withIndex()) {
-                // El primer punto de cada tramo siguiente es el último del anterior.
-                val skip = if (k == 0) 0 else 1
-                val shift = points.size - skip
-                for (i in skip until leg.pointCount) {
-                    points.add(leg.points[2 * i], leg.points[2 * i + 1])
-                    atM += meters + leg.atM[i]
-                    atS += seconds + leg.atS[i]
-                }
+                val shift = line.shifts[k]
                 if (k > 0) {
                     val before = maneuvers.lastOrNull()?.road.orEmpty()
                     seams += shift to (before to leg.maneuvers.firstOrNull()?.road.orEmpty())
@@ -329,14 +321,12 @@ class LongRouter(private val from: Router, private val roads: Router, private va
                 limits = if (k == 0) leg.limits else limits.then(leg.limits, meters)
                 lanes = if (k == 0) leg.lanes else lanes.then(leg.lanes, meters)
                 meters += leg.distanceM
-                seconds += leg.seconds
             }
-            val all = IntArray(points.size * 2) { if (it % 2 == 0) points.lat(it / 2) else points.lon(it / 2) }
             // Una costura pegada a la salida o a la llegada (un tramo de cero metros) no es una vuelta.
             for ((k, seam) in seams.withIndex()) if (choices[k] && atM[seam.first] > SEAM_M && atM[seam.first] < meters - SEAM_M) seam.let { (at, names) -> seamTurn(all, at, names.first, names.second, atM[at]) }?.let { maneuvers += it }
             maneuvers.sortBy { it.atM }
             val main = legs.maxByOrNull { it.distanceM }?.mainRoad.orEmpty()
-            return Route(all, meters, seconds, main, maneuvers, atM.toDoubleArray(), atS.toDoubleArray(), limits = limits, alerts = alerts, lanes = lanes)
+            return Route(all, meters, line.seconds, main, maneuvers, atM, line.atS, limits = limits, alerts = alerts, lanes = lanes)
         }
 
         /** La vuelta en la costura del punto [at] (de la calle [before] a la calle [after]), o null si se sigue derecho. */
@@ -353,6 +343,46 @@ class LongRouter(private val from: Router, private val roads: Router, private va
             } ?: return null
             return Maneuver(type, turn, after, at, atM)
         }
+    }
+}
+
+/**
+ * Los puntos de los tramos [legs] uno detrás de otro, con los metros y los segundos desde la salida. En arreglos de su
+ * tamaño justo: en una ruta larga son decenas de miles de puntos y la pantalla puede tener 1 GB (11-A6).
+ */
+internal class JoinedLine(legs: List<Route>) {
+    val points: IntArray
+    val atM: DoubleArray
+    val atS: DoubleArray
+    val seconds: Double
+
+    /** De cada tramo, cuánto se corren sus puntos en la ruta entera. */
+    val shifts = IntArray(legs.size)
+
+    init {
+        // El primer punto de cada tramo siguiente es el último del anterior: va una vez.
+        var size = 0
+        for ((k, leg) in legs.withIndex()) size += if (k == 0) leg.pointCount else (leg.pointCount - 1).coerceAtLeast(0)
+        points = IntArray(2 * size)
+        atM = DoubleArray(size)
+        atS = DoubleArray(size)
+        var at = 0
+        var metersBefore = 0.0
+        var secondsBefore = 0.0
+        for ((k, leg) in legs.withIndex()) {
+            val skip = if (k == 0) 0 else 1
+            shifts[k] = at - skip
+            for (i in skip until leg.pointCount) {
+                points[2 * at] = leg.points[2 * i]
+                points[2 * at + 1] = leg.points[2 * i + 1]
+                atM[at] = metersBefore + leg.atM[i]
+                atS[at] = secondsBefore + leg.atS[i]
+                at++
+            }
+            metersBefore += leg.distanceM
+            secondsBefore += leg.seconds
+        }
+        seconds = secondsBefore
     }
 }
 

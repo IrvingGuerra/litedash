@@ -203,13 +203,15 @@ internal fun AccelTimerCard(d: Dependencies) {
     val feed = remember(timer) { AccelFeed(timer) }
     var state by remember { mutableStateOf(timer.state) }
     var now by remember { mutableIntStateOf(0) }
+    val best = if (units.miles) d.prefs.bestAccelMph else d.prefs.bestAccel
+    fun saveBest(seconds: Float) { if (units.miles) d.prefs.bestAccelMph = seconds else d.prefs.bestAccel = seconds }
     val speed = d.bus.watch(Signal.SPEED)
     LaunchedEffect(speed) {
         if (speed == null) return@LaunchedEffect
         feed.update(SystemClock.elapsedRealtime(), speed)
         state = timer.state
         (state as? AccelState.Done)?.let { done ->
-            if (d.prefs.bestAccel <= 0f || done.seconds < d.prefs.bestAccel) d.prefs.bestAccel = done.seconds
+            if (best <= 0f || done.seconds < best) saveBest(done.seconds)
         }
     }
     // Mientras corre, el reloj avanza aunque la velocidad tarde en llegar.
@@ -241,10 +243,10 @@ internal fun AccelTimerCard(d: Dependencies) {
             else -> null
         }
         Label(source?.let { stringResource(it, speedText) } ?: speedText, Typography.body, c.textMuted, maxLines = 1)
-        if (d.prefs.bestAccel > 0f) Label(stringResource(R.string.accel_best, String.format(locale, "%.2f s", d.prefs.bestAccel)), Typography.body, c.accent)
+        if (best > 0f) Label(stringResource(R.string.accel_best, String.format(locale, "%.2f s", best)), Typography.body, c.accent)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(stringResource(R.string.accel_reset), { timer.reset(); state = timer.state })
-            if (d.prefs.bestAccel > 0f) Button(stringResource(R.string.accel_clear_best), { d.prefs.bestAccel = 0f })
+            if (best > 0f) Button(stringResource(R.string.accel_clear_best), { saveBest(0f) })
         }
     }
 }

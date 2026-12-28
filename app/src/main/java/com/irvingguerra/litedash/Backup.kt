@@ -34,7 +34,7 @@ import java.util.zip.ZipOutputStream
  *
  * Lo que había antes se guarda aparte unos segundos: si LiteDash no llega a [settled] (un respaldo dañado que la
  * cierra al abrir), el siguiente arranque regresa todo a como estaba. Un inicio que se cierra siempre no tendría otra
- * salida que borrar los datos.
+ * salida que borrar los datos. Y si algo falla al ponerlo (sin espacio), se regresa ahí mismo: nunca queda a medias.
  */
 internal object Backup {
     /** Sube si el archivo cambia de forma que una versión vieja no lo sabría leer. */
@@ -46,10 +46,13 @@ internal object Backup {
     /** Estos solo se restauran en la misma pantalla: son de su radio, su Bluetooth y su sonido de fábrica. */
     val SAME_SCREEN_ONLY = setOf("music")
 
-    /** Ajustes de [PrefKeys.FILE] que son de la pantalla (sus faros, su brillo, lo que le falló): en otra se quedan los de ella. */
+    /**
+     * Ajustes de [PrefKeys.FILE] que son de la pantalla (sus faros, su brillo, lo que le falló, cómo suena su pitido y cómo
+     * se mueve su volumen): en otra se quedan los de ella. Los botones del volante sí viajan.
+     */
     val SCREEN_KEYS = setOf(
         PrefKeys.LIGHTS_KEY, PrefKeys.LIGHTS_ON, PrefKeys.BRIGHTNESS_ORIGINAL, PrefKeys.SPLIT_PENDING, PrefKeys.SPLIT_FAILS,
-        PrefKeys.SPLIT_OFF_BY_FAILURE, PrefKeys.DONT_ASK_HOME,
+        PrefKeys.SPLIT_OFF_BY_FAILURE, PrefKeys.DONT_ASK_HOME, PrefKeys.SPEED_BEEP_PATH, PrefKeys.SPEED_BEEP_MARGIN, PrefKeys.VOLUME_KEYS,
     )
 
     /** Lo que no viaja de un almacén: el último clima leído (con su lugar) se vuelve a pedir. */
@@ -71,6 +74,8 @@ internal object Backup {
     private const val UNDO_FILES_DONE = "files.done"
     private const val UNDO_WIDGETS_READY = "widgets.ready"
     private const val UNDO_TRIES = "tries"
+    /** El último respaldo que se deshizo: cuándo y por qué, para el reporte ([describe]). */
+    private const val UNDONE = "restore-undone.json"
 
     /** Cuántos arranques intentan regresar lo de antes si algo no se deja mover. */
     private const val MAX_TRIES = 3
@@ -380,6 +385,7 @@ internal object Backup {
             val attempt = (runCatching { tries.readText().toInt() }.getOrNull() ?: 0) + 1
             runCatching { tries.writeText("$attempt") }
             val done = attempt <= MAX_TRIES && runCatching { rollBack(files, undo, prefsOf) }.getOrDefault(false)
+            noteUndone(files, "LiteDash no duró ${SETTLE_MS / 1000} s abierta", done)
             // Lo que no se dejó regresar se queda para el siguiente arranque, hasta [MAX_TRIES].
             if (done || attempt >= MAX_TRIES) undo.deleteRecursively()
             pending.deleteRecursively()
@@ -387,27 +393,27 @@ internal object Backup {
         }
         if (!pending.isDirectory) return false
         try {
-            val info = runCatching { decodeInfo(JSONObject(File(pending, MANIFEST).readText())) }.getOrNull() ?: return false
+            // Uno nuevo: lo que se anotó del anterior ya no cuenta.
+            File(files, UNDONE).delete()
+            val info = decodeInfo(JSONObject(File(pending, MANIFEST).readText()))
             val sameScreen = info.screen == screen()
             val sameInstall = info.install != 0L && info.install == install()
             val stores = restorable(File(pending, PREFS).list().orEmpty().toList(), sameScreen)
-            val read = stores.mapNotNull { store ->
-                runCatching { store to decodePrefs(JSONObject(File(pending, "$PREFS$store.json").readText())) }.getOrNull()
-            }
+            val read = stores.map { store -> store to decodePrefs(JSONObject(File(pending, "$PREFS$store.json").readText())) }
             // Primero la copia de lo de ahora; hasta que está completa no se toca nada.
             for ((store, _) in read) {
                 val now = prefsOf(store).all
                 File(building, "$PREFS$store.json").apply { parentFile?.mkdirs() }.writeText(encodePrefs(now).toString())
             }
             building.mkdirs()
-            if (!building.renameTo(undo)) return false
+            if (!building.renameTo(undo)) throw IOException("rename $UNDO")
             moveFiles(userFiles(files), files, File(undo, FILES))
             File(undo, UNDO_FILES_DONE).createNewFile()
 
             for ((store, values) in read) {
                 val prefs = prefsOf(store)
                 val now = prefs.all
-                put(prefs, merged(values, now, kept(store, now, sameScreen, sameInstall)))
+                if (!put(prefs, merged(values, now, kept(store, now, sameScreen, sameInstall)))) throw IOException("commit $store")
             }
             val from = File(pending, FILES)
             moveFiles(from.walkTopDown().filter { it.isFile && wanted(it.relativeTo(from).invariantSeparatorsPath) }.toList(), from, files)
@@ -416,12 +422,18 @@ internal object Backup {
                 val widgets = prefsOf(HostWidgets.PREFS)
                 // Se anota que estaba: si el respaldo se deshace, los números de aquí siguen valiendo.
                 if (widgets.getBoolean(HostWidgets.KEY_READY, false)) File(undo, UNDO_WIDGETS_READY).createNewFile()
-                widgets.edit().remove(HostWidgets.KEY_READY).commit()
+                if (!widgets.edit().remove(HostWidgets.KEY_READY).commit()) throw IOException("commit ${HostWidgets.PREFS}")
             }
             return true
-        } catch (_: Exception) {
-            // Lo que alcanzó a ponerse se queda; si con eso LiteDash no abre, el siguiente arranque regresa lo de antes.
-            return undo.isDirectory
+        } catch (e: Exception) {
+            // Algo no se pudo poner: todo regresa a como estaba ahora mismo. Antes se suelta el respaldo, que deja libre su espacio.
+            pending.deleteRecursively()
+            building.deleteRecursively()
+            val done = !undo.isDirectory || runCatching { rollBack(files, undo, prefsOf, used = false) }.getOrDefault(false)
+            // Si algo no se dejó regresar, su copia se queda y el siguiente arranque lo intenta otra vez.
+            if (done) undo.deleteRecursively()
+            noteUndone(files, "no se pudo poner: ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}".trim(), done)
+            return false
         } finally {
             pending.deleteRecursively()
         }
@@ -438,46 +450,73 @@ internal object Backup {
     }
 
     /**
-     * Regresa lo que [applyPending] guardó antes de poner el respaldo. Cada paso suelta su parte al terminar: si se corta,
-     * repetirlo solo hace lo que faltaba y no toca lo ya regresado. false = algún archivo no se dejó mover.
+     * Anota que un respaldo se deshizo. [whole] = ya regresó todo; si no, el siguiente arranque termina de regresarlo y
+     * se conservan la hora y el motivo del primero.
      */
-    private fun rollBack(files: File, undo: File, prefsOf: (String) -> SharedPreferences): Boolean {
+    private fun noteUndone(files: File, why: String, whole: Boolean) {
+        val file = File(files, UNDONE)
+        runCatching {
+            val note = runCatching { JSONObject(file.readText()) }.getOrNull()?.takeIf { !it.getBoolean("whole") }
+                ?: JSONObject().put("at", System.currentTimeMillis()).put("why", why)
+            file.writeText(note.put("whole", whole).toString())
+        }
+    }
+
+    /** Renglón del reporte: si el último respaldo que se restauró se deshizo, cuándo y por qué; null si no. */
+    fun describe(context: Context): String? = undoneLine(context.filesDir)
+
+    internal fun undoneLine(files: File): String? = runCatching {
+        val note = JSONObject(File(files, UNDONE).readText())
+        val at = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(note.getLong("at")))
+        "Respaldo: se deshizo el $at (${note.getString("why")})" + if (note.getBoolean("whole")) "" else "; faltó regresar algo"
+    }.getOrNull()
+
+    /**
+     * Regresa lo que [applyPending] guardó antes de poner el respaldo. Cada paso suelta su parte al terminar: si se corta,
+     * repetirlo solo hace lo que faltaba y no toca lo ya regresado. false = algo no se dejó regresar (su copia sigue en
+     * [undo]). [used] = LiteDash ya se abrió con el respaldo puesto.
+     */
+    private fun rollBack(files: File, undo: File, prefsOf: (String) -> SharedPreferences, used: Boolean = true): Boolean {
+        var whole = true
         for (name in File(undo, PREFS).list().orEmpty()) {
             val copy = File(undo, PREFS + name)
             val store = name.removeSuffix(".json")
             if (store !in STORES) continue
-            val values = runCatching { decodePrefs(JSONObject(copy.readText())) }.getOrNull() ?: continue
+            val values = runCatching { decodePrefs(JSONObject(copy.readText())) }.getOrNull()
+            if (values == null) {
+                whole = false
+                continue
+            }
             val prefs = prefsOf(store)
             // El brillo del usuario que se guardó mientras el respaldo estuvo puesto es el que hay que regresarle a la pantalla.
-            val brightness = if (store == PrefKeys.FILE) prefs.all[PrefKeys.BRIGHTNESS_ORIGINAL] else null
-            put(prefs, if (brightness == null) values else values + (PrefKeys.BRIGHTNESS_ORIGINAL to brightness))
-            copy.delete()
+            val brightness = if (used && store == PrefKeys.FILE) prefs.all[PrefKeys.BRIGHTNESS_ORIGINAL] else null
+            val back = if (brightness == null) values else values + (PrefKeys.BRIGHTNESS_ORIGINAL to brightness)
+            // Sin guardarse en disco, la copia no se suelta.
+            if (put(prefs, back)) copy.delete() else whole = false
         }
         val ready = File(undo, UNDO_WIDGETS_READY)
         if (ready.exists()) {
-            prefsOf(HostWidgets.PREFS).edit().putBoolean(HostWidgets.KEY_READY, true).commit()
-            ready.delete()
+            if (prefsOf(HostWidgets.PREFS).edit().putBoolean(HostWidgets.KEY_READY, true).commit()) ready.delete() else whole = false
         }
         // Solo si lo de antes se alcanzó a guardar entero se quita lo que el respaldo trajo, y una sola vez: la marca se
         // suelta antes de regresar nada.
         val mark = File(undo, UNDO_FILES_DONE)
-        val whole = mark.exists()
-        if (whole) {
+        val clear = mark.exists()
+        if (clear) {
             for (file in userFiles(files)) file.delete()
             if (!mark.delete()) return false
         }
         val from = File(undo, FILES)
-        var moved = true
         for (file in from.walkTopDown().filter { it.isFile }.toList()) {
             // Sin la marca, lo que ya está en su lugar es del usuario: no se pisa.
-            if (!whole && File(files, file.relativeTo(from).invariantSeparatorsPath).isFile) continue
-            if (runCatching { moveFiles(listOf(file), from, files) }.isFailure) moved = false
+            if (!clear && File(files, file.relativeTo(from).invariantSeparatorsPath).isFile) continue
+            if (runCatching { moveFiles(listOf(file), from, files) }.isFailure) whole = false
         }
-        return moved
+        return whole
     }
 
-    /** Deja [prefs] con [values] y nada más. */
-    private fun put(prefs: SharedPreferences, values: Map<String, Any>) {
+    /** Deja [prefs] con [values] y nada más. false = no se pudo guardar en disco. */
+    private fun put(prefs: SharedPreferences, values: Map<String, Any>): Boolean {
         val edit = prefs.edit().clear()
         for ((key, value) in values) {
             when (value) {
@@ -489,7 +528,7 @@ internal object Backup {
                 is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
             }
         }
-        edit.commit()
+        return edit.commit()
     }
 
     /**

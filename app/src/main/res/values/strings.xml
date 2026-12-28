@@ -166,7 +166,7 @@
     <string name="design_change">Cambiar</string>
     <string name="design_apply">Aplicar</string>
     <string name="design_apply_title">¿Aplicar el diseño %1$s?</string>
-    <string name="design_apply_message">Cambia el acomodo y el fondo de esta página y, en toda la app, el tema, los colores y el mapa. Puedes deshacerlo.</string>
+    <string name="design_apply_message">Cambia el acomodo y el fondo de esta página y, en toda la app, el tema, los colores, el mapa y la barra. Puedes deshacerlo.</string>
     <string name="design_undo">Deshacer</string>
     <string name="design_customize">Personalizar</string>
     <string name="design_this_page">Se aplica a esta página; tus otras páginas no cambian.</string>
@@ -635,7 +635,7 @@
     <string name="tile_music_help">Lo que suena, con controles; un toque la abre en grande</string>
     <string name="tile_clock_help">Hora, fecha y clima</string>
     <string name="tile_theme">Claro y oscuro</string>
-    <string name="tile_theme_help">Un toque cambia toda la app entre claro y oscuro</string>
+    <string name="tile_theme_help">Un toque pone claro u oscuro y apaga Día y noche; se prende otra vez en Tema y brillo</string>
     <string name="tile_phone_help">Abre el marcador o la app de llamadas que elijas</string>
     <string name="tile_app_help">Cualquier app instalada, de un toque</string>
     <string name="logo_intro_help">Al abrir LiteDash se arma el logo de LiteDash o aparece tu imagen (como el logo de tu marca) unos segundos. Es aparte de los widgets de imagen.</string>
@@ -1098,6 +1098,9 @@
     <string name="backup_unreadable">No se pudo leer el archivo o no hay espacio.</string>
     <string name="backup_newer">Ese respaldo es de una versión más nueva. Actualiza LiteDash primero.</string>
     <string name="backup_local_note">Quedó en la carpeta de LiteDash, que se borra si desinstalas la app. Si vas a reinstalar, cópialo antes a una USB.</string>
+    <string name="backup_local_note_closed">Quedó en la carpeta de LiteDash, que se borra si desinstalas la app.</string>
+    <string name="backup_save_memory">¿No se abrió? Guardar en la memoria</string>
+    <string name="backup_no_picker">Si no se abrió nada, esta pantalla no tiene con qué elegir archivos: solo puedes restaurar los respaldos que salen aquí con su fecha.</string>
     <string name="backup_privacy">El archivo no va cifrado y lleva tus lugares guardados (casa, trabajo, recientes). Guárdalo donde solo tú lo veas.</string>
     <string name="sensor_distance_cleared">Distancia desde que se borraron los códigos</string>
     <string name="service_distance">Servicio por kilometraje</string>

@@ -86,6 +86,8 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
     val alerts = LocalAlerts.current
     val res = LocalResources.current
     val mine = prefs.mine
+    // Para saber, al aplicar, si el auto va en marcha (ahí no hay demostración): con el inicio tapado nadie más la pide.
+    KeepSpeed(d)
     // Lo que se está nombrando: uno nuevo ([NEW]) o uno tuyo (su id); null = nada. El campo empieza vacío y enseña el
     // nombre que quedaría ([proposed]: el propuesto, o el que ya tiene); guardar sin escribir deja ese.
     var naming by remember { mutableStateOf<String?>(null) }

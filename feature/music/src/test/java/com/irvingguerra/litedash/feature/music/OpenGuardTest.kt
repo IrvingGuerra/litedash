@@ -64,8 +64,8 @@ class OpenGuardTest {
     }
 }
 
-/** Preferencias en memoria: solo lo que usa [OpenGuard]. */
-private class MemoryPrefs : SharedPreferences {
+/** Preferencias en memoria: solo lo que usan estas pruebas ([OpenGuard], [forgetOtherScreen]). */
+internal class MemoryPrefs : SharedPreferences {
     private val map = HashMap<String, Any?>()
 
     override fun getBoolean(key: String, defValue: Boolean) = map[key] as? Boolean ?: defValue

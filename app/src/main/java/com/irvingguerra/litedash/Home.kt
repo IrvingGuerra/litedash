@@ -341,7 +341,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                 // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
                 // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
                 // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
-                if (d.hasTpmsSource && showsTires(d, p) && !(p.type == TileTypes.CAR && WidgetFlags.carFromAbove(p.data))) BoxWithConstraints(hero) {
+                if (d.hasTpmsSource && showsTires(d, p) && WidgetFlags.carriesTires(p.type, p.data)) BoxWithConstraints(hero) {
                     val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
                     // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
                     if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
@@ -648,7 +648,18 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // su aviso con «Deshacer» (acomodando no hay avisos).
     LaunchedEffect(DesignNotice.shown) { if (DesignNotice.active) editing = false }
     // Al aplicar un Diseño, unos segundos de demostración (agujas y ondas se mueven solas).
-    LaunchedEffect(DesignShow.runs) { if (DesignShow.take()) DesignShow.play() }
+    // En marcha no: una velocidad falsa manejando confunde. La de verdad se sigue pidiendo mientras dura.
+    var showing by remember { mutableStateOf(false) }
+    if (showing) KeepSpeed(d)
+    LaunchedEffect(DesignShow.runs) {
+        if (!DesignShow.take()) return@LaunchedEffect
+        showing = true
+        try {
+            DesignShow.play { d.bus.value(Signal.SPEED) }
+        } finally {
+            showing = false
+        }
+    }
     // El permiso de Android para poner un widget de otra app: aquí (siempre presente), no en la lista, que se cierra.
     val hostContext = LocalContext.current
     val bindWidget = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -1006,8 +1017,11 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                 onMoved = { ok -> if (ok) moving = null else moveFailed = true },
                                 guide = guidePill,
                                 carData = if (carData) ({
-                                    TopCarData(d) {
-                                        if (d.prefs.engineHours && TOP_ENGINE_HOURS in d.prefs.topCarData) openWorkshopHours()
+                                    TopCarData(d, onHours = {
+                                        openWorkshopHours(HoursTap.HOURS)
+                                        panel = Panel.Workshop
+                                    }) {
+                                        if (d.prefs.engineHours && TOP_ENGINE_HOURS in d.prefs.topCarData) openWorkshopHours(HoursTap.BAR)
                                         panel = Panel.Workshop
                                     }
                                 }) else null,
@@ -1118,7 +1132,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
                                         if (calm && !isShortScreen()) ServiceDistanceBanner(d)
-                                        if (calm) PhoneScreenNotice(d) { page -> if (page == null) expand(Expanded.PHONE, null) else d.dashboard.goTo(page) }
+                                        // Mientras la vista en grande crece o se encoge, no: quedaría encima de ella.
+                                        if (calm && expandedShown != Expanded.PHONE) PhoneScreenNotice(d) { page -> if (page == null) expand(Expanded.PHONE, null) else d.dashboard.goTo(page) }
                                         if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
                                         val newModel = d.cars.outdated?.takeIf { it.id == car?.id }
                                         if (calm && car != null && newModel != null && carNoticeClosed != newModel.id) {
@@ -1231,7 +1246,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         onPickApp = { panel = Panel.PickApp(p.tileId, back = p) },
                         onPickWidget = { panel = Panel.PickWidget(p.tileId) },
                         onSound = { openVolumeKeys(); panel = Panel.AppsSettings },
-                        preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook, LocalWidgetPreview provides true) { TileContent(d, t, loaded, car, revision, actions) } },
+                        preview = { t -> CompositionLocalProvider(LocalCardLook provides homeLook) { TileContent(d, t, loaded, car, revision, actions) } },
                     )
                 }
             } }

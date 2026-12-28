@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +38,7 @@ import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.apps.App
@@ -52,9 +52,6 @@ private val WINDOW_INSET = 0.dp
 private val WINDOW_MIN = 140.dp
 /** El widget ya quieto (tras deslizar de página o acomodar) antes de mover la ventana. */
 private const val PLACE_MS = 350L
-
-/** Dibujando la vista previa del panel de opciones: ahí la ventana no se abre. */
-val LocalWidgetPreview = compositionLocalOf { false }
 
 private const val KEY_FORCE = "force"
 
@@ -94,6 +91,7 @@ fun AppWindowTile(d: Dependencies, id: String, app: App?, editing: Boolean, onPi
             Build.VERSION.SDK_INT < AppWindow.MIN_SDK -> Message(null, null, stringResource(R.string.app_window_needs_android10))
             !supported -> Unsupported(onForce = { setForced(context, true) })
             app == null -> Message(null, null, stringResource(R.string.pick_app))
+            // En la vista previa de sus opciones la ventana no se abre.
             editing || LocalWidgetPreview.current -> Message(d, app, app.name)
             else -> OneWindow(d, id, app) { Window(d, app) }
         }

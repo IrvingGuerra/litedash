@@ -75,9 +75,9 @@ object Library {
     private var cache: Pair<String, Pair<Drive?, List<Track>>>? = null
 
     /**
-     * Qué tocar: la primera memoria con música (hay pantallas con dos USB y la "primera" puede
-     * venir vacía); si ninguna, la carpeta que eligió el usuario; si nada, la primera memoria
-     * (vacía) o null. Lee el disco (salvo que ya lo haya leído con las mismas memorias):
+     * Qué tocar: la carpeta que eligió el usuario, si trae música; si no, la primera memoria con
+     * música (hay pantallas con dos USB y la "primera" puede venir vacía); si nada, la primera
+     * memoria (vacía) o null. Lee el disco (salvo que ya lo haya leído con las mismas memorias):
      * llamarla fuera del hilo principal.
      */
     fun find(context: Context): Pair<Drive?, List<Track>> {
@@ -88,11 +88,15 @@ object Library {
             found = hit.second.size
             return hit
         }
-        val hit = (drives + listOfNotNull(folder)).firstNotNullOfOrNull { d -> tracks(context, d).takeIf { it.isNotEmpty() }?.let { d to it } }
+        val hit = firstWithMusic(folder, drives) { tracks(context, it) }
         if (hit != null) cache = key to hit
         found = hit?.second?.size ?: 0
         return hit ?: (drives.firstOrNull() to emptyList())
     }
+
+    /** La carpeta elegida ([folder]) si trae música; si no, la primera de [drives] que traiga. Null = ninguna. */
+    internal fun <D : Any, T> firstWithMusic(folder: D?, drives: List<D>, read: (D) -> List<T>): Pair<D, List<T>>? =
+        (listOfNotNull(folder) + drives).firstNotNullOfOrNull { d -> read(d).takeIf { it.isNotEmpty() }?.let { d to it } }
 
     /** Canciones que encontró la última lectura; null = aún no se lee en este arranque. */
     @Volatile

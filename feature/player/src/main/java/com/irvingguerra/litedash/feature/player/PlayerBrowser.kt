@@ -308,7 +308,6 @@ private fun RadioBrowser(onPicked: () -> Unit, modifier: Modifier, distance: @Co
         store.setFavorites(favorites)
     }
     fun play(list: List<Station>, s: Station) {
-        store.rememberStation(s)
         Player.play(PlayerSource.RADIO, list, list.indexOf(s))
         Radio.countClick(context, s)
         onPicked()

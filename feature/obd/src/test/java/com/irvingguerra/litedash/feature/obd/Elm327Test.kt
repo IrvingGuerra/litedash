@@ -125,6 +125,30 @@ class Elm327Test {
         assertNull(supportBits("4100", listOf("NODATA")))
     }
 
+    @Test fun audit12A1_theFaultLightCountsFromAnyComputer() {
+        // Como el RAV4 del E48743: la caja (luz apagada, un monitor) contesta antes que el motor (luz prendida).
+        val both = readinessOf(listOf("410100040000", "410181076504"))!!
+        assertTrue(both.mil)
+        assertEquals(parseReadiness(intArrayOf(0x81, 0x07, 0x65, 0x04)), both)
+        // La luz solo en la caja: también se avisa, con los monitores del motor.
+        val gearbox = Scripted { "7EA06410181040000\r7E806410100076504\r>" }.elm().readiness()!!
+        assertTrue(gearbox.mil)
+        assertEquals(parseReadiness(intArrayOf(0x00, 0x07, 0x65, 0x04))!!.monitors, gearbox.monitors)
+        // Ninguna: apagada.
+        assertFalse(readinessOf(listOf("410100040000", "410100076504"))!!.mil)
+    }
+
+    @Test fun audit12A1_oneComputerReadsTheSame() {
+        for (reply in listOf("410181076504\r>", "410100076504\r>", "4101810765\r>", "NO DATA\r>", "7E806410181076504\r>")) {
+            assertEquals(reply, elm(reply).pid(0x01)?.let(::parseReadiness), elm(reply).readiness())
+        }
+        // La respuesta de otro PID (un ">" tardío) se tira y se resincroniza, como en los demás datos.
+        val late = timedElm { if (it == "0101") listOf(10L to "410C1AF8\r>") else null }
+        val e = late.elm()
+        assertNull(e.readiness())
+        assertEquals(1, e.resyncs)
+    }
+
     @Test fun atz_lento_no_da_un_falso_el_auto_no_contesta() {
         // Clon que tarda 5 s en mandar su versión: su ">" tardío ya no desfasa la preparación.
         val link = timedElm { if (it == "ATZ") listOf(5_000L to "\r\rELM327 v1.5\r\r>") else null }

@@ -240,6 +240,110 @@ class BackupTest {
         assertEquals("mio", File(app.files, "wallpaper.jpg").readText())
     }
 
+    /** Un respaldo con todo lo que se pone: ajustes de dos almacenes, un fondo, imágenes y un diseño. */
+    private fun fullBackup(): ByteArray {
+        val from = tmp.newFolder()
+        File(from, "wallpaper.png").writeText("del respaldo")
+        for (path in listOf("images/a.png", "images/new.png", "designs/d.img")) File(from, path).apply { parentFile!!.mkdirs(); writeText("del respaldo") }
+        val made = Backup.Info(Backup.FORMAT, 11403599, "1.14.35", 0, Backup.screen(), 0)
+        return zipOf(mapOf("settings" to mapOf("theme" to "light", PrefKeys.BRIGHTNESS_ORIGINAL to "1,90"), "dashboard" to mapOf("pages" to 9)), from, made)
+    }
+
+    private fun assertNothingLeft(app: App) {
+        assertAsBefore(app)
+        assertEquals(true, app.store("host_widgets").values["ready"])
+        assertEquals(emptyMap<String, Any?>(), app.store("dashboard").values)
+        assertFalse(PrefKeys.BRIGHTNESS_ORIGINAL in app.store("settings").values)
+        for (gone in listOf("restore-pending", "restore-undo.tmp", "designs/d.img")) assertFalse(gone, File(app.files, gone).exists())
+    }
+
+    @Test
+    fun audit01A2_aRestoreThatCannotWriteAFileGoesBackAtOnce() {
+        val app = usedApp("no-space")
+        app.arm(fullBackup())
+        // Aquí no se puede escribir (como sin espacio): el respaldo se queda a la mitad.
+        val designs = File(app.files, "designs").apply { mkdirs(); setWritable(false) }
+        assertFalse(app.start())
+        designs.setWritable(true)
+        assertNothingLeft(app)
+        // Y los siguientes arranques no tocan nada.
+        assertFalse(app.start())
+        assertNothingLeft(app)
+    }
+
+    @Test
+    fun audit01A2_aRestoreThatCannotSaveTheSettingsGoesBackAtOnce() {
+        // Falla al guardar cada uno de los almacenes, también la marca de los widgets.
+        for (store in listOf("settings", "dashboard", "host_widgets")) {
+            val app = usedApp("commit-$store")
+            app.arm(fullBackup())
+            app.store(store).failedCommits = 1
+            assertFalse(store, app.start())
+            assertNothingLeft(app)
+        }
+    }
+
+    @Test
+    fun audit01A2_whatCannotGoBackYetIsKeptForTheNextStart() {
+        val app = usedApp("still-full")
+        app.arm(fullBackup())
+        // Sin espacio ni para regresar los ajustes: su copia se queda y el siguiente arranque termina.
+        app.store("settings").failedCommits = 2
+        assertFalse(app.start())
+        assertTrue(app.undo.isDirectory)
+        assertEquals("mio", File(app.files, "wallpaper.jpg").readText())
+        assertTrue(Backup.undoneLine(app.files)!!.endsWith("; faltó regresar algo"))
+        app.store("settings").values["theme"] = "light"
+        assertFalse(app.start())
+        assertNothingLeft(app)
+        val line = Backup.undoneLine(app.files)!!
+        assertTrue(line, "no se pudo poner" in line && "faltó" !in line)
+    }
+
+    @Test
+    fun audit01A2_aBackupThatCannotBeReadChangesNothing() {
+        val app = usedApp("unreadable")
+        app.arm(fullBackup())
+        File(app.files, "restore-pending/prefs/dashboard.json").writeText("{")
+        assertFalse(app.start())
+        assertNothingLeft(app)
+    }
+
+    @Test
+    fun audit01A6_theBeepAndTheVolumeKeysStayOnTheirScreen() {
+        val learned = mapOf(PrefKeys.SPEED_BEEP_PATH to "alarm", PrefKeys.SPEED_BEEP_MARGIN to 300, PrefKeys.VOLUME_KEYS to 2)
+        val backup = learned + mapOf(PrefKeys.WHEEL_KEYS to "next=87", "theme" to "dark")
+        fun after(now: Map<String, *>, sameScreen: Boolean) = Backup.merged(backup, now, Backup.kept("settings", now, sameScreen, sameInstall = false))
+        // En la misma pantalla vuelve todo; en otra, los botones del volante sí y lo aprendido no.
+        assertEquals(backup, after(emptyMap<String, Any>(), sameScreen = true))
+        assertEquals(mapOf(PrefKeys.WHEEL_KEYS to "next=87", "theme" to "dark"), after(emptyMap<String, Any>(), sameScreen = false))
+        val here = mapOf(PrefKeys.SPEED_BEEP_PATH to "music", PrefKeys.SPEED_BEEP_MARGIN to 0, PrefKeys.VOLUME_KEYS to 1)
+        assertEquals(here + mapOf(PrefKeys.WHEEL_KEYS to "next=87", "theme" to "dark"), after(here, sameScreen = false))
+    }
+
+    @Test
+    fun audit01A9_theReportSaysTheRestoreWasUndoneAndWhen() {
+        val app = usedApp("told")
+        assertEquals(null, Backup.undoneLine(app.files))
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        assertEquals(null, Backup.undoneLine(app.files))
+        assertFalse(app.start())
+        val line = Backup.undoneLine(app.files)!!
+        assertTrue(line, Regex("""Respaldo: se deshizo el \d{4}-\d\d-\d\d \d\d:\d\d \(LiteDash no duró 10 s abierta\)""").matches(line))
+        // Uno que sí se quedó: ya no se dice.
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        Backup.settled(app.files)
+        assertEquals(null, Backup.undoneLine(app.files))
+    }
+
+    @Test
+    fun audit05A7_onAndroid11TheNoteDoesNotAskForAUsbCopy() {
+        assertEquals(R.string.backup_local_note, localNote(29))
+        assertEquals(R.string.backup_local_note_closed, localNote(30))
+    }
+
     @Test
     fun theUsersOwnBrightnessSurvivesARestore() {
         val original = PrefKeys.BRIGHTNESS_ORIGINAL
@@ -324,8 +428,10 @@ class BackupTest {
 }
 
 /** Ajustes en memoria, con lo que usa el respaldo. */
-private class FakePrefs : SharedPreferences {
+internal class FakePrefs : SharedPreferences {
     val values = HashMap<String, Any?>()
+    /** Cuántos de los siguientes `commit()` no llegan al disco (en memoria sí cambian, como en Android). */
+    var failedCommits = 0
     override fun getAll(): Map<String, *> = HashMap(values)
     override fun getBoolean(key: String, defValue: Boolean) = values[key] as? Boolean ?: defValue
     override fun getString(key: String, defValue: String?) = values[key] as? String ?: defValue
@@ -351,7 +457,7 @@ private class FakePrefs : SharedPreferences {
         override fun commit(): Boolean {
             if (clear) values.clear()
             changes.forEach { it() }
-            return true
+            return failedCommits-- <= 0
         }
         override fun apply() { commit() }
     }

@@ -32,11 +32,11 @@ import java.util.concurrent.Executors
 /** El store de la música (también lo lee [FactoryAudio] para las estadísticas). */
 internal const val MUSIC_STORE = "music"
 internal const val KEY_LAST_APP = "last_app"
-/** Ya se intentó adivinar la app de radio (una sola vez, la primera vez que se ve la pieza Radio). */
+/** Ya se buscó la app de radio ([guessSources]): una vez por pantalla ([forgetOtherScreen]) y solo si Android contestó. */
 internal const val KEY_SOURCES_GUESSED = "sources_guessed"
-/** Ya se buscó la radio dentro de una app de fábrica ([guessRadioScreen]); se queda siempre, como [KEY_SOURCES_GUESSED]. */
+/** Ya se buscó la radio dentro de una app de fábrica ([guessRadioScreen]); como [KEY_SOURCES_GUESSED]. */
 internal const val KEY_RADIO_SCREEN_GUESSED = "radio_screen_guessed"
-/** Ya se buscó la radio de fábrica de las TopWay ([guessTopWayRadio]); se queda siempre. */
+/** Ya se buscó la radio de fábrica de las TopWay ([guessTopWayRadio]); como [KEY_SOURCES_GUESSED]. */
 internal const val KEY_TOPWAY_RADIO_GUESSED = "topway_radio_guessed"
 /** La pieza Radio prefiere la de internet (true) o la FM de la pantalla. */
 private const val KEY_RADIO_INTERNET = "radio_internet"
@@ -315,7 +315,15 @@ class MusicRepository(internal val context: Context) {
     internal val fytReady get() = fytLazy.isInitialized()
 
     /** TopWay con `com.tw.bt`: sus botones de música como teclas al MCU ([TopWayBluetoothKeys], #68). */
-    internal val topWayKeys by lazy { TopWayBluetoothKeys(store, factoryThread, ::trace) }
+    internal val topWayKeys by lazy {
+        TopWayBluetoothKeys(
+            allowed = { TopWayRadio.available && !TopWayRadio.crashedBefore(store) },
+            open = { TopWayRadio.openGuarded(store, onState = {}, trace = ::trace)?.let { it::musicKey } },
+            thread = factoryThread,
+            later = { ms, run -> mainHandler.postDelayed(run, ms) },
+            trace = ::trace,
+        )
+    }
 
     /**
      * El ecualizador del amplificador de una pantalla NWD (Ajustes → Apps → Música); null en las demás. La primera vez
@@ -341,6 +349,13 @@ class MusicRepository(internal val context: Context) {
     /** Veces que se cedió a lo que suena en Android en esta vuelta del aviso ([recheckYield]). */
     internal var phoneOnlyYields = 0
     internal val phoneOnlyYield = Runnable { recheckYield() }
+
+    /** El reintento pospuesto ([retryPostponed]) está esperando a que la radio se calle (para anotarlo una vez). */
+    internal var phoneOnlyHeld = false
+
+    /** Desde cuándo se espera a saber si la radio suena antes de pedir la entrada ([askUnlessRadio]). */
+    internal var phoneOnlySince = 0L
+    internal val phoneOnlyRadio = Runnable { if (wantsInput && phoneOnlyAsked) askUnlessRadio() }
 
     /**
      * Cuándo tocó la persona el aviso «Controla la música desde tu celular» ([askBluetoothSound]) o el ▶ de la pieza

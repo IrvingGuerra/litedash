@@ -1100,38 +1100,62 @@ class MapPacks private constructor(private val app: Context) {
 
     /**
      * Qué se puede hacer para ir de ([fromLat], [fromLon]) a ([toLat], [toLon]): con el mapa bajado que cubre los dos
-     * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor; entre estados también, si están bajadas las
-     * carreteras del país); si falta un mapa (tu estado, el del
+     * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor); si falta un mapa (tu estado, el del
      * destino o la ruta entre estados) y hay internet, la ruta en línea ([OnlineRoute], [Route.online]); si no, qué
-     * bajar. Con [headingDeg] (al recalcular manejando) la ruta no sale en sentido contrario a tu rumbo si hay cómo
-     * rodear. [guiding] = se recalcula a media guía (ver [planFromRoads]). Fuera del hilo principal.
+     * bajar. De un estado a otro con las carreteras del país bajadas, al pedirla manda la de internet y al recalcular a
+     * media guía ([guiding]), la de la pantalla ([planInOrder]). Con [headingDeg] (al recalcular manejando) la ruta no sale
+     * en sentido contrario a tu rumbo si hay cómo rodear. Fuera del hilo principal.
      */
-    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null, guiding: Boolean = false): RoutePlan {
-        val local = planLocal(fromLat, fromLon, toLat, toLon, headingDeg)
-        // Mientras carga la lista de estados se espera (al llegar se vuelve a planear): quizá sí está bajado.
-        val needsRoutes = local is RoutePlan.NeedsRoutes || local is RoutePlan.NeedsRoads
-        if (!local.missingMap && !needsRoutes) return local
-        // Sin ruta en línea, a media carretera (fuera de los estados bajados) queda la de las carreteras del país.
-        fun offline(miss: OnlineMiss) =
-            (local as? RoutePlan.NoState)?.let { planFromRoads(fromLat, fromLon, toLat, toLon, headingDeg, guiding, it.region) } ?: local.missed(miss)
-        if (!onlineRouting) return offline(OnlineMiss.OFF)
-        if (!OnlineRoute.hasInternet(app)) return offline(OnlineMiss.NO_NET)
+    fun planRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float? = null, guiding: Boolean = false): RoutePlan =
+        planInOrder(
+            byRoads(fromLat, fromLon, toLat, toLon), guiding,
+            screen = { planLocal(fromLat, fromLon, toLat, toLon, headingDeg) },
+            fromRoads = { planFromRoads(fromLat, fromLon, toLat, toLon, headingDeg, guiding, it.region) },
+            online = { tryOnline(fromLat, fromLon, toLat, toLon, headingDeg) },
+        )
+
+    /** La ruta por internet, o por qué no. */
+    private fun tryOnline(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, headingDeg: Float?): OnlineTry {
+        if (!onlineRouting) return OnlineTry.Missed(OnlineMiss.OFF)
+        if (!OnlineRoute.hasInternet(app)) return OnlineTry.Missed(OnlineMiss.NO_NET)
         // Con poca memoria un viaje muy largo en línea no cabe (la respuesta, sus puntos y la curva): ni se pide.
-        if (Runtime.getRuntime().maxMemory() < ONLINE_SMALL_HEAP && distanceKm(fromLat, fromLon, toLat, toLon) > ONLINE_SMALL_HEAP_KM) {
-            return if (needsRoutes) local else offline(OnlineMiss.FAILED).takeIf { it is RoutePlan.Found } ?: RoutePlan.Failed(RouteError.TOO_BIG)
-        }
+        if (Runtime.getRuntime().maxMemory() < ONLINE_SMALL_HEAP && distanceKm(fromLat, fromLon, toLat, toLon) > ONLINE_SMALL_HEAP_KM) return OnlineTry.TooBig
         return try {
-            OnlineRoute.route(app, fromLat, fromLon, toLat, toLon, headingDeg)
-                ?.let { RoutePlan.Found(it.rounded(), (local as? RoutePlan.NeedsRoutes)?.region, local as? RoutePlan.NeedsRoads) }
-                ?: offline(OnlineMiss.FAILED)
+            OnlineRoute.route(app, fromLat, fromLon, toLat, toLon, headingDeg)?.let { OnlineTry.Got(it.rounded()) } ?: OnlineTry.Missed(OnlineMiss.FAILED)
         } catch (_: OutOfMemoryError) {
             // Una respuesta enorme: sin tumbar la app, lo de la pantalla.
             OnlineRoute.clearCache()
-            offline(OnlineMiss.FAILED)
+            OnlineTry.Missed(OnlineMiss.FAILED)
         } catch (_: Exception) {
-            offline(OnlineMiss.FAILED)
+            OnlineTry.Missed(OnlineMiss.FAILED)
         }
     }
+
+    /** ¿La ruta sale en la pantalla cruzando de un estado a otro por las carreteras del país, con todo ya bajado? */
+    private fun byRoads(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): Boolean {
+        val all = installed
+        if (all.any { it.contains(fromLat, fromLon) && it.contains(toLat, toLon) }) return false
+        val (a, b) = statePair(all, fromLat, fromLon, toLat, toLon) ?: return false
+        val country = countryOf(b.id)?.takeIf { it == countryOf(a.id) } ?: return false
+        return hasRoads(country) && hasStreets(a) && hasStreets(b)
+    }
+
+    /**
+     * El estado bajado de la salida y el del destino (null = falta alguno). En una frontera un punto puede caer en mapas
+     * de dos países: la pareja del mismo país, si la hay.
+     */
+    private fun statePair(all: List<InstalledPack>, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): Pair<InstalledPack, InstalledPack>? {
+        val starts = all.filter { it.contains(fromLat, fromLon) }.ifEmpty { return null }
+        val ends = all.filter { it.contains(toLat, toLon) }.ifEmpty { return null }
+        return starts.firstNotNullOfOrNull { a -> ends.firstOrNull { countryOf(it.id) == countryOf(a.id) }?.let { a to it } }
+            ?: (starts.first() to ends.first())
+    }
+
+    /** ¿Están bajadas las carreteras del país [country]? */
+    private fun hasRoads(country: String) = savedRoads[country] != null && File(dir, "${roadsId(country)}.ldm").isFile
+
+    /** ¿Están bajadas las calles de [pack] para la ruta? */
+    private fun hasStreets(pack: InstalledPack) = pack.routesSha.isNotEmpty() && File(dir, "${pack.id}.ldm").isFile
 
     /**
      * La ruta desde un punto fuera de los estados bajados (a media carretera, entre un estado y otro) a un destino en uno
@@ -1179,12 +1203,8 @@ class MapPacks private constructor(private val app: Context) {
                     regionAt(fromLat, fromLon)?.let { RoutePlan.NoState(it) } ?: waitOr(fromLat, fromLon) { RoutePlan.NoState(null) }
                 // Los dos estados bajados: de uno a otro por las carreteras del país.
                 installed.any { it.contains(toLat, toLon) } -> {
-                    // En una frontera un punto puede caer en mapas de dos países: la pareja del mismo país, si la hay.
-                    val starts = installed.filter { it.contains(fromLat, fromLon) }
-                    val ends = installed.filter { it.contains(toLat, toLon) }
-                    val pair = starts.firstNotNullOfOrNull { a -> ends.firstOrNull { countryOf(it.id) == countryOf(a.id) }?.let { a to it } }
-                        ?: (starts.first() to ends.first())
-                    return planBetween(pair.first, pair.second, fromLat, fromLon, toLat, toLon, headingDeg)
+                    val (a, b) = statePair(installed, fromLat, fromLon, toLat, toLon) ?: return RoutePlan.TwoStates()
+                    return planBetween(a, b, fromLat, fromLon, toLat, toLon, headingDeg)
                 }
                 else -> regionAt(toLat, toLon)?.let { RoutePlan.OtherState(it) } ?: waitOr(toLat, toLon) { RoutePlan.OtherState(null) }
             }.also {
@@ -1211,7 +1231,7 @@ class MapPacks private constructor(private val app: Context) {
 
     /** Si a [pack] le faltan sus calles para la ruta, lo que hay que hacer; null = las tiene. */
     private fun missingStreets(pack: InstalledPack): RoutePlan? {
-        if (pack.routesSha.isNotEmpty() && File(dir, "${pack.id}.ldm").isFile) return null
+        if (hasStreets(pack)) return null
         // Sin el índice (o sin su país) aún: se pide; mientras, no se sabe de dónde bajarlas.
         val region = regionById(pack.id)?.takeIf { it.routes != null }
             ?: return if (countryPending(pack.id)) RoutePlan.Loading else RoutePlan.Failed(RouteError.NO_PATH).also { refresh() }
@@ -1238,7 +1258,7 @@ class MapPacks private constructor(private val app: Context) {
     ): RoutePlan {
         val country = countryOf(b.id)?.takeIf { a == null || it == countryOf(a.id) } ?: return RoutePlan.TwoStates()
         val id = roadsId(country)
-        if (savedRoads[country] == null || !File(dir, "$id.ldm").isFile) {
+        if (!hasRoads(country)) {
             // Con la lista del país aún cargando tampoco se espera: con internet sale en línea y, al llegar, se vuelve a planear.
             val offer = roads[country] ?: return RoutePlan.TwoStates()
             return RoutePlan.NeedsRoads(country, offer.size)

@@ -77,4 +77,19 @@ class MapPaletteTest {
         val lb = luminance(b)
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
+
+    @Test
+    fun audit10A4_onlyCoastByDayHasItsOwnRouteEdge() {
+        val edge = MapPalette.COAST_DAY.traceEdge!!
+        val line = MapPalette.COAST_DAY.trace!!
+        // Rosa (rojo > azul > verde) y más claro que la línea.
+        assertTrue(hex(edge), (edge shr 16 and 0xFF) > (edge and 0xFF) && (edge and 0xFF) > (edge shr 8 and 0xFF))
+        assertTrue(luminance(edge) > luminance(line) * 1.5)
+        val others = listOf(MapPalette.COAST_NIGHT, MapPalette.NIGHT, MapPalette.DAY, MapPalette.CAR_NIGHT, MapPalette.CAR_DAY) +
+            bases.flatMap { b -> listOf(MapPalette.derive(b, true), MapPalette.derive(b, false)) }
+        for (p in others) assertEquals(null, p.traceEdge)
+        // La vista Auto sigue azul: no lleva color de ruta propio.
+        assertEquals(null, MapPalette.CAR_DAY.trace)
+        assertEquals(null, MapPalette.CAR_NIGHT.trace)
+    }
 }

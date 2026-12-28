@@ -32,6 +32,9 @@ interface TileSource {
     /** El color de la ruta y de tu flecha (ARGB); null = el azul de siempre. */
     val trace: Int? get() = null
 
+    /** La orilla de esa ruta (ARGB); null = la de siempre. */
+    val traceEdge: Int? get() = null
+
     /** A escala real, el asfalto de las calles (ARGB); null = no dibuja calles a escala real. */
     val asphalt: Int? get() = null
 
@@ -102,6 +105,7 @@ class VectorTiles(
     override val label = palette.label
     override val halo = palette.halo
     override val trace = palette.trace
+    override val traceEdge = palette.traceEdge
     private val realLook = if (luminance(palette.land) < 0.2) REAL_DARK else REAL_LIGHT
     override val asphalt = if (realRoadDp > 0f) realLook[2] else null
     override val gzip = true

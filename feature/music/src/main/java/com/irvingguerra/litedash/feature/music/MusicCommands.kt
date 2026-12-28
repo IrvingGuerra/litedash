@@ -351,9 +351,12 @@ internal fun MusicRepository.silentBluetooth(pkg: String, lens: Lens): Boolean =
 private fun MusicRepository.silentFor(pkg: String?, lens: Lens): Boolean =
     lens !== radio && pkg != null && !isOwn(pkg) && silentBluetooth(pkg, lens)
 
-/** Receptores del botón de play de [pkg] (o de todas las apps con null). */
-internal fun MusicRepository.mediaButtonReceivers(pkg: String? = null): List<ComponentName> = runCatching {
+/** Receptores del botón de play de [pkg] (o de todas las apps con null); vacía también si Android no contestó. */
+internal fun MusicRepository.mediaButtonReceivers(pkg: String? = null): List<ComponentName> = queryMediaButtons(pkg).orEmpty()
+
+/** Como [mediaButtonReceivers]; null = Android no contestó. */
+internal fun MusicRepository.queryMediaButtons(pkg: String? = null): List<ComponentName>? = runCatching {
     val intent = Intent(Intent.ACTION_MEDIA_BUTTON).apply { if (pkg != null) setPackage(pkg) }
     context.packageManager.queryBroadcastReceivers(intent, 0)
         .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
-}.getOrDefault(emptyList())
+}.getOrNull()

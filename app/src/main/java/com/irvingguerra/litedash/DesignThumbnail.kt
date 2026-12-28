@@ -71,7 +71,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
     companion object {
         fun of(d: Design): DesignColors {
             val map = MapLook(style = d.mapStyle, palette = d.mapPalette, custom = d.mapColor)
-            return of(d.theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, HAZE[d.id])
+            return of(d.theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, HAZE[hazeOf(d)])
         }
 
         /** Los de un Diseño tuyo: lo que guardó de toda la app (sin haz propio: sin foto, el fondo del tema). */
@@ -94,6 +94,10 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             return DesignColors(ui, base, a, b, map, car, glass, fill)
         }
 
+        /** De quién es el haz de [d]: suyo o, con un tono que trae el fondo de otro Diseño (Mosaico), el de ese. */
+        private fun hazeOf(d: Design): String =
+            if (designOf(d.id)?.wallpaper == d.wallpaper) d.id else DESIGNS.firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
+
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
             "graphite" to Triple(Color(0xFF111418), Color(0xFF3B352A), Color(0xFF1E2733)),
@@ -101,6 +105,12 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             "track" to Triple(Color(0xFF100C0E), Color(0xFF2B1418), Color(0xFF5A0F1A)),
             "neon" to Triple(Color(0xFF110E28), Color(0xFF55186E), Color(0xFF0D3657)),
             "emerald" to Triple(Color(0xFF061014), Color(0xFF0E4A44), Color(0xFF12303A)),
+            "zenith" to Triple(Color(0xFF101720), Color(0xFF1E2E42), Color(0xFF2A4361)),
+            "mosaic" to Triple(Color(0xFF3D1B1B), Color(0xFF9D4A3E), Color(0xFF582723)),
+            "ring" to Triple(Color(0xFF1E242C), Color(0xFF4C3B47), Color(0xFF3A5679)),
+            "boardwalk" to Triple(Color(0xFF311A57), Color(0xFFB55190), Color(0xFF4A2A7E)),
+            "cockpit" to Triple(Color(0xFF241A1C), Color(0xFF453042), Color(0xFF5C3D2E)),
+            "horizon" to Triple(Color(0xFF212449), Color(0xFF525DA8), Color(0xFF394280)),
             "christmas" to Triple(Color(0xFF07123A), Color(0xFF16307A), Color(0xFF2A4FA8)),
         )
     }

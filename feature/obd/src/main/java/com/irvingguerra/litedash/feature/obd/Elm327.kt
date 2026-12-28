@@ -131,6 +131,18 @@ class Elm327(
         return null
     }
 
+    /**
+     * La luz de falla y los monitores (PID 01), de todas las computadoras que lo contesten ([readinessOf]): con solo la
+     * primera, si la caja contesta antes que el motor se leía «apagada» con la luz prendida.
+     */
+    fun readiness(): Readiness? {
+        retryRestore()
+        val lines = command("0101")
+        readinessOf(lines)?.let { return it }
+        if (afterHead("4101", lines) == null && afterHead("41", lines) != null) resync()
+        return null
+    }
+
     /** Resincronizaciones de esta conexión (para el reporte). */
     @Volatile var resyncs = 0
         private set
@@ -345,6 +357,16 @@ internal fun supportBits(head: String, lines: List<String>): IntArray? {
     val replies = lines.mapNotNull { line -> afterHead(head, listOf(line))?.let(::hexBytes) }
     if (replies.isEmpty()) return null
     return IntArray(4) { i -> replies.fold(0) { all, bytes -> all or (bytes.getOrNull(i) ?: 0) } }
+}
+
+/**
+ * Lo que dicen del PID 01 todas las computadoras: la luz, prendida si cualquiera la tiene; los monitores, los de la que
+ * más trae (el motor). null si ninguna contestó.
+ */
+internal fun readinessOf(lines: List<String>): Readiness? {
+    val replies = lines.mapNotNull { line -> afterHead("4101", listOf(line))?.let(::hexBytes)?.let(::parseReadiness) }
+    val fullest = replies.maxByOrNull { it.monitors.size } ?: return null
+    return fullest.copy(mil = replies.any { it.mil })
 }
 
 /** Largo (en hex) del encabezado CAN que algunos clones no quitan: 11 y 29 bits. */

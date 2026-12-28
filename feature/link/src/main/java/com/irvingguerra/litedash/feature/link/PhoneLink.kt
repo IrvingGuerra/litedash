@@ -1290,10 +1290,9 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                             main.post { if (attempt === this) onSetWall?.invoke(id, bytes, sha, page) }
                         }
                     }
-                    "pro" -> {
-                        val pass = message.optString("pass")
+                    "pro" -> AccountPass.of(message)?.let { pass ->
                         val account = message.optString("acct").takeIf(AccountPass.ACCOUNT::matches).orEmpty()
-                        if (pass.length <= AccountPass.MAX) main.post { if (attempt === this) onAccountPass?.invoke(pass, account) }
+                        main.post { if (attempt === this) onAccountPass?.invoke(pass, account) }
                     }
                     "place" -> PhonePlace.parse(message)?.let { place -> main.post { if (attempt === this) onPlace?.invoke(place) } }
                     "turn" -> {

@@ -142,4 +142,22 @@ class MapZoomTest {
         assertEquals(0, parentFallback(0, 0, 0) { true })
         assertEquals(2, parentFallback(2, 3, 1) { it == tileKey(0, 0, 0) })
     }
+
+    @Test
+    fun audit10A2_theFarVersionAlreadyInMemoryFillsTheGap() {
+        val z = 16
+        val x = 14_751
+        val y = 29_183
+        // Inclinado, lo lejano está en memoria solo con su marca de lejanía: antes no se encontraba y quedaba vacío.
+        assertEquals(1, parentFallback(z, x, y) { it == tileKey(z - 1, x shr 1, y shr 1, 1) })
+        assertEquals(2, parentFallback(z, x, y) { it == tileKey(z - 2, x shr 2, y shr 2, 2) })
+        // La franja de en medio (lejanía 1) también se cubre con la más lejana (2)…
+        assertEquals(1, parentFallback(z - 1, x shr 1, y shr 1, drop = 1) { it == tileKey(z - 2, x shr 2, y shr 2, 2) })
+        // …pero no con la de otra lejanía.
+        assertEquals(0, parentFallback(z, x, y) { it == tileKey(z - 1, x shr 1, y shr 1, 2) })
+        // La normal sigue sirviendo, y gana la más cercana de las dos.
+        assertEquals(1, parentFallback(z, x, y) { it == tileKey(z - 1, x shr 1, y shr 1) || it == tileKey(z - 2, x shr 2, y shr 2, 2) })
+        // Más lejos que [MAX_DROP] no se pregunta con marca (se leería como otra tesela).
+        parentFallback(z, x, y) { assertTrue(keyDrop(it) <= MAX_DROP); false }
+    }
 }

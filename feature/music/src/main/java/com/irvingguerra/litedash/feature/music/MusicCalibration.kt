@@ -7,10 +7,12 @@ import android.os.SystemClock
 internal const val ASKED_MS = 2_000L
 /** Pospuesta con el aviso «Controla la música desde tu celular» a la vista: cada cuánto se vuelve a pedir y cuántas veces. */
 private const val POSTPONED_RETRY_MS = 20_000L
-private const val POSTPONED_RETRIES = 9
+internal const val POSTPONED_RETRIES = 9
 /** Tras ceder a lo que suena en Android ([yieldsToAndroidAudio]): cada cuánto se vuelve a mirar y cuántas veces. */
 private const val YIELD_RECHECK_MS = 5_000L
 private const val YIELD_RECHECKS = 6
+/** Esperando saber si la radio suena ([radioFirst]): cada cuánto se mira. */
+private const val RADIO_CHECK_MS = 250L
 /** Cuánto vale un aviso de que el celular suena. */
 private const val NOTICE_FRESH_MS = 10 * 60_000L
 
@@ -46,22 +48,38 @@ internal fun MusicRepository.calibrateBluetooth() {
  * nada más pediría la entrada de audio al MCU: al entrar se aplica la receta UNA vez (no en cada repintado; otra vez
  * solo al salir y volver a entrar, al sonar la radio ([pause] de la radio) o si la persona toca el aviso
  * ([askBluetoothSound])). Si la radio de la pantalla suena, no se le quita la salida; en TopWay tampoco si Android ya
- * suena ([yieldsToAndroidAudio], #87).
+ * suena ([yieldsToAndroidAudio], #87). En TopWay con radio enlazada primero se espera a saber si suena ([radioFirst]).
  */
 internal fun MusicRepository.phoneOnlyShown(on: Boolean) {
     mainHandler.removeCallbacks(phoneOnlyRetry)
     mainHandler.removeCallbacks(phoneOnlyYield)
     if (!on) {
+        mainHandler.removeCallbacks(phoneOnlyRadio)
         phoneOnlyAsked = false
         return
     }
     if (phoneOnlyAsked) return
     phoneOnlyAsked = true
     phoneOnlyRetries = 0
-    if (radio.song?.playing == true || factoryFor(radio)?.on == true) return trace("bluetooth sin canal: la radio suena, no se pide la entrada")
     phoneOnlyYields = 0
-    askOrYield()
+    phoneOnlyHeld = false
+    phoneOnlySince = SystemClock.elapsedRealtime()
+    askUnlessRadio()
 }
+
+/** Pide la entrada de audio por el aviso, salvo que la radio suene; si aún no se sabe, quizá se espera ([radioFirst]). */
+internal fun MusicRepository.askUnlessRadio() {
+    val on = if (radioOn()) true else factoryFor(radio)?.on
+    val linked = radioApp?.let { !isOwn(it) } == true
+    when (radioFirst(bluetoothKind.family, linked, on, SystemClock.elapsedRealtime() - phoneOnlySince)) {
+        RadioFirst.HOLD -> trace("bluetooth sin canal: la radio suena, no se pide la entrada")
+        RadioFirst.WAIT -> mainHandler.postDelayed(phoneOnlyRadio, RADIO_CHECK_MS)
+        RadioFirst.ASK -> askOrYield()
+    }
+}
+
+/** La radio de la pantalla suena, hasta donde se sabe (su pieza o su perfil). */
+private fun MusicRepository.radioOn(): Boolean = radio.song?.playing == true || factoryFor(radio)?.on == true
 
 /**
  * Pide la entrada de audio por el aviso, salvo que toque ceder ([yieldsToAndroidAudio]). Al ceder se vuelve a mirar
@@ -82,17 +100,28 @@ private fun MusicRepository.askOrYield() {
 /** Se cedió hace [YIELD_RECHECK_MS] y el aviso sigue a la vista: si Android ya calló (y la radio no suena), se pide. */
 internal fun MusicRepository.recheckYield() {
     if (!wantsInput || !phoneOnlyAsked) return
-    if (radio.song?.playing == true || factoryFor(radio)?.on == true) return
+    if (radioOn()) return
     askOrYield()
 }
 
 /**
  * La receta quedó pospuesta (el auto se movía o no había dato de velocidad) y el aviso sigue a la vista: nadie más la
- * pediría (no hay ▶). Se vuelve a pedir cada [POSTPONED_RETRY_MS], unas cuantas veces: al detenerse el auto, pasa.
+ * pediría (no hay ▶). Se vuelve a pedir cada [POSTPONED_RETRY_MS], unas cuantas veces: al detenerse el auto, pasa. Con
+ * la radio sonando se espera a que se calle ([postponedRetry]).
  */
 internal fun MusicRepository.retryPostponed() {
-    if (!wantsInput || !phoneOnlyAsked || !btCalibration.postponed || !retriesPostponed(speedUnknown(), calibrationAsked)) return
-    if (phoneOnlyRetries++ >= POSTPONED_RETRIES) return
+    val wanted = wantsInput && phoneOnlyAsked && btCalibration.postponed && retriesPostponed(speedUnknown(), calibrationAsked)
+    when (postponedRetry(wanted, radioOn(), phoneOnlyRetries)) {
+        PostponedRetry.DROP -> return
+        PostponedRetry.WAIT -> {
+            if (!phoneOnlyHeld) trace("bluetooth sin canal: la radio suena, el reintento espera")
+            phoneOnlyHeld = true
+            mainHandler.postDelayed(phoneOnlyRetry, POSTPONED_RETRY_MS)
+            return
+        }
+        PostponedRetry.TRY -> phoneOnlyHeld = false
+    }
+    phoneOnlyRetries++
     if (yieldsToAndroidAudio(bluetoothKind.family, musicActive())) return trace("bluetooth sin canal: Android ya suena, no se pide la entrada")
     calibrateBluetooth()
     if (btCalibration.postponed) mainHandler.postDelayed(phoneOnlyRetry, POSTPONED_RETRY_MS)
@@ -107,6 +136,7 @@ fun MusicRepository.askBluetoothSound() {
     calibrationAsked = true
     phoneOnlyAsked = true
     mainHandler.removeCallbacks(phoneOnlyYield)
+    mainHandler.removeCallbacks(phoneOnlyRadio)
     btApplied?.renew()
     calibrateBluetooth()
 }
@@ -118,8 +148,7 @@ internal fun MusicRepository.phoneStarted(was: Boolean?, now: Boolean?) {
         phoneNotice = now
         phoneNoticeAt = at
     }
-    val radioOn = radio.song?.playing == true || factoryFor(radio)?.on == true
-    if (!phoneStartAsks(bluetoothKind, mode == MusicMode.BLUETOOTH, was, now, btStore.saved?.id, at - phoneStartedAt, inCall(), radioOn)) return
+    if (!phoneStartAsks(bluetoothKind, mode == MusicMode.BLUETOOTH, was, now, btStore.saved?.id, at - phoneStartedAt, inCall(), radioOn())) return
     phoneStartedAt = at
     trace("bluetooth: el celular empezó a sonar, se pide la entrada de audio")
     askedAt = at
@@ -132,6 +161,7 @@ internal fun MusicRepository.phoneStarted(was: Boolean?, now: Boolean?) {
 internal fun MusicRepository.releaseBluetoothRecipe() {
     mainHandler.removeCallbacks(phoneOnlyRetry)
     mainHandler.removeCallbacks(phoneOnlyYield)
+    mainHandler.removeCallbacks(phoneOnlyRadio)
     btCalibration.abort()
     useBluetooth(null)
     phoneNotice = null

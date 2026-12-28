@@ -294,4 +294,18 @@ class DesignsTest {
         assertTrue(base.variantOn(look, ownCar = false) === full)
         assertNull(base.variantOn(look.copy(cardOpacity = 0.9f), ownCar = false))
     }
+
+    @Test
+    fun audit04A12_everyNewDesignHasItsOwnColorsWithoutInternet() {
+        fun haze(d: Design) = DesignColors.of(d).let { listOf(it.base, it.glowA, it.glowB) }
+        val new = listOf("zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
+        // Ninguno cae al fondo liso del tema ni se parece a otro (Ruta lleva el mapa).
+        for (d in new) assertTrue(d.id, DesignColors.of(d).let { it.base != it.ui.background })
+        val all = DESIGNS.filter { it.wallpaper != null }
+        assertEquals(all.size, all.map(::haze).toSet().size)
+        // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
+        val mosaic = designOf("mosaic")!!
+        assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
+        assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
+    }
 }

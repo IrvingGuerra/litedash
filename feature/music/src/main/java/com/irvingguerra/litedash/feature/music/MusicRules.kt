@@ -209,6 +209,35 @@ internal fun playsBluetooth(source: SourceKind?, standIn: Boolean): Boolean = so
  */
 internal fun retriesPostponed(speedUnknown: Boolean, asked: Boolean): Boolean = !speedUnknown || asked
 
+/** Qué hacer al tocar el reintento de una receta pospuesta ([retryPostponed]). */
+internal enum class PostponedRetry { DROP, WAIT, TRY }
+
+/**
+ * El reintento de una receta pospuesta que aún vale ([wanted]) tras [tries] intentos: con la radio sonando espera a que se
+ * calle, sin gastar un intento (nada automático le quita el sonido a la radio: el daño del reporte 5D6B0F).
+ */
+internal fun postponedRetry(wanted: Boolean, radioOn: Boolean, tries: Int): PostponedRetry = when {
+    !wanted || tries >= POSTPONED_RETRIES -> PostponedRetry.DROP
+    radioOn -> PostponedRetry.WAIT
+    else -> PostponedRetry.TRY
+}
+
+/** Qué hacer con la entrada del Bluetooth que pide el aviso, según la radio ([radioFirst]). */
+internal enum class RadioFirst { ASK, WAIT, HOLD }
+
+/**
+ * ¿Se pide la entrada del Bluetooth por el aviso, o la radio va primero? Sonando ([radioOn]), no se pide. En una TopWay con
+ * radio enlazada ([linked]) que aún no dice si tiene el audio (null: LiteDash acaba de abrir), se espera hasta
+ * [RADIO_KNOWN_MS] a saberlo: pedir la fuente 8 antes callaba la FM que ya sonaba (reporte 5D6B0F). Sin respuesta, se pide.
+ */
+internal fun radioFirst(family: HeadUnit, linked: Boolean, radioOn: Boolean?, waitedMs: Long): RadioFirst = when {
+    radioOn == true -> RadioFirst.HOLD
+    radioOn == null && family == HeadUnit.TOPWAY && linked && waitedMs < RADIO_KNOWN_MS -> RadioFirst.WAIT
+    else -> RadioFirst.ASK
+}
+
+internal const val RADIO_KNOWN_MS = 2_000L
+
 /** El celular primero; si ya no hay enlace, el camino de siempre. */
 private fun phoneFirst(rest: Plan) = rest.copy(route = listOf(Channel.PHONE) + rest.route)
 

@@ -57,7 +57,8 @@ internal class VoiceCues {
     private val farDone = HashSet<Int>()
     private val nearDone = HashSet<Int>()
     private var arrivedSaid = false
-    private var alertSaid: RoadAlert? = null
+    /** Los avisos del camino ya dichos en esta ruta: con un tope antes de la caseta, la caseta se decía otra vez al pasarlo. */
+    private val alertsDone = HashSet<RoadAlert>()
 
     fun next(route: Route, s: GuidanceState, speedMps: Float?, alert: RoadAlert?): VoiceCue? {
         if (route !== this.route) {
@@ -65,7 +66,7 @@ internal class VoiceCues {
             maneuver = -1
             farDone.clear()
             nearDone.clear()
-            alertSaid = null
+            alertsDone.clear()
         }
         if (s.offRoute) return null
         if (s.arrived) {
@@ -99,10 +100,7 @@ internal class VoiceCues {
             farDone += maneuver
             if (s.toNextM > near + FAR_GAP_M) return VoiceCue.Turn(maneuver, s.toNextM)
         }
-        if (alert != null && alert != alertSaid) {
-            alertSaid = alert
-            return VoiceCue.Alert(alert)
-        }
+        if (alert != null && alertsDone.add(alert)) return VoiceCue.Alert(alert)
         return null
     }
 

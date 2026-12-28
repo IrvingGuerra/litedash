@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.player
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,17 +15,19 @@ private const val KEY_NEARBY = "radio_nearby"
 private const val NEARBY_KEEP = 60
 
 /** Lo que el reproductor recuerda: lo último que sonó de cada fuente y las estaciones favoritas. */
-class PlayerStore(context: Context) {
-    private val p = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+class PlayerStore internal constructor(private val p: SharedPreferences) {
+    constructor(context: Context) : this(context.getSharedPreferences(STORE, Context.MODE_PRIVATE))
 
-    fun rememberLast(source: PlayerSource, key: String) = p.edit { putString(keyFor(source), key) }
+    /** Lo que se puso a sonar; una estación se guarda completa (también si se llegó con siguiente o anterior). */
+    fun rememberLast(source: PlayerSource, item: Playable) = p.edit {
+        putString(keyFor(source), item.key)
+        if (item is Station) putString(KEY_LAST_RADIO_STATION, item.toJson().toString())
+    }
 
     fun last(source: PlayerSource): String? = p.getString(keyFor(source), null)
 
     /** La última estación completa (para volver a sintonizarla sin buscar). */
     fun lastStation(): Station? = p.getString(KEY_LAST_RADIO_STATION, null)?.let { runCatching { Station.fromJson(JSONObject(it)) }.getOrNull() }
-
-    fun rememberStation(station: Station) = p.edit { putString(KEY_LAST_RADIO_STATION, station.toJson().toString()) }
 
     /** La última lista de "Cerca de ti" que llegó: se muestra si los servidores no contestan. */
     fun nearbyCache(): List<Station> = stations(KEY_NEARBY)

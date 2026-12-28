@@ -309,6 +309,55 @@ class LongRouterTest {
         assertEquals(listOf(3, 1), listOf(100.0, 250.0).map { lanes.at(it) })
     }
 
+    /** Como se cosía antes de 11-A6: con listas que crecen. */
+    private fun joinedWithLists(legs: List<Route>): Triple<List<Int>, List<Double>, List<Double>> {
+        val points = ArrayList<Int>()
+        val atM = ArrayList<Double>()
+        val atS = ArrayList<Double>()
+        var meters = 0.0
+        var seconds = 0.0
+        for ((k, leg) in legs.withIndex()) {
+            for (i in (if (k == 0) 0 else 1) until leg.pointCount) {
+                points += leg.points[2 * i]
+                points += leg.points[2 * i + 1]
+                atM += meters + leg.atM[i]
+                atS += seconds + leg.atS[i]
+            }
+            meters += leg.distanceM
+            seconds += leg.seconds
+        }
+        return Triple(points, atM, atS)
+    }
+
+    @Test
+    fun audit11A6_joiningInFixedArraysGivesTheSameRoute() {
+        val random = java.util.Random(11)
+        fun leg(count: Int): Route {
+            val atM = DoubleArray(count)
+            val atS = DoubleArray(count)
+            for (i in 1 until count) {
+                atM[i] = atM[i - 1] + random.nextDouble() * 900
+                atS[i] = atS[i - 1] + random.nextDouble() * 60
+            }
+            val points = IntArray(2 * count) { random.nextInt() }
+            return Route(points, atM.lastOrNull() ?: 0.0, atS.lastOrNull() ?: 0.0, "", emptyList(), atM, atS)
+        }
+        for (sizes in listOf(listOf(40, 25_000, 60), listOf(3, 2), listOf(2, 1, 2), listOf(1, 5), listOf(7), listOf(4, 0, 3))) {
+            val legs = sizes.map(::leg)
+            val (points, atM, atS) = joinedWithLists(legs)
+            val line = JoinedLine(legs)
+            // Exactamente iguales, sin tolerancia.
+            assertEquals("$sizes", points, line.points.toList())
+            assertEquals("$sizes", atM, line.atM.toList())
+            assertEquals("$sizes", atS, line.atS.toList())
+            assertEquals(legs.fold(0.0) { sum, l -> sum + l.seconds }, line.seconds, 0.0)
+            // Cada punto de un tramo queda en su índice más el corrimiento del tramo (de ahí salen las vueltas).
+            for ((k, leg) in legs.withIndex()) for (i in (if (k == 0) 0 else 1) until leg.pointCount) {
+                assertEquals(leg.points[2 * i], line.points[2 * (i + line.shifts[k])])
+            }
+        }
+    }
+
     private companion object {
         const val LAT = 19_400_000
         const val LON = -99_100_000

@@ -142,6 +142,34 @@ internal fun mergedCatalog(open: List<CatalogEntry>, sealed: List<CatalogEntry>)
     return open.map { closed[it.id] ?: it } + sealed.filter { s -> open.none { it.id == s.id } }
 }
 
+/**
+ * El segundo catálogo: lo que baja [fetch] o, si falla, no está o llega ilegible, el último bueno guardado en [kept] (así
+ * un auto que está en los dos catálogos no cambia de versión según el día). Solo un 410 dice que ya no hay segundo
+ * catálogo; un 404 puede ser que se está publicando. Nunca lanza.
+ */
+internal fun sealedCatalog(kept: File, note: (String) -> Unit, fetch: () -> String): List<CatalogEntry> {
+    val (text, entries) = try {
+        val text = fetch()
+        text to catalogEntries(JSONObject(text))
+    } catch (e: Exception) {
+        // No solo IOException: la red de Android 6–7 a veces lanza otras (NPE, IllegalState) por dentro.
+        note("catálogo 2: $e")
+        if (e is HttpStatusException && e.code == 410) {
+            kept.delete()
+            return emptyList()
+        }
+        return runCatching { catalogEntries(JSONObject(kept.readText())) }.getOrDefault(emptyList())
+    }
+    // Por un temporal: si se corta al guardar, la copia de antes sigue entera.
+    val temp = File(kept.path + ".part")
+    runCatching {
+        temp.writeText(text)
+        temp.renameTo(kept)
+    }
+    temp.delete()
+    return entries
+}
+
 /** Un archivo extra (cuadros del giro, vista desde arriba) que se baja encima del auto ya instalado. */
 @Immutable
 data class PackageExtra(val url: String, val bytes: Long, val sha256: String) {
@@ -331,36 +359,19 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         mergedCatalog(open, sealed)
     }.also { catalogCache = System.currentTimeMillis() to it }
 
-    /**
-     * El segundo catálogo, en un solo intento corto. Si la red falla se usa el último que sí llegó (guardado en disco):
-     * así un auto que está en los dos catálogos no cambia de versión según el día. Si el servidor dice que no existe,
-     * no hay segundo catálogo (y se olvida el guardado). Nunca lanza: una falla aquí no debe tumbar al primer catálogo.
-     */
-    private fun sealedEntries(url: String): List<CatalogEntry> {
-        val kept = File(context.filesDir, SEALED_CATALOG)
-        val text = try {
-            val connection = Https.open(context, url)
-            try {
-                connection.connectTimeout = SEALED_CATALOG_MS
-                connection.readTimeout = SEALED_CATALOG_MS
-                connection.setRequestProperty("User-Agent", "LiteDash")
-                val code = connection.responseCode
-                // Solo «no existe» es que no hay segundo catálogo; cualquier otra respuesta (403, 429 de GitHub…) es pasajera.
-                if (code == 404 || code == 410) {
-                    kept.delete()
-                    return emptyList()
-                }
-                if (code != 200) throw IOException("HTTP $code")
-                connection.inputStream.bufferedReader().use { it.readText() }
-            } finally {
-                connection.disconnect()
-            }
-        } catch (e: Exception) {
-            // No solo IOException: la red de Android 6–7 a veces lanza otras (NPE, IllegalState) por dentro.
-            note("catálogo 2: $e")
-            return runCatching { entriesOf(kept.readText()) }.getOrDefault(emptyList())
+    /** El segundo catálogo, en un solo intento corto; si no llega bien, el último bueno ([sealedCatalog]). */
+    private fun sealedEntries(url: String): List<CatalogEntry> = sealedCatalog(File(context.filesDir, SEALED_CATALOG), ::note) {
+        val connection = Https.open(context, url)
+        try {
+            connection.connectTimeout = SEALED_CATALOG_MS
+            connection.readTimeout = SEALED_CATALOG_MS
+            connection.setRequestProperty("User-Agent", "LiteDash")
+            val code = connection.responseCode
+            if (code != 200) throw HttpStatusException(code)
+            connection.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            connection.disconnect()
         }
-        return runCatching { entriesOf(text) }.onSuccess { runCatching { kept.writeText(text) } }.onFailure { note("catálogo 2: $it") }.getOrDefault(emptyList())
     }
 
     /** Esta APK abre paquetes cerrados ([CarVault]). */

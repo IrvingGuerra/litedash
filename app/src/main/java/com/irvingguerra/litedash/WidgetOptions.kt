@@ -91,6 +91,9 @@ object WidgetFlags {
     /** Si el auto [data] se ve desde arriba ([VIEW]). */
     fun carFromAbove(data: String) = value(data, VIEW) == VIEW_TOP
 
+    /** Si un widget [type] con [data] tiene dónde llevar la presión de las llantas: el auto visto desde arriba no. */
+    fun carriesTires(type: String, data: String) = !(type == TileTypes.CAR && carFromAbove(data))
+
     /** Los faros prendidos, con su haz de luz, en la vista desde arriba ("lights=on"). De fábrica apagados. */
     const val LIGHTS = "lights"
     const val LIGHTS_ON = "on"

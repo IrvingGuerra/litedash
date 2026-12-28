@@ -1,7 +1,6 @@
 package com.irvingguerra.litedash
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.DocumentsContract
@@ -70,6 +69,8 @@ internal fun BackupCard() {
     var browsing by remember { mutableStateOf(false) }
     // El selector de Android regresó sin archivo: quizá ni se abrió (se ofrece el explorador propio).
     var missed by remember { mutableStateOf(false) }
+    // Lo mismo al guardar: se ofrece guardar sin el selector.
+    var saveMissed by remember { mutableStateOf(false) }
     // Sube al guardar uno sin el selector (carpeta de LiteDash o Descargas): se vuelve a leer la lista.
     var savedHere by remember { mutableStateOf(0) }
     val local by produceState(emptyList<File>(), savedHere) { value = withContext(Dispatchers.IO) { Backup.saved(context).take(LOCAL_SHOWN) } }
@@ -115,8 +116,7 @@ internal fun BackupCard() {
 
     val fileName = remember { Backup.fileName() }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        save {
+        if (uri == null) saveMissed = true else save {
             val ok = runCatching { context.contentResolver.openOutputStream(uri)?.use { Backup.write(context, it) } }.getOrNull() == true
             // Uno que falló a medias no se deja ahí con nombre de respaldo.
             if (!ok) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
@@ -137,6 +137,7 @@ internal fun BackupCard() {
     // Sin selector de archivos: a [dir]; [local] = la carpeta de LiteDash, que se va al desinstalar. Si en Descargas no se pudo, a la de LiteDash.
     fun saveTo(dir: File?, local: Boolean) {
         if (state == BackupState.Working) return
+        saveMissed = false
         state = BackupState.Working
         scope.launch {
             state = withContext(Dispatchers.IO) {
@@ -171,12 +172,9 @@ internal fun BackupCard() {
     SettingsCard(stringResource(R.string.backup_title), stringResource(R.string.backup_help)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(stringResource(R.string.backup_save), {
-                try {
-                    create.launch(fileName)
-                } catch (_: ActivityNotFoundException) {
-                    // Pantalla recortada sin selector de archivos.
-                    saveWithoutPicker()
-                }
+                saveMissed = false
+                // Pantalla recortada sin selector de archivos (o que no deja abrirlo).
+                if (runCatching { create.launch(fileName) }.isFailure) saveWithoutPicker()
             }, enabled = !busy)
             Button(stringResource(R.string.backup_restore), {
                 // Cualquier tipo: las memorias USB suelen no decir que un .zip lo es.
@@ -186,7 +184,11 @@ internal fun BackupCard() {
             // Los guardados en la carpeta de LiteDash o en Descargas: un toque restaura ese (se pregunta antes, como con cualquiera).
             for (file in local) Button("$confirm · ${Backup.label(file.name)}", { restore { file.inputStream() } }, enabled = !busy)
         }
-        if (missed && !browsing && CAN_BROWSE) Button(stringResource(PlayerR.string.library_browse_memory), browse)
+        if (saveMissed) Button(stringResource(R.string.backup_save_memory), saveWithoutPicker, enabled = !busy)
+        if (missed && !browsing) {
+            if (CAN_BROWSE) Button(stringResource(PlayerR.string.library_browse_memory), browse)
+            else Label(stringResource(R.string.backup_no_picker), Typography.small, c.textMuted)
+        }
         if (ask.denied) {
             Label(stringResource(R.string.image_no_permission), Typography.small, c.danger)
             Button(stringResource(R.string.local_network_settings), { openAppSettings(context) })
@@ -195,7 +197,7 @@ internal fun BackupCard() {
             BackupState.Working -> Label(stringResource(R.string.bt_export_saving), Typography.small, c.textMuted)
             is BackupState.Saved -> {
                 Label(stringResource(R.string.bt_export_saved, s.where), Typography.small, c.textMuted)
-                if (s.local) Label(stringResource(R.string.backup_local_note), Typography.small, c.textMuted)
+                if (s.local) Label(stringResource(localNote(Build.VERSION.SDK_INT)), Typography.small, c.textMuted)
             }
             BackupState.SaveFailed -> Label(stringResource(R.string.bt_export_failed), Typography.small, c.danger)
             BackupState.NotValid -> Label(stringResource(R.string.backup_not_valid), Typography.small, c.danger)
@@ -213,6 +215,9 @@ internal fun BackupCard() {
         )
     }
 }
+
+/** Lo que se dice del que quedó en la carpeta de LiteDash: desde Android 11 nadie más llega a ella, así que no se pide copiarlo. */
+internal fun localNote(sdk: Int) = if (sdk >= Build.VERSION_CODES.R) R.string.backup_local_note_closed else R.string.backup_local_note
 
 /** Cuántos respaldos de la carpeta de LiteDash y de Descargas se ofrecen (los más nuevos). */
 private const val LOCAL_SHOWN = 3

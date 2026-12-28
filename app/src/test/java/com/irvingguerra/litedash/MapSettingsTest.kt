@@ -1,10 +1,12 @@
 package com.irvingguerra.litedash
 
 import com.irvingguerra.litedash.feature.apps.normalize
+import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapRegion
 import com.irvingguerra.litedash.feature.map.PackFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
@@ -62,5 +64,29 @@ class MapSettingsTest {
         assertEquals(listOf("VE", "IT", "PE", "CL", "CA", "ES", "AR"), featuredCountries(catalog, listOf("VE", "IT", "PE", "CL", "CA", "ES", "AR")))
         // Con pocos países, todos.
         assertEquals(listOf("MX", "CA"), featuredCountries(listOf("CA", "MX"), emptyList()))
+    }
+
+    @Test
+    fun audit07A10_theCarSizeIsOfferedWhereverYourCarShows() {
+        val arrow = MapLook(car = false)
+        assertFalse(offersCarSize(arrow, guideCarView = false))
+        assertTrue("la guía usa la vista Auto", offersCarSize(arrow, guideCarView = true))
+        assertTrue(offersCarSize(MapLook(car = true), guideCarView = false))
+    }
+
+    @Test
+    fun audit07A12_aCountryWeDoNotHaveOpensNoneAndShowsAll() {
+        val unknown = countryStart(nothingAbove = true, system = "FR", catalog)
+        assertNull(unknown.open)
+        assertTrue(unknown.all)
+        // El tuyo sí está: va abierto, con la lista corta.
+        val mine = countryStart(nothingAbove = true, system = "MX", catalog)
+        assertEquals("MX", mine.open)
+        assertFalse(mine.all)
+        // Con tu estado o algo bajado arriba, ninguno abierto y la lista corta, como siempre.
+        for (system in listOf("FR", "MX")) countryStart(nothingAbove = false, system, catalog).let {
+            assertNull(it.open)
+            assertFalse(it.all)
+        }
     }
 }

@@ -6,6 +6,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.SystemClock
 import com.irvingguerra.litedash.core.ui.Https
 import java.io.IOException
 import java.io.InputStream
@@ -37,7 +38,8 @@ class AacStream(private val context: Context, private val url: String, private v
         fun onStarted()
         /** El flujo no es AAC ADTS: que lo intente [android.media.MediaPlayer]. */
         fun onNotAac()
-        fun onError(message: String)
+        /** Se cortó o no se pudo; [soundedMs] = lo que alcanzó a sonar (null = nada). */
+        fun onError(message: String, soundedMs: Long?)
     }
 
     @Volatile private var closed = false
@@ -67,6 +69,9 @@ class AacStream(private val context: Context, private val url: String, private v
 
     @Volatile private var track: AudioTrack? = null
 
+    /** Desde que empezó a sonar hasta su último audio (la espera de la red antes de rendirse no cuenta). Solo en su hilo. */
+    private var soundedMs: Long? = null
+
     private fun run() {
         var codec: MediaCodec? = null
         try {
@@ -90,7 +95,7 @@ class AacStream(private val context: Context, private val url: String, private v
         } catch (x: InterruptedException) {
             // stop(): nada que avisar.
         } catch (x: Exception) {
-            if (!closed) listener.onError(x.message ?: x.javaClass.simpleName)
+            if (!closed) listener.onError(x.message ?: x.javaClass.simpleName, soundedMs)
         } finally {
             runCatching { codec?.stop() }
             runCatching { codec?.release() }
@@ -114,7 +119,7 @@ class AacStream(private val context: Context, private val url: String, private v
         codec.start()
         val info = MediaCodec.BufferInfo()
         var pending: AdtsFrame? = first
-        var started = false
+        var startedAt = 0L
         while (!closed) {
             // Entrada: un cuadro por búfer libre.
             if (pending == null) pending = reader.next() ?: throw IOException("Se cortó la transmisión")
@@ -137,10 +142,12 @@ class AacStream(private val context: Context, private val url: String, private v
                         out.position(info.offset)
                         out.limit(info.offset + info.size)
                         t.write(out, info.size, AudioTrack.WRITE_BLOCKING)
-                        if (!started) {
-                            started = true
+                        val now = SystemClock.elapsedRealtime()
+                        if (soundedMs == null) {
+                            startedAt = now
                             listener.onStarted()
                         }
+                        soundedMs = now - startedAt
                     }
                     codec.releaseOutputBuffer(outIndex, false)
                 }

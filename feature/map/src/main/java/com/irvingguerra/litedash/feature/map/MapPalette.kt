@@ -20,6 +20,8 @@ class MapPalette(
     val halo: Int,
     /** El color de la ruta y de tu flecha (ARGB); null = el azul de siempre. */
     val trace: Int? = null,
+    /** La orilla de esa ruta en los mapas planos (ARGB); null = la de siempre. */
+    val traceEdge: Int? = null,
 ) {
     companion object {
         // La paleta clásica de fábrica, de noche y de día.
@@ -49,6 +51,8 @@ class MapPalette(
             casings = argb(0xFFC2A95C, 0xFFC2A95C, 0xFF969CB0, 0xFF969CB0, 0xFF969CB0),
             roads = argb(0xFFFBEBA6, 0xFFFBEBA6, 0xFFF4F5FA, 0xFFE8EAF2, 0xFFDCDFE9),
             label = 0xFF2B2E45.toInt(), halo = 0xFFDDE0EA.toInt(), trace = 0xFFF0348F.toInt(),
+            // Rosa claro: con la orilla azul de siempre la línea rosa se veía de dos colores (10-A4).
+            traceEdge = 0xFFF78FC1.toInt(),
         )
 
         /**

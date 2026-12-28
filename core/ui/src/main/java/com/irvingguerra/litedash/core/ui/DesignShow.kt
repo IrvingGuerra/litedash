@@ -44,13 +44,17 @@ object DesignShow {
         return x * x * (3f - 2f * x)
     }
 
-    suspend fun play() {
+    /** ¿El auto va en marcha con [kmh]? Sin dato cuenta como detenido. */
+    private fun moving(kmh: Float?) = (kmh ?: 0f) > STILL_KMH
+
+    /** La corre completa; con el auto en marcha ([kmh], la velocidad de ahora) no empieza, y si arranca a la mitad se quita. */
+    suspend fun play(kmh: () -> Float?) {
         try {
             // Que el panel de Diseños termine de cerrarse.
             delay(WAIT_MS)
             var start = 0L
             var last = 0L
-            while (true) {
+            while (!moving(kmh())) {
                 val done = withFrameNanos { now ->
                     if (start == 0L) start = now
                     if (now - last < FRAME_NS) return@withFrameNanos false
@@ -65,6 +69,8 @@ object DesignShow {
         }
     }
 
+    /** Hasta esta velocidad está detenido (el GPS quieto brinca un poco). */
+    private const val STILL_KMH = 5f
     private const val WAIT_MS = 500L
     private const val RISE_MS = 1300L
     private const val HOLD_MS = 400L

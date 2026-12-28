@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -46,10 +47,10 @@ fun Preferences.hasTopCarData() = topCarData.any { it != TOP_ENGINE_HOURS || eng
  * Los datos del auto que eligió el usuario ([Preferences.topCarData]), en la barra de arriba: ícono, número y unidad.
  * Con el módulo OBD apagado no hay nada (ni se conecta); sin conexión van con «—»; conectado, el dato que el auto no
  * da no sale. Fuera de rango (motor caliente, batería baja) el número va en rojo. Un toque abre el Taller. Las horas del
- * horómetro salen siempre (las guarda LiteDash), en rojo si toca el servicio.
+ * horómetro salen siempre (las guarda LiteDash), en rojo si toca el servicio, y tienen su propio toque ([onHours]).
  */
 @Composable
-fun TopCarData(d: Dependencies, onClick: () -> Unit) {
+fun TopCarData(d: Dependencies, onHours: () -> Unit, onClick: () -> Unit) {
     val signals = d.prefs.topCarData
     val obd = rememberObd(d, signals.isNotEmpty()) ?: return
     val on = obd.state == ObdState.ON
@@ -69,7 +70,7 @@ fun TopCarData(d: Dependencies, onClick: () -> Unit) {
             for (key in shown.take(fit)) {
                 val spec = gaugeOf(key)
                 if (spec == null) {
-                    EngineHoursDatum(d)
+                    Box(Modifier.clip(RoundedCornerShape(Radius.inner)).clickable(onClick = onHours)) { EngineHoursDatum(d) }
                     continue
                 }
                 // Solo conectado se pide al bus: sin conexión no hay qué leer.

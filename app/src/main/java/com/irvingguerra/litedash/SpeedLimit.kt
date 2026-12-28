@@ -206,6 +206,12 @@ internal class OverBeep {
     }
 }
 
+/** ¿El último punto del GPS (que llegó a las [fixAt], 0 = ninguno) es de hace no más de [FIX_RECENT_MS]? */
+internal fun recentFix(fixAt: Long, now: Long): Boolean = fixAt != 0L && now - fixAt <= FIX_RECENT_MS
+
+/** Sin ubicación por más de esto, el límite puede ser el de otra calle: no se pita. */
+internal const val FIX_RECENT_MS = 15_000L
+
 /** Cuánto más arriba del rojo pita una y otra vez. */
 internal const val WAY_OVER_KMH = 5
 internal const val WAY_OVER_MPH = 3
@@ -259,8 +265,10 @@ private fun SpeedBeep(d: Dependencies) {
                     while (true) {
                         // Con otra app encima el letrero ya no se pone al día: no se pita con una lectura vieja.
                         val awake = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || ScreenOffActivity.holdingGps
+                        // Ni contra el límite de una calle que quizá ya dejaste (el GPS se apagó y la velocidad sigue por el OBD).
+                        val placed = recentFix(d.trip.lastFixAt, SystemClock.elapsedRealtime())
                         val quiet = BeepQuiet.of(d.prefs.speedBeepQuiet).ms
-                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) {
+                        if (awake && placed && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) {
                             tone.value?.beepKeepingRadio(context, d.prefs.speedBeepMargin.toLong()) ?: BeepTrace.missing(path)
                         }
                         if (!over) break
@@ -625,6 +633,7 @@ internal fun GuideSettings(d: Dependencies) {
                     )
                     com.irvingguerra.litedash.core.ui.Segmented(quiets, BeepQuiet.of(d.prefs.speedBeepQuiet), { d.prefs.speedBeepQuiet = it.name }, Modifier.fillMaxWidth(), check = true)
                     BeepTest(d)
+                    com.irvingguerra.litedash.core.ui.Label(stringResource(R.string.speed_beep_test_help), com.irvingguerra.litedash.core.ui.Typography.small, muted)
                 }
             }
         }

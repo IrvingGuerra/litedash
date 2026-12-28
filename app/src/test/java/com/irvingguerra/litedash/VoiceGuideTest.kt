@@ -143,4 +143,17 @@ class VoiceGuideTest {
         assertEquals("error (-4)", LastLine.state.label)
         LastLine.state = LastLine.Never
     }
+
+    @Test
+    fun audit07A1_eachRoadAlertIsSaidOncePerRouteEvenWithAnotherInBetween() {
+        // Una caseta a lo lejos y dos topes antes: al pasar cada tope, la caseta vuelve a ser la próxima y se repetía.
+        val cues = VoiceCues()
+        val toll = RoadAlert(1_000.0, AlertKind.TOLL)
+        val bumps = listOf(RoadAlert(300.0, AlertKind.BUMP), RoadAlert(600.0, AlertKind.BUMP))
+        val said = listOf(toll, bumps[0], toll, bumps[1], toll, toll).mapNotNull { cues.next(route, state(1, 5_000.0), 10f, it) }
+        assertEquals(listOf(toll, bumps[0], bumps[1]).map { VoiceCue.Alert(it) }, said)
+        // En una ruta nueva se dice otra vez.
+        val other = Route(intArrayOf(0, 0, 1000, 1000), 1500.0, 120.0, "", emptyList())
+        assertEquals(VoiceCue.Alert(toll), cues.next(other, state(1, 5_000.0), 10f, toll))
+    }
 }

@@ -855,7 +855,7 @@ internal fun MapLookSettings(d: Dependencies) {
     val look = rememberMapLook(d)
     val (granted, _) = rememberGpsPermission(d)
     val options = @Composable { m: Modifier ->
-        Column(m, verticalArrangement = Arrangement.spacedBy(14.dp)) { MapLookOptions(look) { applyMapLook(d, it) } }
+        Column(m, verticalArrangement = Arrangement.spacedBy(14.dp)) { MapLookOptions(look, d.prefs.guideCarView) { applyMapLook(d, it) } }
     }
     if (!granted) return options(Modifier.fillMaxWidth())
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -930,9 +930,12 @@ private fun applyMapLook(d: Dependencies, look: MapLook) {
 private val SETTINGS_SIDE_BY_SIDE = 640.dp
 private val SETTINGS_PREVIEW_HEIGHT = 340.dp
 
-/** Las opciones del aspecto. */
+/** «Tamaño de tu auto» sale si tu auto se ve: en el mapa o en la vista Auto de la guía ([guideCarView]). */
+internal fun offersCarSize(look: MapLook, guideCarView: Boolean) = look.car || guideCarView
+
+/** Las opciones del aspecto; [guideCarView] = la guía usa la vista Auto. */
 @Composable
-private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
+private fun MapLookOptions(look: MapLook, guideCarView: Boolean, set: (MapLook) -> Unit) {
     val c = LocalColors.current
     Label(stringResource(R.string.map_view), Typography.label, c.textMuted)
     Segmented(
@@ -966,8 +969,8 @@ private fun MapLookOptions(look: MapLook, set: (MapLook) -> Unit) {
         listOf(false to stringResource(R.string.map_you_arrow), true to stringResource(R.string.map_you_car)),
         look.car, { set(look.copy(car = it)) },
     )
-    if (look.car) {
-        Label(stringResource(R.string.map_you_help), Typography.small, c.textMuted)
+    if (look.car) Label(stringResource(R.string.map_you_help), Typography.small, c.textMuted)
+    if (offersCarSize(look, guideCarView)) {
         Label(stringResource(R.string.map_car_size), Typography.label, c.textMuted)
         Segmented(
             listOf(
@@ -1203,24 +1206,27 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
     }
     // Los países, siempre a la vista (escondidos, la gente pedía países que ya estaban): unos cuantos (el tuyo, los que
     // ya tienen algo bajado y los más pedidos) y «Ver todos» despliega el resto, en orden alfabético. Al tocar uno, sus
-    // estados; sin nada arriba (no se sabe dónde estás ni has bajado nada) ya va abierto el tuyo, por la región del sistema.
+    // estados; sin nada arriba (no se sabe dónde estás ni has bajado nada) ya va abierto el tuyo, por la región del sistema
+    // ([countryStart]).
     val countries = remember(allCountries, locale) {
         val collator = Collator.getInstance(locale)
         allCountries.sortedWith { a, b -> collator.compare(countryName(a, locale), countryName(b, locale)) }
     }
     var pickedCountry by rememberSaveable { mutableStateOf<String?>(null) }
     val system = systemRegion()
-    val country = pickedCountry
-        ?: if (shown.isEmpty()) system.takeIf { it in countries } ?: countries.first() else null
+    val start = countryStart(shown.isEmpty(), system, countries)
+    val country = pickedCountry ?: start.open
     val mineCountries = (listOfNotNull(here?.country, system) + mine.map { it.country } + listOfNotNull(country)).distinct()
     val featured = remember(countries, mineCountries) { featuredCountries(countries, mineCountries) }
-    var allShown by rememberSaveable { mutableStateOf(false) }
+    // null = no se ha tocado «Ver todos» ni «Ver menos».
+    var allPicked by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val allShown = allPicked ?: start.all
     Label(stringResource(R.string.map_pack_others), Typography.label, c.textMuted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (code in if (allShown) countries else featured) Button(countryName(code, locale), { pickedCountry = code }, primary = code == country)
         if (featured.size < countries.size) {
-            if (allShown) Button(stringResource(R.string.map_pack_fewer_countries), { allShown = false })
-            else Button(stringResource(R.string.map_pack_all_countries, countries.size), { allShown = true })
+            if (allShown) Button(stringResource(R.string.map_pack_fewer_countries), { allPicked = false })
+            else Button(stringResource(R.string.map_pack_all_countries, countries.size), { allPicked = true })
         }
     }
     if (country == null) return
@@ -1367,6 +1373,18 @@ internal fun featuredCountries(all: List<String>, mine: List<String>, limit: Int
     val first = mine.filter { it in have }.distinct()
     val rest = (POPULAR_COUNTRIES + all).filter { it in have && it !in first }.distinct()
     return first + rest.take((limit - first.size).coerceAtLeast(0))
+}
+
+/** Cómo empieza la lista de países: el que va abierto (null = ninguno) y si se ven todos. */
+internal class CountryStart(val open: String?, val all: Boolean)
+
+/**
+ * Sin nada que enseñar arriba ([nothingAbove]: no se sabe dónde estás ni has bajado nada) va abierto el país del sistema
+ * ([system]); si ese no lo tenemos, ninguno y se ven todos para elegir (antes se abría el primero del alfabeto).
+ */
+internal fun countryStart(nothingAbove: Boolean, system: String, countries: List<String>): CountryStart {
+    val open = system.takeIf { nothingAbove && it in countries }
+    return CountryStart(open, all = nothingAbove && open == null)
 }
 
 /** Cuántos países se ven sin «Ver todos». */

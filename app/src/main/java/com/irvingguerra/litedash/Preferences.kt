@@ -4,6 +4,7 @@ import com.irvingguerra.litedash.feature.car.StageThickness
 import com.irvingguerra.litedash.feature.car.StageLook
 import com.irvingguerra.litedash.feature.car.StageColor
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.compose.runtime.getValue
@@ -156,6 +157,7 @@ internal object PrefKeys {
     const val SPLIT_OFF_BY_FAILURE = "split_off_by_failure"
     const val TRIP_LOG = "trip_log"
     const val BEST_ACCEL = "best_0_100"
+    const val BEST_ACCEL_MPH = "best_0_60"
     const val STATS = "anonymous_stats"
     const val HIDE_STATUS_BAR = "hide_status_bar"
     const val KEEP_SCREEN_ON = "keep_screen_on"
@@ -449,6 +451,7 @@ class Preferences(context: Context) {
 
     init {
         keepClockAndVolumeBareInDesigns()
+        p.splitBestAccel()
         if (freshInstall) p.edit {
             // Tus favoritas de la barra empiezan vacías (antes se sugerían las instaladas, y quien ya tenía LiteDash las
             // conserva).
@@ -897,8 +900,11 @@ class Preferences(context: Context) {
     /** Contar esta pantalla en las estadísticas anónimas (ver [Stats]); prendido de fábrica. */
     var stats by bool(PrefKeys.STATS, true)
 
-    /** El mejor 0 a 100 (segundos); 0 = todavía no hay. */
+    /** El mejor 0 a 100 km/h (segundos); 0 = todavía no hay. */
     var bestAccel by float(PrefKeys.BEST_ACCEL, 0f)
+
+    /** El mejor 0 a 60 mph, aparte (es más fácil); 0 = todavía no hay. */
+    var bestAccelMph by float(PrefKeys.BEST_ACCEL_MPH, 0f)
 
     /** Llantas sobre la pieza del auto (con una fuente de llantas elegida). */
     var tiresOnCar by mapped(PrefKeys.TIRES_ON_CAR, TiresOnCar::fromStored) { it.stored }
@@ -1060,3 +1066,12 @@ internal fun bareLayouts(json: String): String = runCatching {
     }
     org.json.JSONTokener(json).nextValue().also(::walk).toString()
 }.getOrDefault(json)
+
+/**
+ * El récord de 0 a 60 mph se guarda aparte del de 0 a 100 km/h: la primera vez se copia el que había, para que nadie lo
+ * pierda. Se guarda aunque no haya ninguno: así uno nuevo de km/h ya no se copia después.
+ */
+internal fun SharedPreferences.splitBestAccel() {
+    if (contains(PrefKeys.BEST_ACCEL_MPH)) return
+    edit { putFloat(PrefKeys.BEST_ACCEL_MPH, getFloat(PrefKeys.BEST_ACCEL, 0f)) }
+}

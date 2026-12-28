@@ -453,6 +453,7 @@ private fun systemInfo(context: Context, pro: String, layout: String, lights: St
         appendLine(layout)
         appendLine(BootLaunch.describe(context))
         appendLine(AppHealth.describe(context))
+        Backup.describe(context)?.let(::appendLine)
         appendLine("CPU: ${Build.SUPPORTED_ABIS.joinToString()}")
         appendLine("Pantalla dividida: ${if (SplitScreen.supported()) "sí" else "no"}")
         appendLine(FreeformSupport.describe(context))

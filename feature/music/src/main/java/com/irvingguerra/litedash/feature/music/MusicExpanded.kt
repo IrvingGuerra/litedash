@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +64,9 @@ fun MusicExpanded(
     val files = repo.mode == MusicMode.FILES
     // La biblioteca de Archivos abierta; si no, lo que suena.
     var browsing by remember { mutableStateOf(startBrowsing && files) }
+    // Al salir de Archivos se cierra: lo que se eligiera ahí sonaría con otro método y play iría a la otra app.
+    LaunchedEffect(files) { if (!files) browsing = false }
+    val library = libraryShown(repo.mode, browsing)
     // Con Archivos, play sin nada que tocar abre la biblioteca.
     OnFilesEmpty(repo, files, remember { { browsing = true } })
     PhoneOnlySound(repo)
@@ -70,13 +74,13 @@ fun MusicExpanded(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Lo que sobra es del selector; los botones, siempre a la derecha.
             Box(Modifier.weight(1f)) { ModePicker(repo) }
-            if (files) HeaderButton(if (browsing) Icons.music else Icons.list) { browsing = !browsing }
+            if (files) HeaderButton(if (library) Icons.music else Icons.list) { browsing = !browsing }
             val app = song?.pkg?.ifEmpty { null } ?: repo.modeApp
             if (app != null && !repo.isOwn(app)) HeaderButton(Icons.openExternal) { repo.openApp() }
         }
         Spacer(Modifier.height(16.dp))
         repo.soundCheckFor(SoundPiece.MUSIC)?.let { SoundCheckPrompt(repo, it, Modifier.fillMaxWidth().padding(bottom = 16.dp)) }
-        if (browsing) {
+        if (library) {
             browser { browsing = false }
             return@ExpandedCard
         }
@@ -100,6 +104,9 @@ fun MusicExpanded(
         ) { PlayerControls(repo, song, it) }
     }
 }
+
+/** La biblioteca es solo del método Archivos: abierta ([browsing]) y con otro método no se ve. */
+internal fun libraryShown(mode: MusicMode, browsing: Boolean): Boolean = mode == MusicMode.FILES && browsing
 
 /** La barra para adelantar (si la canción tiene duración), los controles y los botones propios de la app. */
 @Composable
