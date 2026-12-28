@@ -162,7 +162,7 @@
     <string name="design_change">変更</string>
     <string name="design_apply">適用</string>
     <string name="design_apply_title">デザイン「%1$s」を適用しますか？</string>
-    <string name="design_apply_message">このページの配置と壁紙、アプリ全体のテーマ・色・地図が変わります。元に戻せます。</string>
+    <string name="design_apply_message">このページの配置と壁紙、アプリ全体のテーマ・色・地図・バーが変わります。元に戻せます。</string>
     <string name="design_undo">元に戻す</string>
     <string name="design_customize">カスタマイズ</string>
     <string name="design_this_page">このページに適用されます。ほかのページは変わりません。</string>
@@ -595,7 +595,7 @@
     <string name="tile_music_help">再生中の曲と操作ボタン。タップで大きく表示</string>
     <string name="tile_clock_help">時刻、日付、天気</string>
     <string name="tile_theme">ライトとダーク</string>
-    <string name="tile_theme_help">タップひとつでアプリ全体をライトとダークで切り替えます</string>
+    <string name="tile_theme_help">タップひとつでライトまたはダークにし、「昼と夜」をオフにします。「テーマと明るさ」でもう一度オンにできます</string>
     <string name="tile_phone_help">電話アプリ、または選んだ通話アプリを開きます</string>
     <string name="tile_app_help">インストール済みのアプリをワンタップで</string>
     <string name="logo_intro_help">LiteDash の起動時に、LiteDash のロゴが組み上がるか、あなたの画像（ブランドロゴなど）が数秒表示されます。画像ウィジェットとは別の設定です。</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">バー、ウィジェット、ハンドルに共通です。数字は上がるのに音が変わらない場合（画面がスマホの音量に合わせる設定など）は「音量キー」を選ぶと、LiteDash がノブと同じようにキーを押します。</string>
     <string name="volume_keys_key_blocked">Android 14 以降では、画面が LiteDash にキーを押させないため、「音量キー」ではここの音量は変わりません。</string>
     <string name="backup_title">バックアップ</string>
-    <string name="backup_help">ホーム画面、見た目、設定をファイルに保存し、あとで元に戻したり別の画面に移したりできます。ダウンロードした地図や車、スマホとの連携は含まれません。</string>
+    <string name="backup_help">ホーム画面、見た目、設定をファイルに保存し、あとで元に戻したり別の画面に移したりできます。走行記録やタイヤの履歴、ダウンロードしたもの（地図、車、言語）、スマホとの連携は含まれません。</string>
     <string name="backup_save">バックアップを保存</string>
     <string name="backup_restore">復元</string>
     <string name="backup_restore_question">このバックアップを復元しますか？</string>
     <string name="backup_restore_message">%1$s のバックアップです（LiteDash %2$s）。現在の設定が置き換わり、LiteDash が再起動します。</string>
     <string name="backup_not_valid">このファイルは LiteDash のバックアップではありません。</string>
+    <string name="backup_unreadable">ファイルを読み込めなかったか、空き容量がありません。</string>
     <string name="backup_newer">このバックアップは新しいバージョンのものです。先に LiteDash を更新してください。</string>
     <string name="backup_local_note">LiteDash のフォルダーに保存されました。アプリをアンインストールするとこのフォルダーは消去されます。再インストールする場合は、先に USB メモリーにコピーしてください。</string>
+    <string name="backup_local_note_closed">LiteDash のフォルダーに保存されました。アプリをアンインストールするとこのフォルダーは消去されます。</string>
+    <string name="backup_save_memory">開きませんでしたか？　ストレージに保存</string>
+    <string name="backup_no_picker">何も開かなかった場合、この画面にはファイルを選ぶ手段がありません。復元できるのは、ここに日付付きで表示されているバックアップだけです。</string>
     <string name="backup_privacy">このファイルは暗号化されておらず、保存した場所（自宅、職場、最近の場所）が含まれます。自分だけが見られる場所に保管してください。</string>
     <string name="sensor_distance_cleared">故障コード消去後の走行距離</string>
     <string name="service_distance">走行距離による整備</string>

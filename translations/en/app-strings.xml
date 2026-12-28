@@ -166,7 +166,7 @@
     <string name="design_change">Change</string>
     <string name="design_apply">Apply</string>
     <string name="design_apply_title">Apply the %1$s design?</string>
-    <string name="design_apply_message">Changes this page\'s layout and wallpaper and, across the app, the theme, colors and map. You can undo it.</string>
+    <string name="design_apply_message">Changes this page\'s layout and wallpaper and, across the app, the theme, colors, map and bar. You can undo it.</string>
     <string name="design_undo">Undo</string>
     <string name="design_customize">Customize</string>
     <string name="design_this_page">Applies to this page; your other pages stay as they are.</string>
@@ -625,7 +625,7 @@
     <string name="tile_music_help">What\'s playing, with controls; tap to open it big</string>
     <string name="tile_clock_help">Time, date and weather</string>
     <string name="tile_theme">Light and dark</string>
-    <string name="tile_theme_help">One tap switches the whole app between light and dark</string>
+    <string name="tile_theme_help">One tap sets light or dark and turns off Day and night; turn it back on in Theme &amp; brightness</string>
     <string name="tile_phone_help">Opens the dialer or the calling app you choose</string>
     <string name="tile_app_help">Any installed app, one tap away</string>
     <string name="logo_intro_help">When LiteDash opens, the LiteDash logo builds itself or your image (like your brand\'s logo) shows for a few seconds. It\'s separate from the image widgets.</string>
@@ -1055,14 +1055,18 @@
     <string name="door_rear_right">rear right</string>
     <string name="door_trunk">trunk</string>
     <string name="backup_title">Backup</string>
-    <string name="backup_help">Saves your home screen, look and settings to a file, to get them back later or move them to another screen. It doesn\'t include downloaded maps or cars, or the link with your phone.</string>
+    <string name="backup_help">Saves your home screen, look and settings to a file, to get them back later or move them to another screen. It doesn\'t include your trips or tire history, downloads (maps, cars, languages) or the link with your phone.</string>
     <string name="backup_save">Save backup</string>
     <string name="backup_restore">Restore</string>
     <string name="backup_restore_question">Restore this backup?</string>
     <string name="backup_restore_message">It\'s from %1$s (LiteDash %2$s). It replaces your current settings and LiteDash restarts.</string>
     <string name="backup_not_valid">That file isn\'t a LiteDash backup.</string>
+    <string name="backup_unreadable">Couldn\'t read the file, or there\'s no space left.</string>
     <string name="backup_newer">That backup is from a newer version. Update LiteDash first.</string>
     <string name="backup_local_note">It\'s in LiteDash\'s folder, which is erased if you uninstall the app. If you plan to reinstall, copy it to a USB drive first.</string>
+    <string name="backup_local_note_closed">It\'s in LiteDash\'s folder, which is erased if you uninstall the app.</string>
+    <string name="backup_save_memory">Didn\'t open? Save to the storage</string>
+    <string name="backup_no_picker">If nothing opened, this screen has no way to pick files: you can only restore the backups shown here with their date.</string>
     <string name="backup_privacy">The file isn\'t encrypted and includes your saved places (home, work, recent ones). Keep it where only you can see it.</string>
     <string name="sensor_distance_cleared">Distance since codes were cleared</string>
     <string name="service_distance">Service by mileage</string>

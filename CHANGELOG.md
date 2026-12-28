@@ -4,6 +4,32 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.8] - 2026-12-28
+
+### Agregado
+- **Bienvenida: los doce Diseños se ven juntos**, sin deslizar.
+- **Récord de aceleración aparte para 0–100 km/h y 0–60 mph.** El que ya tenías se conserva en los dos.
+- **Respaldo: «¿No se abrió? Guardar en la memoria»** si tu pantalla no trae con qué elegir dónde guardarlo.
+- **«Tamaño de tu auto» también cuando la guía usa la vista Auto.**
+
+### Mejorado
+- **Rutas entre estados:** al pedirla manda la ruta por internet y la de la pantalla queda de respaldo; al recalcular manejando, primero la de la pantalla.
+- **Avisos del camino por voz (caseta, tope, alto): cada uno se dice una sola vez por ruta.**
+- **El pitido del límite no suena si se perdió la ubicación.**
+- **Mapa en 3D:** mientras llega el detalle se ve la versión lejana en vez de una franja lisa. La paleta Costa de día lleva la orilla de la ruta en rosa claro.
+- **Música:** con una USB puesta, la carpeta que elijas gana si trae música; la lista de Archivos se cierra al cambiar de método; la radio por internet vuelve sola tras una llamada, reintenta mejor tras un corte y recuerda la última estación que sonó.
+- **Pantallas TopWay:** la radio de fábrica se enlaza sola, el Bluetooth ya no le quita el sonido a la radio y los botones de Bluetooth se reintentan si no enlazaron al arrancar.
+- **Diseños:** la demostración al aplicar uno no corre con el auto en marcha; las miniaturas llevan sus colores sin internet.
+- **Luz de falla del motor:** se avisa si cualquier computadora del auto la tiene prendida.
+- **Pro:** las luces se reintentan solas si la descarga falló sin internet, y un Pro vigente solo lo quita la cuenta que lo dio.
+
+### Corregido
+- **Restaurar un respaldo que falla a la mitad regresa todo a como estaba.** Lo aprendido del pitido y de los botones de volumen ya no viaja a otra pantalla.
+- **El aviso «Pantalla del celular · Ver» regresa al cerrar la vista en grande;** solo la ✕ lo quita.
+- **El contador del auto en su tope dice «65535+ km».**
+- **Tocar las horas del motor abre siempre «Viajes y horas».**
+- Revisión completa de la semana: más de cincuenta correcciones menores en respaldo, música, mapa, Taller y Diseños.
+
 ## [1.15.7] - 2026-12-27
 
 ### Agregado

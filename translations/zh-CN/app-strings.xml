@@ -162,7 +162,7 @@
     <string name="design_change">更换</string>
     <string name="design_apply">应用</string>
     <string name="design_apply_title">应用“%1$s”风格？</string>
-    <string name="design_apply_message">会更改此页面的布局和壁纸，以及整个应用的主题、颜色和地图。可以撤销。</string>
+    <string name="design_apply_message">会更改此页面的布局和壁纸，以及整个应用的主题、颜色、地图和栏。可以撤销。</string>
     <string name="design_undo">撤销</string>
     <string name="design_customize">自定义</string>
     <string name="design_this_page">仅应用于此页面，其他页面保持不变。</string>
@@ -595,7 +595,7 @@
     <string name="tile_music_help">正在播放的内容和控制按钮；点按放大</string>
     <string name="tile_clock_help">时间、日期和天气</string>
     <string name="tile_theme">浅色与深色</string>
-    <string name="tile_theme_help">轻点一下即可在浅色和深色之间切换整个应用</string>
+    <string name="tile_theme_help">轻点一下即可设为浅色或深色，并关闭“日夜自动”；可在“主题和亮度”中重新开启</string>
     <string name="tile_phone_help">打开拨号器或你选择的通话应用</string>
     <string name="tile_app_help">任意已安装的应用，一键打开</string>
     <string name="logo_intro_help">LiteDash 打开时，LiteDash 标志会自行拼出，或显示你的图片（比如品牌标志）几秒钟。它与图片小组件相互独立。</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">适用于栏、小组件和方向盘。如果数字变大但声音没变（例如屏幕跟随手机音量），请选择“音量键”：LiteDash 会像旋钮一样按下音量键。</string>
     <string name="volume_keys_key_blocked">在 Android 14 或更高版本上，屏幕不允许 LiteDash 按下按键，所以“音量键”在这里无法调节音量。</string>
     <string name="backup_title">备份</string>
-    <string name="backup_help">将你的主屏幕、外观和设置保存到文件中，以便日后恢复或转移到另一块屏幕。不包括已下载的地图和车辆，也不包括与手机的连接。</string>
+    <string name="backup_help">将你的主屏幕、外观和设置保存到文件中，以便日后恢复或转移到另一块屏幕。不包括你的行程和轮胎历史、已下载的内容（地图、车辆、语言），也不包括与手机的连接。</string>
     <string name="backup_save">保存备份</string>
     <string name="backup_restore">恢复</string>
     <string name="backup_restore_question">要恢复此备份吗？</string>
     <string name="backup_restore_message">此备份来自 %1$s（LiteDash %2$s）。它会替换你当前的设置，LiteDash 将重新启动。</string>
     <string name="backup_not_valid">该文件不是 LiteDash 备份。</string>
+    <string name="backup_unreadable">无法读取文件，或空间已满。</string>
     <string name="backup_newer">该备份来自更新的版本。请先更新 LiteDash。</string>
     <string name="backup_local_note">它保存在 LiteDash 的文件夹中，卸载应用时该文件夹会被删除。如果打算重新安装，请先将它复制到 U 盘。</string>
+    <string name="backup_local_note_closed">它保存在 LiteDash 的文件夹中，卸载应用时该文件夹会被删除。</string>
+    <string name="backup_save_memory">没打开？保存到存储空间</string>
+    <string name="backup_no_picker">如果什么都没打开，说明这块屏幕无法选择文件：你只能恢复此处带日期显示的备份。</string>
     <string name="backup_privacy">该文件未加密，且包含您保存的地点（家、公司、最近）。请把它放在只有您能看到的地方。</string>
     <string name="sensor_distance_cleared">清除故障码后的行驶里程</string>
     <string name="service_distance">按里程保养</string>

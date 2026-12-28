@@ -162,7 +162,7 @@
     <string name="design_change">Zmień</string>
     <string name="design_apply">Zastosuj</string>
     <string name="design_apply_title">Zastosować styl %1$s?</string>
-    <string name="design_apply_message">Zmienia układ i tapetę tej strony, a w całej aplikacji motyw, kolory i mapę. Możesz to cofnąć.</string>
+    <string name="design_apply_message">Zmienia układ i tapetę tej strony, a w całej aplikacji motyw, kolory, mapę i pasek. Możesz to cofnąć.</string>
     <string name="design_undo">Cofnij</string>
     <string name="design_customize">Dostosuj</string>
     <string name="design_this_page">Dotyczy tej strony; pozostałe strony się nie zmienią.</string>
@@ -610,7 +610,7 @@
     <string name="tile_music_help">Co gra, ze sterowaniem; dotknij, by otworzyć w dużym widoku</string>
     <string name="tile_clock_help">Godzina, data i pogoda</string>
     <string name="tile_theme">Jasny i ciemny</string>
-    <string name="tile_theme_help">Jedno dotknięcie przełącza całą aplikację między jasnym a ciemnym</string>
+    <string name="tile_theme_help">Jedno dotknięcie ustawia jasny lub ciemny i wyłącza „Dzień i noc”; włączysz to ponownie w „Motyw i jasność”</string>
     <string name="tile_phone_help">Otwiera telefon lub wybraną aplikację do dzwonienia</string>
     <string name="tile_app_help">Dowolna zainstalowana aplikacja na jedno dotknięcie</string>
     <string name="logo_intro_help">Przy otwarciu LiteDash składa się logo LiteDash albo przez kilka sekund widać Twój obraz (np. logo marki). To osobno od widżetów obrazu.</string>
@@ -1071,14 +1071,18 @@
     <string name="volume_keys_help">Dotyczy paska, widżetu i kierownicy. Jeśli rośnie liczba, ale nie dźwięk (np. gdy ekran podąża za głośnością telefonu), wybierz „Klawisz głośności”: LiteDash naciska klawisz tak jak pokrętło.</string>
     <string name="volume_keys_key_blocked">Na Androidzie 14 lub nowszym ekran nie pozwala LiteDash nacisnąć klawisza, więc „Klawisz głośności” nie zmienia tu głośności.</string>
     <string name="backup_title">Kopia zapasowa</string>
-    <string name="backup_help">Zapisuje ekran główny, wygląd i ustawienia w pliku, aby można je było później przywrócić lub przenieść na inny ekran. Nie obejmuje pobranych map ani aut, ani połączenia z telefonem.</string>
+    <string name="backup_help">Zapisuje ekran główny, wygląd i ustawienia w pliku, aby można je było później przywrócić lub przenieść na inny ekran. Nie obejmuje tras ani historii opon, pobranych rzeczy (map, aut, języków) ani połączenia z telefonem.</string>
     <string name="backup_save">Zapisz kopię</string>
     <string name="backup_restore">Przywróć</string>
     <string name="backup_restore_question">Przywrócić tę kopię?</string>
     <string name="backup_restore_message">Pochodzi z %1$s (LiteDash %2$s). Zastąpi obecne ustawienia, a LiteDash uruchomi się ponownie.</string>
     <string name="backup_not_valid">Ten plik nie jest kopią zapasową LiteDash.</string>
+    <string name="backup_unreadable">Nie udało się odczytać pliku lub nie ma już miejsca.</string>
     <string name="backup_newer">Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj LiteDash.</string>
     <string name="backup_local_note">Jest w folderze LiteDash, który zostanie usunięty, jeśli odinstalujesz aplikację. Jeśli zamierzasz ją zainstalować ponownie, najpierw przenieś kopię na pendrive.</string>
+    <string name="backup_local_note_closed">Jest w folderze LiteDash, który zostanie usunięty, jeśli odinstalujesz aplikację.</string>
+    <string name="backup_save_memory">Nie otworzyło się? Zapisz w pamięci</string>
+    <string name="backup_no_picker">Jeśli nic się nie otworzyło, ten ekran nie ma czym wybierać plików: możesz przywrócić tylko kopie widoczne tutaj z datą.</string>
     <string name="backup_privacy">Plik nie jest zaszyfrowany i zawiera twoje zapisane miejsca (dom, praca, ostatnie). Trzymaj go tam, gdzie tylko ty go zobaczysz.</string>
     <string name="sensor_distance_cleared">Dystans od skasowania kodów</string>
     <string name="service_distance">Przegląd według przebiegu</string>

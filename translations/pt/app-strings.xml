@@ -164,7 +164,7 @@
     <string name="design_change">Trocar</string>
     <string name="design_apply">Aplicar</string>
     <string name="design_apply_title">Aplicar o estilo %1$s?</string>
-    <string name="design_apply_message">Muda o layout e o fundo desta página e, em todo o app, o tema, as cores e o mapa. Você pode desfazer.</string>
+    <string name="design_apply_message">Muda o layout e o fundo desta página e, em todo o app, o tema, as cores, o mapa e a barra. Você pode desfazer.</string>
     <string name="design_undo">Desfazer</string>
     <string name="design_customize">Personalizar</string>
     <string name="design_this_page">Vale para esta página; suas outras páginas continuam iguais.</string>
@@ -602,7 +602,7 @@
     <string name="tile_music_help">O que está tocando, com controles; um toque abre em tela cheia</string>
     <string name="tile_clock_help">Hora, data e clima</string>
     <string name="tile_theme">Claro e escuro</string>
-    <string name="tile_theme_help">Um toque alterna o app inteiro entre claro e escuro</string>
+    <string name="tile_theme_help">Um toque deixa claro ou escuro e desliga “Dia e noite”; ligue de novo em “Tema e brilho”</string>
     <string name="tile_phone_help">Abre o discador ou o app de chamadas que você escolher</string>
     <string name="tile_app_help">Qualquer app instalado, a um toque</string>
     <string name="logo_intro_help">Ao abrir o LiteDash, o logo do LiteDash se monta ou sua imagem (como o logo da sua marca) aparece por alguns segundos. É separado dos widgets de imagem.</string>
@@ -1055,14 +1055,18 @@
     <string name="volume_keys_help">Vale para a barra, o widget e o volante. Se o número sobe mas o som não (por exemplo, se a central segue o volume do celular), escolha «Tecla de volume»: o LiteDash aperta a tecla como o botão giratório.</string>
     <string name="volume_keys_key_blocked">No Android 14 ou mais novo, a tela não deixa o LiteDash apertar a tecla, então “Tecla de volume” não muda o volume aqui.</string>
     <string name="backup_title">Backup</string>
-    <string name="backup_help">Salva sua tela inicial, a aparência e as configurações em um arquivo, para recuperá-las depois ou levá-las para outra tela. Não inclui os mapas ou carros baixados, nem a conexão com seu celular.</string>
+    <string name="backup_help">Salva sua tela inicial, a aparência e as configurações em um arquivo, para recuperá-las depois ou levá-las para outra tela. Não inclui suas viagens nem o histórico dos pneus, os downloads (mapas, carros, idiomas) nem a conexão com seu celular.</string>
     <string name="backup_save">Salvar backup</string>
     <string name="backup_restore">Restaurar</string>
     <string name="backup_restore_question">Restaurar este backup?</string>
     <string name="backup_restore_message">É de %1$s (LiteDash %2$s). Ele substitui suas configurações atuais e o LiteDash reinicia.</string>
     <string name="backup_not_valid">Esse arquivo não é um backup do LiteDash.</string>
+    <string name="backup_unreadable">Não foi possível ler o arquivo ou não há mais espaço.</string>
     <string name="backup_newer">Esse backup é de uma versão mais nova. Atualize o LiteDash primeiro.</string>
     <string name="backup_local_note">Ele ficou na pasta do LiteDash, que é apagada se você desinstalar o app. Se for reinstalar, copie-o antes para um pen drive.</string>
+    <string name="backup_local_note_closed">Ele ficou na pasta do LiteDash, que é apagada se você desinstalar o app.</string>
+    <string name="backup_save_memory">Não abriu? Salvar no armazenamento</string>
+    <string name="backup_no_picker">Se nada abriu, esta tela não tem como escolher arquivos: você só pode restaurar os backups que aparecem aqui com a data.</string>
     <string name="backup_privacy">O arquivo não é criptografado e inclui seus lugares salvos (casa, trabalho, recentes). Guarde-o onde só você possa ver.</string>
     <string name="sensor_distance_cleared">Distância desde que os códigos foram apagados</string>
     <string name="service_distance">Revisão por quilometragem</string>

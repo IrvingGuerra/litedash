@@ -153,7 +153,7 @@
     <string name="route_to_off">Esse lugar fica longe de uma rua.</string>
     <string name="route_no_path">Não encontramos um caminho por ruas até lá.</string>
     <string name="route_too_big">Esta viagem é longa demais para a memória desta tela. Tente um destino mais perto.</string>
-    <string name="route_two_states">Esse lugar fica em outro estado. Sem internet, as rotas entre estados chegam depois; enquanto isso, abra no seu app de mapas.</string>
+    <string name="route_two_states">Esse lugar fica em outro estado e não há rodovias offline para chegar lá. Conecte-se à internet ou abra no seu app de mapas.</string>
     <string name="route_online_failed">Não foi possível traçar a rota online. Tente de novo ou abra no seu app de mapas.</string>
     <string name="route_online_failed_named">Não foi possível traçar a rota online. Tente de novo ou baixe o mapa de %1$s.</string>
     <string name="route_other_state_off">Esse lugar fica em %1$s. A rota também precisa desse mapa: baixe-o ou abra o lugar no seu app de mapas.</string>
@@ -161,7 +161,7 @@
     <string name="route_no_state_off">A rota precisa do mapa do seu estado ou país. Baixe uma vez (as zonas servem só para ver o mapa).</string>
     <string name="route_no_state_named_off">Você precisa do mapa de %1$s para a rota. Baixe uma vez (as zonas servem só para ver o mapa).</string>
     <string name="route_no_map_off">A rota precisa de um mapa baixado, e ainda não há um da sua região. Veja os disponíveis e peça o seu, ou abra o lugar no seu app de mapas.</string>
-    <string name="route_two_states_off">Esse lugar fica em outro estado. As rotas entre estados chegam depois; enquanto isso, abra no seu app de mapas.</string>
+    <string name="route_two_states_off">Esse lugar fica em outro estado e não há rodovias offline para chegar lá: abra no seu app de mapas.</string>
     <string name="guide_go">Ir</string>
     <string name="guide_end">Encerrar</string>
     <string name="guide_overview">Ver rota</string>
@@ -239,6 +239,7 @@
     <string name="speed_beep">Apitar ao ultrapassar</string>
     <string name="speed_beep_help">Um apito quando a placa fica vermelha e outro a cada 5 segundos se você for ainda %1$s mais rápido.</string>
     <string name="speed_beep_test">Testar o bipe</string>
+    <string name="speed_beep_test_help">Faça o teste com o rádio tocando.</string>
     <string name="speed_beep_testing">Testando…</string>
     <string name="speed_beep_failed">Não encontramos um jeito que dê para ouvir. Nada mudou; envie um relatório para nós.</string>
     <string name="speed_beep_path">O bipe sai por</string>

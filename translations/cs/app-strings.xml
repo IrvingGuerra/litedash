@@ -162,7 +162,7 @@
     <string name="design_change">Změnit</string>
     <string name="design_apply">Použít</string>
     <string name="design_apply_title">Použít styl %1$s?</string>
-    <string name="design_apply_message">Změní rozložení a tapetu této stránky a v celé aplikaci motiv, barvy a mapu. Můžeš to vrátit zpět.</string>
+    <string name="design_apply_message">Změní rozložení a tapetu této stránky a v celé aplikaci motiv, barvy, mapu a lištu. Můžeš to vrátit zpět.</string>
     <string name="design_undo">Zpět</string>
     <string name="design_customize">Upravit</string>
     <string name="design_this_page">Platí pro tuto stránku; ostatní stránky se nezmění.</string>
@@ -610,7 +610,7 @@
     <string name="tile_music_help">Co hraje, s ovládáním; klepnutím otevřeš ve velkém</string>
     <string name="tile_clock_help">Čas, datum a počasí</string>
     <string name="tile_theme">Světlý a tmavý</string>
-    <string name="tile_theme_help">Jedno klepnutí přepne celou aplikaci mezi světlou a tmavou</string>
+    <string name="tile_theme_help">Jedno klepnutí nastaví světlou nebo tmavou a vypne Den a noc; znovu to zapneš v části Motiv a jas</string>
     <string name="tile_phone_help">Otevře vytáčení nebo aplikaci pro hovory, kterou vybereš</string>
     <string name="tile_app_help">Jakákoli nainstalovaná aplikace na jedno klepnutí</string>
     <string name="logo_intro_help">Při otevření LiteDash se na pár sekund poskládá logo LiteDash nebo se zobrazí tvůj obrázek (třeba logo tvé značky). Je to nezávislé na widgetech obrázku.</string>
@@ -1071,14 +1071,18 @@
     <string name="volume_keys_help">Platí pro lištu, widget i volant. Pokud se mění číslo, ale ne zvuk (např. když obrazovka sleduje hlasitost telefonu), zvolte „Klávesa hlasitosti“: LiteDash stiskne klávesu jako otočný ovladač.</string>
     <string name="volume_keys_key_blocked">V Androidu 14 nebo novějším displej nedovolí LiteDash stisknout klávesu, takže „Klávesa hlasitosti“ tu hlasitost nezmění.</string>
     <string name="backup_title">Záloha</string>
-    <string name="backup_help">Uloží tvoji plochu, vzhled a nastavení do souboru, abys je mohl později obnovit nebo přenést na jinou obrazovku. Nezahrnuje stažené mapy ani auta, ani propojení s telefonem.</string>
+    <string name="backup_help">Uloží tvoji plochu, vzhled a nastavení do souboru, abys je mohl později obnovit nebo přenést na jinou obrazovku. Nezahrnuje tvoje jízdy ani historii pneumatik, stažený obsah (mapy, auta, jazyky) ani propojení s telefonem.</string>
     <string name="backup_save">Uložit zálohu</string>
     <string name="backup_restore">Obnovit</string>
     <string name="backup_restore_question">Obnovit tuto zálohu?</string>
     <string name="backup_restore_message">Je z %1$s (LiteDash %2$s). Nahradí tvoje současné nastavení a LiteDash se restartuje.</string>
     <string name="backup_not_valid">Tento soubor není záloha LiteDash.</string>
+    <string name="backup_unreadable">Soubor se nepodařilo přečíst, nebo už není místo.</string>
     <string name="backup_newer">Tato záloha je z novější verze. Nejdřív aktualizuj LiteDash.</string>
     <string name="backup_local_note">Je ve složce LiteDash, která se při odinstalaci aplikace smaže. Pokud ji chceš přeinstalovat, zkopíruj si ji nejdřív na USB disk.</string>
+    <string name="backup_local_note_closed">Je ve složce LiteDash, která se při odinstalaci aplikace smaže.</string>
+    <string name="backup_save_memory">Neotevřelo se? Uložit do úložiště</string>
+    <string name="backup_no_picker">Pokud se nic neotevřelo, tato obrazovka nemá čím vybírat soubory: obnovit můžeš jen zálohy, které tu vidíš s datem.</string>
     <string name="backup_privacy">Soubor není šifrovaný a obsahuje tvá uložená místa (domov, práce, nedávná). Ulož si ho tam, kde ho uvidíš jen ty.</string>
     <string name="sensor_distance_cleared">Vzdálenost od vymazání kódů</string>
     <string name="service_distance">Servis podle ujeté vzdálenosti</string>

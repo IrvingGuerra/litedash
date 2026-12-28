@@ -162,7 +162,7 @@
     <string name="design_change">변경</string>
     <string name="design_apply">적용</string>
     <string name="design_apply_title">%1$s 디자인을 적용할까요?</string>
-    <string name="design_apply_message">이 페이지의 배치와 배경화면, 앱 전체의 테마, 색상, 지도가 바뀌어요. 되돌릴 수 있어요.</string>
+    <string name="design_apply_message">이 페이지의 배치와 배경화면, 앱 전체의 테마, 색상, 지도, 바가 바뀌어요. 되돌릴 수 있어요.</string>
     <string name="design_undo">실행 취소</string>
     <string name="design_customize">맞춤 설정</string>
     <string name="design_this_page">이 페이지에만 적용돼요. 다른 페이지는 그대로예요.</string>
@@ -595,7 +595,7 @@
     <string name="tile_music_help">재생 중인 곡과 컨트롤. 탭하면 크게 열려요</string>
     <string name="tile_clock_help">시간, 날짜, 날씨</string>
     <string name="tile_theme">라이트와 다크</string>
-    <string name="tile_theme_help">한 번 탭하면 앱 전체가 라이트와 다크로 바뀝니다</string>
+    <string name="tile_theme_help">한 번 탭하면 라이트나 다크로 바뀌고 ‘주간/야간’이 꺼집니다. ‘테마 &amp; 밝기’에서 다시 켤 수 있습니다</string>
     <string name="tile_phone_help">전화 다이얼이나 선택한 통화 앱을 열어요</string>
     <string name="tile_app_help">설치된 앱을 한 번의 탭으로</string>
     <string name="logo_intro_help">LiteDash가 열릴 때 LiteDash 로고가 만들어지거나, 내 이미지(브랜드 로고 등)가 몇 초간 표시돼요. 이미지 위젯과는 별개예요.</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">바, 위젯, 핸들에 모두 적용됩니다. 숫자는 올라가는데 소리는 그대로라면(예: 화면이 휴대폰 볼륨을 따르는 경우) “볼륨 키”를 선택하세요. LiteDash가 노브처럼 키를 누릅니다.</string>
     <string name="volume_keys_key_blocked">Android 14 이상에서는 화면이 LiteDash의 키 입력을 막아서 “볼륨 키”로는 여기서 볼륨이 바뀌지 않아요.</string>
     <string name="backup_title">백업</string>
-    <string name="backup_help">홈 화면, 모양, 설정을 파일로 저장해 나중에 되돌리거나 다른 화면으로 옮길 수 있어요. 다운로드한 지도와 차, 휴대폰 연결은 포함되지 않아요.</string>
+    <string name="backup_help">홈 화면, 모양, 설정을 파일로 저장해 나중에 되돌리거나 다른 화면으로 옮길 수 있어요. 주행 기록과 타이어 기록, 다운로드한 항목(지도, 차, 언어), 휴대폰 연결은 포함되지 않아요.</string>
     <string name="backup_save">백업 저장</string>
     <string name="backup_restore">복원</string>
     <string name="backup_restore_question">이 백업을 복원할까요?</string>
     <string name="backup_restore_message">%1$s에 만든 백업이에요(LiteDash %2$s). 지금 설정을 바꾸고 LiteDash가 다시 시작돼요.</string>
     <string name="backup_not_valid">이 파일은 LiteDash 백업이 아니에요.</string>
+    <string name="backup_unreadable">파일을 읽을 수 없거나 남은 공간이 없어요.</string>
     <string name="backup_newer">이 백업은 더 새로운 버전에서 만들었어요. 먼저 LiteDash를 업데이트하세요.</string>
     <string name="backup_local_note">LiteDash 폴더에 저장됐어요. 앱을 삭제하면 이 폴더도 지워져요. 다시 설치할 계획이라면 먼저 USB 드라이브에 복사하세요.</string>
+    <string name="backup_local_note_closed">LiteDash 폴더에 저장됐어요. 앱을 삭제하면 이 폴더도 지워져요.</string>
+    <string name="backup_save_memory">열리지 않았나요? 저장소에 저장</string>
+    <string name="backup_no_picker">아무것도 열리지 않았다면 이 화면에는 파일을 고를 방법이 없어요. 여기에 날짜와 함께 보이는 백업만 복원할 수 있어요.</string>
     <string name="backup_privacy">이 파일은 암호화되지 않으며 저장한 장소(집, 직장, 최근 장소)가 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</string>
     <string name="sensor_distance_cleared">고장 코드 삭제 후 주행 거리</string>
     <string name="service_distance">주행 거리 기준 정비</string>

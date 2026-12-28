@@ -162,7 +162,7 @@
     <string name="design_change">Wijzigen</string>
     <string name="design_apply">Toepassen</string>
     <string name="design_apply_title">Stijl %1$s toepassen?</string>
-    <string name="design_apply_message">Verandert de indeling en achtergrond van deze pagina en, in de hele app, het thema, de kleuren en de kaart. Je kunt het ongedaan maken.</string>
+    <string name="design_apply_message">Verandert de indeling en achtergrond van deze pagina en, in de hele app, het thema, de kleuren, de kaart en de balk. Je kunt het ongedaan maken.</string>
     <string name="design_undo">Ongedaan maken</string>
     <string name="design_customize">Aanpassen</string>
     <string name="design_this_page">Geldt voor deze pagina; je andere pagina\'s blijven zoals ze zijn.</string>
@@ -600,7 +600,7 @@
     <string name="tile_music_help">Wat er speelt, met bediening; tik om het groot te openen</string>
     <string name="tile_clock_help">Tijd, datum en weer</string>
     <string name="tile_theme">Licht en donker</string>
-    <string name="tile_theme_help">Eén tik zet de hele app op licht of donker</string>
+    <string name="tile_theme_help">Eén tik kiest licht of donker en zet ‘Dag en nacht’ uit; zet het weer aan bij ‘Thema &amp; helderheid’</string>
     <string name="tile_phone_help">Opent de kiezer of de bel-app die je kiest</string>
     <string name="tile_app_help">Elke geïnstalleerde app, één tik verwijderd</string>
     <string name="logo_intro_help">Als LiteDash opent, bouwt het LiteDash-logo zich op of verschijnt je afbeelding (zoals het logo van je merk) een paar seconden. Het staat los van de afbeeldingswidgets.</string>
@@ -1053,14 +1053,18 @@
     <string name="volume_keys_help">Geldt voor de balk, de widget en het stuur. Gaat het getal omhoog maar het geluid niet (bijvoorbeeld als je scherm het volume van je telefoon volgt), kies dan „Volumetoets”: LiteDash drukt de toets in zoals de draaiknop.</string>
     <string name="volume_keys_key_blocked">Op Android 14 of nieuwer laat het scherm LiteDash de toets niet indrukken, dus „Volumetoets” verandert hier het volume niet.</string>
     <string name="backup_title">Back-up</string>
-    <string name="backup_help">Slaat je startscherm, uiterlijk en instellingen op in een bestand, om ze later terug te zetten of naar een ander scherm over te zetten. Gedownloade kaarten en auto\'s en de koppeling met je telefoon horen er niet bij.</string>
+    <string name="backup_help">Slaat je startscherm, uiterlijk en instellingen op in een bestand, om ze later terug te zetten of naar een ander scherm over te zetten. Je ritten en bandengeschiedenis, downloads (kaarten, auto\'s, talen) en de koppeling met je telefoon horen er niet bij.</string>
     <string name="backup_save">Back-up opslaan</string>
     <string name="backup_restore">Terugzetten</string>
     <string name="backup_restore_question">Deze back-up terugzetten?</string>
     <string name="backup_restore_message">Hij is van %1$s (LiteDash %2$s). Hij vervangt je huidige instellingen en LiteDash start opnieuw.</string>
     <string name="backup_not_valid">Dat bestand is geen LiteDash-back-up.</string>
+    <string name="backup_unreadable">Kan het bestand niet lezen, of er is geen ruimte meer.</string>
     <string name="backup_newer">Die back-up komt van een nieuwere versie. Werk LiteDash eerst bij.</string>
     <string name="backup_local_note">Hij staat in de map van LiteDash, die wordt gewist als je de app verwijdert. Wil je opnieuw installeren, kopieer hem dan eerst naar een USB-stick.</string>
+    <string name="backup_local_note_closed">Hij staat in de map van LiteDash, die wordt gewist als je de app verwijdert.</string>
+    <string name="backup_save_memory">Niet geopend? Opslaan in de opslag</string>
+    <string name="backup_no_picker">Als er niets is geopend, kan dit scherm geen bestanden kiezen: je kunt alleen de back-ups terugzetten die hier met datum staan.</string>
     <string name="backup_privacy">Het bestand is niet versleuteld en bevat je opgeslagen plaatsen (thuis, werk, recente). Bewaar het waar alleen jij het kunt zien.</string>
     <string name="sensor_distance_cleared">Afstand sinds de codes zijn gewist</string>
     <string name="service_distance">Onderhoud op kilometerstand</string>

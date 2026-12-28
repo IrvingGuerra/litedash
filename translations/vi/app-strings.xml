@@ -162,7 +162,7 @@
     <string name="design_change">Đổi</string>
     <string name="design_apply">Áp dụng</string>
     <string name="design_apply_title">Áp dụng phong cách %1$s?</string>
-    <string name="design_apply_message">Thay đổi bố cục và hình nền của trang này và, trong toàn bộ ứng dụng, giao diện, màu sắc và bản đồ. Bạn có thể hoàn tác.</string>
+    <string name="design_apply_message">Thay đổi bố cục và hình nền của trang này và, trong toàn bộ ứng dụng, giao diện, màu sắc, bản đồ và thanh. Bạn có thể hoàn tác.</string>
     <string name="design_undo">Hoàn tác</string>
     <string name="design_customize">Tùy chỉnh</string>
     <string name="design_this_page">Áp dụng cho trang này; các trang khác vẫn giữ nguyên.</string>
@@ -595,7 +595,7 @@
     <string name="tile_music_help">Bài đang phát, kèm điều khiển; nhấn để mở lớn</string>
     <string name="tile_clock_help">Giờ, ngày và thời tiết</string>
     <string name="tile_theme">Sáng và tối</string>
-    <string name="tile_theme_help">Một chạm chuyển cả ứng dụng giữa sáng và tối</string>
+    <string name="tile_theme_help">Một chạm đặt sáng hoặc tối và tắt “Ngày và đêm”; bật lại trong “Giao diện &amp; độ sáng”</string>
     <string name="tile_phone_help">Mở trình quay số hoặc ứng dụng gọi bạn chọn</string>
     <string name="tile_app_help">Bất kỳ ứng dụng đã cài, chỉ một lần nhấn</string>
     <string name="logo_intro_help">Khi LiteDash mở, logo LiteDash tự dựng lên hoặc ảnh của bạn (như logo hãng xe) hiện vài giây. Độc lập với các tiện ích ảnh.</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">Áp dụng cho thanh, tiện ích và vô lăng. Nếu số tăng nhưng âm thanh thì không (ví dụ màn hình theo âm lượng của điện thoại), hãy chọn “Phím âm lượng”: LiteDash nhấn phím giống như núm xoay.</string>
     <string name="volume_keys_key_blocked">Trên Android 14 trở lên, màn hình không cho LiteDash bấm phím, nên “Phím âm lượng” không đổi âm lượng ở đây.</string>
     <string name="backup_title">Sao lưu</string>
-    <string name="backup_help">Lưu màn hình chính, giao diện và cài đặt của bạn vào một tệp, để khôi phục sau này hoặc chuyển sang màn hình khác. Không bao gồm bản đồ hay xe đã tải về, cũng như liên kết với điện thoại của bạn.</string>
+    <string name="backup_help">Lưu màn hình chính, giao diện và cài đặt của bạn vào một tệp, để khôi phục sau này hoặc chuyển sang màn hình khác. Không bao gồm các chuyến đi và lịch sử lốp, nội dung đã tải về (bản đồ, xe, ngôn ngữ), cũng như liên kết với điện thoại của bạn.</string>
     <string name="backup_save">Lưu bản sao lưu</string>
     <string name="backup_restore">Khôi phục</string>
     <string name="backup_restore_question">Khôi phục bản sao lưu này?</string>
     <string name="backup_restore_message">Bản này từ %1$s (LiteDash %2$s). Nó sẽ thay thế cài đặt hiện tại và LiteDash sẽ khởi động lại.</string>
     <string name="backup_not_valid">Tệp đó không phải bản sao lưu của LiteDash.</string>
+    <string name="backup_unreadable">Không đọc được tệp hoặc đã hết dung lượng.</string>
     <string name="backup_newer">Bản sao lưu đó từ phiên bản mới hơn. Hãy cập nhật LiteDash trước.</string>
     <string name="backup_local_note">Bản sao lưu nằm trong thư mục của LiteDash, thư mục này sẽ bị xóa nếu bạn gỡ ứng dụng. Nếu định cài lại, hãy sao chép nó sang USB trước.</string>
+    <string name="backup_local_note_closed">Bản sao lưu nằm trong thư mục của LiteDash, thư mục này sẽ bị xóa nếu bạn gỡ ứng dụng.</string>
+    <string name="backup_save_memory">Không mở được? Lưu vào bộ nhớ</string>
+    <string name="backup_no_picker">Nếu không có gì mở ra, màn hình này không có cách chọn tệp: bạn chỉ có thể khôi phục các bản sao lưu hiện ở đây kèm ngày.</string>
     <string name="backup_privacy">Tệp không được mã hóa và chứa các địa điểm đã lưu của bạn (nhà, nơi làm việc, gần đây). Hãy cất nó ở nơi chỉ bạn xem được.</string>
     <string name="sensor_distance_cleared">Quãng đường từ khi xóa mã lỗi</string>
     <string name="service_distance">Bảo dưỡng theo quãng đường</string>

@@ -162,7 +162,7 @@
     <string name="design_change">बदलें</string>
     <string name="design_apply">लागू करें</string>
     <string name="design_apply_title">%1$s डिज़ाइन लागू करें?</string>
-    <string name="design_apply_message">इस पेज का लेआउट और वॉलपेपर बदलता है और पूरे ऐप में थीम, रंग और मैप। आप इसे पहले जैसा कर सकते हैं।</string>
+    <string name="design_apply_message">इस पेज का लेआउट और वॉलपेपर बदलता है और पूरे ऐप में थीम, रंग, मैप और बार। आप इसे पहले जैसा कर सकते हैं।</string>
     <string name="design_undo">पहले जैसा करें</string>
     <string name="design_customize">कस्टमाइज़ करें</string>
     <string name="design_this_page">सिर्फ़ इस पेज पर लागू होता है; आपके बाकी पेज वैसे ही रहेंगे।</string>
@@ -597,7 +597,7 @@
     <string name="tile_music_help">जो बज रहा है, कंट्रोल के साथ; बड़ा खोलने के लिए टैप करें</string>
     <string name="tile_clock_help">समय, तारीख और मौसम</string>
     <string name="tile_theme">हल्का और गहरा</string>
-    <string name="tile_theme_help">एक टैप पूरे ऐप को हल्के और गहरे के बीच बदलता है</string>
+    <string name="tile_theme_help">एक टैप हल्का या गहरा लगाता है और “दिन और रात” बंद करता है; इसे “थीम और ब्राइटनेस” में फिर से चालू करें</string>
     <string name="tile_phone_help">डायलर या आपका चुना कॉलिंग ऐप खोलता है</string>
     <string name="tile_app_help">कोई भी इंस्टॉल किया ऐप, एक टैप दूर</string>
     <string name="logo_intro_help">LiteDash खुलने पर LiteDash लोगो खुद बनता है या आपकी इमेज (जैसे आपके ब्रांड का लोगो) कुछ सेकंड दिखती है। यह इमेज विजेट से अलग है।</string>
@@ -1053,14 +1053,18 @@
     <string name="volume_keys_help">बार, विजेट और स्टीयरिंग पर लागू होता है। अगर संख्या बढ़ती है पर आवाज़ नहीं (जैसे स्क्रीन फ़ोन का वॉल्यूम मानती हो), तो “वॉल्यूम कुंजी” चुनें: LiteDash नॉब की तरह कुंजी दबाता है।</string>
     <string name="volume_keys_key_blocked">Android 14 या नए में स्क्रीन LiteDash को कुंजी दबाने नहीं देती, इसलिए “वॉल्यूम कुंजी” यहाँ वॉल्यूम नहीं बदलती।</string>
     <string name="backup_title">बैकअप</string>
-    <string name="backup_help">आपकी होम स्क्रीन, लुक और सेटिंग्स को एक फ़ाइल में सहेजता है, ताकि बाद में वापस ला सकें या दूसरी स्क्रीन पर ले जा सकें। इसमें डाउनलोड किए गए मैप या कारें, और आपके फ़ोन से जुड़ाव शामिल नहीं हैं।</string>
+    <string name="backup_help">आपकी होम स्क्रीन, लुक और सेटिंग्स को एक फ़ाइल में सहेजता है, ताकि बाद में वापस ला सकें या दूसरी स्क्रीन पर ले जा सकें। इसमें आपके सफ़र, टायरों का इतिहास, डाउनलोड की गई चीज़ें (मैप, कारें, भाषाएँ) और आपके फ़ोन से जुड़ाव शामिल नहीं हैं।</string>
     <string name="backup_save">बैकअप सहेजें</string>
     <string name="backup_restore">वापस लाएँ</string>
     <string name="backup_restore_question">यह बैकअप वापस लाएँ?</string>
     <string name="backup_restore_message">यह %1$s का है (LiteDash %2$s)। यह आपकी मौजूदा सेटिंग्स बदल देगा और LiteDash फिर से शुरू होगा।</string>
     <string name="backup_not_valid">यह फ़ाइल LiteDash का बैकअप नहीं है।</string>
+    <string name="backup_unreadable">फ़ाइल पढ़ी नहीं जा सकी या जगह नहीं बची है।</string>
     <string name="backup_newer">यह बैकअप नए वर्ज़न का है। पहले LiteDash अपडेट करें।</string>
     <string name="backup_local_note">यह LiteDash के फ़ोल्डर में है, जो ऐप अनइंस्टॉल करने पर मिट जाता है। अगर दोबारा इंस्टॉल करना है, तो पहले इसे USB ड्राइव में कॉपी कर लें।</string>
+    <string name="backup_local_note_closed">यह LiteDash के फ़ोल्डर में है, जो ऐप अनइंस्टॉल करने पर मिट जाता है।</string>
+    <string name="backup_save_memory">नहीं खुला? स्टोरेज में सहेजें</string>
+    <string name="backup_no_picker">अगर कुछ नहीं खुला, तो इस स्क्रीन में फ़ाइल चुनने का कोई तरीका नहीं है: आप सिर्फ़ वही बैकअप वापस ला सकते हैं जो यहाँ तारीख के साथ दिख रहे हैं।</string>
     <string name="backup_privacy">यह फ़ाइल एन्क्रिप्ट नहीं है और इसमें आपकी सेव की हुई जगहें (घर, काम, हाल की) हैं। इसे ऐसी जगह रखें जहाँ सिर्फ़ आप देख सकें।</string>
     <string name="sensor_distance_cleared">कोड मिटाने के बाद की दूरी</string>
     <string name="service_distance">दूरी के हिसाब से सर्विस</string>

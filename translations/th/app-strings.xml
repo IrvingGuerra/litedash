@@ -162,7 +162,7 @@
     <string name="design_change">เปลี่ยน</string>
     <string name="design_apply">ใช้</string>
     <string name="design_apply_title">ใช้ดีไซน์ %1$s ไหม</string>
-    <string name="design_apply_message">เปลี่ยนการจัดวางและวอลเปเปอร์ของหน้านี้ และธีม สี และแผนที่ของทั้งแอป เลิกทำได้</string>
+    <string name="design_apply_message">เปลี่ยนการจัดวางและวอลเปเปอร์ของหน้านี้ และธีม สี แผนที่ และแถบของทั้งแอป เลิกทำได้</string>
     <string name="design_undo">เลิกทำ</string>
     <string name="design_customize">ปรับแต่ง</string>
     <string name="design_this_page">ใช้กับหน้านี้เท่านั้น หน้าอื่นของคุณจะไม่เปลี่ยน</string>
@@ -592,7 +592,7 @@
     <string name="tile_music_help">สิ่งที่กำลังเล่นพร้อมปุ่มควบคุม แตะเพื่อเปิดจอใหญ่</string>
     <string name="tile_clock_help">เวลา วันที่ และสภาพอากาศ</string>
     <string name="tile_theme">สว่างและมืด</string>
-    <string name="tile_theme_help">แตะครั้งเดียวสลับทั้งแอประหว่างสว่างและมืด</string>
+    <string name="tile_theme_help">แตะครั้งเดียวเพื่อตั้งเป็นสว่างหรือมืด และปิด “กลางวันและกลางคืน” เปิดอีกครั้งได้ใน “ธีมและความสว่าง”</string>
     <string name="tile_phone_help">เปิดแอปโทรออกหรือแอปโทรที่คุณเลือก</string>
     <string name="tile_app_help">แอปที่ติดตั้งไว้ใดก็ได้ แตะครั้งเดียว</string>
     <string name="logo_intro_help">เมื่อเปิด LiteDash โลโก้ LiteDash จะประกอบตัวเอง หรือรูปของคุณ (เช่น โลโก้ยี่ห้อรถ) จะแสดงสองสามวินาที แยกจากวิดเจ็ตรูปภาพ</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">ใช้กับแถบ วิดเจ็ต และพวงมาลัย ถ้าตัวเลขเพิ่มแต่เสียงไม่ดังขึ้น (เช่น หน้าจอตามระดับเสียงของโทรศัพท์) ให้เลือก “กดปุ่มเสียง”: LiteDash จะกดปุ่มเหมือนปุ่มหมุน</string>
     <string name="volume_keys_key_blocked">บน Android 14 ขึ้นไป หน้าจอไม่ยอมให้ LiteDash กดปุ่ม “กดปุ่มเสียง” จึงไม่เปลี่ยนระดับเสียงที่นี่</string>
     <string name="backup_title">สำรองข้อมูล</string>
-    <string name="backup_help">บันทึกหน้าหลัก รูปลักษณ์ และการตั้งค่าของคุณลงไฟล์ เพื่อเรียกคืนภายหลังหรือย้ายไปยังหน้าจออื่น ไม่รวมแผนที่หรือรถที่ดาวน์โหลด และการเชื่อมต่อกับโทรศัพท์ของคุณ</string>
+    <string name="backup_help">บันทึกหน้าหลัก รูปลักษณ์ และการตั้งค่าของคุณลงไฟล์ เพื่อเรียกคืนภายหลังหรือย้ายไปยังหน้าจออื่น ไม่รวมการเดินทางและประวัติยางของคุณ สิ่งที่ดาวน์โหลด (แผนที่ รถ ภาษา) และการเชื่อมต่อกับโทรศัพท์ของคุณ</string>
     <string name="backup_save">บันทึกข้อมูลสำรอง</string>
     <string name="backup_restore">คืนค่า</string>
     <string name="backup_restore_question">คืนค่าข้อมูลสำรองนี้หรือไม่</string>
     <string name="backup_restore_message">สร้างเมื่อ %1$s (LiteDash %2$s) จะแทนที่การตั้งค่าปัจจุบันของคุณ และ LiteDash จะเริ่มใหม่</string>
     <string name="backup_not_valid">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ LiteDash</string>
+    <string name="backup_unreadable">อ่านไฟล์ไม่ได้ หรือไม่มีพื้นที่เหลือ</string>
     <string name="backup_newer">ข้อมูลสำรองนี้มาจากเวอร์ชันที่ใหม่กว่า โปรดอัปเดต LiteDash ก่อน</string>
     <string name="backup_local_note">ข้อมูลสำรองอยู่ในโฟลเดอร์ของ LiteDash ซึ่งจะถูกลบหากถอนการติดตั้งแอป หากจะติดตั้งใหม่ โปรดคัดลอกไปยังแฟลชไดรฟ์ USB ก่อน</string>
+    <string name="backup_local_note_closed">ข้อมูลสำรองอยู่ในโฟลเดอร์ของ LiteDash ซึ่งจะถูกลบหากถอนการติดตั้งแอป</string>
+    <string name="backup_save_memory">ไม่เปิด? บันทึกลงที่เก็บข้อมูล</string>
+    <string name="backup_no_picker">หากไม่มีอะไรเปิดขึ้นมา แสดงว่าหน้าจอนี้ไม่มีวิธีเลือกไฟล์ คุณคืนค่าได้เฉพาะข้อมูลสำรองที่แสดงที่นี่พร้อมวันที่</string>
     <string name="backup_privacy">ไฟล์นี้ไม่ได้เข้ารหัสและมีสถานที่ที่บันทึกไว้ของคุณ (บ้าน ที่ทำงาน ล่าสุด) โปรดเก็บไว้ในที่ที่มีเพียงคุณเท่านั้นที่เห็น</string>
     <string name="sensor_distance_cleared">ระยะทางตั้งแต่ลบรหัส</string>
     <string name="service_distance">เข้าศูนย์บริการตามระยะทาง</string>

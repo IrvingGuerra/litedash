@@ -162,7 +162,7 @@
     <string name="design_change">Ändern</string>
     <string name="design_apply">Anwenden</string>
     <string name="design_apply_title">Stil %1$s anwenden?</string>
-    <string name="design_apply_message">Ändert Layout und Hintergrund dieser Seite und in der ganzen App Design, Farben und Karte. Du kannst es rückgängig machen.</string>
+    <string name="design_apply_message">Ändert Layout und Hintergrund dieser Seite und in der ganzen App Design, Farben, Karte und Leiste. Du kannst es rückgängig machen.</string>
     <string name="design_undo">Rückgängig</string>
     <string name="design_customize">Anpassen</string>
     <string name="design_this_page">Gilt für diese Seite; deine anderen Seiten bleiben, wie sie sind.</string>
@@ -600,7 +600,7 @@
     <string name="tile_music_help">Was gerade läuft, mit Steuerung; tippen für die große Ansicht</string>
     <string name="tile_clock_help">Uhrzeit, Datum und Wetter</string>
     <string name="tile_theme">Hell und dunkel</string>
-    <string name="tile_theme_help">Ein Tipp schaltet die ganze App zwischen hell und dunkel um</string>
+    <string name="tile_theme_help">Ein Tipp stellt hell oder dunkel ein und schaltet „Tag und Nacht“ aus; wieder einschalten unter „Design &amp; Helligkeit“</string>
     <string name="tile_phone_help">Öffnet die Telefon-App oder die Anruf-App deiner Wahl</string>
     <string name="tile_app_help">Jede installierte App, nur einen Tipp entfernt</string>
     <string name="logo_intro_help">Beim Öffnen von LiteDash baut sich das LiteDash-Logo auf oder dein Bild (etwa das Logo deiner Marke) erscheint ein paar Sekunden. Unabhängig von den Bild-Widgets.</string>
@@ -1053,14 +1053,18 @@
     <string name="volume_keys_help">Gilt für Leiste, Widget und Lenkrad. Steigt die Zahl, aber nicht der Ton (z. B. wenn dein Bildschirm der Lautstärke des Handys folgt), wähle „Lautstärketaste“: LiteDash drückt die Taste wie der Drehknopf.</string>
     <string name="volume_keys_key_blocked">Ab Android 14 lässt das Display LiteDash die Taste nicht drücken, deshalb ändert „Lautstärketaste“ hier die Lautstärke nicht.</string>
     <string name="backup_title">Sicherung</string>
-    <string name="backup_help">Speichert deinen Startbildschirm, das Aussehen und die Einstellungen in einer Datei, um sie später zurückzuholen oder auf ein anderes Display zu übertragen. Heruntergeladene Karten und Autos sowie die Verbindung mit deinem Handy sind nicht enthalten.</string>
+    <string name="backup_help">Speichert deinen Startbildschirm, das Aussehen und die Einstellungen in einer Datei, um sie später zurückzuholen oder auf ein anderes Display zu übertragen. Nicht enthalten sind deine Fahrten und der Reifenverlauf, Heruntergeladenes (Karten, Autos, Sprachen) und die Verbindung mit deinem Handy.</string>
     <string name="backup_save">Sicherung speichern</string>
     <string name="backup_restore">Wiederherstellen</string>
     <string name="backup_restore_question">Diese Sicherung wiederherstellen?</string>
     <string name="backup_restore_message">Sie ist vom %1$s (LiteDash %2$s). Sie ersetzt deine aktuellen Einstellungen und LiteDash startet neu.</string>
     <string name="backup_not_valid">Diese Datei ist keine LiteDash-Sicherung.</string>
+    <string name="backup_unreadable">Die Datei konnte nicht gelesen werden, oder es ist kein Platz mehr frei.</string>
     <string name="backup_newer">Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst LiteDash.</string>
     <string name="backup_local_note">Sie liegt im Ordner von LiteDash, der beim Deinstallieren der App gelöscht wird. Wenn du neu installieren willst, kopiere sie vorher auf einen USB-Stick.</string>
+    <string name="backup_local_note_closed">Sie liegt im Ordner von LiteDash, der beim Deinstallieren der App gelöscht wird.</string>
+    <string name="backup_save_memory">Nicht geöffnet? Im Speicher sichern</string>
+    <string name="backup_no_picker">Wenn sich nichts geöffnet hat, kann dieses Display keine Dateien auswählen: Du kannst nur die Sicherungen wiederherstellen, die hier mit Datum stehen.</string>
     <string name="backup_privacy">Die Datei ist nicht verschlüsselt und enthält deine gespeicherten Orte (Zuhause, Arbeit, letzte Ziele). Bewahre sie so auf, dass nur du sie sehen kannst.</string>
     <string name="sensor_distance_cleared">Strecke seit dem Löschen der Fehlercodes</string>
     <string name="service_distance">Wartung nach Fahrstrecke</string>

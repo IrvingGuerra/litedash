@@ -162,7 +162,7 @@
     <string name="design_change">Değiştir</string>
     <string name="design_apply">Uygula</string>
     <string name="design_apply_title">%1$s tasarımı uygulansın mı?</string>
-    <string name="design_apply_message">Bu sayfanın düzenini ve duvar kağıdını, uygulamanın tamamında da temayı, renkleri ve haritayı değiştirir. Geri alabilirsiniz.</string>
+    <string name="design_apply_message">Bu sayfanın düzenini ve duvar kağıdını, uygulamanın tamamında da temayı, renkleri, haritayı ve çubuğu değiştirir. Geri alabilirsiniz.</string>
     <string name="design_undo">Geri al</string>
     <string name="design_customize">Özelleştir</string>
     <string name="design_this_page">Bu sayfaya uygulanır; diğer sayfalarınız aynı kalır.</string>
@@ -600,7 +600,7 @@
     <string name="tile_music_help">Çalan şey, kontrollerle; büyük açmak için dokunun</string>
     <string name="tile_clock_help">Saat, tarih ve hava durumu</string>
     <string name="tile_theme">Açık ve koyu</string>
-    <string name="tile_theme_help">Tek dokunuş tüm uygulamayı açık ile koyu arasında değiştirir</string>
+    <string name="tile_theme_help">Tek dokunuş açık veya koyu yapar ve “Gündüz ve gece” ayarını kapatır; “Tema ve parlaklık” bölümünden yeniden açabilirsiniz</string>
     <string name="tile_phone_help">Tuş takımını veya seçtiğiniz arama uygulamasını açar</string>
     <string name="tile_app_help">Kurulu herhangi bir uygulama, tek dokunuş uzağınızda</string>
     <string name="logo_intro_help">LiteDash açıldığında LiteDash logosu kendiliğinden oluşur veya görseliniz (markanızın logosu gibi) birkaç saniye görünür. Görsel widget’larından ayrıdır.</string>
@@ -1053,14 +1053,18 @@
     <string name="volume_keys_help">Çubuk, widget ve direksiyon için geçerlidir. Sayı artıyor ama ses artmıyorsa (örneğin ekran telefonun ses düzeyini izliyorsa) «Ses tuşu»nu seçin: LiteDash tuşa düğme gibi basar.</string>
     <string name="volume_keys_key_blocked">Android 14 veya daha yenisinde ekran LiteDash’in tuşa basmasına izin vermez; bu yüzden “Ses tuşu” burada sesi değiştirmez.</string>
     <string name="backup_title">Yedek</string>
-    <string name="backup_help">Ana ekranınızı, görünümü ve ayarları bir dosyaya kaydeder; böylece daha sonra geri alabilir veya başka bir ekrana taşıyabilirsiniz. İndirilen haritalar ve arabalar ile telefonunuzla olan bağlantı dahil değildir.</string>
+    <string name="backup_help">Ana ekranınızı, görünümü ve ayarları bir dosyaya kaydeder; böylece daha sonra geri alabilir veya başka bir ekrana taşıyabilirsiniz. Yolculuklarınız ve lastik geçmişi, indirilenler (haritalar, arabalar, diller) ve telefonunuzla olan bağlantı dahil değildir.</string>
     <string name="backup_save">Yedeği kaydet</string>
     <string name="backup_restore">Geri yükle</string>
     <string name="backup_restore_question">Bu yedek geri yüklensin mi?</string>
     <string name="backup_restore_message">%1$s tarihli (LiteDash %2$s). Mevcut ayarlarınızın yerini alır ve LiteDash yeniden başlar.</string>
     <string name="backup_not_valid">Bu dosya bir LiteDash yedeği değil.</string>
+    <string name="backup_unreadable">Dosya okunamadı veya yer kalmadı.</string>
     <string name="backup_newer">Bu yedek daha yeni bir sürümden. Önce LiteDash’i güncelleyin.</string>
     <string name="backup_local_note">Yedek, uygulamayı kaldırırsanız silinen LiteDash klasöründe. Yeniden yüklemeyi düşünüyorsanız önce bir USB belleğe kopyalayın.</string>
+    <string name="backup_local_note_closed">Yedek, uygulamayı kaldırırsanız silinen LiteDash klasöründe.</string>
+    <string name="backup_save_memory">Açılmadı mı? Depolamaya kaydet</string>
+    <string name="backup_no_picker">Hiçbir şey açılmadıysa bu ekranda dosya seçmenin bir yolu yok: yalnızca burada tarihiyle görünen yedekleri geri yükleyebilirsiniz.</string>
     <string name="backup_privacy">Dosya şifreli değildir ve kayıtlı yerlerinizi (ev, iş, son kullanılanlar) içerir. Yalnızca sizin görebileceğiniz bir yerde saklayın.</string>
     <string name="sensor_distance_cleared">Kodlar silindikten sonraki mesafe</string>
     <string name="service_distance">Kilometreye göre servis</string>

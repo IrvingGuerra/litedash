@@ -3,6 +3,32 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.8] - 2026-12-28
+
+### Added
+- **Welcome: all twelve Designs show together**, no scrolling.
+- **Separate acceleration record for 0–100 km/h and 0–60 mph.** The one you had is kept in both.
+- **Backup: “Didn't open? Save to the storage”** if your unit has no way to pick where to save it.
+- **“Your car's size” also when guidance uses the Car view.**
+
+### Improved
+- **Routes between states:** when you ask, the online route goes first and the on-screen one is the backup; when rerouting while driving, the on-screen one goes first.
+- **Spoken road alerts (toll, bump, stop): each is said once per route.**
+- **The speed limit beep stays quiet if the location was lost.**
+- **3D map:** while detail loads you see the far version instead of a plain strip. The Coast palette by day has a light pink route edge.
+- **Music:** with a USB drive in, the folder you choose wins if it has music; the Files list closes when you switch method; internet radio resumes after a call, retries better after a drop and remembers the last station that played.
+- **TopWay units:** the factory radio links by itself, Bluetooth no longer takes the sound from the radio, and the Bluetooth buttons retry if they didn't link at startup.
+- **Designs:** the demo when applying one doesn't run while the car is moving; thumbnails keep their colors offline.
+- **Check engine light:** you're told if any of the car's computers has it on.
+- **Pro:** lights retry by themselves if the download failed offline, and an active Pro is only removed by the account that gave it.
+
+### Fixed
+- **Restoring a backup that fails halfway puts everything back as it was.** What the unit learned about the beep and the volume buttons no longer travels to another unit.
+- **The “Phone screen · See” notice comes back when you close the big view;** only the ✕ removes it.
+- **A car counter at its limit says “65535+ km”.**
+- **Tapping the engine hours always opens “Trips and hours”.**
+- Full weekly review: over fifty small fixes in backup, music, map, Workshop and Designs.
+
 ## [1.15.7] - 2026-12-27
 
 ### Added

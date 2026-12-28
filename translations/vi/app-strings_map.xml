@@ -149,7 +149,7 @@
     <string name="route_to_off">Nơi đó ở xa đường.</string>
     <string name="route_no_path">Không tìm thấy đường đi đến đó.</string>
     <string name="route_too_big">Chuyến đi này quá dài so với bộ nhớ của màn hình này. Hãy thử điểm đến gần hơn.</string>
-    <string name="route_two_states">Nơi đó thuộc tỉnh khác. Khi không có internet, lộ trình giữa các tỉnh sẽ có sau; trong lúc chờ, hãy mở trong ứng dụng bản đồ của bạn.</string>
+    <string name="route_two_states">Nơi đó thuộc tỉnh khác và không có đường cao tốc ngoại tuyến để đến đó. Hãy kết nối internet hoặc mở trong ứng dụng bản đồ của bạn.</string>
     <string name="route_online_failed">Không thể tìm lộ trình trực tuyến. Hãy thử lại hoặc mở trong ứng dụng bản đồ của bạn.</string>
     <string name="route_online_failed_named">Không thể tìm lộ trình trực tuyến. Hãy thử lại hoặc tải bản đồ %1$s về.</string>
     <string name="route_other_state_off">Nơi đó thuộc %1$s. Lộ trình cũng cần bản đồ đó: hãy tải về hoặc mở nơi đó trong ứng dụng bản đồ của bạn.</string>
@@ -157,7 +157,7 @@
     <string name="route_no_state_off">Lộ trình cần bản đồ tỉnh hoặc quốc gia của bạn. Hãy tải về một lần (vùng chỉ để xem bản đồ).</string>
     <string name="route_no_state_named_off">Bạn cần bản đồ %1$s để tìm lộ trình. Hãy tải về một lần (vùng chỉ để xem bản đồ).</string>
     <string name="route_no_map_off">Lộ trình cần bản đồ đã tải về, và khu vực của bạn chưa có. Xem các bản đồ có sẵn và yêu cầu bản đồ của bạn, hoặc mở nơi đó trong ứng dụng bản đồ của bạn.</string>
-    <string name="route_two_states_off">Nơi đó thuộc tỉnh khác. Lộ trình giữa các tỉnh sẽ có sau; trong lúc chờ, hãy mở trong ứng dụng bản đồ của bạn.</string>
+    <string name="route_two_states_off">Nơi đó thuộc tỉnh khác và không có đường cao tốc ngoại tuyến để đến đó: hãy mở trong ứng dụng bản đồ của bạn.</string>
     <string name="guide_go">Đi</string>
     <string name="guide_end">Kết thúc</string>
     <string name="guide_overview">Xem lộ trình</string>
@@ -234,6 +234,7 @@
     <string name="speed_beep">Kêu bíp khi vượt</string>
     <string name="speed_beep_help">Một tiếng bíp khi biển báo chuyển đỏ, và thêm mỗi 5 giây nếu bạn chạy nhanh thêm %1$s nữa.</string>
     <string name="speed_beep_test">Thử tiếng bíp</string>
+    <string name="speed_beep_test_help">Hãy thử khi radio đang phát.</string>
     <string name="speed_beep_testing">Đang thử…</string>
     <string name="speed_beep_failed">Chưa tìm được cách nào nghe được. Không có gì thay đổi; hãy gửi báo cáo cho chúng tôi.</string>
     <string name="speed_beep_path">Tiếng bíp phát qua</string>

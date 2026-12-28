@@ -162,7 +162,7 @@
     <string name="design_change">Ganti</string>
     <string name="design_apply">Terapkan</string>
     <string name="design_apply_title">Terapkan desain %1$s?</string>
-    <string name="design_apply_message">Mengubah tata letak dan wallpaper halaman ini dan, di seluruh aplikasi, tema, warna, dan peta. Anda bisa membatalkannya.</string>
+    <string name="design_apply_message">Mengubah tata letak dan wallpaper halaman ini dan, di seluruh aplikasi, tema, warna, peta, dan bilah. Anda bisa membatalkannya.</string>
     <string name="design_undo">Urungkan</string>
     <string name="design_customize">Sesuaikan</string>
     <string name="design_this_page">Berlaku untuk halaman ini; halaman Anda yang lain tidak berubah.</string>
@@ -595,7 +595,7 @@
     <string name="tile_music_help">Yang sedang diputar, dengan kontrol; ketuk untuk membukanya besar</string>
     <string name="tile_clock_help">Jam, tanggal, dan cuaca</string>
     <string name="tile_theme">Terang dan gelap</string>
-    <string name="tile_theme_help">Satu ketukan mengganti seluruh aplikasi antara terang dan gelap</string>
+    <string name="tile_theme_help">Satu ketukan memilih terang atau gelap dan mematikan “Siang dan malam”; nyalakan lagi di “Tema &amp; kecerahan”</string>
     <string name="tile_phone_help">Membuka papan panggil atau aplikasi panggilan pilihan Anda</string>
     <string name="tile_app_help">Aplikasi terpasang apa pun, sekali ketuk</string>
     <string name="logo_intro_help">Saat LiteDash terbuka, logo LiteDash tersusun sendiri atau gambar Anda (misalnya logo merek Anda) tampil beberapa detik. Terpisah dari widget gambar.</string>
@@ -1044,14 +1044,18 @@
     <string name="volume_keys_help">Berlaku untuk bilah, widget, dan setir. Jika angkanya naik tetapi suaranya tidak (misalnya layar mengikuti volume ponsel), pilih “Tombol volume fisik”: LiteDash menekan tombol seperti kenop.</string>
     <string name="volume_keys_key_blocked">Di Android 14 atau lebih baru, layar tidak mengizinkan LiteDash menekan tombol, jadi “Tombol volume fisik” tidak mengubah volume di sini.</string>
     <string name="backup_title">Cadangan</string>
-    <string name="backup_help">Menyimpan beranda, tampilan, dan setelan Anda ke sebuah file, untuk dipulihkan nanti atau dipindahkan ke layar lain. Tidak termasuk peta atau mobil yang diunduh, maupun tautan dengan ponsel Anda.</string>
+    <string name="backup_help">Menyimpan beranda, tampilan, dan setelan Anda ke sebuah file, untuk dipulihkan nanti atau dipindahkan ke layar lain. Tidak termasuk perjalanan dan riwayat ban Anda, unduhan (peta, mobil, bahasa), maupun tautan dengan ponsel Anda.</string>
     <string name="backup_save">Simpan cadangan</string>
     <string name="backup_restore">Pulihkan</string>
     <string name="backup_restore_question">Pulihkan cadangan ini?</string>
     <string name="backup_restore_message">Dibuat pada %1$s (LiteDash %2$s). Cadangan ini menggantikan setelan Anda saat ini dan LiteDash akan dimulai ulang.</string>
     <string name="backup_not_valid">File itu bukan cadangan LiteDash.</string>
+    <string name="backup_unreadable">File tidak bisa dibaca, atau ruang sudah habis.</string>
     <string name="backup_newer">Cadangan itu dari versi yang lebih baru. Perbarui LiteDash dulu.</string>
     <string name="backup_local_note">Cadangan ada di folder LiteDash, yang terhapus jika aplikasinya dicopot. Jika ingin memasang ulang, salin dulu ke flashdisk USB.</string>
+    <string name="backup_local_note_closed">Cadangan ada di folder LiteDash, yang terhapus jika aplikasinya dicopot.</string>
+    <string name="backup_save_memory">Tidak terbuka? Simpan ke penyimpanan</string>
+    <string name="backup_no_picker">Jika tidak ada yang terbuka, layar ini tidak punya cara untuk memilih file: Anda hanya bisa memulihkan cadangan yang tampil di sini beserta tanggalnya.</string>
     <string name="backup_privacy">File ini tidak dienkripsi dan berisi tempat tersimpan Anda (rumah, kantor, terbaru). Simpan di tempat yang hanya bisa Anda lihat.</string>
     <string name="sensor_distance_cleared">Jarak sejak kode dihapus</string>
     <string name="service_distance">Servis berdasarkan jarak tempuh</string>

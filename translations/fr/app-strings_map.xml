@@ -153,7 +153,7 @@
     <string name="route_to_off">Ce lieu est loin d\'une rue.</string>
     <string name="route_no_path">Aucun chemin par la route n\'a été trouvé jusque-là.</string>
     <string name="route_too_big">Ce trajet est trop long pour la mémoire de cet écran. Essayez une destination plus proche.</string>
-    <string name="route_two_states">Ce lieu se trouve dans une autre région. Sans Internet, les itinéraires entre régions arriveront plus tard ; en attendant, ouvrez-le dans votre appli de cartes.</string>
+    <string name="route_two_states">Ce lieu se trouve dans une autre région et il n\'y a pas d\'autoroutes hors ligne pour y aller. Connectez-vous à Internet ou ouvrez-le dans votre appli de cartes.</string>
     <string name="route_online_failed">Impossible de calculer l\'itinéraire en ligne. Réessayez ou ouvrez-le dans votre appli de cartes.</string>
     <string name="route_online_failed_named">Impossible de calculer l\'itinéraire en ligne. Réessayez ou téléchargez la carte de %1$s.</string>
     <string name="route_other_state_off">Ce lieu se trouve en %1$s. L\'itinéraire a aussi besoin de cette carte : téléchargez-la ou ouvrez le lieu dans votre appli de cartes.</string>
@@ -161,7 +161,7 @@
     <string name="route_no_state_off">L\'itinéraire a besoin de la carte de votre région ou de votre pays. Téléchargez-la une fois (les zones servent seulement à voir la carte).</string>
     <string name="route_no_state_named_off">Il vous faut la carte de %1$s pour l\'itinéraire. Téléchargez-la une fois (les zones servent seulement à voir la carte).</string>
     <string name="route_no_map_off">L\'itinéraire a besoin d\'une carte téléchargée, et il n\'y en a pas encore pour votre zone. Voyez celles disponibles et demandez la vôtre, ou ouvrez le lieu dans votre appli de cartes.</string>
-    <string name="route_two_states_off">Ce lieu se trouve dans une autre région. Les itinéraires entre régions arriveront plus tard ; en attendant, ouvrez-le dans votre appli de cartes.</string>
+    <string name="route_two_states_off">Ce lieu se trouve dans une autre région et il n\'y a pas d\'autoroutes hors ligne pour y aller : ouvrez-le dans votre appli de cartes.</string>
     <string name="guide_go">Go</string>
     <string name="guide_end">Arrêter</string>
     <string name="guide_overview">Voir l\'itinéraire</string>
@@ -239,6 +239,7 @@
     <string name="speed_beep">Bip en cas de dépassement</string>
     <string name="speed_beep_help">Un bip quand le panneau devient rouge, puis un autre toutes les 5 secondes si vous roulez encore %1$s plus vite.</string>
     <string name="speed_beep_test">Tester le bip</string>
+    <string name="speed_beep_test_help">Faites le test avec la radio allumée.</string>
     <string name="speed_beep_testing">Test en cours…</string>
     <string name="speed_beep_failed">Nous n\'avons pas trouvé de façon audible. Rien n\'a changé ; envoyez-nous un rapport.</string>
     <string name="speed_beep_path">Le bip passe par</string>

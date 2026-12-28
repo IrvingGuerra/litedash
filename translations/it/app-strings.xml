@@ -162,7 +162,7 @@
     <string name="design_change">Cambia</string>
     <string name="design_apply">Applica</string>
     <string name="design_apply_title">Applicare lo stile %1$s?</string>
-    <string name="design_apply_message">Cambia la disposizione e lo sfondo di questa pagina e, in tutta l\'app, il tema, i colori e la mappa. Puoi annullarlo.</string>
+    <string name="design_apply_message">Cambia la disposizione e lo sfondo di questa pagina e, in tutta l\'app, il tema, i colori, la mappa e la barra. Puoi annullarlo.</string>
     <string name="design_undo">Annulla</string>
     <string name="design_customize">Personalizza</string>
     <string name="design_this_page">Vale per questa pagina; le altre pagine restano come sono.</string>
@@ -600,7 +600,7 @@
     <string name="tile_music_help">Cosa sta suonando, con i controlli; tocca per aprirla in grande</string>
     <string name="tile_clock_help">Ora, data e meteo</string>
     <string name="tile_theme">Chiaro e scuro</string>
-    <string name="tile_theme_help">Un tocco passa tutta l\'app da chiaro a scuro</string>
+    <string name="tile_theme_help">Un tocco imposta chiaro o scuro e disattiva “Giorno e notte”; riattivalo in “Tema e luminosità”</string>
     <string name="tile_phone_help">Apre il tastierino o l\'app per chiamare che scegli</string>
     <string name="tile_app_help">Qualsiasi app installata, a un tocco</string>
     <string name="logo_intro_help">All\'apertura di LiteDash, il logo di LiteDash si compone o la tua immagine (come il logo della tua marca) appare per qualche secondo. È separata dai widget immagine.</string>
@@ -1053,14 +1053,18 @@
     <string name="volume_keys_help">Vale per la barra, il widget e il volante. Se il numero sale ma il suono no (ad esempio se lo schermo segue il volume del telefono), scegli «Tasto volume»: LiteDash preme il tasto come la manopola.</string>
     <string name="volume_keys_key_blocked">Su Android 14 o più recente lo schermo non lascia che LiteDash prema il tasto, quindi «Tasto volume» qui non cambia il volume.</string>
     <string name="backup_title">Backup</string>
-    <string name="backup_help">Salva la Home, l\'aspetto e le impostazioni in un file, per recuperarli in seguito o portarli su un altro schermo. Non include le mappe o le auto scaricate, né il collegamento con il telefono.</string>
+    <string name="backup_help">Salva la Home, l\'aspetto e le impostazioni in un file, per recuperarli in seguito o portarli su un altro schermo. Non include i viaggi né lo storico delle gomme, i contenuti scaricati (mappe, auto, lingue) né il collegamento con il telefono.</string>
     <string name="backup_save">Salva backup</string>
     <string name="backup_restore">Ripristina</string>
     <string name="backup_restore_question">Ripristinare questo backup?</string>
     <string name="backup_restore_message">È del %1$s (LiteDash %2$s). Sostituisce le impostazioni attuali e LiteDash si riavvia.</string>
     <string name="backup_not_valid">Quel file non è un backup di LiteDash.</string>
+    <string name="backup_unreadable">Impossibile leggere il file, o non c\'è più spazio.</string>
     <string name="backup_newer">Quel backup è di una versione più recente. Aggiorna prima LiteDash.</string>
     <string name="backup_local_note">Si trova nella cartella di LiteDash, che viene cancellata se disinstalli l\'app. Se pensi di reinstallarla, copialo prima su una chiavetta USB.</string>
+    <string name="backup_local_note_closed">Si trova nella cartella di LiteDash, che viene cancellata se disinstalli l\'app.</string>
+    <string name="backup_save_memory">Non si è aperto? Salva nella memoria</string>
+    <string name="backup_no_picker">Se non si è aperto nulla, questo schermo non ha modo di scegliere i file: puoi ripristinare solo i backup mostrati qui con la data.</string>
     <string name="backup_privacy">Il file non è cifrato e contiene i tuoi luoghi salvati (casa, lavoro, recenti). Tienilo dove solo tu puoi vederlo.</string>
     <string name="sensor_distance_cleared">Distanza dalla cancellazione dei codici</string>
     <string name="service_distance">Tagliando a chilometraggio</string>
