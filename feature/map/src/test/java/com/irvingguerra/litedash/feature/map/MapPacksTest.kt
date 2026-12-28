@@ -249,6 +249,18 @@ class MapPacksTest {
         assertEquals(listOf("countries2/mx.json", "countries/ca.json"), read.countries.map { it.file })
     }
 
+    @Test
+    fun report8AE99A_theCountryIndexMayBringEachRegionsCities() {
+        val read = MapPacks.readCountries(
+            countries.replace(""""regions":{"mx-ele"""", """"cities":{"mx-ele":["Villahermosa"," Cárdenas ",7,""],"mx-otro":["X"]},"regions":{"mx-ele""""),
+        )
+        val mx = read.countries.first { it.code == "MX" }.regions
+        assertEquals(listOf("Villahermosa", "Cárdenas"), mx.first { it.id == "mx-ele" }.cities)
+        assertEquals(emptyList<String>(), mx.first { it.id == "mx-chico" }.cities)
+        // Una lista sin ciudades (la de antes) se lee igual.
+        assertTrue(MapPacks.readCountries(countries).countries.all { c -> c.regions.all { it.cities.isEmpty() } })
+    }
+
     // ---- Índice por país (countries.json + countries/<cc>.json) ----
 
     private val countries = """
