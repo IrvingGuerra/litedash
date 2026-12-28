@@ -33,12 +33,16 @@ internal fun crossingsAhead(graph: RoadGraph, lat: Double, lon: Double, headingD
     var edge = snap.edge
     var at = if (forward) snap.to else snap.from
     var ahead = if (forward) graph.lengthM(edge) - snap.alongM else snap.alongM
-    var travel = if (forward) snap.bearing else (snap.bearing + 180f) % 360f
     val mine = graph.nameRef(edge)
     val named = mine >= 0 && graph.text(mine).isNotBlank()
     val found = LinkedHashMap<String, CrossStreet>()
     val seen = HashSet<Int>()
     val pts = PointList()
+    // Hacia dónde llegas al primer cruce: el último pedazo de tu tramo (con curva, no es el rumbo de donde vas).
+    val start = if (forward) snap.from else snap.to
+    pts.add(graph.latE6(start), graph.lonE6(start))
+    graph.addShape(edge, start, at, graph.halfReversed(snap.half) == forward, pts)
+    var travel = bearingOf(pts.lat(pts.size - 2), pts.lon(pts.size - 2), pts.lat(pts.size - 1), pts.lon(pts.size - 1))
     var steps = 0
     while (ahead <= reachM && steps++ < MAX_STEPS && seen.add(at)) {
         // [travel] = hacia dónde llegas al cruce (el último pedazo del tramo por el que vienes).

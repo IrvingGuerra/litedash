@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import android.content.SharedPreferences
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,8 +10,12 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.EOFException
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipOutputStream
 
 /** El respaldo de los ajustes (D#143): lo que se guarda vuelve igual, y un archivo ajeno no hace daño. */
@@ -66,12 +71,15 @@ class BackupTest {
         assertFalse(File(staged, "files/cars").exists())
 
         // En la otra pantalla: lo suyo se cambia por lo del respaldo; lo que no es del respaldo ni se toca.
-        val other = tmp.newFolder("other")
+        val app = App("other")
+        val other = app.files
         File(other, "wallpaper.jpg").writeText("viejo")
         File(other, "wallpaper.own").writeText("sobra")
         File(other, "images").mkdirs(); File(other, "images/old.png").writeText("sobra")
         File(other, "trips.log").writeText("sus viajes")
-        Backup.replaceFiles(File(staged, "files"), other)
+        app.arm(zip)
+        assertTrue(app.start())
+        assertEquals("dark", app.store("settings").values["theme"])
         assertEquals("fondo", File(other, "wallpaper.jpg").readText())
         assertEquals("entrada", File(other, "intro.png").readText())
         assertEquals("imagen", File(other, "images/a1.png").readText())
@@ -127,11 +135,165 @@ class BackupTest {
     fun filesKeepTheirDate_soDesignsStillKnowTheirWallpaper() {
         val files = tmp.newFolder("dated")
         val wallpaper = File(files, "wallpaper.jpg").apply { writeText("fondo"); setLastModified(1_700_000_123_000) }
-        val staged = tmp.newFolder("dated-staged")
-        assertTrue(Backup.unpack(ByteArrayInputStream(zipOf(emptyMap(), files)), staged, appCode = 11403599) is Backup.Staged.Ready)
-        val other = tmp.newFolder("dated-other")
-        Backup.replaceFiles(File(staged, "files"), other)
-        assertEquals(wallpaper.lastModified(), File(other, "wallpaper.jpg").lastModified())
+        val app = App("dated-other")
+        app.arm(zipOf(emptyMap(), files))
+        assertTrue(app.start())
+        assertEquals(wallpaper.lastModified(), File(app.files, "wallpaper.jpg").lastModified())
+    }
+
+    /** Una pantalla con LiteDash: su carpeta, sus ajustes y sus arranques. */
+    private inner class App(name: String, val install: Long = 7) {
+        val files: File = tmp.newFolder(name)
+        val undo = File(files, "restore-undo")
+        private val stores = HashMap<String, FakePrefs>()
+        fun store(name: String) = stores.getOrPut(name) { FakePrefs() }
+        fun arm(zip: ByteArray) =
+            assertTrue(Backup.unpack(ByteArrayInputStream(zip), File(files, "restore-pending"), appCode = 11403599) is Backup.Staged.Ready)
+        fun start() = Backup.applyPending(files, { install }, ::store)
+    }
+
+    /** El respaldo que se pone en las pruebas de vuelta atrás: otro tema y otro fondo. */
+    private fun otherBackup(install: Long = 0): ByteArray {
+        val from = tmp.newFolder()
+        File(from, "wallpaper.png").writeText("del respaldo")
+        File(from, "images").mkdirs(); File(from, "images/new.png").writeText("del respaldo")
+        val made = Backup.Info(Backup.FORMAT, 11403599, "1.14.35", 0, Backup.screen(), install)
+        return zipOf(mapOf("settings" to mapOf("theme" to "light")), from, made)
+    }
+
+    private fun usedApp(name: String) = App(name).apply {
+        store("settings").values["theme"] = "dark"
+        store("host_widgets").values["ready"] = true
+        File(files, "wallpaper.jpg").writeText("mio")
+        File(files, "images").mkdirs(); File(files, "images/a.png").writeText("mia")
+        File(files, "images/b.png").writeText("mia tambien")
+    }
+
+    private fun assertAsBefore(app: App) {
+        assertEquals("dark", app.store("settings").values["theme"])
+        assertEquals("mio", File(app.files, "wallpaper.jpg").readText())
+        assertEquals("mia", File(app.files, "images/a.png").readText())
+        assertEquals("mia tambien", File(app.files, "images/b.png").readText())
+        assertFalse(File(app.files, "wallpaper.png").exists())
+        assertFalse(File(app.files, "images/new.png").exists())
+        assertFalse(app.undo.exists())
+    }
+
+    @Test
+    fun aRestoreThatDoesNotSettleIsUndone() {
+        val app = usedApp("undone")
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        assertEquals("light", app.store("settings").values["theme"])
+        assertFalse(File(app.files, "wallpaper.jpg").exists())
+        // De otra instalación: los widgets de otras apps pasan a «toca para ponerlo»…
+        assertFalse("ready" in app.store("host_widgets").values)
+        assertFalse(app.start())
+        assertAsBefore(app)
+        // …y al deshacerlo, los de aquí vuelven a valer.
+        assertEquals(true, app.store("host_widgets").values["ready"])
+        assertFalse(app.start())
+        assertAsBefore(app)
+    }
+
+    @Test
+    fun aRestoreThatSettledStays() {
+        val app = usedApp("settled")
+        app.arm(otherBackup(install = 7))
+        assertTrue(app.start())
+        Backup.settled(app.files)
+        assertFalse(app.start())
+        assertEquals("light", app.store("settings").values["theme"])
+        assertEquals("del respaldo", File(app.files, "wallpaper.png").readText())
+        // De esta misma instalación: los widgets de otras apps siguen valiendo.
+        assertEquals(true, app.store("host_widgets").values["ready"])
+        assertEquals(setOf("wallpaper.png", "images"), app.files.list()!!.toSet())
+    }
+
+    @Test
+    fun anUndoCutHalfwayKeepsWhatAlreadyCameBack() {
+        val app = usedApp("cut-undo")
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        // Un archivo que no se deja regresar (en su lugar hay una carpeta con algo): los demás vuelven y él espera.
+        val blocked = File(app.files, "images/b.png/x").apply { parentFile!!.mkdirs(); writeText("estorba") }
+        assertFalse(app.start())
+        assertEquals("mio", File(app.files, "wallpaper.jpg").readText())
+        assertTrue(app.undo.exists())
+        // El siguiente arranque no borra lo ya regresado ni pisa lo que el usuario cambió mientras tanto.
+        app.store("settings").values["theme"] = "sun"
+        blocked.parentFile!!.deleteRecursively()
+        assertFalse(app.start())
+        assertEquals("sun", app.store("settings").values["theme"])
+        app.store("settings").values["theme"] = "dark"
+        assertAsBefore(app)
+    }
+
+    @Test
+    fun anUndoThatNeverWorksStopsTrying() {
+        val app = usedApp("stuck")
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        File(app.files, "images/b.png/x").apply { parentFile!!.mkdirs(); writeText("estorba") }
+        repeat(3) { assertTrue(app.undo.exists()); assertFalse(app.start()) }
+        assertFalse(app.undo.exists())
+        assertEquals("mio", File(app.files, "wallpaper.jpg").readText())
+    }
+
+    @Test
+    fun theUsersOwnBrightnessSurvivesARestore() {
+        val original = PrefKeys.BRIGHTNESS_ORIGINAL
+        fun after(now: Map<String, String>, backup: Map<String, Any>, sameInstall: Boolean) =
+            Backup.merged(backup, now, Backup.kept("settings", now, sameScreen = true, sameInstall = sameInstall))[original]
+        // LiteDash tiene la pantalla en su brillo de noche: sin este valor ya no podría regresarle el suyo.
+        assertEquals("0,180", after(mapOf(original to "0,180"), emptyMap(), sameInstall = true))
+        assertEquals("0,180", after(mapOf(original to "0,180"), mapOf(original to "1,90"), sameInstall = false))
+        // LiteDash no lo está cambiando: uno viejo del respaldo no vale.
+        assertEquals(null, after(emptyMap(), mapOf(original to "1,90"), sameInstall = true))
+        // Recién reinstalada: el del respaldo es el único que recuerda el del usuario.
+        assertEquals("1,90", after(emptyMap(), mapOf(original to "1,90"), sameInstall = false))
+        // Al deshacer un respaldo, el que se guardó mientras estuvo puesto.
+        val app = usedApp("brightness")
+        app.arm(otherBackup())
+        assertTrue(app.start())
+        app.store("settings").values[original] = "0,180"
+        assertFalse(app.start())
+        assertEquals("0,180", app.store("settings").values[original])
+    }
+
+    @Test
+    fun aReadErrorIsNotABadBackup() {
+        val broken = object : InputStream() {
+            private val zip = ByteArrayInputStream(otherBackup())
+            private var left = 60
+            override fun read(): Int = if (left-- > 0) zip.read() else throw IOException("EIO")
+        }
+        val error = runCatching { Backup.unpack(broken, tmp.newFolder("eio"), appCode = 11403599) }.exceptionOrNull()!!
+        assertEquals(Backup.Staged.Unreadable, Backup.failure(error))
+        assertEquals(Backup.Staged.Unreadable, Backup.failure(SecurityException()))
+        // Cortado o roto sí es del archivo.
+        assertEquals(Backup.Staged.NotValid, Backup.failure(EOFException()))
+        assertEquals(Backup.Staged.NotValid, Backup.failure(ZipException()))
+        assertEquals(Backup.Staged.NotValid, Backup.failure(org.json.JSONException("x")))
+        val cut = otherBackup().copyOf(120)
+        val whole = runCatching { Backup.unpack(ByteArrayInputStream(cut), tmp.newFolder("short"), appCode = 11403599) }.getOrElse(Backup::failure)
+        assertEquals(Backup.Staged.NotValid, whole)
+    }
+
+    @Test
+    fun aBackupTooBigToRestoreFailsWhenSaving() {
+        val files = tmp.newFolder("big")
+        File(files, "images").mkdirs()
+        repeat(3) { File(files, "images/$it.png").writeText("x".repeat(100)) }
+        val prefs = mapOf("settings" to mapOf("theme" to "dark"))
+        fun saves(entries: Int = 99, file: Long = 999, total: Long = 999, json: Long = 999) =
+            runCatching { Backup.writeZip(ByteArrayOutputStream(), info, prefs, files, Backup.Limits(entries, file, total, json)) }.isSuccess
+        assertTrue(saves())
+        assertTrue(saves(entries = 6))
+        assertFalse(saves(entries = 5))
+        assertFalse(saves(file = 99))
+        assertFalse(saves(total = 300))
+        assertFalse(saves(json = 10))
     }
 
     @Test
@@ -158,5 +320,39 @@ class BackupTest {
         assertEquals(listOf("settings", "dashboard"), Backup.restorable(names, sameScreen = false))
         // Lo de esta instalación nunca va en el respaldo.
         for (store in listOf("link", "pro", "stats", "host_widgets", "cars")) assertFalse(store, store in Backup.STORES)
+    }
+}
+
+/** Ajustes en memoria, con lo que usa el respaldo. */
+private class FakePrefs : SharedPreferences {
+    val values = HashMap<String, Any?>()
+    override fun getAll(): Map<String, *> = HashMap(values)
+    override fun getBoolean(key: String, defValue: Boolean) = values[key] as? Boolean ?: defValue
+    override fun getString(key: String, defValue: String?) = values[key] as? String ?: defValue
+    override fun getStringSet(key: String, defValues: Set<String>?) = throw UnsupportedOperationException()
+    override fun getInt(key: String, defValue: Int) = values[key] as? Int ?: defValue
+    override fun getLong(key: String, defValue: Long) = values[key] as? Long ?: defValue
+    override fun getFloat(key: String, defValue: Float) = values[key] as? Float ?: defValue
+    override fun contains(key: String) = key in values
+    override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
+    override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
+    override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
+        private val changes = ArrayList<() -> Unit>()
+        private var clear = false
+        private fun set(key: String, value: Any?) = apply { changes += { values[key] = value } }
+        override fun putString(key: String, value: String?) = set(key, value)
+        override fun putStringSet(key: String, values: Set<String>?) = set(key, values)
+        override fun putInt(key: String, value: Int) = set(key, value)
+        override fun putLong(key: String, value: Long) = set(key, value)
+        override fun putFloat(key: String, value: Float) = set(key, value)
+        override fun putBoolean(key: String, value: Boolean) = set(key, value)
+        override fun remove(key: String) = apply { changes += { values.remove(key) } }
+        override fun clear() = apply { clear = true }
+        override fun commit(): Boolean {
+            if (clear) values.clear()
+            changes.forEach { it() }
+            return true
+        }
+        override fun apply() { commit() }
     }
 }

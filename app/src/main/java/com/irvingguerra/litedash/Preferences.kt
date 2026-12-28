@@ -357,6 +357,11 @@ object Language {
     internal fun changed(language: String) {
         current = language
     }
+
+    /** Se vuelve a leer del disco: un respaldo se pone al arrancar, cuando Android ya pidió textos y el idioma ya se leyó. */
+    internal fun forget() {
+        current = null
+    }
 }
 
 /**

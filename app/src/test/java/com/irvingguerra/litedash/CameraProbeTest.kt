@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
 
 class CameraProbeTest {
     private val dvr = listOf("dvr", "dashcam")
@@ -19,6 +20,22 @@ class CameraProbeTest {
         assertEquals("com.syu.dvr", CameraProbe.pick(system, dvr))
         assertEquals("com.car.avm", CameraProbe.pick(system, around))
         assertEquals(CameraProbe.NONE, CameraProbe.pick(setOf("com.android.settings"), dvr))
+    }
+
+    /** El reporte no culpa al sistema cuando solo había otra lectura en curso. */
+    @Test
+    fun saysWhyThereIsNoAnswer() {
+        val release = CountDownLatch(1)
+        try {
+            assertEquals("el sistema no contestó en 0 s", CameraProbe.within(50) { release.await(); 1 }.problem)
+            assertEquals("sin leer, hay otra lectura en curso", CameraProbe.within { 2 }.problem)
+        } finally {
+            release.countDown()
+        }
+        // La colgada ya terminó: se puede volver a leer.
+        val until = System.nanoTime() + 5_000_000_000
+        while (CameraProbe.within { 3 }.value != 3 && System.nanoTime() < until) Thread.sleep(5)
+        assertEquals(4, CameraProbe.within { 4 }.value)
     }
 
     /** El prefijo del paquete no cuenta y un antivirus «360» no es una vista 360. */

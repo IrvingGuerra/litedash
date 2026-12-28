@@ -197,6 +197,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     var projection by mutableStateOf<PhoneProjection?>(null)
         private set
 
+    /** Cuántas veces ha empezado a proyectar (un cambio de tamaño no cuenta): distingue una proyección de la siguiente. */
+    var projectionCount = 0
+        private set
+
     /** El celular conectado sabe proyectar su pantalla (declaró `project`, LiteDash Connect 1.2.0+). */
     var canProject by mutableStateOf(false)
         private set
@@ -1294,7 +1298,12 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                     }
                     "proj" -> {
                         val next = PhoneProjection.parse(message)
-                        main.post { if (attempt === this) projection = next }
+                        main.post {
+                            if (attempt === this) {
+                                if (next != null && projection == null) projectionCount++
+                                projection = next
+                            }
+                        }
                     }
                     "history" -> {
                         val since = message.optLong("since").coerceAtLeast(0)
@@ -1425,7 +1434,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Solo si esta APK trae con qué comprobar el pase de la cuenta (§5o). */
         private const val CAP_PRO = "pro"
         private val PACKAGE_HALF = Regex("[0-9a-f]{64}")
-        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5m). */
+        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5n); lo que depende de esta APK se agrega en [caps]. */
         private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT)
         /** El id de un reporte del celular: 32 hex. */
         private val REPORT_ID = Regex("[0-9a-f]{32}")

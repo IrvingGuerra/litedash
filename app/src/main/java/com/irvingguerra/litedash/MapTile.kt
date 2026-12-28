@@ -1306,8 +1306,8 @@ private fun CountryPackCard(packs: MapPacks, code: String, locale: Locale, free:
 
 /**
  * Las carreteras del país [code], para trazar rutas de un estado a otro sin internet: lo que pesan y bajarlas,
- * actualizarlas o borrarlas. Solo sale si el país las publica y ya tienes algún estado suyo (o ya las bajaste). Con
- * [country] se dice de cuál país son.
+ * actualizarlas o borrarlas. Quien la llama la pone solo con dos estados o más del país (con uno no hay a dónde ir) o si
+ * ya las bajaste; aquí, además, el país debe publicarlas. Con [country] se dice de cuál país son.
  */
 @Composable
 private fun CountryRoadsRow(packs: MapPacks, code: String, country: String?) {
@@ -1328,9 +1328,9 @@ private fun CountryRoadsRow(packs: MapPacks, code: String, country: String?) {
             }
             when {
                 loading -> Unit
-                !saved -> Button(stringResource(R.string.map_pack_download), { packs.downloadRoads(code) }, primary = true)
+                !saved -> Button(stringResource(R.string.map_pack_download), { packs.downloadRoads(code) }, primary = true, enabled = !roadsBusy(packs))
                 else -> {
-                    if (packs.roadsOutdated(code)) Button(stringResource(R.string.map_pack_update), { packs.downloadRoads(code) }, primary = true)
+                    if (packs.roadsOutdated(code)) Button(stringResource(R.string.map_pack_update), { packs.downloadRoads(code) }, primary = true, enabled = !roadsBusy(packs))
                     Confirmed(
                         stringResource(R.string.map_offline_delete), stringResource(R.string.map_roads_delete_question),
                         stringResource(R.string.confirm_delete), message = stringResource(R.string.map_roads_delete_message),

@@ -365,7 +365,7 @@ private suspend fun reportInfo(context: Context, d: Dependencies): String {
     // El escáner solo si ya existe (abrir el Taller lo crea); si no, no se conecta nada por el reporte.
     val obdLine = d.obdIfCreated()?.describe() ?: "OBD: sin abrir en esta sesión"
     val extras = reportExtras(d)
-    val pro = d.pro.isPro
+    val pro = d.pro.describe()
     val lights = d.prefs.lightsKey?.let { "$it (prendidas = ${d.prefs.lightsOnValue})" }
     val theme = d.prefs.theme
     val night = d.prefs.nightSource
@@ -440,8 +440,8 @@ private fun volumeInfo(context: Context): String = runCatching {
     "Volumen: música ${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}/${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}, fijo=${if (audio.isVolumeFixed) "sí" else "no"}"
 }.getOrDefault("Volumen: ?")
 
-/** Datos técnicos de la pantalla para los reportes (equipo, Android, pantalla, acomodo [layout], luces y noche [lights], ubicación y si tiene Pro) más [details] (música, OBD, extras y voz) y las apps [silent]. */
-private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: String, details: String, silent: List<String>): String {
+/** Datos técnicos de la pantalla para los reportes (equipo, Android, pantalla, acomodo [layout], luces y noche [lights], ubicación y de dónde viene su Pro [pro]) más [details] (música, OBD, extras y voz) y las apps [silent]. */
+private fun systemInfo(context: Context, pro: String, layout: String, lights: String, details: String, silent: List<String>): String {
     val m = context.resources.displayMetrics
     return buildString {
         appendLine("LiteDash ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${BuildConfig.CHANNEL}")
@@ -461,7 +461,7 @@ private fun systemInfo(context: Context, pro: Boolean, layout: String, lights: S
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
         BeepTrace.describe()?.let(::appendLine)
-        appendLine("Código de desarrollador: ${if (pro) "sí" else "no"}")
+        appendLine(pro)
         appendLine(lights)
         appendLine(locationInfo(context))
         appendLine(storageReport(context))

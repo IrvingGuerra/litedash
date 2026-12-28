@@ -98,7 +98,8 @@ object OnlineRoute {
         val now = SystemClock.elapsedRealtime()
         synchronized(cache) { cache[key]?.let { if (now - it.atMs in 0 until CACHE_MS) return it.route } }
         // Si ya se está pidiendo lo mismo (la tarjeta se vuelve a planear al llegar la lista o tu país), se espera ese.
-        return inFlight.run(key, TOTAL_MS + RETRY_WAIT_MS) {
+        // Con rumbo pueden ser dos pedidos seguidos (con él y sin él): quien espera aguarda los dos.
+        return inFlight.run(key, (if (headingDeg != null) 2 else 1) * TOTAL_MS + RETRY_WAIT_MS) {
             var rejectedCode = 0
             val body = fetch(context, routeQuery(fromLat, fromLon, toLat, toLon, headingDeg)) { rejectedCode = it }
                 // Con el rumbo el servidor puede no encontrar calle (400 «NoSegment», GPS movido): se pide otra vez sin él.

@@ -114,7 +114,8 @@ export async function onRequestPost({ request, env }) {
   }
   if (!HEX64.test(signer) || !HEX64.test(secret)) return reply(503, { error: "unavailable" });
   // La versión va dentro de lo firmado: un pedido de una versión no sirve para otra.
-  // En lo de paga el pase también va dentro de lo firmado: no se le puede pegar el de otro a un pedido ajeno.
+  // En lo de paga el pase también va dentro de lo firmado: a un pedido ya firmado no se le puede cambiar. No se revisa que sea de
+  // esta pantalla: el pase trae la del enlace con el celular y aquí llega otro id al azar.
   const message = paid ? `${file}\n${screen}\n${kid}\n${typeof pass === "string" ? pass : ""}` : `${file}\n${screen}\n${kid}`;
   const signed = await crypto.subtle.verify("HMAC", await hmacKey(signer, "verify"), fromHex(sig), encoder.encode(message));
   if (!signed) return reply(403, { error: "forbidden" });

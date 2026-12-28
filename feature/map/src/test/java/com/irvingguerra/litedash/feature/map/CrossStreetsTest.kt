@@ -54,6 +54,21 @@ class CrossStreetsTest {
         assertTrue(c[1].labelLat > c[1].lat)
     }
 
+    /** Tu tramo dobla antes del cruce: «derecho» es hacia donde llegas, no hacia donde vas ahora. */
+    @Test
+    fun theFirstCrossingIsMeasuredFromTheWayYouArrive() {
+        // Al este y luego al norte (un tramo en L sin nombre); en el cruce sigue al norte y una calle sale al este.
+        val corner = intArrayOf(LAT0, LON0 + STEP)
+        val pts = listOf(
+            intArrayOf(LAT0, LON0), intArrayOf(LAT0 + STEP, LON0 + STEP), intArrayOf(LAT0 + 2 * STEP, LON0 + STEP),
+            intArrayOf(LAT0 + STEP, LON0 + 2 * STEP),
+        )
+        val file = tmp.newFile()
+        LdmWriter.write(file, pts, listOf(Edge(0, 1, listOf(corner)), Edge(1, 2, name = "Sigue"), Edge(1, 3, name = "Cruza")), emptyList())
+        val g = RoadGraph.open(file)!!.also { opened += it }
+        assertEquals(listOf("Cruza"), crossingsAhead(g, LAT0 / 1e6, (LON0 + 200) / 1e6, 90f, 400.0).map { it.name })
+    }
+
     @Test
     fun goingTheOtherWayFindsThemInReverseAndRespectsTheReach() {
         val g = grid()

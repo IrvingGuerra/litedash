@@ -49,6 +49,7 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         running = null
+        starting = false
         handler.removeCallbacks(leaveForeground)
         // El aviso que quedó suelto en pausa se va con el servicio.
         getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
@@ -75,6 +76,7 @@ class PlaybackService : Service() {
         // Arrancado con startForegroundService: Android exige startForeground aunque ya no haya
         // nada que tocar (si no, cierra la app); en ese caso se quita enseguida.
         goForeground()
+        if (intent?.action == null) starting = false
         val s = Player.state
         when {
             s.current == null -> {
@@ -133,6 +135,9 @@ class PlaybackService : Service() {
         @SuppressLint("StaticFieldLeak")
         private var running: PlaybackService? = null
 
+        /** Se pidió con startForegroundService y aún no llega a [onStartCommand]. Solo en el hilo principal. */
+        private var starting = false
+
         /**
          * Cambió lo que suena o si está en pausa. Sonando o cargando: primer plano con su aviso
          * (si ya lo está, solo se repinta el aviso). En pausa: el aviso al día y, tras la espera,
@@ -149,6 +154,7 @@ class PlaybackService : Service() {
                     service != null -> service.goForeground()
                     else -> try {
                         ContextCompat.startForegroundService(context, Intent(context, PlaybackService::class.java))
+                        starting = true
                     } catch (e: Exception) {
                         // Android 12+ no deja arrancarlo desde segundo plano: suena con su aviso igual.
                         Log.w("LiteDash", "Reproductor sin primer plano", e)
@@ -207,7 +213,8 @@ class PlaybackService : Service() {
             PendingIntent.getService(context, name.hashCode(), Intent(context, PlaybackService::class.java).setAction(name), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         fun stop(context: Context) {
-            runCatching { context.stopService(Intent(context, PlaybackService::class.java)) }
+            // Pararlo antes de que llegue a startForeground cierra la app (Android 8+): al llegar, sin nada sonando, se quita solo.
+            if (!starting) runCatching { context.stopService(Intent(context, PlaybackService::class.java)) }
             // Sin servicio (no lo dejaron arrancar) el aviso suelto también se va.
             runCatching { context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID) }
         }

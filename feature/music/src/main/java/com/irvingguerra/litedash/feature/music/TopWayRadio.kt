@@ -135,12 +135,13 @@ internal class TopWayRadio(
             val codes = intArrayOf(RADIO, STATION, RDS, AUDIO, ACTIVITY).map { it.toShort() }.toShortArray()
             val result = cls.getMethod("open", ShortArray::class.java).invoke(u, codes) as Int
             check(result == 0) { "open = $result" }
+            // Desde aquí, si algo falla, [close] lo suelta.
+            util = u
             cls.getMethod("start").invoke(u)
             // Algunas pantallas solo entregan los mensajes de la radio a quien se llame "radio".
             cls.getMethod("addHandler", String::class.java, Handler::class.java).invoke(u, "radio", handler)
             write3 = cls.getMethod("write", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             write2 = runCatching { cls.getMethod("write", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType) }.getOrNull()
-            util = u
             trace("topway abierto")
             refresh()
             true
@@ -250,7 +251,7 @@ internal class TopWayRadio(
 
         /** La app de radio de fábrica. */
         const val PACKAGE = "com.tw.radio"
-        /** Marca de "abriendo TopWay" en el store de música: si se queda puesta, la app se cerró al abrirlo. */
+        /** Marca de "abriendo TopWay" en el store de música: si se queda puesta, la app se cerró (o se cortó la corriente) al abrirlo. */
         private const val KEY_OPENING = "topway_opening"
         /** El número de la radio que se aprendió en esta pantalla ([SOURCE_RADIO] si no hay). */
         private const val KEY_SOURCE = "topway_radio_source"
@@ -313,7 +314,7 @@ internal class TopWayRadio(
         /** La pantalla trae el enlace de TopWay. */
         val available: Boolean by lazy { runCatching { Class.forName(CLASS) }.isSuccess }
 
-        /** La app se cerró al abrir el enlace: ya no se abre ([OpenGuard]). */
+        /** La app se cerró al abrir el enlace y por ahora no se vuelve a intentar ([OpenGuard]). */
         fun crashedBefore(store: SharedPreferences) = OpenGuard(store, KEY_OPENING).blocked
 
         /**
@@ -328,8 +329,8 @@ internal class TopWayRadio(
 
         /**
          * Abre un enlace con seguro: se marca antes de abrir (y queda escrito ya) y se quita al terminar; si el
-         * firmware tumba la app a medio abrir, la marca se queda y no se vuelve a intentar. null si no abre. En el
-         * hilo de los perfiles (reflexión y disco).
+         * firmware tumba la app a medio abrir, la marca se queda y [OpenGuard] dice si se vuelve a intentar. null si no
+         * abre. En el hilo de los perfiles (reflexión y disco).
          */
         fun openGuarded(store: SharedPreferences, onState: (BroadcastMeta) -> Unit, trace: (String) -> Unit): TopWayRadio? {
             if (crashedBefore(store)) {

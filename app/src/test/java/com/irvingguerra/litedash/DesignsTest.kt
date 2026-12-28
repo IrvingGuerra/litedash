@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash
 
 import com.irvingguerra.litedash.feature.car.StageColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.MIN_OPACITY
@@ -13,6 +14,7 @@ import com.irvingguerra.litedash.feature.dashboard.Template
 import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapOrientation
 import com.irvingguerra.litedash.feature.map.MapPalettes
+import com.irvingguerra.litedash.feature.map.MapStyle
 import com.irvingguerra.litedash.feature.map.MapZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -243,5 +245,53 @@ class DesignsTest {
         // De un Diseño que impone a otro que impone, lo guardado sigue siendo lo tuyo.
         val (_, chained) = designOf("zenith")!!.overKeeping(onBoardwalk, ownCar = true, keepSun = true, current = boardwalk, kept = kept)
         assertEquals(BarPosition.SIDE, chained.bar)
+    }
+
+    @Test
+    fun undoAlsoBringsBackWhatWasKeptForTheNextDesign() {
+        val boardwalk = designOf("boardwalk")!!
+        val graphite = designOf("graphite")!!
+        val page = PageSnapshot(0, Grid(40, 13), "", PageBackground.WALLPAPER, null)
+        val start = mine.copy(theme = ThemeMode.SUN, barPosition = BarPosition.SIDE, carStage = false, carStageColor = StageColor.THEME.stored)
+        val (onBoardwalk, kept) = boardwalk.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        // Grafito encima (suelta lo guardado) y «Deshacer»: vuelve Malecón con lo guardado.
+        val undo = DesignUndo.decode(DesignUndo("boardwalk", onBoardwalk, page, "", kept = kept.encode().orEmpty()).encode())!!
+        assertEquals(onBoardwalk, undo.look)
+        assertEquals(kept, DesignKept.decode(undo.kept))
+        // Grafito otra vez: la barra, la plataforma y «Día y noche» regresan a lo tuyo.
+        val (again, _) = graphite.overKeeping(undo.look, ownCar = true, keepSun = true, current = boardwalk, kept = DesignKept.decode(undo.kept))
+        assertEquals(BarPosition.SIDE, again.barPosition)
+        assertEquals(false, again.carStage)
+        assertEquals(ThemeMode.SUN, again.theme)
+        // Nada guardado también se anota; un «Deshacer» de antes no lo trae y no se toca nada.
+        assertEquals("", DesignUndo.decode(DesignUndo("cloud", start, page, "", kept = "").encode())!!.kept)
+        assertNull(DesignUndo.decode(DesignUndo("cloud", start, page, "").encode())!!.kept)
+    }
+
+    @Test
+    fun aToneOnlyChangesItsOwnColors() {
+        val base = Design(
+            "x", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT, wallpaper = "w", carColor = Color.Red,
+            cardStyle = CardStyle.FROSTED, cardOpacity = 0.6f, cardColor = Color.Green, accent = Color.Blue, mapPalette = MapPalettes.CUSTOM, mapColor = 1,
+            mapStyle = MapStyle.THEME, barStyle = BarStyle.FULL, barPosition = BarPosition.RIGHT,
+            tones = listOf(Tone(Color.Cyan), Tone(Color.Magenta, cardColor = Color.Yellow, mapColor = 2, wallpaper = "w2", carColor = Color.Gray)),
+            fixedTheme = true, stage = StageColor.THEME,
+        )
+        val (first, plain, full) = base.variants
+        assertTrue(first === base)
+        // Con solo el realce, lo demás es lo del Diseño.
+        assertEquals(base.over(mine, ownCar = false).copy(accent = Color.Cyan.toArgb()), plain.over(mine, ownCar = false))
+        assertEquals("w", plain.wallpaper)
+        for (tone in listOf(plain, full)) {
+            assertEquals(listOf(base.id, base.name, base.tagline, base.template), listOf(tone.id, tone.name, tone.tagline, tone.template))
+            assertEquals(listOf(base.tones, base.fixedTheme, base.stage), listOf(tone.tones, tone.fixedTheme, tone.stage))
+        }
+        val look = full.over(mine, ownCar = false)
+        assertEquals(listOf(Color.Magenta.toArgb(), Color.Yellow.toArgb(), Color.Gray.toArgb()), listOf(look.accent, look.cards, look.carColor))
+        assertEquals(2, MapLook.parse(look.mapLook!!).custom)
+        assertEquals("w2", full.wallpaper)
+        // En la galería se marca el tono puesto; con un cambio tuyo, ninguno.
+        assertTrue(base.variantOn(look, ownCar = false) === full)
+        assertNull(base.variantOn(look.copy(cardOpacity = 0.9f), ownCar = false))
     }
 }

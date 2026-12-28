@@ -62,6 +62,19 @@ class GaugeSpecTest {
         assertEquals("99.9", text(0.2f, FuelEconomy.L_PER_100KM))
     }
 
+    /** La demostración y la muestra del panel barren el arco igual en todas las unidades (en l/100 km iba al revés). */
+    @Test
+    fun sampleSweepsTheArcFromStartToEnd() {
+        val choices = listOf(imperial) + FuelEconomy.entries.map { metric.copy(economy = it) }
+        for (spec in GaugeSpecs) for (units in choices) for (part in listOf(0f, 0.18f, 0.5f, 1f)) {
+            assertEquals("${spec.signal} $units", part, spec.fraction(spec.sample(part, units), units), 0.001f)
+        }
+        val liters = metric.copy(economy = FuelEconomy.L_PER_100KM)
+        val fuel = spec(Signal.CONSUMPTION)
+        assertEquals("0.0", gaugeText(fuel, fuel.sample(0f, liters), liters, Locale.US))
+        assertEquals("30.0", gaugeText(fuel, fuel.sample(1f, liters), liters, Locale.US))
+    }
+
     @Test
     fun consumptionArcFollowsWhatIsShown() {
         val fuel = spec(Signal.TRIP_CONSUMPTION)

@@ -108,9 +108,10 @@ internal fun openWorkshopHours() {
 
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
- * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» y «Viajes y horas»
- * (conexión, alertas, gasolina, 0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador» (o en «Viajes y horas» si se tocaron las horas del motor de la barra de arriba). Mientras se ve, quiere el escáner y el
- * OBD solo lee lo que hay aquí.
+ * códigos de falla (leer y borrar) con la verificación, sensores en vivo, gráficas, «Adaptador» (conexión, alertas,
+ * gasolina y motor) y «Viajes y horas» (0–100, viajes, horómetro y barra de arriba). Sin adaptador abre en «Adaptador»
+ * (o en «Viajes y horas» si se tocaron las horas del motor de la barra de arriba). Mientras se ve, quiere el escáner y
+ * el OBD solo lee lo que hay aquí.
  */
 @Composable
 internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
@@ -169,14 +170,14 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
         start = (if (onTrips) TRIPS_TAB else ADAPTER_TAB).takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
     )
     when {
-        // Los viajes guardados se ven aunque no haya adaptador conectado.
+        // Donde se conecta: se ve aunque no haya adaptador.
         tab == ADAPTER_TAB -> {
             Connection(d, permitted) { permitted = it }
             alerts()
             FuelCard(d.prefs)
             EngineSizeCard(d.prefs, obd)
         }
-        // Lo que se lleva la cuenta (tampoco necesita adaptador conectado para verse).
+        // Lo que se lleva la cuenta: los viajes guardados y las horas (tampoco necesita adaptador conectado para verse).
         tab == TRIPS_TAB -> {
             AccelTimerCard(d)
             TripsCard(d)

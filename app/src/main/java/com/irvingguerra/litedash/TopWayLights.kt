@@ -92,7 +92,7 @@ internal fun topWayLightsFrom(what: Int, arg1: Int): Boolean? = when {
 /** Lo que se le cree al MCU: «apagados» solo si ya se le vio decir «prendidos» ([seen]). */
 internal fun trustedLights(state: Boolean, seen: Boolean): Boolean? = state.takeIf { it || seen }
 
-/** Los faros de una TopWay mientras esté a la vista; null en cualquier otra pantalla o si aún no contesta. */
+/** Los faros de una TopWay mientras esté compuesto (también con otra app al frente); null en cualquier otra pantalla o si aún no contesta. */
 @Composable
 internal fun rememberTopWayLights(): Boolean? {
     if (!TopWayLink.available) return null

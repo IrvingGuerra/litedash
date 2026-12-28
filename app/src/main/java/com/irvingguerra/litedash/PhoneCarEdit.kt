@@ -13,6 +13,7 @@ import com.irvingguerra.litedash.feature.link.PhoneLink
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Editar tu auto desde LiteDash Connect (PROTOCOLO_LINK.md §5e y §5f). La pantalla manda: aplica lo que pide el
@@ -73,8 +74,9 @@ internal class PhoneCarEdit(
         phoneScope.launch {
             snapshotFlow { link.connected }.collect { on ->
                 if (on) return@collect
+                // El que esperaba turno también se suelta: ya nadie lo arrancaría y volver a pedirlo no haría nada.
+                if (job?.step == NEED || queued != null) job = null
                 queued = null
-                if (job?.step == NEED) job = null
             }
         }
         phoneScope.launch {
@@ -199,7 +201,14 @@ internal class PhoneCarEdit(
     }
 
     /** Le pide al celular el paquete de [j]; si es de los cerrados, con el pedido de lo que hace falta para abrirlo. */
-    private fun askFor(j: Job) = link.sendCarJob(j.id, j.kind, NEED, ask = cars.sealedTicket(urlOf(j)))
+    private fun askFor(j: Job) {
+        phoneScope.launch {
+            // El pedido lee el disco y la firma de la app: fuera del hilo principal.
+            val url = urlOf(j)
+            val ask = withContext(Dispatchers.IO) { cars.sealedTicket(url) }
+            if (job === j && j.step == NEED) link.sendCarJob(j.id, j.kind, NEED, ask = ask)
+        }
+    }
 
     private fun urlOf(j: Job) = if (j.kind == CAR) j.entry.url else j.entry.finish?.url.orEmpty()
 

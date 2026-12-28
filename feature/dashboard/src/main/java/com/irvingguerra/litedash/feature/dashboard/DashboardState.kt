@@ -69,26 +69,19 @@ class DashboardState(private val store: DashboardStore) {
 
     /** La pantalla (o la escala) cambió: carga el acomodo de ese tamaño o una plantilla. */
     fun use(c: Grid) {
+        val refit = refit?.takeIf { it.waits(System.nanoTime()) }
+        this.refit = refit
         if (c != grid) {
             grid = c
             pageTiles.clear()
-            val refit = refit?.takeIf { it.page == page && now() - it.at < REFIT_NS }
             this.refit = null
             // Un Diseño que mueve la barra se acomodó en la cuadrícula de antes: en la nueva va su acomodo propio, no el
             // de antes estirado ni uno guardado hace meses.
-            if (refit != null) change(fromTemplate(c, refit.template)) else tiles = load(c, page)
+            if (refit != null && refit.page == page) change(fromTemplate(c, refit.template)) else tiles = load(c, page)
         }
     }
 
-    private class Refit(val page: Int, val template: Template, val at: Long)
-
     private var refit: Refit? = null
-
-    /** Cuánto se espera el cambio de cuadrícula tras poner una plantilla que mueve la barra. */
-    private val REFIT_NS = 3_000_000_000L
-
-    /** El reloj de [refit]; las pruebas lo mueven. */
-    internal var now: () -> Long = System::nanoTime
 
     /**
      * Las piezas de todas las páginas en esta cuadrícula (las otras, como quedaron o leídas una vez): para lo que vale para
@@ -172,6 +165,15 @@ class DashboardState(private val store: DashboardStore) {
         return moveToPage(id, pageCount - 1)
     }
 
+    /** Las páginas quitadas desde que abrió la app, en orden, con el número que tenían. */
+    private val removed = ArrayList<Int>()
+
+    /** Cuántas páginas se han quitado: se anota antes de algo tardado para saber después dónde quedó la suya ([pageNow]). */
+    val removals: Int get() = removed.size
+
+    /** El número de ahora de la que era la página [p] cuando iban [since] quitadas ([removals]); null si se quitó. */
+    fun pageNow(p: Int, since: Int): Int? = pageAfter(p, removed.drop(since))
+
     /** Quita la página [p] (nunca la única) y queda en la de antes; si era la primera, en la que toma su lugar. */
     fun removePage(p: Int) {
         if (pageCount < 2 || p !in 0 until pageCount) return
@@ -180,6 +182,7 @@ class DashboardState(private val store: DashboardStore) {
         val c = grid
         if (p == 0 && c != null) store.save(c, pageTiles[1] ?: if (page == 1) tiles else load(c, 1), 1)
         store.removePage(p)
+        removed += p
         pageCount = store.pages
         backgrounds = List(pageCount) { store.background(it) }
         images = List(pageCount) { store.image(it) }
@@ -287,7 +290,7 @@ class DashboardState(private val store: DashboardStore) {
      */
     fun template(p: Template, hero: String = TileTypes.CAR, gridWillChange: Boolean = false) {
         // Si la cuadrícula está por cambiar (el Diseño mueve la barra), la plantilla se vuelve a poner en la nueva.
-        refit = if (gridWillChange) Refit(page, p, now()) else null
+        refit = if (gridWillChange) Refit(page, p) else null
         // Las de mapa de fondo y las de los Diseños no eligen pieza grande: no cambian la de las otras plantillas.
         if (!p.mapBackground && !p.isDesign) store.saveHero(hero)
         grid?.let { change(p.tiles(it, hero, hidden)) }
@@ -324,6 +327,7 @@ class DashboardState(private val store: DashboardStore) {
     /** Pone en la página que se ve el acomodo guardado [s] ([fitted]), con su fondo y su plantilla. */
     fun place(s: PageSnapshot) {
         if (grid == null) return
+        refit = null
         change(fitted(s))
         store.setTemplate(page, s.template)
         if (background != s.background) setBackground(page, s.background)
@@ -332,6 +336,7 @@ class DashboardState(private val store: DashboardStore) {
     /** Regresa la página de [s] como estaba (su acomodo en esa cuadrícula, su fondo y su plantilla). */
     fun restore(s: PageSnapshot) {
         if (s.page !in 0 until pageCount) return
+        refit = null
         val restored = parseLayout(s.layout)
         store.save(s.grid, restored, s.page)
         store.setTemplate(s.page, s.template)
@@ -409,6 +414,24 @@ internal fun placedIn(tile: Tile, there: List<Tile>, c: Grid, limits: SizeLimits
     }
     return null
 }
+
+/** Dónde queda la página [p] tras quitar las de [removed], en orden; null si fue una de ellas. */
+internal fun pageAfter(p: Int, removed: List<Int>): Int? =
+    removed.fold(p as Int?) { at, r -> if (at == null || at == r) null else if (r < at) at - 1 else at }
+
+/**
+ * La plantilla de un Diseño que mueve la barra, en espera de la cuadrícula nueva de su [page]. El plazo corre desde la
+ * primera vez que el inicio se mide: con un panel abierto (Diseño puesto desde el celular) el inicio no se ve.
+ */
+internal class Refit(val page: Int, val template: Template) {
+    private var from: Long? = null
+
+    /** ¿Sigue en espera en el instante [now] (ns)? */
+    fun waits(now: Long): Boolean = now - (from ?: now.also { from = it }) < REFIT_NS
+}
+
+/** Cuánto se espera el cambio de cuadrícula tras poner una plantilla que mueve la barra. */
+private const val REFIT_NS = 3_000_000_000L
 
 /** ¿Los mismos widgets en los mismos lugares y tamaños (sin mirar sus datos ni si van sin tarjeta)? */
 internal fun samePlaces(a: List<Tile>, b: List<Tile>): Boolean =

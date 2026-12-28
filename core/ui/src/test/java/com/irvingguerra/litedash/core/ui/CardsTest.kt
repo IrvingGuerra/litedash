@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.IntRect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -260,5 +261,18 @@ class CardsTest {
         assertEquals(LightColors, colorsOverImage(LightColors, listOf(sky, sky), 0f))
         assertEquals(DarkColors, colorsOverImage(DarkColors, listOf(Color(0xFF20262E)), 0f))
         assertEquals(DarkColors, colorsOverImage(DarkColors, listOf(sky), 0f))
+    }
+
+    // 74D9AB: la barra de arriba se mide en lo que se ve de la foto, no en lo que el recorte deja fuera.
+    @Test
+    fun report74D9AB_theTopStripIsTheVisiblePartOfTheImage() {
+        val wide = 2000f / 1200f
+        // Vertical 3:4 en pantalla acostada: se ve la franja de en medio (1440 × 864).
+        assertEquals(IntRect(0, 528, 1440, 1392), visiblePart(1440, 1920, wide))
+        // Acostada en pantalla de pie: se van los lados.
+        assertEquals(IntRect(660, 0, 1260, 1000), visiblePart(1920, 1000, 0.6f))
+        // De la misma forma, o sin saber aún la de la ventana: toda.
+        assertEquals(IntRect(0, 0, 1920, 1152), visiblePart(1920, 1152, wide))
+        assertEquals(IntRect(0, 0, 1440, 1920), visiblePart(1440, 1920, 0f))
     }
 }

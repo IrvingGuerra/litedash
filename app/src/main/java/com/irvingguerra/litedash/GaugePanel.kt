@@ -32,13 +32,13 @@ import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.CardLook
 import com.irvingguerra.litedash.core.ui.Label
-import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
+import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import kotlinx.coroutines.delay
 
@@ -108,7 +108,7 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                             val max = look.speedMax(units.miles).toFloat()
                             SpeedGaugeCard(demo * max, units.miles, "GPS", look, d.prefs.carColor, rememberSpeedFront(d, look))
                         } else if (spec != null) {
-                            SpecGaugeCard(spec, spec.min + (spec.maxFor(units) - spec.min) * demo, units, look, d.prefs.carColor)
+                            SpecGaugeCard(spec, spec.sample(demo, units), units, look, d.prefs.carColor)
                         }
                     }
                 }

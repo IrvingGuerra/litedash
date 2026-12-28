@@ -217,7 +217,8 @@ class ModelTest {
         for (c in fineScreens) for (p in Template.entries) {
             val coarse = p.layout(c.coarse)
             val fine = p.tiles(c)
-            assertEquals("$p en ${c.key}", coarse.size, fine.size)
+            // Malecón en pantallas anchas tiene su propio acomodo en la cuadrícula fina (DesignLayoutsTest).
+            if (p != Template.DESIGN_BOARDWALK) assertEquals("$p en ${c.key}", coarse.size, fine.size)
             for (tile in fine) assertTrue("$p en ${c.key}: $tile", fine.fits(tile, c))
             // Lo que llenaba la cuadrícula de antes llena la fina (las orillas van a las orillas).
             if (coarse.sumOf { it.width * it.height } == c.coarse.columns * c.coarse.rows) {

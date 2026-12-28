@@ -1,7 +1,6 @@
 // Los Diseños en pantalla: el panel para elegir uno, su miniatura, la tarjeta de Ajustes y el aviso «Deshacer».
 package com.irvingguerra.litedash
 
-import com.irvingguerra.litedash.core.ui.DesignShow
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -45,8 +44,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.irvingguerra.litedash.core.ui.Brand
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
+import com.irvingguerra.litedash.core.ui.DesignShow
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
@@ -70,8 +71,7 @@ import kotlinx.coroutines.withContext
 /**
  * Diseños (Ajustes → Inicio y apariencia → Inicio → Diseño, o «Diseños» al acomodar): los de la galería en tarjetas con
  * su miniatura, nombre y frase; un toque pregunta si se aplica a la página que se ve y, al confirmar, lo aplica (se puede
- * deshacer). Abajo, «Deshacer» y «Personalizar» (los ajustes de siempre). Acostada van 3 por fila (hasta 5 irían en una
- * sola si caben); de pie o muy angosta, 2 por fila.
+ * deshacer). Abajo, «Deshacer» y «Personalizar» (los ajustes de siempre). Acostada van 3 por fila; de pie o muy angosta, 2.
  */
 @Composable
 fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
@@ -116,12 +116,7 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
                 // El Diseño Navidad aparece en cuanto empieza su temporada (p. ej. al ponerse la hora).
                 val season = rememberHolidaySeason()
                 val designs = remember(season) { galleryDesigns() }
-                val columns = when {
-                    grid.vertical || maxWidth < THREE_COLUMNS -> 2
-                    // Hasta 5 caben bien en una fila; más, en filas parejas (6 = 3 y 3).
-                    designs.size <= ONE_ROW_MOST && maxWidth >= ONE_ROW_EACH * designs.size -> designs.size
-                    else -> 3
-                }
+                val columns = if (grid.vertical || maxWidth < THREE_COLUMNS) 2 else 3
                 val gap = 16.dp
                 // Un pelo menos: con el ancho justo, el redondeo a pixeles mandaba al último al renglón de abajo.
                 val width = ((maxWidth - gap * (columns - 1)) / columns - 1.dp).coerceAtMost(CARD_MOST)
@@ -206,11 +201,9 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
     LaunchedEffect(Unit) { retryDesignWallpaper(context, prefs) }
 }
 
-/** Lo ancho que pide cada Diseño para ir todos en una fila, y desde cuánto van 3 por fila (acostada). */
-private val ONE_ROW_EACH = 172.dp
-private const val ONE_ROW_MOST = 5
 /** Lo más ancho que se hace la tarjeta de un Diseño (en pantallas muy anchas, 3 por fila quedaban enormes). */
 private val CARD_MOST = 420.dp
+/** Desde qué ancho van 3 por fila (acostada). */
 private val THREE_COLUMNS = 520.dp
 
 /**
@@ -251,12 +244,13 @@ internal fun DesignCard(
                 if (changed) stringResource(R.string.design_with_changes) else stringResource(design.tagline),
                 Typography.small, c.textMuted, maxLines = 1,
             )
-            // Sus tonos: el mismo acomodo con otros colores. Un toque al punto lo pone con ese.
-            if (!brief && design.tones.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(TONE_GAP)) {
+            // Sus tonos: el mismo acomodo con otros colores. Un toque al punto lo pone con ese. En una tarjeta angosta, el que
+            // no cabe baja a otro renglón.
+            if (!brief && design.tones.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(TONE_GAP), verticalArrangement = Arrangement.spacedBy(TONE_GAP)) {
                 for (variant in design.variants) {
                     val picked = variant === on
                     Box(
-                        Modifier.size(TONE_DOT).clip(CircleShape).background(variant.accent ?: FACTORY_ACCENT)
+                        Modifier.size(TONE_DOT).clip(CircleShape).background(variant.accent ?: Brand.Amber)
                             .border(if (picked) 3.dp else 1.dp, if (picked) c.text else c.text.copy(alpha = 0.2f), CircleShape)
                             .clickable { apply(variant) },
                     )

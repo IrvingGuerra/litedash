@@ -44,7 +44,7 @@ internal fun waveLevel(i: Int, n: Int, t: Float): Float {
     return v.coerceIn(0.06f, 1f)
 }
 
-/** Cada cuánto se dibuja un cuadro nuevo: ~24 por segundo, de sobra para esto y ligero para las pantallas lentas. */
+/** Cada cuánto se dibuja un cuadro nuevo: ~20 por segundo, de sobra para esto y ligero para las pantallas lentas. */
 private const val FRAME_MS = 40L
 
 /**

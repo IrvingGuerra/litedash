@@ -260,7 +260,9 @@ private fun SpeedBeep(d: Dependencies) {
                         // Con otra app encima el letrero ya no se pone al día: no se pita con una lectura vieja.
                         val awake = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || ScreenOffActivity.holdingGps
                         val quiet = BeepQuiet.of(d.prefs.speedBeepQuiet).ms
-                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) tone.value?.beepKeepingRadio(context, d.prefs.speedBeepMargin.toLong())
+                        if (awake && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) {
+                            tone.value?.beepKeepingRadio(context, d.prefs.speedBeepMargin.toLong()) ?: BeepTrace.missing(path)
+                        }
                         if (!over) break
                         delay(1_000)
                     }
@@ -280,7 +282,9 @@ private const val BEEP_MS = 250
 private interface BeepSound {
     /** Por dónde suena, para el reporte. */
     val path: BeepPath
-    suspend fun beep()
+
+    /** false = la pantalla no dio el tono (solo para el reporte). */
+    suspend fun beep(): Boolean
     fun release()
 }
 
@@ -292,9 +296,7 @@ private fun beepSound(context: Context, path: BeepPath): BeepSound? = when (path
 /** Por la salida de la música y sin pedir el foco (así se oye hoy en todas las pantallas). */
 private class MusicBeep(private val tone: ToneGenerator) : BeepSound {
     override val path get() = BeepPath.MUSIC
-    override suspend fun beep() {
-        tone.startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS)
-    }
+    override suspend fun beep() = tone.startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS)
 
     override fun release() = tone.release()
 }
@@ -310,18 +312,19 @@ private class NavigationBeep(context: Context) : BeepSound {
     override val path get() = BeepPath.NAVIGATION
 
     override suspend fun beep() = wholeBeep {
-        val t = withContext(Dispatchers.Default) { track ?: navigationTrack(focus.attributes)?.also { track = it } } ?: return@wholeBeep
+        val t = withContext(Dispatchers.Default) { track ?: navigationTrack(focus.attributes)?.also { track = it } } ?: return@wholeBeep false
         focus.grab()
         try {
             delay(CHANNEL_SWITCH_MS)
-            withContext(Dispatchers.Default) {
+            val played = withContext(Dispatchers.Default) {
                 runCatching {
                     if (t.playState != AudioTrack.PLAYSTATE_STOPPED) t.stop()
                     t.reloadStaticData()
                     t.play()
-                }
+                }.isSuccess
             }
             delay(BEEP_MS + 50L)
+            played
         } finally {
             focus.release()
         }
@@ -377,7 +380,7 @@ private fun navigationTrack(attributes: AudioAttributes): AudioTrack? = runCatch
  * navegación el pitido tarda ~0.6 s (foco + espera + tono); cortado, el foco se pedía sin sonar nada y [OverBeep] ya lo
  * había contado (auditoría 1.12.1, 07-A1). `collectLatest` espera a que termine antes de seguir: no se enciman.
  */
-internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCancellable) { block() }
+internal suspend fun <T> wholeBeep(block: suspend () -> T): T = withContext(NonCancellable) { block() }
 
 /**
  * El pitido sin dejar callada la radio de fábrica de las NWD (#134, reporte 43BF29): su MCU le quita la fuente a la radio
@@ -392,7 +395,7 @@ internal suspend fun wholeBeep(block: suspend () -> Unit) = withContext(NonCance
  * Todo dentro de [wholeBeep]: la consulta de antes del pitido se podía cancelar con otra lectura y el pitido ya contado
  * por [OverBeep] no sonaba.
  */
-private suspend fun BeepSound.beepKeepingRadio(context: Context, marginMs: Long) = wholeBeep {
+private suspend fun BeepSound.beepKeepingRadio(context: Context, marginMs: Long) = wholeBeep<Unit> {
     val trace = BeepTrace(path, SystemClock.elapsedRealtime(), marginMs)
     BeepTrace.last = trace
     val radio = withContext(Dispatchers.IO) {
@@ -400,7 +403,7 @@ private suspend fun BeepSound.beepKeepingRadio(context: Context, marginMs: Long)
         trace.before = NwdRadioSource.source(context)
         trace.nwd && NwdRadioSource.heard(context)
     }
-    beep()
+    trace.noTone = !beep()
     if (!radio) return@wholeBeep
     // Que acabe el primer tono: si para entonces el MCU ya soltó la radio, se oyó (o casi) y no se repite.
     delay(BEEP_MS.toLong())
@@ -411,8 +414,14 @@ private suspend fun BeepSound.beepKeepingRadio(context: Context, marginMs: Long)
     trace.leftMs = waited ?: BeepTrace.NEVER
     if (waited != null && (waited > 0 || marginMs > 0)) {
         delay(marginMs)
-        beep()
+        // La fuente se lee aparte: preguntar antes de pitar atrasaría el pitido.
+        radioGuard.launch { trace.beforeSecond = NwdRadioSource.source(context) }
+        if (!beep()) trace.noTone = true
         trace.second = true
+        radioGuard.launch {
+            delay(BEEP_MS.toLong())
+            trace.afterSecond = NwdRadioSource.source(context)
+        }
     }
     radioGuard.launch {
         var sinceMs = 0L
@@ -431,7 +440,8 @@ private suspend fun BeepSound.beepKeepingRadio(context: Context, marginMs: Long)
 /**
  * Lo que pasó con el último pitido, para el reporte (#134, reporte C82622: en una NWD con la FM sonando el pitido sigue
  * sin oírse y el reporte no decía nada de él): por dónde sonó, qué fuente oía el MCU antes y después, cuánto tardó en
- * soltar la radio, si hubo segundo pitido y cuándo se le devolvió. Solo se anota; no cambia nada de cómo suena.
+ * soltar la radio, si hubo segundo pitido (y qué fuente oía antes y después de él), si la pantalla no dio el tono y
+ * cuándo se le devolvió la radio. Solo se anota; no cambia nada de cómo suena.
  */
 internal class BeepTrace(val path: BeepPath, val atMs: Long, val marginMs: Long = 0) {
     @Volatile var nwd = false
@@ -441,11 +451,16 @@ internal class BeepTrace(val path: BeepPath, val atMs: Long, val marginMs: Long 
     /** Lo que tardó el MCU en soltar la radio tras el primer tono; [NEVER] = no la soltó; null = no se esperó. */
     @Volatile var leftMs: Long? = null
     @Volatile var second = false
+    @Volatile var beforeSecond: Int? = null
+    @Volatile var afterSecond: Int? = null
+    /** La pantalla no dejó crear o tocar el tono: no sonó nada. */
+    @Volatile var noTone = false
     @Volatile var gaveBackMs: Long? = null
     val checks = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     fun describe(nowMs: Long): String = buildString {
         append("Pitido: último hace ${(nowMs - atMs) / 1000} s, como ${if (path == BeepPath.MUSIC) "música" else "navegación"}")
+        if (noTone) append("; la pantalla no dio el tono")
         if (!nwd) return@buildString
         append("; NWD, fuente antes=${before ?: "?"}")
         val left = leftMs ?: return@buildString
@@ -459,6 +474,7 @@ internal class BeepTrace(val path: BeepPath, val atMs: Long, val marginMs: Long 
         )
         append("; segundo pitido=${if (second) "sí" else "no"}")
         if (marginMs > 0) append(" (espera aprendida: $marginMs ms)")
+        if (second && (beforeSecond != null || afterSecond != null)) append(", fuente antes=${beforeSecond ?: "?"} y al acabar=${afterSecond ?: "?"}")
         if (checks.isNotEmpty()) append("; después: ${checks.joinToString(", ")}")
         append("; radio devuelta=${gaveBackMs?.let { "a los $it ms" } ?: "no"}")
     }
@@ -466,6 +482,11 @@ internal class BeepTrace(val path: BeepPath, val atMs: Long, val marginMs: Long 
     companion object {
         const val NEVER = -1L
         @Volatile var last: BeepTrace? = null
+
+        /** Tocaba pitar por [path] y ni siquiera se pudo crear el tono. */
+        fun missing(path: BeepPath) {
+            last = BeepTrace(path, SystemClock.elapsedRealtime()).apply { noTone = true }
+        }
 
         /** El renglón del reporte; null si no ha pitado en esta sesión. */
         fun describe(): String? = last?.describe(SystemClock.elapsedRealtime())
@@ -498,7 +519,7 @@ private val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
 
 /** «Probar el pitido» de Ajustes ([BeepTest]): un pitido igual al de verdad, de la forma [way]; se suelta al terminar. */
 internal suspend fun testBeep(context: Context, way: BeepWay) {
-    val sound = beepSound(context, way.path) ?: return
+    val sound = beepSound(context, way.path) ?: return BeepTrace.missing(way.path)
     try {
         sound.beepKeepingRadio(context, way.marginMs)
         delay(BEEP_MS + 150L)

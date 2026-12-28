@@ -221,4 +221,20 @@ class ObdPolicyTest {
         assertEquals(FactoryTires.Waiting, wideWithoutRecipe(vinKnown = false, searches = 1))
         assertEquals(FactoryTires.Unsupported, wideWithoutRecipe(vinKnown = false, searches = ObdTiming.TIRE_SEARCHES))
     }
+
+    /** Auditoría 1.15.7: con puros datos lentos se espera su turno en vez de dar vueltas cada 60 ms. */
+    @Test fun onlySlowPidsWaitForTheirTurn() {
+        assertEquals(ObdTiming.POLL_GAP_MS, pollGap(fast = true, sinceSlowMs = 100))
+        assertEquals(1_900L, pollGap(fast = false, sinceSlowMs = 100))
+        // Un adaptador que tardó más que el turno: solo el respiro de siempre.
+        assertEquals(ObdTiming.POLL_GAP_MS, pollGap(fast = false, sinceSlowMs = 5_000))
+    }
+
+    /** El contador del auto (PID 31): km en dos bytes; el tope llega tal cual y quien lo usa decide. */
+    @Test fun distanceSinceClearedDecodes() {
+        val pid = Pids.first { it.code == 0x31 }
+        assertEquals(1_234f, pid.decode(intArrayOf(0x04, 0xD2))!!, 0f)
+        assertEquals(65_535f, pid.decode(intArrayOf(0xFF, 0xFF))!!, 0f)
+        assertNull(pid.decode(intArrayOf(0x04)))
+    }
 }

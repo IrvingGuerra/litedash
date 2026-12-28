@@ -47,9 +47,11 @@ internal fun MusicRepository.startAvrcp() {
 internal fun MusicRepository.onAvrcpController(controller: MediaController?) {
     mainHandler.post {
         avrcpController?.unregisterCallback(avrcpWatch)
-        avrcpController = controller
-        avrcpLast = controller?.playbackState?.state
-        controller?.registerCallback(avrcpWatch, mainHandler)
+        // Llegó tarde, ya sin piezas a la vista ([stop]): no se escucha; al volver se conecta otra vez.
+        val current = controller.takeIf { users > 0 }
+        avrcpController = current
+        avrcpLast = current?.playbackState?.state
+        current?.registerCallback(avrcpWatch, mainHandler)
         if (users > 0) choose(sessions())
     }
 }

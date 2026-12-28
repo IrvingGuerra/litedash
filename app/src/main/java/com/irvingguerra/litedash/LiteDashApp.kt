@@ -140,7 +140,10 @@ class LiteDashApp : Application() {
         // Primero: guarda el último cierre por error para el reporte.
         AppHealth.install(this)
         // Un respaldo que se pidió restaurar se pone aquí, antes de que nadie lea un ajuste.
-        if (Backup.applyPending(this)) {
+        val restored = Backup.applyPending(this)
+        // Puesto o deshecho, el idioma guardado pudo cambiar.
+        Language.forget()
+        if (restored) {
             // Duró abierta con el respaldo puesto: se da por bueno (si se cierra antes, el siguiente arranque lo deshace).
             Handler(Looper.getMainLooper()).postDelayed({ thread(name = "backup-settled") { Backup.settled(this) } }, Backup.SETTLE_MS)
         }

@@ -153,6 +153,43 @@ class MapProjectionTest {
         assertEquals(keys, (0 until real.count).map { real.key(it) })
     }
 
+    /** Inclinado, las teselas avanzan parejo (por fracción de px) y sin brincar al pasar de una a otra. */
+    @Test
+    fun tiltedTilesGlideBySubpixels() {
+        val z = 16
+        val ts = 384f
+        val atX = 960f
+        val atY = 590f
+        val p = projection(1920f, 720f, atX, atY, turn = 25f, tilt = 1f, density = 1.5f)
+        val tiles = TilePlan()
+        val start = 14_720.9
+        val fy = 29_170.3
+        // 0.3 px por paso: cruza de la tesela 14720 a la 14721.
+        val step = 0.3 / ts
+        val before = HashMap<Long, Float>()
+        var compared = 0
+        for (k in 0..300) {
+            val fx = start + k * step
+            tiles.fill(p, fx, fy, z, atX, atY, ts, glide = true)
+            val now = HashMap<Long, Float>()
+            for (i in 0 until tiles.count) {
+                val scale = 1 shl (z - tiles.z[i])
+                val left = tiles.left[i] + tiles.shiftX
+                val top = tiles.top[i] + tiles.shiftY
+                assertEquals(atX + (tiles.x[i] * scale - fx) * ts, left.toDouble(), 0.51)
+                assertEquals(atY + (tiles.y[i] * scale - fy) * ts, top.toDouble(), 0.51)
+                now[tiles.key(i)] = left
+                before[tiles.key(i)]?.let {
+                    compared++
+                    assertEquals("paso $k", 0.3f, it - left, 0.01f)
+                }
+            }
+            before.clear()
+            before.putAll(now)
+        }
+        assertTrue(compared > 1_000)
+    }
+
     @Test
     fun farTilesUseLessDetail() {
         val lat = 19.4326

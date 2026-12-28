@@ -941,7 +941,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                     for ((signal, value) in values) bus.publish(signal, value, Source.OBD)
                     if (carSilent != quiet) carSilent = quiet
                 }
-                delay(ObdTiming.POLL_GAP_MS)
+                delay(pollGap(pids.any { it.fast }, SystemClock.elapsedRealtime() - (lastSlow ?: now)))
             }
         }
     }

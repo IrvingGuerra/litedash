@@ -17,6 +17,9 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
 import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Cómo terminó un intento de activar un código. */
 enum class ProResult { ACTIVE, INVALID, TAKEN, OFFLINE }
@@ -50,6 +53,15 @@ class ProAccess(private val context: Context) {
     /** Hay un pase, pero venció sin que el celular trajera otro (lo dice la tarjeta de Ajustes). */
     var accountExpired by mutableStateOf(false)
         private set
+
+    /** Hasta cuándo vale el pase guardado (hora de pared, ms); null = no hay. */
+    private var accountUntil: Long? = null
+
+    /** El último pase que llegó en esta sesión no era bueno (firma, o de otra pantalla). */
+    private var passRejected = false
+
+    /** Para el reporte: de dónde viene el Pro. Nunca lleva el pase ni el código. */
+    fun describe(): String = ProPass.describe(accountUntil, byAccount, passRejected, byCode)
 
     /** Pro se quitó solo por pasar 30 días sin poder revisarlo (lo dice la tarjeta de Ajustes). */
     var expired by mutableStateOf(false)
@@ -89,21 +101,25 @@ class ProAccess(private val context: Context) {
 
     /** Llegó el pase de la cuenta ([PhoneLink.onAccountPass]): se guarda si es bueno; vacío = esa cuenta ya no da Pro aquí. */
     suspend fun accept(pass: String) {
-        withContext(Dispatchers.IO) {
-            if (pass.isEmpty()) store.edit { remove(KEY_PASS) }
-            else if (until(pass) != null) store.edit { putString(KEY_PASS, pass) }
+        passRejected = withContext(Dispatchers.IO) {
+            val good = pass.isNotEmpty() && until(pass) != null
+            val saved = store.getString(KEY_PASS, null)
+            val kept = ProPass.kept(saved, pass, good)
+            if (kept != saved) store.edit { putString(KEY_PASS, kept) }
+            pass.isNotEmpty() && !good
         }
         readPass()
     }
 
     private suspend fun readPass() {
         val until = withContext(Dispatchers.IO) { store.getString(KEY_PASS, null)?.let(::until) }
-        byAccount = until != null && System.currentTimeMillis() < until
+        accountUntil = until
+        byAccount = ProPass.valid(until, System.currentTimeMillis())
         accountExpired = until != null && !byAccount
     }
 
     /** El pase de la cuenta, si sigue vigente (lo pide la descarga de lo de paga); null si no hay. Solo en IO. */
-    fun pass(): String? = store.getString(KEY_PASS, null)?.takeIf { pass -> until(pass)?.let { System.currentTimeMillis() < it } == true }
+    fun pass(): String? = store.getString(KEY_PASS, null)?.takeIf { ProPass.valid(until(it), System.currentTimeMillis()) }
 
     private fun until(pass: String): Long? =
         PhoneLink.screenId(context)?.let { AccountPass.until(pass, it, BuildConfig.PASS_KEY) }
@@ -191,6 +207,25 @@ class ProAccess(private val context: Context) {
         fun field(doc: JSONObject, name: String) = doc.optJSONObject("fields")?.optJSONObject(name)
         fun isActive(doc: JSONObject) = field(doc, "active")?.optBoolean("booleanValue") == true
         fun boundTo(doc: JSONObject) = field(doc, "screen")?.optString("stringValue")?.takeIf { it.isNotEmpty() }
+    }
+}
+
+/** Qué se hace con el pase de la cuenta. JVM pura para probarla. */
+internal object ProPass {
+    /** El pase que queda guardado al llegar [arrived]: vacío lo quita; uno que no es bueno no pisa a [saved]. */
+    fun kept(saved: String?, arrived: String, good: Boolean): String? = when {
+        arrived.isEmpty() -> null
+        good -> arrived
+        else -> saved
+    }
+
+    fun valid(until: Long?, now: Long) = until != null && now < until
+
+    /** El renglón del reporte: la cuenta (con su fecha, vigente o vencida) y el código. */
+    fun describe(until: Long?, valid: Boolean, rejected: Boolean, code: Boolean): String {
+        val date = until?.let { SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(it)) }
+        val account = if (date == null) "no" else if (valid) "sí (hasta $date)" else "vencido ($date)"
+        return "Pro: cuenta=$account${if (rejected) ", el último pase que llegó no era bueno" else ""}; código=${if (code) "sí" else "no"}"
     }
 }
 

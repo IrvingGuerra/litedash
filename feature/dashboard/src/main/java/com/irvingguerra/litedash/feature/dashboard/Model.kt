@@ -352,7 +352,7 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_NEON(ScreenSize.entries.toSet()),
     /** Esmeralda (antes Arena): la hora y el clima a un lado, tu auto al centro con la música y el mapa alto al otro. */
     DESIGN_SAND(ScreenSize.entries.toSet()),
-    /** Bosque: el mapa a la mitad, tu auto al otro lado, la música (o la radio) y el clima. */
+    /** Bosque: el mapa a la mitad y, al otro lado, la hora grande, la música y el clima. */
     DESIGN_FOREST(ScreenSize.entries.toSet()),
     /** Cenit: tu auto visto desde arriba en una columna alta con la velocidad encima; el mapa, el clima, el viaje y la música. */
     DESIGN_ZENITH(ScreenSize.entries.toSet()),
@@ -362,7 +362,7 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_RING(ScreenSize.entries.toSet()),
     /** Malecón: como la pantalla de un juego de manejo: tu auto grande sobre el atardecer y abajo el minimapa, la música y la velocidad. */
     DESIGN_BOARDWALK(ScreenSize.entries.toSet()),
-    /** Cabina: como el tablero de un auto: la aguja a un lado, tu auto al otro y el mapa en medio. */
+    /** Cabina: como el tablero de un auto: la aguja a un lado y el mapa en lo demás; abajo, el viaje, la música y el clima. */
     DESIGN_COCKPIT(ScreenSize.entries.toSet()),
     /** Horizonte: la hora enorme sobre el paisaje; lo demás, chico y abajo. */
     DESIGN_HORIZON(ScreenSize.entries.toSet()),
@@ -953,21 +953,9 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 mapOr(TileTypes.CLOCK, 0, car, half, map)
                 place(TileTypes.SPEEDOMETER, half, car, cols - half, map, gauge, plain = true)
                 place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map, "waves=wave")
-            } else if (cols - 2 * maxOf(3, rnd(cols * 0.26)) >= 4 && rows >= 4) {
-                // El acomodo de Irving (2026-12-24): tu auto al centro sobre el atardecer con la música debajo, y a
-                // los lados dos columnas en vidrio: la hora y el minimapa, el clima y la velocidad. Nada amontonado.
-                val side = maxOf(3, rnd(cols * 0.26))
-                val low = if (rows >= 5) 2 else 1
-                val top = rows / 2
-                place(TileTypes.CLOCK, 0, 0, side, top, plain = false)
-                mapOr(TileTypes.TRIP, 0, top, side, rows - top)
-                place(TileTypes.CAR, side, 0, cols - side * 2, rows - low)
-                place(TileTypes.MUSIC, side, rows - low, cols - side * 2, low, "waves=wave")
-                place(TileTypes.WEATHER, cols - side, 0, side, top)
-                // La esfera con aro de neón y sus números, como la dejó él.
-                place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
             } else {
-                // Pantalla chica: arriba solo tu auto; abajo la franja del juego: minimapa, música y velocidad.
+                // Pantalla chica (las anchas van con [boardwalkFine]): arriba solo tu auto; abajo la franja del juego:
+                // minimapa, música y velocidad.
                 // Con 3 filas la franja es de una (el auto no baja de 2); en pantallas angostas los lados se encogen
                 // para que la música no baje de 3 de ancho.
                 val low = if (rows >= 6) 3 else if (rows >= 4) 2 else 1
@@ -982,7 +970,6 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
             val gauge = "style=needle;numbers=1"
             if (c.vertical) {
                 val g = rnd(rows * 0.3)
-                val half = cols / 2
                 place(TileTypes.SPEEDOMETER, 0, 0, cols, g, gauge, plain = true)
                 mapOr(TileTypes.CLOCK, 0, g, cols, rows - g - 2)
                 place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
@@ -1092,7 +1079,7 @@ private val STACK_AUDIO = listOf(TileTypes.MUSIC, TileTypes.RADIO)
 /** Tu auto en la carretera sin su velocidad (va junto a un velocímetro): lo que guarda la pieza. */
 private const val ROAD_NO_SPEED = "speed=hidden"
 private const val GRAPHITE_GAUGE = "style=gradient;color=white"
-/** Tu auto visto desde arriba en lugar del 3D: lo que guarda la pieza (la app lo lee con `CarView`). */
+/** Tu auto visto desde arriba en lugar del 3D: lo que guarda la pieza (la app lo lee con `WidgetFlags`). */
 const val CAR_FROM_ABOVE = "view=top;lights=on"
 private val FREE_FALLBACK = listOf(TileTypes.CLOCK, TileTypes.WEATHER)
 

@@ -64,8 +64,10 @@ class Design(
 ) {
     /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
     fun toned(tone: Tone) = Design(
-        id, name, tagline, template, theme, tone.wallpaper ?: wallpaper, tone.carColor ?: carColor, cardStyle, cardOpacity,
-        tone.cardColor ?: cardColor, tone.accent, mapPalette, tone.mapColor ?: mapColor, mapStyle, barStyle, barPosition, tones, fixedTheme, stage,
+        id = id, name = name, tagline = tagline, template = template, theme = theme, wallpaper = tone.wallpaper ?: wallpaper,
+        carColor = tone.carColor ?: carColor, cardStyle = cardStyle, cardOpacity = cardOpacity, cardColor = tone.cardColor ?: cardColor,
+        accent = tone.accent, mapPalette = mapPalette, mapColor = tone.mapColor ?: mapColor, mapStyle = mapStyle, barStyle = barStyle,
+        barPosition = barPosition, tones = tones, fixedTheme = fixedTheme, stage = stage,
     )
 
     /** Él y sus tonos, en el orden de los puntos de su tarjeta. */
@@ -81,9 +83,6 @@ class Tone(
     val wallpaper: String? = null,
     val carColor: Color? = null,
 )
-
-/** El realce de fábrica (el ámbar de LiteDash), para el punto de un Diseño que no trae el suyo. */
-internal val FACTORY_ACCENT = Color(0xFFFFB224)
 
 private fun tones(vararg accents: Long) = accents.map { Tone(Color(it)) }
 
@@ -355,6 +354,7 @@ fun Design.variantOn(now: DesignLook, ownCar: Boolean): Design? = variants.first
  * la página como estaba ([page], con su imagen propia) y cómo la dejó el Diseño ([applied], para saber si alguien la
  * movió después), el fondo que esperaba internet ([pending]) y [wallpaper]: solo lo escribían las versiones de antes del
  * fondo por página (el Diseño cambió el fondo de todas: al deshacer regresa tu foto, guardada aparte en [OwnWallpaper]).
+ * [kept] es lo que había en [Preferences.designKept] ("" = nada); null = no se anotó: se queda lo que haya.
  */
 internal data class DesignUndo(
     val design: String?,
@@ -363,6 +363,7 @@ internal data class DesignUndo(
     val applied: String,
     val wallpaper: Boolean = false,
     val pending: String? = null,
+    val kept: String? = null,
 ) {
     fun encode(): String = JSONObject().apply {
         putOpt("design", design)
@@ -371,6 +372,7 @@ internal data class DesignUndo(
         put("applied", applied)
         put("wallpaper", wallpaper)
         putOpt("pending", pending)
+        putOpt("kept", kept)
     }.toString()
 
     companion object {
@@ -381,7 +383,7 @@ internal data class DesignUndo(
                 val o = JSONObject(text)
                 val look = o.look() ?: return null
                 val page = o.page() ?: return null
-                DesignUndo(o.optStringOrNull("design"), look, page, o.getString("applied"), o.optBoolean("wallpaper"), o.optStringOrNull("pending"))
+                DesignUndo(o.optStringOrNull("design"), look, page, o.getString("applied"), o.optBoolean("wallpaper"), o.optStringOrNull("pending"), o.optStringOrNull("kept"))
             } catch (e: JSONException) {
                 null
             }
@@ -511,11 +513,12 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     val before = d.dashboard.snapshot() ?: return
     val now = prefs.look
     val (look, kept) = design.overKeeping(now, ownCar = !prefs.carModel.isNullOrEmpty(), keepSun, designOf(prefs.design), DesignKept.decode(prefs.designKept))
+    val keptBefore = prefs.designKept.orEmpty()
     prefs.designKept = kept.encode()
     prefs.put(look)
     d.dashboard.template(design.template, gridWillChange = look.barPosition != now.barPosition)
     val applied = d.dashboard.snapshot()?.layout ?: return
-    prefs.designUndo = DesignUndo(prefs.design, now, before, applied, pending = prefs.designWallpaper).encode()
+    prefs.designUndo = DesignUndo(prefs.design, now, before, applied, pending = prefs.designWallpaper, kept = keptBefore).encode()
     prefs.design = design.id
     DesignNotice.show(design)
     val turn = ++designTurn
@@ -524,13 +527,15 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     val own = design.wallpaper ?: return
     // Con «Día y noche» puesto el tema no cambia: va la pareja del tema de ahora; si no, el fondo del Diseño tal cual.
     val id = if (keepSun && !design.fixedTheme && look.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)
-    val page = before.page
+    val removals = d.dashboard.removals
     val key = newPageKey()
     // Termina aunque se cierre quien lo pidió (el panel, o el paso de la bienvenida): si no, la pareja no se guardaba.
     scope.launch {
         withContext(NonCancellable) {
             val got = putLiteDashWallpaper(context, id, key, byDesign = true) { turn == designTurn }
             if (turn != designTurn || got == WallpaperFetch.SKIPPED) return@withContext
+            // Si mientras bajaba se quitó una página de antes, la suya tiene otro número; si se quitó la suya, ya no va.
+            val page = d.dashboard.pageNow(before.page, removals) ?: return@withContext
             // Ya con su foto lista (o sin internet: sin imagen, el resplandor del tema, hasta que haya red) se le pone a la página.
             d.dashboard.setImage(page, key)
             if (got == WallpaperFetch.DONE) keepWallpaperPair(context, id)
@@ -570,6 +575,7 @@ internal fun undoDesign(d: Dependencies, context: Context, scope: CoroutineScope
     d.prefs.put(undo.look)
     d.dashboard.restore(undo.page)
     d.prefs.design = undo.design
+    undo.kept?.let { d.prefs.designKept = it.ifEmpty { null } }
     // Con tu foto de vuelta, el fondo que otro Diseño esperaba ya no se pone encima.
     d.prefs.designWallpaper = if (undo.wallpaper) null else undo.pending
     d.prefs.designUndo = null

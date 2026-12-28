@@ -19,7 +19,7 @@ internal class TopWayBluetoothKeys(
     @Volatile private var link: TopWayRadio? = null
     @Volatile private var failed = false
 
-    /** Hay por dónde mandarla: la pantalla trae el enlace y nunca se cayó al abrirlo. */
+    /** Hay por dónde mandarla: la pantalla trae el enlace, abrió bien y [OpenGuard] no lo tiene vetado. */
     val usable: Boolean get() = !failed && TopWayRadio.available && !TopWayRadio.crashedBefore(store)
 
     /** Manda [command] como tecla al MCU (en el hilo de los perfiles). */

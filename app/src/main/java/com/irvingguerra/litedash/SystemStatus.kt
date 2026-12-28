@@ -202,7 +202,7 @@ fun Volume(buttonSize: Dp, vertical: Boolean = false) {
                     .padding(vertical = 8.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                IconButton(Icons.plus, { adjust(AudioManager.ADJUST_RAISE) }, size = 48.dp)
+                IconButton(Icons.plus, { adjust(AudioManager.ADJUST_RAISE) }, size = 48.dp, label = stringResource(R.string.wheel_volume_up))
                 if (known) {
                     VolumeBar(
                         level.toFloat() / max, ::set, horizontal = false, thickness = 14.dp, label = label,
@@ -210,7 +210,7 @@ fun Volume(buttonSize: Dp, vertical: Boolean = false) {
                     )
                     OnSolid { Label(level.toString(), Typography.subtitle, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp)) }
                 }
-                IconButton(Icons.minus, { adjust(AudioManager.ADJUST_LOWER) }, size = 48.dp)
+                IconButton(Icons.minus, { adjust(AudioManager.ADJUST_LOWER) }, size = 48.dp, label = stringResource(R.string.wheel_volume_down))
                 // Con «Tecla de volumen» no se puede arrastrar a cero: el silencio va con su tecla (#136).
                 if (volume.chosenKey) IconButton(Icons.mute, { adjust(AudioManager.ADJUST_TOGGLE_MUTE) }, size = 48.dp, label = stringResource(R.string.wheel_mute))
             }
@@ -746,11 +746,6 @@ internal data class McuVolume(val level: Int, val max: Int) {
 }
 
 /**
- * Wi-Fi o datos, Bluetooth con un aparato conectado y ubicación encendida, en la barra de arriba.
- * Escucha al sistema solo mientras se ve (nada de revisar cada rato) y sin pedir permisos: el Bluetooth se nota
- * por el audio conectado o porque el Bluetooth de Android tiene un celular enlazado ([bluetoothLinked]).
- */
-/**
  * Los perfiles que cuentan como «hay un aparato conectado»: música y llamadas, de los dos lados. 11 (recibir la música
  * del celular) y 16 (llamadas del celular) son los del estéreo y no están en el SDK público.
  */
@@ -782,6 +777,11 @@ private fun bluetoothLinked(adapter: BluetoothAdapter?): Boolean {
     }.getOrDefault(false)
 }
 
+/**
+ * Wi-Fi o datos, Bluetooth con un aparato conectado y ubicación encendida, en la barra de arriba.
+ * Escucha al sistema solo mientras se ve (nada de revisar cada rato) y sin pedir permisos: el Bluetooth se nota
+ * por el audio conectado o porque el Bluetooth de Android tiene un celular enlazado ([bluetoothLinked]).
+ */
 @Composable
 fun StatusIcons() {
     val c = LocalColors.current
@@ -830,7 +830,11 @@ fun StatusIcons() {
         val linkReceiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = checkAudio()
         }
-        if (adapter != null) BT_LINK_ACTIONS.forEach { context.listen(linkReceiver, it) }
+        // Exportado: estos avisos los manda la app de Bluetooth, no el sistema, y a uno sin exportar no le llegan (D#143).
+        // Solo vuelve a leer el estado: no usa nada del aviso.
+        if (adapter != null) BT_LINK_ACTIONS.forEach {
+            ContextCompat.registerReceiver(context, linkReceiver, IntentFilter(it), ContextCompat.RECEIVER_EXPORTED)
+        }
         val audioCallback = object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = checkAudio()
             override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = checkAudio()

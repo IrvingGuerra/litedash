@@ -18,6 +18,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +57,7 @@ data class PlayerState(
     }
 }
 
-/** Lado máximo de la carátula que se manda a la sesión (la pieza la muestra chica). */
+/** La carátula para la sesión se reduce a la mitad mientras pase del doble de esto (queda en 1024 px por lado o menos). */
 private const val ART_SIDE = 512
 
 /** Si en este tiempo no empieza a sonar, se da por perdido (la radio puede no contestar). */
@@ -65,6 +66,8 @@ private const val LOAD_TIMEOUT_MS = 25_000L
 /** La radio AAC que ya sonaba y se cortó (túnel, cambio de antena): se reintenta estas veces antes de mostrar el error. */
 private const val RADIO_RETRIES = 2
 private const val RADIO_RETRY_MS = 2_000L
+/** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta de reintentos empieza otra vez. */
+private const val RADIO_STEADY_MS = 30_000L
 
 /** El volumen mientras otra app habla (la navegación) con el foco "bajar volumen". */
 private const val DUCK_VOLUME = 0.2f
@@ -103,8 +106,11 @@ object Player {
     /** Qué versión de la cola va cargándose (una carga vieja no debe pisar a la nueva). */
     @Volatile private var load = 0
     private var usbWatcher: BroadcastReceiver? = null
-    /** Canciones sin carátula incrustada: no se vuelve a abrir el archivo cada vez que suenan. */
-    private val noArt = HashSet<String>()
+    /**
+     * Canciones sin carátula incrustada: no se vuelve a abrir el archivo cada vez que suenan. Por dirección y no por
+     * [Playable.key], que no dice la memoria: la misma ruta en la USB y en la carpeta interna son dos archivos.
+     */
+    private val noArt = HashSet<Uri>()
 
     /**
      * Ya se llamó [init]. Android puede arrancar el proceso solo para [PlaybackService] (un botón del aviso que quedó
@@ -217,8 +223,13 @@ object Player {
         // Pasar de canción en pausa también la pone a sonar: como play, calla la radio de fábrica.
         if (!s.playing) s.source?.let { onPlay?.invoke(it) }
         state = s.copy(index = i, playing = false, buffering = true, error = null)
-        PlayerStore(app).rememberLast(s.source!!, s.queue[i].key)
-        start(s.queue[i])
+        val item = s.queue[i]
+        PlayerStore(app).run {
+            rememberLast(s.source!!, item.key)
+            // También la estación a la que se llegó con siguiente o anterior: es la que vuelve al reiniciar.
+            if (item is Station) rememberStation(item)
+        }
+        start(item)
     }
 
     fun seekTo(ms: Long) {
@@ -246,6 +257,9 @@ object Player {
         PlaybackService.stop(app)
     }
 
+    /** La carga de ahora no sonó a tiempo (cada [start] vuelve a contar). */
+    private val loadTimeout = Runnable { if (state.buffering) fail(app.getString(R.string.player_timeout)) }
+
     private fun start(item: Playable) {
         val myLoad = ++load
         preparedDuration = -1L
@@ -257,7 +271,8 @@ object Player {
         publishMetadata(item, known?.second, known?.third)
         PlaybackService.update(app)
         // Si en un rato no suena, se avisa (la radio puede no contestar nunca).
-        main.postDelayed({ if (myLoad == load && state.buffering) fail(app.getString(R.string.player_timeout)) }, LOAD_TIMEOUT_MS)
+        main.removeCallbacks(loadTimeout)
+        main.postDelayed(loadTimeout, LOAD_TIMEOUT_MS)
         if (item is Station && item.isAac) startAac(item, myLoad) else startMediaPlayer(item, myLoad)
         // La carátula aparte (ver [art]): la carga del audio no espera a un logo lento.
         if (known != null) return
@@ -277,26 +292,29 @@ object Player {
 
     /**
      * Radio AAC en vivo con el decodificador propio; si el flujo no es AAC, MediaPlayer. Si ya sonó y se corta (la red del
-     * auto va y viene), se reintenta [RADIO_RETRIES] veces antes de mostrar el error: manejando, eso era tocar la pantalla.
+     * auto va y viene), se reintenta ([retryAfterCut]) antes de mostrar el error: manejando, eso era tocar la pantalla.
      */
     private fun startAac(item: Station, myLoad: Int, retry: Int = 0) {
         if (!requestFocus()) return noFocus()
-        var sounded = false
+        // Cuándo empezó a sonar; lo escribe y lo lee solo el hilo de la transmisión.
+        var soundedAt: Long? = null
         aac = AacStream(app, item.url, object : AacStream.Listener {
             override fun onStarted() {
-                sounded = true
+                soundedAt = SystemClock.elapsedRealtime()
                 main.post { if (myLoad == load) update(playing = true, buffering = false) }
             }
             override fun onNotAac() { main.post { if (myLoad == load) { aac = null; startMediaPlayer(item, myLoad) } } }
             override fun onError(message: String) {
-                val again = (sounded || retry > 0) && retry < RADIO_RETRIES
+                val again = retryAfterCut(retry, soundedAt?.let { SystemClock.elapsedRealtime() - it })
                 main.post {
                     if (myLoad != load) return@post
-                    Log.w("LiteDash", "Radio AAC: $message${if (again) " (otra vez)" else ""}")
-                    if (!again) return@post fail(app.getString(R.string.player_cannot_play))
+                    Log.w("LiteDash", "Radio AAC: $message${if (again != null) " (otra vez)" else ""}")
+                    if (again == null) return@post fail(app.getString(R.string.player_cannot_play))
                     aac = null
+                    // El plazo es del primer arranque: un corte que cae justo antes de cumplirse no se da por perdido.
+                    main.removeCallbacks(loadTimeout)
                     update(playing = false, buffering = true)
-                    main.postDelayed({ if (myLoad == load) startAac(item, myLoad, retry + 1) }, RADIO_RETRY_MS)
+                    main.postDelayed({ if (myLoad == load) startAac(item, myLoad, again) }, RADIO_RETRY_MS)
                 }
             }
         }).also {
@@ -467,14 +485,14 @@ object Player {
         }
     }.getOrNull()?.takeIf { it.title != null || it.artist != null }
 
-    /** Carátula del archivo (etiqueta incrustada) o el logo de la estación, reducida a [ART_SIDE]. Solo en [art]. */
+    /** Carátula del archivo (etiqueta incrustada) o el logo de la estación, reducida (ver [ART_SIDE]). Solo en [art]. */
     private fun artworkOf(item: Playable): Bitmap? = runCatching {
-        if (item.key in noArt) return null
+        if (item.uri in noArt) return null
         val bytes = when (item) {
             is Track -> MediaMetadataRetriever().let { r -> try { r.setDataSource(app, item.uri); r.embeddedPicture } finally { r.release() } }
             is Station -> item.logoUrl?.let { Radio.fetchBytes(app, it, maxBytes = 512 * 1024) }
         // Solo las canciones: el logo de una estación pudo no llegar por la red y se vuelve a pedir.
-        } ?: return null.also { if (item is Track) noArt += item.key }
+        } ?: return null.also { if (item is Track) noArt += item.uri }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         var sample = 1
@@ -488,13 +506,14 @@ object Player {
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> { pause(); abandonFocus() }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                val wasPlaying = state.playing
+                // También si va cargando (la radio conecta con el foco ya pedido): si no, al colgar se quedaba apagada.
+                val resumes = resumesAfterFocus(state)
                 pause()
-                resumeAfterFocus = wasPlaying
+                resumeAfterFocus = resumes
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { player?.setVolume(DUCK_VOLUME, DUCK_VOLUME); aac?.setVolume(DUCK_VOLUME); ducked = true }
             AudioManager.AUDIOFOCUS_GAIN -> {
-                if (ducked) { player?.setVolume(1f, 1f); aac?.setVolume(1f); ducked = false }
+                unduck()
                 if (resumeAfterFocus) { resumeAfterFocus = false; resume() }
             }
         }
@@ -531,7 +550,17 @@ object Player {
         return "reproductor=$doing${s.source?.let { " (${it.name.lowercase()})" }.orEmpty()} error=${s.error ?: "-"} foco=$focus"
     }
 
+    /** El volumen de siempre, si estaba bajo por la navegación. */
+    private fun unduck() {
+        if (!ducked) return
+        ducked = false
+        player?.setVolume(1f, 1f)
+        aac?.setVolume(1f)
+    }
+
     private fun abandonFocus() {
+        // Sin el foco ya no llega el aviso de subir el volumen: lo siguiente que sonara se quedaba bajo.
+        unduck()
         val audio = app.getSystemService(AudioManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) focus?.let { audio.abandonAudioFocusRequest(it) }
         else @Suppress("DEPRECATION") audio.abandonAudioFocus(focusListener)
@@ -559,3 +588,17 @@ object Player {
         usbWatcher = null
     }
 }
+
+/**
+ * Qué reintento toca al cortarse la radio AAC (1, 2…); null = ya no, se avisa. [retry] = los que lleva; [soundedMs] = lo que
+ * sonó este intento (null = nada). Solo se insiste con una que ya sonó, y tras [RADIO_STEADY_MS] sonando se cuenta de cero:
+ * tres túneles en todo un viaje no son una estación caída.
+ */
+internal fun retryAfterCut(retry: Int, soundedMs: Long?): Int? {
+    if (soundedMs == null && retry == 0) return null
+    val used = if (soundedMs != null && soundedMs >= RADIO_STEADY_MS) 0 else retry
+    return if (used < RADIO_RETRIES) used + 1 else null
+}
+
+/** Tras una llamada o un aviso sigue sola: lo que sonaba y lo que iba cargando; lo que estaba en pausa, no. */
+internal fun resumesAfterFocus(state: PlayerState): Boolean = state.playing || state.buffering

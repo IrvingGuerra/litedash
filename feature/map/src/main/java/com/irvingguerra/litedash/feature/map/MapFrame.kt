@@ -524,6 +524,8 @@ internal class MapFrame : ScreenPoint {
         if (routeWide > 0f) {
             laneLayout?.let { addLaneSeg(seg, it.pack(lanePoint), x0, y0, x1, y1) }
             if (lanesOnly) return true
+            // La franja es una figura: con carriles se recorta otra vez, sin el margen de ellos (medía más de 4096 px).
+            if (laneLayout != null && !clipRibbon(projection.values, width, height, routeWide, x0, y0, x1, y1, seg)) return true
             if (seg[0] != ribbonX || seg[1] != ribbonY) ribbonLine.moveTo(seg[0], seg[1])
             ribbonLine.lineTo(seg[2], seg[3])
             ribbonX = seg[2]
@@ -714,7 +716,7 @@ internal class MapFrame : ScreenPoint {
             // A escala real la ruta va acostada como una calle más: una franja azul lisa, como Tesla.
             if (routeWide > 0f && !ribbonX.isNaN()) {
                 routePaint.style = android.graphics.Paint.Style.FILL
-                routePaint.color = store.source.trace ?: ROUTE_ARGB
+                routePaint.color = ROUTE_ARGB
                 canvas.nativeCanvas.drawPath(ribbon, routePaint)
             }
             // Los carriles, pintados en el plano (con la perspectiva del mapa): rayas punteadas y orillas lisas.
@@ -1451,6 +1453,11 @@ internal fun clipToView(
     out[3] = if (t1 == 1f) y1 else y0 + (y1 - y0) * t1
     return true
 }
+
+/** El tramo de la franja azul ([wide] px de ancho) recortado a la vista: solo su grosor de más, haya o no carriles. */
+internal fun clipRibbon(
+    m: FloatArray, width: Float, height: Float, wide: Float, x0: Float, y0: Float, x1: Float, y1: Float, out: FloatArray,
+): Boolean = clipToView(m, width, height, wide, x0, y0, x1, y1, out)
 
 /** El globito de las calles que cruzas: grafito casi opaco (se lee igual de día y de noche). */
 private const val CROSS_FILL = 0xE61A1D22.toInt()

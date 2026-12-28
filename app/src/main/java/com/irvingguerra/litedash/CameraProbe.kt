@@ -42,7 +42,7 @@ object CameraProbe {
 
     /** Para las estadísticas: «c2=2,usb=1» (cámaras que enseña Android y USB de video conectadas); solo se cuentan. */
     fun summary(context: Context): String =
-        within { code(cameraIds(context)?.size, usbVideo(context)?.size) } ?: code(null, null)
+        within { code(cameraIds(context)?.size, usbVideo(context)?.size) }.value ?: code(null, null)
 
     /** Un número que Android no dejó leer va como «?». */
     internal fun code(cameras: Int?, usb: Int?): String = "c2=${cameras ?: "?"},usb=${usb ?: "?"}"
@@ -72,35 +72,41 @@ object CameraProbe {
 
     /** Renglones del reporte. Nunca falla: lo que no se pudo leer se dice. */
     fun describe(context: Context): String = runCatching {
-        within { read(context) } ?: "Cámaras: el sistema no contestó en ${WAIT_MS / 1000} s"
+        // Las apps se leen aparte: una cámara trabada no debe borrarlas del reporte.
+        val apps = candidates(FactoryAudio.systemLaunchable(context)).joinToString().ifEmpty { "ninguna" }
+        val answer = within { read(context) }
+        val (devices, details) = answer.value ?: ("Cámaras: ${answer.problem}" to "")
+        "$devices\nApps de cámara de fábrica: $apps$details"
     }.getOrElse { "Cámaras: no se pudo leer (${it.javaClass.simpleName})" }
 
-    private fun read(context: Context): String = buildString {
+    /** El primer renglón y, aparte, el detalle de cada cámara y USB (en el reporte van después de las apps). */
+    private fun read(context: Context): Pair<String, String> {
         val ids = cameraIds(context)
         val usb = usbVideo(context)
-        append("Cámaras: ").append(code(ids?.size, usb?.size))
-        append(", acelerómetro=").append(yes(accelerometer(context)))
-        append(", dos Wi‑Fi a la vez=").append(twoWifi(context))
-        val apps = candidates(FactoryAudio.systemLaunchable(context))
-        append("\nApps de cámara de fábrica: ").append(apps.joinToString().ifEmpty { "ninguna" })
-        if (Build.VERSION.SDK_INT >= DETAILS_MIN_SDK) ids?.forEach { append("\n  cámara ").append(details(context, it)) }
-        else if (!ids.isNullOrEmpty()) append("\n  cámaras ").append(ids.joinToString()).append(" (sin detalle en este Android)")
-        usb?.forEach { append("\n  USB de video ").append(it) }
+        val devices = "Cámaras: ${code(ids?.size, usb?.size)}, acelerómetro=${yes(accelerometer(context))}, dos Wi‑Fi a la vez=${twoWifi(context)}"
+        return devices to buildString {
+            if (Build.VERSION.SDK_INT >= DETAILS_MIN_SDK) ids?.forEach { append("\n  cámara ").append(details(context, it)) }
+            else if (!ids.isNullOrEmpty()) append("\n  cámaras ").append(ids.joinToString()).append(" (sin detalle en este Android)")
+            usb?.forEach { append("\n  USB de video ").append(it) }
+        }
     }
 
-    /** Corre [block] en un hilo desechable y espera a lo más [WAIT_MS]; null si no contestó, falló o hay otro colgado. */
-    private fun <T : Any> within(block: () -> T): T? {
-        if (!busy.compareAndSet(false, true)) return null
-        val result = AtomicReference<T?>()
+    /** Lo que contestó [within], o por qué no hay respuesta ([problem], para el reporte). */
+    internal class Answer<T : Any>(val value: T?, val problem: String = "")
+
+    /** Corre [block] en un hilo desechable y espera a lo más [waitMs]; sin valor si no contestó, falló o hay otro en curso. */
+    internal fun <T : Any> within(waitMs: Long = WAIT_MS, block: () -> T): Answer<T> {
+        if (!busy.compareAndSet(false, true)) return Answer(null, "sin leer, hay otra lectura en curso")
+        val result = AtomicReference<Answer<T>?>()
         val worker = thread(isDaemon = true, name = "camera-probe") {
             try {
-                result.set(runCatching(block).getOrNull())
+                result.set(runCatching { Answer<T>(block()) }.getOrElse { Answer<T>(null, "no se pudo leer (${it.javaClass.simpleName})") })
             } finally {
                 busy.set(false)
             }
         }
-        runCatching { worker.join(WAIT_MS) }
-        return result.get()
+        runCatching { worker.join(waitMs) }
+        return result.get() ?: Answer(null, "el sistema no contestó en ${waitMs / 1000} s")
     }
 
     /** Los ids de las cámaras que Android enseña (pedir la lista no toca ninguna cámara); null si no se pudo leer. */

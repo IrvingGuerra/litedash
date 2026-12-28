@@ -189,6 +189,10 @@ internal fun bluetoothFlaky(offs: Collection<Long>, now: Long): Boolean =
 /** Lo que se espera para reintentar: lo de [retryDelay], pero con el Bluetooth inestable al menos [ObdTiming.FLAKY_PAUSE_MS]. */
 internal fun flakyDelay(normal: Long, flaky: Boolean): Long = if (flaky) maxOf(normal, ObdTiming.FLAKY_PAUSE_MS) else normal
 
+/** Pausa antes de la siguiente vuelta de lectura; con puros datos lentos ([fast] falso), hasta que toque leerlos otra vez. */
+internal fun pollGap(fast: Boolean, sinceSlowMs: Long): Long =
+    if (fast) ObdTiming.POLL_GAP_MS else (ObdTiming.SLOW_EVERY_MS - sinceSlowMs).coerceIn(ObdTiming.POLL_GAP_MS, ObdTiming.SLOW_EVERY_MS)
+
 /**
  * Si el auto parece apagado: ningún PID dio dato en [ObdTiming.CAR_SILENT_MS] ([ObdRepository.carSilent]). Solo cuenta
  * mientras se le preguntan PIDs; sin ninguno no se sabe y no se dice apagado (el Taller lo muestra en el adaptador).

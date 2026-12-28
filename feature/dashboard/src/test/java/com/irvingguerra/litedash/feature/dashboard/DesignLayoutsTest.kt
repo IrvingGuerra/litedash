@@ -21,7 +21,32 @@ class DesignLayoutsTest {
     @Test
     fun matchTheSpecification() {
         for (t in DESIGN_TEMPLATES) for (c in grids) {
+            // Malecón en pantallas anchas se mide en la cuadrícula fina: [boardwalkOnWideScreensKeepsItsProportions].
+            if (t == Template.DESIGN_BOARDWALK && !c.vertical) continue
             assertEquals("$t ${c.key}", EXPECTED.getValue("${t.name} ${c.key}"), describe(t.layout(c, skip = noObd)))
+        }
+    }
+
+    /** Lo que se ve de verdad en pantallas anchas: las medidas que dejó Irving, en celdas finas. */
+    @Test
+    fun boardwalkOnWideScreensKeepsItsProportions() {
+        val expected = mapOf(
+            "26x14" to "clock@0,0,7x7 map@0,7,7x7 car@7,0,12x11 music@7,11,12x3 weather@19,0,7x7 speedometer@19,7,7x7",
+            "38x12" to "clock@0,0,10x6 map@0,6,10x6 car@10,0,18x9 music@10,9,18x3 weather@28,0,10x6 speedometer@28,6,10x6",
+            "20x8" to "clock@0,0,5x4 map@0,4,5x4 car@5,0,10x6 music@5,6,10x2 weather@15,0,5x4 speedometer@15,4,5x4",
+            "24x8" to "clock@0,0,6x4 map@0,4,6x4 car@6,0,12x6 music@6,6,12x2 weather@18,0,6x4 speedometer@18,4,6x4",
+            "20x10" to "clock@0,0,5x5 map@0,5,5x5 car@5,0,10x8 music@5,8,10x2 weather@15,0,5x5 speedometer@15,5,5x5",
+            "32x18" to "clock@0,0,9x9 map@0,9,9x9 car@9,0,14x14 music@9,14,14x4 weather@23,0,9x9 speedometer@23,9,9x9",
+            "27x15" to "clock@0,0,7x7 map@0,7,7x8 car@7,0,13x12 music@7,12,13x3 weather@20,0,7x7 speedometer@20,7,7x8",
+        )
+        for ((key, layout) in expected) {
+            val c = parseGrid(key)!!
+            val tiles = Template.DESIGN_BOARDWALK.tiles(c, skip = noObd)
+            assertEquals(key, layout, describe(tiles))
+            for (tile in tiles) assertTrue("$key: $tile", tiles.fits(tile, c))
+            assertEquals("$key con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            assertEquals("waves=wave", tiles.single { it.type == TileTypes.MUSIC }.data)
+            assertEquals("rim=neon;numbers=1", tiles.single { it.type == TileTypes.SPEEDOMETER }.data)
         }
     }
 
@@ -171,13 +196,7 @@ class DesignLayoutsTest {
         "DESIGN_RING 10x5" to "speedometer@0,0,5x3p music@0,3,5x2 projection@5,0,5x1 volume@5,1,5x1 car@5,2,5x3",
         "DESIGN_RING 16x9" to "speedometer@0,0,8x7p music@0,7,8x2 projection@8,0,8x2 volume@8,2,8x1 car@8,3,8x6",
         "DESIGN_RING 6x9" to "speedometer@0,0,6x5p projection@0,5,6x2 music@0,7,6x2",
-        "DESIGN_BOARDWALK 13x7" to "clock@0,0,3x3 map@0,3,3x4 car@3,0,7x5 music@3,5,7x2 weather@10,0,3x3 speedometer@10,3,3x4",
-        "DESIGN_BOARDWALK 19x6" to "clock@0,0,5x3 map@0,3,5x3 car@5,0,9x4 music@5,4,9x2 weather@14,0,5x3 speedometer@14,3,5x3",
         "DESIGN_BOARDWALK 7x11" to "car@0,0,7x4 map@0,4,3x3 speedometer@3,4,4x3p music@0,7,7x4",
-        "DESIGN_BOARDWALK 10x4" to "clock@0,0,3x2 map@0,2,3x2 car@3,0,4x3 music@3,3,4x1 weather@7,0,3x2 speedometer@7,2,3x2",
-        "DESIGN_BOARDWALK 12x4" to "clock@0,0,3x2 map@0,2,3x2 car@3,0,6x3 music@3,3,6x1 weather@9,0,3x2 speedometer@9,2,3x2",
-        "DESIGN_BOARDWALK 10x5" to "clock@0,0,3x2 map@0,2,3x3 car@3,0,4x3 music@3,3,4x2 weather@7,0,3x2 speedometer@7,2,3x3",
-        "DESIGN_BOARDWALK 16x9" to "clock@0,0,4x4 map@0,4,4x5 car@4,0,8x7 music@4,7,8x2 weather@12,0,4x4 speedometer@12,4,4x5",
         "DESIGN_BOARDWALK 6x9" to "car@0,0,6x3 map@0,3,3x3 speedometer@3,3,3x3p music@0,6,6x3",
         "DESIGN_COCKPIT 13x7" to "speedometer@0,0,4x5p map@4,0,9x5 trip@0,5,4x2 music@4,5,5x2 weather@9,5,4x2",
         "DESIGN_COCKPIT 19x6" to "speedometer@0,0,6x4p map@6,0,13x4 trip@0,4,6x2 music@6,4,8x2 weather@14,4,5x2",

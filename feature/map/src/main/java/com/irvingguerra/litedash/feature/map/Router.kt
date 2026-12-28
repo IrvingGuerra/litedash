@@ -337,16 +337,20 @@ class Router internal constructor(
         if (a.edge == b.edge && a.from == b.from) {
             val forward = b.alongM >= a.alongM
             val uTurn = turn != null && (if (forward) turn.first else turn.second) > 0f
+            val direct = if (forward) graph.canLeave(a.half) else back >= 0 && graph.canLeave(back)
             if (uTurn) {
                 // Solo la salida a favor (la otra sería volver por el mismo tramo): rodea si se puede; si no, directo.
                 val ahead = if (forward) Float.POSITIVE_INFINITY to 0f else 0f to Float.POSITIVE_INFINITY
                 seedStarts(a, b, back, aLen, aSpeed, ahead)
-                exploreFrom(a, b, bLen, bSpeed)?.let { return it }
+                val around = exploreFrom(a, b, bLen, bSpeed)
+                // Entre regiones ([between]) el cruce puede quedar atrás de ti en tu misma calle: el rodeo solo si tarda menos
+                // que dar la vuelta en U (sin límite podía ser de decenas de km).
+                if (around != null && (!shaped || !direct || around.seconds < abs(b.alongM - a.alongM) / aSpeed + UTURN_S)) return around
                 labels.reset()
                 turnLabels.reset()
                 heap.clear()
             }
-            if (if (forward) graph.canLeave(a.half) else back >= 0 && graph.canLeave(back)) {
+            if (direct) {
                 val pts = PointList()
                 pts.add(e6(a.lat), e6(a.lon))
                 // Entre regiones un tramo de carretera puede medir kilómetros: va con sus curvas, no en línea recta.
@@ -389,7 +393,7 @@ class Router internal constructor(
      * El castigo (segundos) de salir hacia adelante (de [Snap.from] a [Snap.to]) y hacia atrás por el tramo de [a] yendo
      * con rumbo [headingDeg]: el sentido que va contra tu rumbo (más de 90°) cuesta [UTURN_S] si el otro va a favor.
      */
-    private fun startPenalties(a: Snap, headingDeg: Double): Pair<Float, Float>? {
+    internal fun startPenalties(a: Snap, headingDeg: Double): Pair<Float, Float>? {
         val dy = (graph.latE6(a.to) - graph.latE6(a.from)) / 1e6 * RoadGraph.M_PER_DEG
         val dx = (graph.lonE6(a.to) - graph.lonE6(a.from)) / 1e6 * cos(Math.toRadians(a.lat)) * RoadGraph.M_PER_DEG
         if (dx * dx + dy * dy < 1.0) return null
@@ -1051,7 +1055,7 @@ sealed interface RoutePlan {
      */
     class NeedsRoads(val country: String, val size: Long, val online: OnlineMiss? = null) : RoutePlan
 
-    /** Tu estado y el del destino están bajados, pero las rutas entre estados aún no. [online] = por qué no salió en línea. */
+    /** Los dos estados están bajados pero no hay carreteras para unirlos (son de países distintos o su país no las publica). [online] = por qué no salió en línea. */
     class TwoStates(val online: OnlineMiss? = null) : RoutePlan
 
     /** El destino está en otro estado ([region], si se sabe cuál) que no está bajado. */

@@ -20,10 +20,10 @@
   </header>
   <main class="contenedor texto">
     <h1>Privacy policy</h1>
-    <p>Last updated: December 27, 2026 · Applies to LiteDash for Android (Google Play and GitHub).</p>
+    <p>Last updated: December 28, 2026 · Applies to LiteDash for Android (Google Play and GitHub).</p>
 
     <h2>Cars</h2>
-    <p>In "Your car", LiteDash fetches the list of available cars (with their previews) and, if you pick one, downloads its images from github.com (only images and data, never code), checks they arrived intact and stores them in the app. None of your data is sent; GitHub may log the download like any visit.</p>
+    <p>In "Your car", LiteDash fetches the list of available cars (with their previews) and, if you pick one, downloads its images from github.com (only images and data, never code), checks they arrived intact and stores them in the app. Many cars come in a sealed package: to open it, the screen (or your phone, if it does the download) asks litedash.dev for its key with the file name and a random number created on the screen just for that; we don't store it. None of your data is sent; GitHub and Cloudflare (which hosts litedash.dev) may log the download and your internet address like any visit.</p>
     <p>In "Wallpaper", LiteDash downloads the list of wallpapers and their thumbnails from litedash.dev and, if you tap one, the full wallpaper, which is stored in the app. None of your data is sent; the server may log the download like any visit.</p>
 
     <h2>In short</h2>
@@ -81,10 +81,11 @@
     <h2 id="pro">LiteDash Pro purchases (optional)</h2>
     <p>LiteDash Pro is optional and a one-time payment; everything else in LiteDash works without buying anything, and the screen doesn't ask you to create an account. Pro is bought with your LiteDash Connect account, at litedash.dev (paid through Mercado Pago) or on Google Play (paid through Google): this app doesn't charge you or see your card details.</p>
     <p>So your screen can recognize Pro <strong>without internet</strong>, your phone hands it a signed pass that lasts 30 days and renews itself. To give you that pass, our server stores which screen uses each Pro (a screen identifier, with no car data or location) and when it last connected. When the Pro lights are downloaded, the screen sends that pass to litedash.dev to check it; it isn't stored.</p>
+    <p>If you turn on Pro with a <strong>test code</strong> typed on the screen, Google Firebase (Cloud Firestore, in LiteDash's project) keeps a note of which screen uses it (a random number, with no data about you) and since when.</p>
     <p>What we store about each purchase, refunds and what happens to Pro if you delete your account are in <a href="/en/connect/privacy/#pro">the LiteDash Connect policy</a>.</p>
 
     <h2>Third parties</h2>
-    <p>LiteDash includes no analytics, advertising or tracking SDKs; only the anonymous count above, a single request per day. LiteDash Pro payments are processed by Mercado Pago (on the web) or Google Play, outside this app. If you install it from Google Play, Google may collect store data under its own policy. This page is hosted on Firebase Hosting, which may log technical visit data.</p>
+    <p>LiteDash includes no analytics, advertising or tracking SDKs; only the anonymous count above, a single request per day. LiteDash Pro payments are processed by Mercado Pago (on the web) or Google Play, outside this app. If you install it from Google Play, Google may collect store data under its own policy. This page is hosted on Cloudflare, which may log technical visit data.</p>
 
     <h2>Children</h2>
     <p>LiteDash is not directed at children under 13 and collects no data from anyone.</p>

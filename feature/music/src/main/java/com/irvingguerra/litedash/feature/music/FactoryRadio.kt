@@ -282,6 +282,8 @@ internal abstract class BinderFactoryRadio(
     protected fun unwake() {
         if (!open || service != null) return
         started = false
+        // El plazo era de ese arranque: vencido después, cerraba el perfil que aquí se conserva.
+        main.removeCallbacks(connectTimeout)
         bind(create = false)
     }
 

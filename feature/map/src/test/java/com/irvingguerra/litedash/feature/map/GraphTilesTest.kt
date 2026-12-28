@@ -189,7 +189,7 @@ class GraphTilesTest {
         assertEquals(listOf(0, 1, 8, 9), (0..14).filter { GraphTiles.farKeeps(2, it) })
         assertEquals(listOf(0, 1), (0..14).filter { GraphTiles.farKeeps(3, it) })
         assertEquals(listOf(0), (0..14).filter { GraphTiles.farKeeps(4, it) })
-        // Nunca menos de medio MB para armar; con memoria, una sexta parte de lo libre.
+        // Nunca menos de medio MB para armar; con poca memoria, una sexta parte de lo libre; con más, la mitad de lo que sobra tras la reserva.
         assertEquals(512L * 1024, GraphTiles.farBudget(1_000_000))
         assertEquals(5L * 1024 * 1024, GraphTiles.farBudget(30L * 1024 * 1024))
         assertEquals(63L * 1024 * 1024, GraphTiles.farBudget(150L * 1024 * 1024))

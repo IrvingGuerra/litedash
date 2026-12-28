@@ -39,6 +39,13 @@ class ClipToViewTest {
     }
 
     @Test
+    fun theRibbonFitsInAnOldGpuTexture() {
+        // 1920×1080 a densidad 1.5: ~238 px de franja. Con el margen de los carriles medía hasta 9404 px.
+        assertTrue(clipRibbon(flat, 1920f, 1080f, 238f, -50_000f, 800f, 50_000f, 800f, out))
+        assertTrue("${out[2] - out[0]}", out[2] - out[0] + 238f < 4096f)
+    }
+
+    @Test
     fun behindTheCameraIsCut() {
         // w = 1 − y/1000: pasando y = 700 queda detrás de lo más cercano que se dibuja.
         val m = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, -0.001f, 1f)

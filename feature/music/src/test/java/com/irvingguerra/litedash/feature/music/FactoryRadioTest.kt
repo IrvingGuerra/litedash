@@ -32,6 +32,15 @@ class FactoryRadioTest {
         assertNull(topWayRadioApp(link = true, system = setOf("com.tw.bt", "com.android.fmradio")))
     }
 
+    // Reporte 5D6B0F: si Android no contesta qué apps hay, la búsqueda no se da por hecha (la radio se quedaba sin enlazar
+    // para siempre).
+    @Test
+    fun report5D6B0F_aFailedQueryIsTriedAgain() {
+        assertEquals(false, topWayGuessDone(link = true, system = emptySet()))
+        assertEquals(true, topWayGuessDone(link = true, system = setOf("com.android.settings")))
+        assertEquals(true, topWayGuessDone(link = false, system = emptySet()))
+    }
+
     @Test
     fun fmInHundredths() = assertEquals("FM 91.1", stationText(am = false, frequency = 9110))
 

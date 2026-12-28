@@ -484,6 +484,8 @@ class MusicRepository(internal val context: Context) {
             // 08-A1: la FM de fábrica de las NWD se reanuda sola al prender y no se ve (sin sesión): solo el MCU dice si
             // suena. Bloquea (familia y ajuste del sistema): aquí, no en el principal. Las demás familias: false.
             val nwdRadio = runCatching { headUnit == HeadUnit.NWD && NwdRadioSource.heard(context) }.getOrDefault(false)
+            // También preguntan al instalador la primera vez y [decideAfterAcc] los usa: que ya estén listos.
+            runCatching { bluetoothService; knownBluetooth }
             mainHandler.post { done(runCatching { decideAfterAcc(nwdRadio) }.getOrDefault(AccPlay.FAILED)) }
         }
     }
@@ -1410,12 +1412,13 @@ class MusicRepository(internal val context: Context) {
      */
     var onPhoneLink by mutableStateOf<(() -> Unit)?>(null)
 
+    /** Ya se perdonó un "No" con el volumen en 0 ([answerSound]). */
+    private var mutedAnswerSkipped = false
+
     /**
      * El volumen de la música de Android está en 0 (y se puede mover): por más receta, no se oiría. En una FYT el
      * Bluetooth del celular suena por ahí (reporte AA6C26: 0/15, "no se escucha" y se guardó que nada funcionaba).
      */
-    private var mutedAnswerSkipped = false
-
     val musicMuted: Boolean
         get() = context.getSystemService(AudioManager::class.java)
             ?.let { !it.isVolumeFixed && it.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 } == true

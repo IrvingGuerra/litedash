@@ -61,13 +61,13 @@ import com.irvingguerra.litedash.feature.dashboard.Tile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Dentro de la vista previa de Opciones ([WidgetPreview]): ahí se enseña el widget y el inicio lo suelta. */
+internal val LocalHostWidgetPreview = staticCompositionLocalOf { false }
+
 /**
  * Un widget de otra app en el inicio. La vista es del proceso ([HostWidgets.view]): aquí solo se cuelga en un marco
  * propio y se descuelga al salir (otra composición, como la vista previa de Opciones, la toma después).
  */
-/** Dentro de la vista previa de Opciones ([WidgetPreview]): ahí se enseña el widget y el inicio lo suelta. */
-internal val LocalHostWidgetPreview = staticCompositionLocalOf { false }
-
 @Composable
 fun HostWidgetTile(d: Dependencies, p: Tile, onPick: () -> Unit) {
     LaunchedEffect(Unit) { HostWidgets.watchPackages() }
@@ -173,7 +173,8 @@ private fun PendingHostWidget(d: Dependencies, p: Tile, onPick: () -> Unit) {
             if (shown != null && !installed) Button(stringResource(R.string.host_widget_change), onPick)
             HostWidgets.notice?.takeIf { installed }?.let { Label(noticeText(it), Typography.small.copy(textAlign = TextAlign.Center), c.danger, maxLines = 2) }
         }
-    }    }
+    }
+    }
 }
 
 /** Alto desde el que el lugar sin app lleva ícono además del texto y el botón. */
@@ -190,6 +191,11 @@ fun PickWidgetPanel(d: Dependencies, tileId: String?, cell: DpSize, close: () ->
     val c = LocalColors.current
     val grid = d.dashboard.grid
     var apps by remember { mutableStateOf<List<HostWidgets.AppChoices>?>(null) }
+    // Los avisos de apps, también sin ningún widget puesto; al cerrar, la revisión de siempre quita el receptor si nadie lo usa.
+    DisposableEffect(Unit) {
+        HostWidgets.watchPackages()
+        onDispose { d.dashboard.onLayoutsChanged() }
+    }
     // Se rehace si llega un aviso de apps mientras está abierta (instalada, quitada o con una parte prendida).
     LaunchedEffect(cell, grid, HostWidgets.packages.intValue) { apps = withContext(Dispatchers.IO) { HostWidgets.choices(cell, grid) } }
     var query by remember { mutableStateOf("") }

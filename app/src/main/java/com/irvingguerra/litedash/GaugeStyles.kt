@@ -689,8 +689,6 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
         val track = Stroke(band)
         val trackBox = Size((outer - band / 2) * 2, (outer - band / 2) * 2)
         val trackAt = Offset(d.center.x - outer + band / 2, d.center.y - outer + band / 2)
-        val glowAt = Offset(d.center.x - outer + band / 2, d.center.y - outer + band / 2)
-        val glowBox = Size((outer - band / 2) * 2, (outer - band / 2) * 2)
         val glowStroke = Stroke(band * 1.6f)
         // Un filo claro por fuera, como en los tableros nuevos.
         val rim = Stroke((band * (0.06f + 0.07f * big)).coerceAtLeast(1.5f), cap = StrokeCap.Round)
@@ -705,7 +703,7 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
         onDrawBehind {
             val f = p.fraction()
             // Resplandor suave detrás de lo encendido.
-            if (f > 0.002f) drawArc(colorAt(shades, f).copy(alpha = 0.10f), START_ANGLE, SWEEP * f, false, glowAt, glowBox, style = glowStroke)
+            if (f > 0.002f) drawArc(colorAt(shades, f).copy(alpha = 0.10f), START_ANGLE, SWEEP * f, false, trackAt, trackBox, style = glowStroke)
             if (big > 0f) drawArc(c.text.copy(alpha = 0.07f * big), START_ANGLE, SWEEP, false, trackAt, trackBox, style = track)
             for (k in 0..count) {
                 val pos = k.toFloat() / count

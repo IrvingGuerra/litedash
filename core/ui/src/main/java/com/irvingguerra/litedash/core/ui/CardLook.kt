@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import kotlin.math.pow
@@ -722,12 +723,30 @@ internal fun extremes(px: IntArray): Pair<Color, Color> {
     return average(byLight.takeLast(quarter)) to average(byLight.take(quarter))
 }
 
-/** El color de cada pedazo ([TOP_PIECES], a lo ancho) de la franja de arriba de [src], donde va la barra del inicio. */
-fun topColors(src: Bitmap): List<Color> {
-    val height = (src.height * TOP_PART).toInt().coerceAtLeast(1)
+/**
+ * La parte que se ve de una imagen de [w] × [h] al llenar con ella, centrada, una ventana de proporción [aspect]
+ * (ancho / alto; 0 = aún no se sabe: toda).
+ */
+internal fun visiblePart(w: Int, h: Int, aspect: Float): IntRect {
+    if (aspect <= 0f || w <= 0 || h <= 0) return IntRect(0, 0, w, h)
+    val seenW = (h * aspect).roundToInt().coerceIn(1, w)
+    val seenH = (w / aspect).roundToInt().coerceIn(1, h)
+    val left = (w - seenW) / 2
+    val top = (h - seenH) / 2
+    return IntRect(left, top, left + seenW, top + seenH)
+}
+
+/**
+ * El color de cada pedazo ([TOP_PIECES], a lo ancho) de la franja de arriba de lo que se ve de [src] en una ventana de
+ * proporción [aspect] ([visiblePart]): donde va la barra del inicio.
+ */
+fun topColors(src: Bitmap, aspect: Float): List<Color> {
+    val seen = visiblePart(src.width, src.height, aspect)
+    val height = (seen.height * TOP_PART).toInt().coerceAtLeast(1)
     return List(TOP_PIECES) { i ->
-        val x = src.width * i / TOP_PIECES
-        val piece = Bitmap.createBitmap(src, x, 0, (src.width * (i + 1) / TOP_PIECES - x).coerceAtLeast(1), height)
+        val x = seen.width * i / TOP_PIECES
+        val width = (seen.width * (i + 1) / TOP_PIECES - x).coerceAtLeast(1)
+        val piece = Bitmap.createBitmap(src, seen.left + x, seen.top, width, height)
         meanColor(piece).also { if (piece !== src) piece.recycle() }
     }
 }

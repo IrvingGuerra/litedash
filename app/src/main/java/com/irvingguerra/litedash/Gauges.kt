@@ -1,12 +1,12 @@
 package com.irvingguerra.litedash
 
-import com.irvingguerra.litedash.core.ui.DesignShow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.irvingguerra.litedash.core.ui.DesignShow
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
@@ -125,6 +125,10 @@ class GaugeSpec(
     /** Un arco en la unidad que se ve ([ShownScale]); null = el de [min] a [max]. */
     val scale: ((UnitChoice) -> ShownScale)? = null,
 ) {
+    /** El valor (unidad del bus) que llena [part] del arco (0–1): para las muestras. */
+    fun sample(part: Float, units: UnitChoice): Float =
+        scale?.invoke(units)?.let { it.toBus(it.max * part) } ?: (min + (maxFor(units) - min) * part)
+
     /** Hasta dónde llega el arco (unidad del bus) con estas unidades. */
     fun maxFor(units: UnitChoice) = imperial?.takeIf { units.miles }?.max ?: max
 
@@ -151,14 +155,14 @@ class GaugeSpec(
 /** El rango en millas de un medidor: hasta [max] (unidad del bus) en [ticks] marcas. */
 class ImperialScale(val max: Float, val ticks: Int)
 
-/** El arco cuando lo que se ve no crece igual que el valor del bus (l/100 km) o pide números redondos propios: 0 a [max] ya en la unidad que se ve. */
-class ShownScale(val max: Float, val ticks: Int)
+/** El arco cuando lo que se ve no crece igual que el valor del bus (l/100 km) o pide números redondos propios: 0 a [max] ya en la unidad que se ve; [toBus] la regresa a la del bus. */
+class ShownScale(val max: Float, val ticks: Int, val toBus: (Float) -> Float = { it })
 
 /** El arco del consumo en cada unidad. */
 private fun economyScale(units: UnitChoice) = when (units.shownEconomy) {
-    FuelEconomy.KM_PER_GAL -> ShownScale(120f, 6)
-    FuelEconomy.L_PER_100KM -> ShownScale(30f, 6)
-    FuelEconomy.MPG -> ShownScale(70f, 7)
+    FuelEconomy.KM_PER_GAL -> ShownScale(120f, 6) { it * GAL_PER_L }
+    FuelEconomy.L_PER_100KM -> ShownScale(30f, 6) { 100f / it }
+    FuelEconomy.MPG -> ShownScale(70f, 7) { it / MPG_PER_KML }
     else -> ShownScale(30f, 6)
 }
 
@@ -243,8 +247,9 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
     val obd = rememberObd(d)
     DesignShow.level?.let { show ->
         // Hasta donde no pinte una alerta falsa (el refrigerante «caliente», por ejemplo).
-        val top = listOf(0.75f, 0.6f, 0.45f, 0.3f).map { spec.min + (spec.max - spec.min) * it }.firstOrNull { !spec.warning(it) } ?: spec.min
-        return SpecGaugeCard(spec, spec.min + (top - spec.min) * show, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
+        val units = d.prefs.units
+        val top = listOf(0.75f, 0.6f, 0.45f, 0.3f).firstOrNull { !spec.warning(spec.sample(it, units)) } ?: 0f
+        return SpecGaugeCard(spec, spec.sample(top * show, units), units, look, d.prefs.carColor, onClick = onPick)
     }
     // Sin adaptador (o sin ese dato) se ve igual, vacío y con "—", y una nota corta: no un texto largo.
     if (obd?.state != ObdState.ON) {

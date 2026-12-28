@@ -45,6 +45,7 @@ import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.MapRegion
 import com.irvingguerra.litedash.feature.map.OnlineMiss
 import com.irvingguerra.litedash.feature.map.PackError
+import com.irvingguerra.litedash.feature.map.PackJob
 import com.irvingguerra.litedash.feature.map.Route
 import com.irvingguerra.litedash.feature.map.RouteError
 import com.irvingguerra.litedash.feature.map.RoutePlan
@@ -214,21 +215,16 @@ internal fun RouteCard(
                     request.waitingForPosition -> Message(stringResource(R.string.route_waiting))
                     plan == null -> Message(stringResource(R.string.route_finding))
                     listLoading -> Message(stringResource(R.string.map_list_loading))
-                    plan is RoutePlan.Found -> Summary(d, plan.route)
+                    plan is RoutePlan.Found -> {
+                        Summary(d, plan.route)
+                        // Lo que se baja para la próxima sin internet: su avance, o por qué falló.
+                        plan.roadsOf?.let { if (packs.savedRoads[it.country] == null) RoadsProgress(packs, it.country) }
+                        plan.routesOf?.let { RoutesProgress(packs, it.id) }
+                    }
                     plan is RoutePlan.NeedsRoutes -> {
-                        val job = packs.routesJob?.takeIf { it.id == plan.region.id }
                         val size = Formatter.formatShortFileSize(context, plan.region.routes?.size ?: 0)
                         Message(stringResource(R.string.route_need_routes, plan.region.name(currentLocale().language), size))
-                        when {
-                            job == null -> Unit
-                            job.failed -> Label(
-                                if (job.error == PackError.SPACE) stringResource(R.string.map_pack_no_room) else downloadError(R.string.route_download_failed),
-                                Typography.small, c.warning, modifier = Modifier.padding(top = 6.dp),
-                            )
-                            else -> Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.surfaceHigh)) {
-                                Box(Modifier.fillMaxWidth(job.progress).fillMaxHeight().background(c.accent))
-                            }
-                        }
+                        RoutesProgress(packs, plan.region.id)
                     }
                     plan is RoutePlan.NeedsRoads -> {
                         Message(stringResource(R.string.route_need_roads, Formatter.formatShortFileSize(context, plan.size)))
@@ -284,17 +280,19 @@ internal fun RouteCard(
                 if (job == null || job.failed) Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.region) }, primary = true)
             }
             if (plan is RoutePlan.NeedsRoads && !roadsLoading(packs, plan.country)) {
-                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.country) }, primary = plan.online != OnlineMiss.FAILED)
+                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.country) }, primary = plan.online != OnlineMiss.FAILED, enabled = !roadsBusy(packs))
             }
             if (plan is RoutePlan.Found) Button(stringResource(R.string.guide_go), { onGo(plan.route) }, primary = true)
             // En línea aunque los dos estados están bajados: las carreteras del país, para la próxima sin internet.
             if (plan is RoutePlan.Found && plan.roadsOf != null && packs.savedRoads[plan.roadsOf!!.country] == null &&
                 !roadsLoading(packs, plan.roadsOf!!.country)
             ) {
-                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.roadsOf!!.country) })
+                Button(stringResource(R.string.route_download_roads), { packs.downloadRoads(plan.roadsOf!!.country) }, enabled = !roadsBusy(packs))
             }
             // En línea aunque tu estado está bajado: sus calles, para la próxima sin internet.
-            if (plan is RoutePlan.Found && plan.routesOf != null && packs.routesJob?.takeIf { it.id == plan.routesOf!!.id && !it.failed } == null) {
+            if (plan is RoutePlan.Found && plan.routesOf != null && packs.routesJob?.takeIf { it.id == plan.routesOf!!.id && !it.failed } == null &&
+                packs.installed.none { it.id == plan.routesOf!!.id && it.routesSha.isNotEmpty() }
+            ) {
                 Button(stringResource(R.string.route_download), { packs.downloadRoutes(plan.routesOf!!) })
             }
             // El servidor falló: otra vez (también sirve al volver la red).
@@ -324,11 +322,21 @@ internal fun RouteCard(
 /** ¿Se están bajando las carreteras del país [code]? */
 internal fun roadsLoading(packs: MapPacks, code: String): Boolean = packs.roadsJob?.let { it.id == code && !it.failed } == true
 
+/** ¿Se están bajando las carreteras de algún país? Es una descarga a la vez: mientras, no se puede empezar otra. */
+internal fun roadsBusy(packs: MapPacks): Boolean = packs.roadsJob?.failed == false
+
 /** El avance de la descarga de las carreteras del país [code] o por qué falló; nada si no se están bajando. */
 @Composable
-internal fun RoadsProgress(packs: MapPacks, code: String) {
+internal fun RoadsProgress(packs: MapPacks, code: String) = JobProgress(packs.roadsJob?.takeIf { it.id == code })
+
+/** Lo mismo para las calles del estado [id]. */
+@Composable
+private fun RoutesProgress(packs: MapPacks, id: String) = JobProgress(packs.routesJob?.takeIf { it.id == id })
+
+@Composable
+private fun JobProgress(job: PackJob?) {
+    if (job == null) return
     val c = LocalColors.current
-    val job = packs.roadsJob?.takeIf { it.id == code } ?: return
     if (job.failed) {
         Label(
             if (job.error == PackError.SPACE) stringResource(R.string.map_pack_no_room) else downloadError(R.string.route_download_failed),

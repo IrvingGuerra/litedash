@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,8 @@ import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.music.NwdRadioSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.irvingguerra.litedash.feature.music.R as MusicR
@@ -55,28 +58,41 @@ internal fun BeepTest(d: Dependencies) {
     val scope = rememberCoroutineScope()
     // Cambiar el camino a mano a media prueba la termina: «Sí» lo regresaba al de la prueba.
     var trial by remember(d.prefs.speedBeepPath) { mutableStateOf<BeepTrial?>(null) }
+    // Ya se tocó y aún se pregunta si suena la radio: otro toque no empieza otra prueba.
+    var starting by remember(d.prefs.speedBeepPath) { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    // Una prueba a la vez: la nueva espera a que la anterior (ya cancelada) acabe su pitido.
+    val running = remember { arrayOfNulls<Job>(1) }
+    DisposableEffect(d.prefs.speedBeepPath) { onDispose { running[0]?.cancel() } }
 
-    fun play(t: BeepTrial) {
-        trial = t.copy(asking = false)
-        scope.launch {
-            // Se prueba con la radio sonando otra vez: tras el pitido anterior tarda en regresar.
-            if (t.radio && t.index > 0) awaitRadio(context)
-            testBeep(context, t.ways[t.index])
-            trial = t.copy(asking = true)
+    fun run(block: suspend () -> Unit) {
+        val before = running[0]
+        running[0] = scope.launch {
+            before?.cancelAndJoin()
+            block()
         }
+    }
+
+    suspend fun play(t: BeepTrial) {
+        trial = t.copy(asking = false)
+        // Se prueba con la radio sonando otra vez: tras el pitido anterior tarda en regresar.
+        if (t.radio && t.index > 0) awaitRadio(context)
+        testBeep(context, t.ways[t.index])
+        trial = t.copy(asking = true)
     }
 
     val t = trial
     when {
         t == null -> Button(stringResource(R.string.speed_beep_test), {
             failed = false
+            starting = true
             val now = BeepWay(BeepPath.of(d.prefs.speedBeepPath), d.prefs.speedBeepMargin.toLong())
-            scope.launch {
+            run {
                 val radio = withContext(Dispatchers.IO) { SystemVolume.nwd(context) && NwdRadioSource.heard(context) }
+                starting = false
                 play(BeepTrial(beepWays(now, radio), 0, radio, asking = false))
             }
-        })
+        }, enabled = !starting)
         !t.asking -> Label(stringResource(R.string.speed_beep_testing), Typography.body, LocalColors.current.textMuted)
         else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Label(stringResource(MusicR.string.sound_question), Typography.body)
@@ -87,7 +103,11 @@ internal fun BeepTest(d: Dependencies) {
                 trial = null
             }, primary = true)
             Button(stringResource(MusicR.string.sound_no), {
-                if (t.index + 1 < t.ways.size) play(t.copy(index = t.index + 1)) else {
+                if (t.index + 1 < t.ways.size) {
+                    val next = t.copy(index = t.index + 1, asking = false)
+                    trial = next
+                    run { play(next) }
+                } else {
                     trial = null
                     failed = true
                 }

@@ -123,8 +123,8 @@ private object NwdKind : FactoryRadioKind(NwdRadio.PACKAGE, HeadUnit.NWD) {
 }
 
 /**
- * TopWay (`com.tw.radio`): cualquier FM "callada" en una pantalla con su enlace TWUtil; se abre con seguro (si la app de
- * la pantalla se cerró alguna vez al abrirlo, ya no). Su renglón va siempre que la pantalla traiga el enlace.
+ * TopWay (`com.tw.radio`): cualquier FM "callada" en una pantalla con su enlace TWUtil; se abre con seguro
+ * ([OpenGuard]). Su renglón va siempre que la pantalla traiga el enlace.
  */
 private object TopWayKind : FactoryRadioKind(TopWayRadio.PACKAGE, HeadUnit.TOPWAY) {
     override fun matches(linked: String) = TopWayRadio.available

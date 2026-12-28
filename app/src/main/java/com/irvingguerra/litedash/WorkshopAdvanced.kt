@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
@@ -274,7 +275,14 @@ internal fun TripsCard(d: Dependencies) {
             Label(stringResource(R.string.trips_none), Typography.small, c.textMuted)
             return@SettingsCard
         }
-        Button(stringResource(R.string.trips_export), { export.launch("litedash-trips.csv") }, primary = true)
+        Button(stringResource(R.string.trips_export), {
+            try {
+                export.launch("litedash-trips.csv")
+            } catch (_: ActivityNotFoundException) {
+                // Pantalla recortada sin selector de archivos.
+                exportFailed = true
+            }
+        }, primary = true)
         if (exportFailed) Label(stringResource(R.string.trips_export_failed), Typography.small, c.danger)
         val dates = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
         for (t in trips.take(30)) TripRow(t, dates, units, locale)

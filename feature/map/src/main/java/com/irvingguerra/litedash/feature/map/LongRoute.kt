@@ -27,12 +27,12 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         val skipB = HashSet<Int>()
         var a = from.anchor(fromLat, fromLon, true, null, skipA) ?: throw RouteException(RouteError.FROM_OFF_ROAD)
         var b = to.anchor(toLat, toLon, false, null, skipB) ?: throw RouteException(RouteError.TO_OFF_ROAD)
-        var outs = gates(from, a, true)
+        var outs = gates(from, a, true, headingDeg)
         var tries = 0
         // Sin llegar a ninguna carretera porque el punto cayó en un rincón sin salida: se pega fuera, como en [Router.route].
         while (outs.gates.isEmpty() && tries++ < RESNAP_TRIES) {
             a = from.anchor(fromLat, fromLon, true, a, skipA) ?: break
-            outs = gates(from, a, true)
+            outs = gates(from, a, true, headingDeg)
         }
         var ins = gates(to, b, false)
         tries = 0
@@ -124,9 +124,10 @@ class LongRouter(private val from: Router, private val roads: Router, private va
     /**
      * Los cruces compartidos con las carreteras cerca del punto [s] y lo que se tarda: de [s] a cada uno ([forward]) o de
      * cada uno a [s]. Se deja de buscar [REACH_S] después del primero (las carreteras también pasan por dentro de la
-     * región: quien sale lejos ya va por ellas) o al tocar [REACH_MAX] cruces.
+     * región: quien sale lejos ya va por ellas) o al tocar [REACH_MAX] cruces. Con [headingDeg], salir contra tu rumbo
+     * cuesta la vuelta en U, como en [Router.route].
      */
-    private fun gates(router: Router, s: Snap, forward: Boolean): Reach {
+    private fun gates(router: Router, s: Snap, forward: Boolean, headingDeg: Float? = null): Reach {
         val graph = router.graph
         val spread = Spread(router)
         val back = router.twin(s)
@@ -135,12 +136,14 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         // Por el tramo del punto: hacia adelante se sale por su cruce de llegada; hacia atrás se llega desde el de salida.
         val ahead = ((len - s.alongM) / speed).toFloat()
         val behind = (s.alongM / speed).toFloat()
-        if (graph.canLeave(s.half)) if (forward) spread.seed(s.to, ahead) else spread.seed(s.from, behind)
-        if (back >= 0 && graph.canLeave(back)) if (forward) spread.seed(s.from, behind) else spread.seed(s.to, ahead)
+        val turn = headingDeg?.let { router.startPenalties(s, it.toDouble()) }
+        if (graph.canLeave(s.half)) if (forward) spread.seed(s.to, ahead + (turn?.first ?: 0f)) else spread.seed(s.from, behind)
+        if (back >= 0 && graph.canLeave(back)) if (forward) spread.seed(s.from, behind + (turn?.second ?: 0f)) else spread.seed(s.to, ahead)
         val found = ArrayList<Gate>()
         var until = Float.MAX_VALUE
         var seen = 0
-        spread.run(forward) { v, seconds, via ->
+        // Con el castigo, llegar al cruce de adelante y regresar por tu mismo tramo saldría más barato: es la misma vuelta en U.
+        spread.run(forward, if (turn != null) s.edge else -1) { v, seconds, via ->
             if (seconds > until) return@run false
             val shared = roads.graph.vertexAt(graph.latE6(v), graph.lonE6(v))
             // Dentro de una glorieta no se cose: el aviso «toma la salida N» necesita la glorieta entera en un tramo.
@@ -209,7 +212,7 @@ class LongRouter(private val from: Router, private val roads: Router, private va
         for (g in starts.values) spread.seed(g.onRoads, g.seconds)
         var best = Float.MAX_VALUE
         var end = -1
-        spread.run(true) { v, seconds, _ ->
+        spread.run(true, -1) { v, seconds, _ ->
             if (seconds >= best) return@run false
             ends[v]?.let {
                 if (seconds + it.seconds < best) {
@@ -387,9 +390,9 @@ private class Spread(private val router: Router) {
 
     /**
      * Da cada cruce una vez, en orden de tiempo, con su media arista de camino (hacia atrás: la que sale de él hacia los
-     * sembrados); [each] contesta false para parar.
+     * sembrados); [each] contesta false para parar. Desde un sembrado no se sale por el tramo [skip] (-1 = por todos).
      */
-    inline fun run(forward: Boolean, each: (v: Int, seconds: Float, via: Int) -> Boolean) {
+    inline fun run(forward: Boolean, skip: Int, each: (v: Int, seconds: Float, via: Int) -> Boolean) {
         while (heap.size > 0) {
             val key = heap.topKey()
             val v = heap.pop()
@@ -397,9 +400,11 @@ private class Spread(private val router: Router) {
             val seconds = labels.cost[slot]
             // Una entrada vieja: el cruce ya salió con algo mejor.
             if (key > seconds) continue
-            if (!each(v, seconds, labels.via[slot])) return
+            val via = labels.via[slot]
+            if (!each(v, seconds, via)) return
             for (h in graph.firstHalf(v) until graph.firstHalf(v + 1)) {
                 val e = graph.halfEdge(h)
+                if (via < 0 && e == skip) continue
                 val t = graph.halfTarget(h)
                 // Hacia atrás se viene de [t] a [v] por el mismo tramo: cuenta su media arista (la que sale de [t]).
                 val drive = if (forward) h else twin(t, e, v)

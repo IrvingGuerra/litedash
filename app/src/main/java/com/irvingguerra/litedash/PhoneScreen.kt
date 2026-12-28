@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,19 +83,17 @@ fun PhoneScreenTile(d: Dependencies, data: String, editing: Boolean) {
 fun PhoneScreenNotice(d: Dependencies, onSee: (Int?) -> Unit) {
     // Sin celular vinculado no hay enlace que crear.
     val link = d.phoneIfCreated() ?: return
-    val on = link.projection != null
-    LaunchedEffect(on) { if (!on) noticeClosed = false }
-    if (!on || noticeClosed || d.dashboard.shown.any { it.type == TileTypes.PHONE_SCREEN }) return
-    Notice(stringResource(R.string.tile_phone_screen), Icons.mobile, onClose = { noticeClosed = true }) {
+    if (link.projection == null || noticeClosed == link.projectionCount || d.dashboard.shown.any { it.type == TileTypes.PHONE_SCREEN }) return
+    Notice(stringResource(R.string.tile_phone_screen), Icons.mobile, onClose = { noticeClosed = link.projectionCount }) {
         Button(stringResource(R.string.tires_see), {
-            noticeClosed = true
+            noticeClosed = link.projectionCount
             onSee(d.dashboard.pageWhere { _, tiles -> tiles.any { it.type == TileTypes.PHONE_SCREEN } })
         }, primary = true)
     }
 }
 
-/** Ya se vio o se cerró el aviso de esta proyección. */
-private var noticeClosed by mutableStateOf(false)
+/** La última proyección ([PhoneLink.projectionCount]) cuyo aviso ya se vio o se cerró; 0 = ninguna. */
+private var noticeClosed by mutableIntStateOf(0)
 
 /** La pantalla del celular en grande (sin tener su widget puesto). Se cierra sola al dejar de proyectar. */
 @Composable

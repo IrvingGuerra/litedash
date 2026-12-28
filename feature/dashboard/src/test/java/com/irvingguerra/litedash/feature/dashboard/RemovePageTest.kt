@@ -92,6 +92,20 @@ class RemovePageTest {
         assertEquals("bg1", after["page_background_0"])
     }
 
+    /** El fondo de un Diseño que termina de bajar va a su página, aunque su número haya cambiado. */
+    @Test
+    fun aPageIsFollowedWhileOthersAreRemoved() {
+        assertEquals(1, pageAfter(1, emptyList()))
+        // Se quita la primera: la 1 es ahora la 0; quitar una de después no la mueve.
+        assertEquals(0, pageAfter(1, listOf(0)))
+        assertEquals(1, pageAfter(1, listOf(2)))
+        // La 3: se quita la 1 (queda en 2) y luego la 0 (queda en 1).
+        assertEquals(1, pageAfter(3, listOf(1, 0)))
+        // Se quita ella misma (ya con otro número).
+        assertEquals(null, pageAfter(2, listOf(2)))
+        assertEquals(null, pageAfter(2, listOf(0, 1)))
+    }
+
     @Test
     fun theOldGridOfTheFirstPageDoesNotComeBack() {
         val all = saved(2) + mapOf("layout_5x3" to "a\tclock\t0\t0\t1\t1\t", "saved_at_5x3" to 7L, "fine_layout_10x6" to "x", "fine_saved_at_10x6" to 7L)

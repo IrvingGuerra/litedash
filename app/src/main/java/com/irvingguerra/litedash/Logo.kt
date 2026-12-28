@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -178,7 +179,7 @@ private class SavedImage(
      */
     val opaque: Boolean = false,
     /** Corre al cambiar la imagen (en el hilo principal): para soltar lo que se calculó de la de antes. */
-    private val onBump: () -> Unit = {},
+    private val onBump: (SavedImage) -> Unit = {},
 ) {
     /** Sube al elegir o quitar la imagen (solo en memoria): quien la muestra la vuelve a leer. */
     var version by mutableIntStateOf(0)
@@ -196,7 +197,7 @@ private class SavedImage(
 
     fun bump() {
         version++
-        onBump()
+        onBump(this)
     }
 
     fun file(context: Context) = File(context.filesDir, file)
@@ -593,15 +594,18 @@ fun rememberBarColors(prefs: Preferences, onImage: Boolean): Colors {
 
 /**
  * Lo menos que se vela [image] en el inicio para que el texto del tema se lea sin tarjeta ([legibleVeil] sobre su
- * color medio, calculado una vez por imagen y fuera del hilo principal). 0 sin imagen o mientras se calcula.
+ * color medio, calculado una vez por imagen y forma de la ventana, fuera del hilo principal). 0 sin imagen o mientras se calcula.
  */
 @Composable
 private fun rememberLegibleFloor(image: ImageBitmap?): Float {
     val c = LocalColors.current
-    val tone by produceState(wallpaperTone?.takeIf { it.image === image }, image) {
+    // La franja de arriba depende de cómo se recorta la imagen en esta ventana: se mide otra vez si cambia de forma.
+    val window = LocalWindowInfo.current.containerSize
+    val aspect = if (window.height > 0) window.width.toFloat() / window.height else 0f
+    val tone by produceState(wallpaperTone?.takeIf { it.image === image }, image, aspect) {
         value = image?.let { src ->
-            wallpaperTone?.takeIf { it.image === src }
-                ?: withContext(Dispatchers.Default) { src.asAndroidBitmap().let { WallpaperTone(src, meanColor(it), topColors(it)) } }.also { wallpaperTone = it }
+            wallpaperTone?.takeIf { it.image === src && it.aspect == aspect }
+                ?: withContext(Dispatchers.Default) { src.asAndroidBitmap().let { WallpaperTone(src, aspect, meanColor(it), topColors(it, aspect)) } }.also { wallpaperTone = it }
         }
     }
     return remember(tone, c) { tone?.let { legibleVeil(c, it.mean) } ?: 0f }
@@ -670,14 +674,17 @@ fun rememberWallpaperBackdrop(wanted: Boolean, key: String? = shownKey, frosted:
 private var blurredWallpaper: Pair<ImageBitmap, Blurred>? = null
 private var clearWallpaper: Pair<ImageBitmap, Blurred>? = null
 
-/** El color medio de una imagen del inicio y los de su franja de arriba ([topColors]). */
-private class WallpaperTone(val image: ImageBitmap, val mean: Color, val top: List<Color>)
+/** El color medio de una imagen del inicio y los de su franja de arriba en una ventana de proporción [aspect] ([topColors]). */
+private class WallpaperTone(val image: ImageBitmap, val aspect: Float, val mean: Color, val top: List<Color>)
 private var wallpaperTone by mutableStateOf<WallpaperTone?>(null)
 
-private fun forgetWallpaperCopies() {
+private fun forgetWallpaperCopies(changed: SavedImage) {
     blurredWallpaper = null
     clearWallpaper = null
-    wallpaperTone = null
+    // Si cambió otro fondo (el de todas o el de otra página), los colores del que se ve siguen valiendo: nadie los volvería
+    // a sacar, porque su imagen es la misma, y la barra de arriba perdía los suyos.
+    val shown = slot(shownKey)
+    wallpaperTone = wallpaperTone?.takeIf { changed !== shown && it.image === shown.image }
 }
 
 /** El velo de partida del lienzo: más cerrado que el del inicio, encima van listas y textos largos. */

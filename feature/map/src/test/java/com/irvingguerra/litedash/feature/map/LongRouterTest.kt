@@ -239,6 +239,54 @@ class LongRouterTest {
         assertTrue(again.distanceM < r.distanceM)
     }
 
+    /**
+     * Vas por la calle W–E (210 m), más cerca de W, y las carreteras salen de W y de E ([east] = false: solo de W). Hay
+     * otro camino de E a W por F, a [far] millonésimas de grado al sur.
+     */
+    private fun driving(far: Int, east: Boolean): Route {
+        val w = intArrayOf(LAT, LON)
+        val e = intArrayOf(LAT, LON + 2_000)
+        val f = intArrayOf(LAT - far, LON + 1_000)
+        val n = intArrayOf(LAT + 20_000, LON + 1_000)
+        val d = intArrayOf(LAT + 40_000, LON + 1_000)
+        val end = intArrayOf(LAT + 42_000, LON + 1_000)
+        val region = router(listOf(w, e, f), listOf(Edge(0, 1, name = "Tu calle"), Edge(1, 2, name = "Rodeo"), Edge(2, 0, name = "Rodeo")))
+        val roads = router(
+            listOf(w, e, n, d),
+            listOfNotNull(Edge(0, 2, cls = 2, name = "Carretera"), if (east) Edge(1, 2, cls = 2, name = "Carretera") else null, Edge(2, 3, cls = 2, name = "Carretera")),
+        )
+        val last = router(listOf(n, d, end), listOf(Edge(0, 1, cls = 2, name = "Carretera"), Edge(1, 2, name = "Calle D")))
+        val from = deg(w, dLon = 900)
+        val to = deg(d, dLat = 1_000)
+        return LongRouter(region, roads, last).route(from[0], from[1], to[0], to[1], headingDeg = 90f).getOrThrow().also { it.checkWhole() }
+    }
+
+    private fun crossing(dLat: Int, dLon: Int) = intArrayOf(LAT + dLat, LON + dLon)
+
+    @Test
+    fun yourHeadingCountsWhenChoosingWhereToLeave() {
+        // W queda unos metros más cerca, pero atrás: se sale por E, a donde ya vas.
+        val r = driving(far = 100_000, east = true)
+        assertTrue("sale por E", r.passes(crossing(0, 2_000)))
+        assertTrue("no regresa a W", !r.passes(crossing(0, 0)))
+    }
+
+    @Test
+    fun aGateBehindYouOnYourOwnStreetIsAUturnNotAnEndlessDetour() {
+        // Solo se sale por W, atrás de ti; el único rodeo mide ~22 km.
+        val r = driving(far = 100_000, east = false)
+        assertTrue(r.passes(crossing(0, 0)))
+        assertTrue("sin el rodeo", !r.passes(crossing(-100_000, 1_000)))
+        assertTrue("${r.distanceM}", r.distanceM < 5_000)
+    }
+
+    @Test
+    fun aShortDetourStillBeatsTheUturn() {
+        // Dar la vuelta a la manzana tarda menos que la vuelta en U: se rodea, como siempre.
+        val r = driving(far = 300, east = false)
+        assertTrue("rodea por F", r.passes(crossing(-300, 1_000)))
+    }
+
     @Test
     fun theSameRouterAnswersAgain() {
         val long = LongRouter(regionA(), roads(), regionC())

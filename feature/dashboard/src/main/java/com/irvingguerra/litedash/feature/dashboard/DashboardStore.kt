@@ -138,13 +138,13 @@ class DashboardStore(context: Context) {
      */
     internal fun syncHostWidgets(page: Int, except: Grid, changes: HostChanges) {
         val prefix = layoutPrefix(page)
-        val changes = prefs.all.mapNotNull { (key, value) ->
+        val synced = prefs.all.mapNotNull { (key, value) ->
             if (!key.startsWith(prefix) || key == layoutKey(page, except) || value !is String) return@mapNotNull null
             // La página 0 no debe confundirse con otra: sus llaves son "fine_layout_<cuadrícula>".
             if (parseGrid(key.removePrefix(prefix)) == null) return@mapNotNull null
             syncedHostWidgets(value, changes)?.let { key to it }
         }.toMap()
-        write(changes)
+        write(synced)
     }
 
     private fun write(changes: Map<String, String>): Boolean {

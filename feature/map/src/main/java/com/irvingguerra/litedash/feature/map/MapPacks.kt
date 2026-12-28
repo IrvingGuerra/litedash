@@ -1100,7 +1100,8 @@ class MapPacks private constructor(private val app: Context) {
 
     /**
      * Qué se puede hacer para ir de ([fromLat], [fromLon]) a ([toLat], [toLon]): con el mapa bajado que cubre los dos
-     * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor); si falta un mapa (tu estado, el del
+     * puntos, la ruta en la pantalla (siempre primero: no se gasta el servidor; entre estados también, si están bajadas las
+     * carreteras del país); si falta un mapa (tu estado, el del
      * destino o la ruta entre estados) y hay internet, la ruta en línea ([OnlineRoute], [Route.online]); si no, qué
      * bajar. Con [headingDeg] (al recalcular manejando) la ruta no sale en sentido contrario a tu rumbo si hay cómo
      * rodear. [guiding] = se recalcula a media guía (ver [planFromRoads]). Fuera del hilo principal.
@@ -1310,6 +1311,9 @@ class MapPacks private constructor(private val app: Context) {
                 roadsJob = PackJob(code, 0f, PackError.SPACE)
             } catch (_: Exception) {
                 roadsJob = PackJob(code, 0f, PackError.NETWORK)
+            } catch (_: OutOfMemoryError) {
+                // Sin esto se quedaba «bajando» hasta reiniciar.
+                roadsJob = PackJob(code, 0f, PackError.NETWORK)
             }
         }
     }
@@ -1360,6 +1364,7 @@ class MapPacks private constructor(private val app: Context) {
                 synchronized(openLock) { forgetGraph(id) }
                 File(dir, "$id.ldm").delete()
                 writeRoads(savedRoads - code)
+                setGap(id, null)
             }
         }
     }
@@ -1383,7 +1388,10 @@ class MapPacks private constructor(private val app: Context) {
         try {
             dir.mkdirs()
             val temp = File(dir, "$ROADS.tmp")
-            temp.writeText(JSONObject(map).toString())
+            FileOutputStream(temp).use {
+                it.write(JSONObject(map).toString().toByteArray())
+                it.fd.sync()
+            }
             temp.renameTo(File(dir, ROADS))
         } catch (_: IOException) {
             // Disco lleno: en memoria ya está.
@@ -1420,6 +1428,9 @@ class MapPacks private constructor(private val app: Context) {
             } catch (_: NoSpaceException) {
                 routesJob = PackJob(region.id, 0f, PackError.SPACE)
             } catch (_: Exception) {
+                routesJob = PackJob(region.id, 0f, PackError.NETWORK)
+            } catch (_: OutOfMemoryError) {
+                // Sin esto se quedaba «bajando» hasta reiniciar.
                 routesJob = PackJob(region.id, 0f, PackError.NETWORK)
             }
         }
@@ -1821,7 +1832,8 @@ class MapPacks private constructor(private val app: Context) {
         /** En Ajustes → Sin conexión la lista se pide si tiene más de una hora (ahí se buscan los países nuevos). */
         const val INDEX_SCREEN_MAX_AGE_MS = 60 * 60 * 1000L
 
-        /** Archivos de ruta abiertos a la vez (el del ruteador y el que se dibuja; uno más se suelta). */
+        /** Archivos de ruta abiertos a la vez (el del ruteador y el que se dibuja; uno más se suelta). Los tres de una ruta entre
+         *  estados se quedan abiertos aunque pasen de esto. */
         private const val MAX_GRAPHS = 2
         /** En un proceso de 32 bits (poco espacio de direcciones), hasta cuánto pesan juntos los archivos de ruta mapeados. */
         private const val GRAPH_BUDGET_32 = 512L * 1024 * 1024

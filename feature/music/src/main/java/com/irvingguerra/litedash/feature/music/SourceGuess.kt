@@ -47,12 +47,17 @@ internal fun MusicRepository.guessRadioScreen() {
  * Adivina, una vez, la radio de las TopWay (`com.tw.radio`): no trae receptor del botón de play, así que [guessSources] no
  * la ve y la pieza Radio se quedaba sin app; además, sin radio enlazada no se abre su perfil, nadie sabe que la FM suena
  * y el Bluetooth le quitaba el audio (reporte 5D6B0F). Solo en pantallas con el enlace de TopWay y solo si aún no hay
- * radio enlazada (no pisa lo que el usuario eligió). Con su propia marca, para que llegue a quien ya pasó por las otras.
+ * radio enlazada (no pisa lo que el usuario eligió). Con su propia marca, para que llegue a quien ya pasó por las otras; se pone
+ * al terminar y solo si Android contestó ([topWayGuessDone]): si no, se intenta la próxima vez.
  */
 internal fun MusicRepository.guessTopWayRadio() {
-    val radio = topWayRadioApp(TopWayRadio.available, FactoryAudio.systemLaunchable(context)) ?: return
+    val link = TopWayRadio.available
+    val system = if (link) FactoryAudio.systemLaunchable(context) else emptySet()
+    if (!topWayGuessDone(link, system)) return
+    val radio = topWayRadioApp(link, system)
     mainHandler.post {
-        if (SourceKind.RADIO in sourceApps) return@post
+        store.edit().putBoolean(KEY_TOPWAY_RADIO_GUESSED, true).apply()
+        if (radio == null || SourceKind.RADIO in sourceApps) return@post
         trace("radio de fábrica TopWay: se enlaza $radio")
         setSource(SourceKind.RADIO, radio)
     }
@@ -60,6 +65,9 @@ internal fun MusicRepository.guessTopWayRadio() {
 
 /** La radio de fábrica de una TopWay ([link] = trae su enlace) si está entre las apps del sistema con pantalla ([system]). */
 internal fun topWayRadioApp(link: Boolean, system: Set<String>): String? = TopWayRadio.PACKAGE.takeIf { link && it in system }
+
+/** La búsqueda cuenta como hecha: no es TopWay, o Android sí dio sus apps (toda pantalla trae alguna; vacío = la consulta falló). */
+internal fun topWayGuessDone(link: Boolean, system: Set<String>): Boolean = !link || system.isNotEmpty()
 
 /** Palabras sueltas del paquete y del nombre, en minúsculas ("com.syu.bt" → com, syu, bt). */
 internal fun MusicRepository.tokens(pkg: String, label: String): Set<String> =
