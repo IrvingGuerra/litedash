@@ -14,7 +14,7 @@
 <b>English</b> · <a href="README.es.md">Español</a> &nbsp;|&nbsp; <b><a href="https://litedash.dev/en/">litedash.dev</a></b>
 </div>
 
-**LiteDash** is a **free, ad-free, open-source** home screen (launcher) for Android car and motorcycle head units, tablets and phones. It installs like any other app, **no flashing and no root**: if you don’t like it, uninstall it and everything is as it was. In **2.7 MB** it packs twelve one-tap Designs, your car in 3D, offline turn-by-turn navigation, an OBD2 scanner, tire pressure and your unit’s own FM radio. Everything is optional and off by default, so it stays fast even on 1 GB units.
+**LiteDash** is a **free, ad-free, open-source** home screen (launcher) for Android car and motorcycle head units, tablets and phones. It installs like any other app, **no flashing and no root**: if you don’t like it, uninstall it and everything is as it was. In **2.8 MB** it packs twelve one-tap Designs, your car in 3D, offline turn-by-turn navigation, an OBD2 scanner, tire pressure and your unit’s own FM radio. Everything is optional and off by default, so it stays fast even on 1 GB units.
 
 <table>
 <tr><td width="50%" align="center"><img src="site/img/beforeafter/factory.webp" alt="Factory menu"><br><sub><b>Before:</b> the factory menu</sub></td><td width="50%" align="center"><img src="site/img/designs/boardwalk-en.webp" alt="LiteDash with the Boardwalk Design"><br><sub><b>After:</b> LiteDash with Boardwalk, one of twelve free Designs</sub></td></tr>
@@ -115,7 +115,7 @@ No. Internet is used only for what you ask for: maps, online routes, weather, ca
 </details>
 
 <details><summary><b>Will it slow down my unit?</b></summary>
-It is built for modest units: 2.7 MB, and every module is off until you turn it on. What is off uses no memory, battery or permissions.
+It is built for modest units: 2.8 MB, and every module is off until you turn it on. What is off uses no memory, battery or permissions.
 </details>
 
 <details><summary><b>I built it from source and some cars are missing</b></summary>

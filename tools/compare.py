@@ -26,7 +26,7 @@ S, N, P, D, T = "si", "no", "parcial", "nd", "txt"
 ROWS = [
     ("group", {"es": "Lo básico", "en": "The basics"}),
     ("row", {"es": "Peso de descarga", "en": "Download size"}, {
-        "ld": (T, '<data class="apk-mb" value="2.6">2.6</data> MB', '<data class="apk-mb" value="2.6">2.6</data> MB'),
+        "ld": (T, '<data class="apk-mb" value="2.8">2.8</data> MB', '<data class="apk-mb" value="2.8">2.8</data> MB'),
         "strada": (T, "0.6 MB", "0.6 MB"),
         "agama": (T, "11.6 MB", "11.6 MB"),
         "cwg": (T, "29.3 MB", "29.3 MB"),
