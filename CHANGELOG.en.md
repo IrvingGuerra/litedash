@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.9] - 2026-12-28
+
+### Improved
+- **Offline maps: find your state by typing your city.** “Villahermosa” brings up Tabasco and “Guayaquil”, Guayas. When you request a map it also tells you if it is already there.
+
 ## [1.15.8] - 2026-12-28
 
 ### Added

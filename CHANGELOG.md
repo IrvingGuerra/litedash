@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.9] - 2026-12-28
+
+### Mejorado
+- **Mapas sin conexión: busca tu estado por el nombre de tu ciudad.** «Villahermosa» trae Tabasco y «Guayaquil», Guayas. Al pedir un mapa también te avisa si ya está.
+
 ## [1.15.8] - 2026-12-28
 
 ### Agregado
