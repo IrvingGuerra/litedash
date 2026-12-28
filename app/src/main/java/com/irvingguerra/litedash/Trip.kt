@@ -80,6 +80,13 @@ private const val TRIP_KEEP_MS = 60_000L
 private const val MOVING_KMH = 3.0
 
 /**
+ * Un paso de más de [JUMP_METERS] que además pide ir a más de [JUMP_KMH] es un salto del GPS y no se suma. El piso en
+ * metros es porque el reloj es el de llegada: dos puntos buenos que llegan pegados parecerían ir rapidísimo.
+ */
+private const val JUMP_KMH = 300.0
+private const val JUMP_METERS = 500.0
+
+/**
  * El viaje en curso, sin Android: metros, tiempo en movimiento y los relojes de arranque del primer y
  * del último punto en movimiento ([startedAt] y [lastAt]; 0 = aún no empieza).
  */
@@ -95,6 +102,8 @@ internal data class TripLeg(val meters: Double = 0.0, val movingMs: Long = 0L, v
     fun moved(now: Long, step: Double): TripLeg {
         if (lastAt == 0L || over(now)) return TripLeg(startedAt = now, lastAt = now)
         val dt = now - lastAt
+        // Un salto del GPS (un punto malo a kilómetros de ahí) no es camino recorrido: el viaje sigue desde el punto nuevo.
+        if (step > JUMP_METERS && step / dt.coerceAtLeast(1L) * 3_600.0 > JUMP_KMH) return copy(lastAt = now)
         // m/ms × 3 600 = km/h.
         val moving = dt > 0 && step / dt * 3_600.0 > MOVING_KMH
         return copy(meters = meters + step, movingMs = movingMs + if (moving) dt else 0L, lastAt = now)
