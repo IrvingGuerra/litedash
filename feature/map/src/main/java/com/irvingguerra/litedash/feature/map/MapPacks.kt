@@ -38,10 +38,16 @@ interface NamedRegion {
 
     /** El nombre en [language] (o en inglés, o el id). */
     fun name(language: String): String
+
+    /** Sus ciudades principales, si la lista las trae: quien busca «Villahermosa» encuentra Tabasco. */
+    val cities: List<String> get() = emptyList()
 }
 
 /** Un estado del índice por país del que solo se sabe el nombre (sus archivos vienen en el archivo de su país). */
-class RegionName(override val id: String, override val country: String, private val names: Map<String, String>) : NamedRegion {
+class RegionName(
+    override val id: String, override val country: String, private val names: Map<String, String>,
+    override val cities: List<String> = emptyList(),
+) : NamedRegion {
     override fun name(language: String): String = names[language] ?: names["en"] ?: id
 }
 
@@ -2012,15 +2018,26 @@ class MapPacks private constructor(private val app: Context) {
                     // Solo un archivo de la carpeta countries/ (nada de rutas raras).
                     require(COUNTRY_FILE.matches(file))
                     val r = c.getJSONObject("regions")
+                    // Opcional (lista de 2026-12-28+): por región, sus ciudades principales.
+                    val cities = c.optJSONObject("cities")
                     val regions = r.keys().asSequence().map { id ->
                         val n = r.getJSONObject(id)
-                        RegionName(id, code, n.keys().asSequence().associateWith { n.getString(it) })
+                        RegionName(id, code, n.keys().asSequence().associateWith { n.getString(it) }, citiesOf(cities?.optJSONArray(id)))
                     }.toList()
                     require(regions.isNotEmpty())
                     PackCountry(code, box(c.getJSONArray("bbox")), regions, file, c.getString("sha256"), c.optLong("total").coerceAtLeast(0))
                 }.getOrNull()
             }, photon, osrm)
         }
+
+        /** Las ciudades de una región en el índice: textos cortos, a lo más [CITIES_MAX]; lo demás se salta. */
+        private fun citiesOf(list: JSONArray?): List<String> = list?.let { l ->
+            (0 until l.length()).mapNotNull { (l.opt(it) as? String)?.trim()?.takeIf { c -> c.isNotEmpty() && c.length <= CITY_MAX_LENGTH } }
+                .take(CITIES_MAX)
+        }.orEmpty()
+
+        private const val CITIES_MAX = 16
+        private const val CITY_MAX_LENGTH = 48
 
         /** El nombre de un archivo de país: `countries/<cc>.json` (versión 1) o `countries2/<cc>.json` (versión 2). */
         private val COUNTRY_FILE = Regex("countries2?/[a-z0-9-]{2,16}\\.json")

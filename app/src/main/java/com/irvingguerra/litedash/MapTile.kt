@@ -1185,10 +1185,11 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         // Se busca en los nombres de todos los países; los datos de cada estado vienen con su país (índice por país): se
         // piden los países de lo encontrado, si no son demasiados (escribiendo más se acota).
         val keys = remember(packs.catalog, locale) { packs.catalog.associate { it.id to regionSearchKeys(it, locale) } }
+        val cityKeys = remember(packs.catalog) { packs.catalog.associate { it.id to regionCityKeys(it) } }
         val matches = remember(packs.catalog, q, countryHits) {
             packs.catalog.filter { it.country !in countryHits }.let { all ->
                 // Si ya es un país, solo lo que coincide tal cual (con faltas, «paraguay» traería Aragua).
-                if (countryHits.isEmpty()) packMatches(q, all) { keys[it.id].orEmpty() }
+                if (countryHits.isEmpty()) packMatches(q, all, { cityKeys[it.id].orEmpty() }) { keys[it.id].orEmpty() }
                 else all.filter { r -> keys[r.id].orEmpty().any { q in it } }
             }
         }
@@ -1415,6 +1416,9 @@ internal fun regionSearchKeys(region: NamedRegion, locale: Locale): Set<String> 
 internal fun regionOwnKeys(region: NamedRegion, locale: Locale): Set<String> =
     ((REGION_NAME_LANGUAGES + locale.language).map { region.name(it) } + idName(region.id)).map { normalize(it) }.toSet()
 
+/** Las ciudades principales del estado como llaves del buscador (sin acentos ni mayúsculas). */
+internal fun regionCityKeys(region: NamedRegion): Set<String> = region.cities.map { normalize(it) }.toSet()
+
 /**
  * Lo que el buscador de estados trae escrito la próxima vez que se abre ([openOfflineMaps]). Es estado de Compose para
  * que también lo tome una sección Sin conexión ya abierta, y se consume en un efecto, no al componer.
@@ -1445,7 +1449,12 @@ internal fun MapRequestFound(note: String, openMaps: (String) -> Unit) {
         if (text.length < REQUEST_NOTE_MIN) { value = emptyList(); return@produceState }
         delay(REQUEST_TYPING_PAUSE_MS)
         value = withContext(Dispatchers.Default) {
-            namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, skip = countryNames, check = { ensureActive() })
+            val check = { ensureActive() }
+            // Tal cual por el estado; si no, por una de sus ciudades («Villahermosa» → Tabasco; una que se llama como un
+            // país no cuenta: «Colombia» es el país); con faltas, solo el nombre del estado.
+            namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, typos = false, check = check)
+                .ifEmpty { namedIn(text, packs.catalog, { regionCityKeys(it) - countryNames }, typos = false, check = check) }
+                .ifEmpty { namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, skip = countryNames, check = check) }
         }
     }
     // Un país escrito completo sale siempre (también si uno de sus estados se llama igual: Guatemala, Panamá).
