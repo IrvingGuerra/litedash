@@ -3,6 +3,7 @@
 <br><br>
 <a href="https://play.google.com/store/apps/details?id=com.irvingguerra.litedash"><img src="https://img.shields.io/badge/DISPONIBLE_EN-Google_Play-FFB224?style=for-the-badge&labelColor=16181d&logo=googleplay&logoColor=white" height="44" alt="Google Play"></a>&nbsp;
 <a href="https://github.com/IrvingGuerra/litedash/releases/latest/download/litedash.apk"><img src="https://img.shields.io/badge/DESCARGAR-APK-FFB224?style=for-the-badge&labelColor=16181d&logo=android&logoColor=white" height="44" alt="APK"></a>&nbsp;
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.irvingguerra.litedash%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FIrvingGuerra%2Flitedash%22%2C%22author%22%3A%22IrvingGuerra%22%2C%22name%22%3A%22LiteDash%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Elitedash%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="https://img.shields.io/badge/DISPONIBLE_EN-Obtainium-2a2d36?style=for-the-badge&labelColor=16181d&logo=android&logoColor=white" height="44" alt="Obtainium"></a>&nbsp;
 <a href="https://litedash.dev/"><img src="https://img.shields.io/badge/SITIO-litedash.dev-2a2d36?style=for-the-badge&labelColor=16181d&logo=googlechrome&logoColor=white" height="44" alt="litedash.dev"></a>
 <br><br>
 <a href="https://github.com/IrvingGuerra/litedash/releases/latest"><img src="https://img.shields.io/github/v/release/IrvingGuerra/litedash?color=FFB224&labelColor=16181d&label=versión" alt=""></a>
