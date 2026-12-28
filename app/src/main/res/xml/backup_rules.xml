@@ -13,6 +13,7 @@
     <exclude domain="file" path="map_packs/" />
     <exclude domain="file" path="cars/" />
     <exclude domain="file" path="pro-car/" />
+    <exclude domain="file" path="restore-undone.json" />
     <exclude domain="sharedpref" path="cars.xml" />
     <exclude domain="sharedpref" path="car_vault.xml" />
     <exclude domain="sharedpref" path="pro.xml" />

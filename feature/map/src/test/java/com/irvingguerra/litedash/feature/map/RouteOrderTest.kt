@@ -52,19 +52,15 @@ class RouteOrderTest {
     }
 
     @Test
-    fun audit11A1_onTheRoadOutsideYourStatesFollowsTheSameOrder() {
+    fun audit11A1_onTheRoadOutsideYourStatesTheInternetStillWins() {
         val outside = RoutePlan.NoState(region)
-        // Al pedirla, internet; las carreteras, de respaldo.
-        assertTrue(plan(byRoads = false, guiding = false, outside, got, byRoad).isOnline)
-        assertEquals(listOf("screen", "online"), asked)
-        assertSame(byRoad, plan(byRoads = false, guiding = false, outside, noNet, byRoad))
-        // Al recalcular, las carreteras; si no salen, internet (y no se prueban dos veces).
-        assertSame(byRoad, plan(byRoads = false, guiding = true, outside, got, byRoad))
-        assertEquals(listOf("screen", "roads"), asked)
-        assertTrue(plan(byRoads = false, guiding = true, outside, got).isOnline)
-        val none = plan(byRoads = false, guiding = true, outside, noNet)
-        assertEquals(listOf("screen", "roads", "online"), asked)
-        assertEquals(OnlineMiss.NO_NET, none.onlineMiss)
+        // Fuera de tus estados no cambió nada: internet y, si no sale, las carreteras; también al recalcular.
+        for (guiding in listOf(false, true)) {
+            assertTrue(plan(byRoads = false, guiding, outside, got, byRoad).isOnline)
+            assertEquals(listOf("screen", "online"), asked)
+            assertSame(byRoad, plan(byRoads = false, guiding, outside, noNet, byRoad))
+            assertEquals(OnlineMiss.NO_NET, plan(byRoads = false, guiding, outside, noNet).onlineMiss)
+        }
     }
 
     @Test
