@@ -177,8 +177,11 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     /** Esta pantalla sabe comprobar el pase de la cuenta (lo pone la app; sale en los `caps`). */
     @Volatile var accountPass = false
 
-    /** El pase de la cuenta del celular (`pro`, §5o; se revisa con [AccountPass]); "" = esa cuenta no le da uno. En el hilo principal. */
-    var onAccountPass: ((String) -> Unit)? = null
+    /**
+     * El pase de la cuenta del celular (`pro`, §5o; se revisa con [AccountPass]); "" = esa cuenta no le da uno. El segundo es
+     * la marca de la cuenta (`acct`; "" si el celular no la manda). En el hilo principal.
+     */
+    var onAccountPass: ((String, String) -> Unit)? = null
 
     /** El celular compartió un lugar (`place`, §5l), ya revisado; en el hilo principal. */
     var onPlace: ((PhonePlace) -> Unit)? = null
@@ -1289,7 +1292,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                     }
                     "pro" -> {
                         val pass = message.optString("pass")
-                        if (pass.length <= AccountPass.MAX) main.post { if (attempt === this) onAccountPass?.invoke(pass) }
+                        val account = message.optString("acct").takeIf(AccountPass.ACCOUNT::matches).orEmpty()
+                        if (pass.length <= AccountPass.MAX) main.post { if (attempt === this) onAccountPass?.invoke(pass, account) }
                     }
                     "place" -> PhonePlace.parse(message)?.let { place -> main.post { if (attempt === this) onPlace?.invoke(place) } }
                     "turn" -> {

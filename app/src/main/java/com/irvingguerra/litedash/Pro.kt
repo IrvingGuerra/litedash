@@ -99,13 +99,21 @@ class ProAccess(private val context: Context) {
         byCode = false
     }
 
-    /** Llegó el pase de la cuenta ([PhoneLink.onAccountPass]): se guarda si es bueno; vacío = esa cuenta ya no da Pro aquí. */
-    suspend fun accept(pass: String) {
+    /**
+     * Llegó el pase de la cuenta [account] ([PhoneLink.onAccountPass]): se guarda si es bueno. Vacío = esa cuenta ya no da Pro
+     * aquí, y solo quita el pase que ella misma trajo: el celular de otra cuenta no apaga un Pro vigente.
+     */
+    suspend fun accept(pass: String, account: String) {
         passRejected = withContext(Dispatchers.IO) {
             val good = pass.isNotEmpty() && until(pass) != null
             val saved = store.getString(KEY_PASS, null)
-            val kept = ProPass.kept(saved, pass, good)
-            if (kept != saved) store.edit { putString(KEY_PASS, kept) }
+            val from = store.getString(KEY_PASS_FROM, null)
+            val valid = ProPass.valid(saved?.let(::until), System.currentTimeMillis())
+            val kept = ProPass.kept(saved, from, valid, pass, account, good)
+            if (kept.first != saved || kept.second != from) store.edit {
+                putString(KEY_PASS, kept.first)
+                putString(KEY_PASS_FROM, kept.second)
+            }
             pass.isNotEmpty() && !good
         }
         readPass()
@@ -203,6 +211,7 @@ class ProAccess(private val context: Context) {
         const val KEY_LAST_CHECK = "last_check"
         const val KEY_SCREEN = "screen_id"
         const val KEY_PASS = "account_pass"
+        const val KEY_PASS_FROM = "account_pass_from"
 
         fun field(doc: JSONObject, name: String) = doc.optJSONObject("fields")?.optJSONObject(name)
         fun isActive(doc: JSONObject) = field(doc, "active")?.optBoolean("booleanValue") == true
@@ -212,11 +221,15 @@ class ProAccess(private val context: Context) {
 
 /** Qué se hace con el pase de la cuenta. JVM pura para probarla. */
 internal object ProPass {
-    /** El pase que queda guardado al llegar [arrived]: vacío lo quita; uno que no es bueno no pisa a [saved]. */
-    fun kept(saved: String?, arrived: String, good: Boolean): String? = when {
-        arrived.isEmpty() -> null
-        good -> arrived
-        else -> saved
+    /**
+     * El pase que queda guardado, y de qué cuenta es, al llegar [arrived] de la cuenta [account] ("" = un Connect que aún no
+     * la dice). Uno bueno entra; uno que no es bueno no pisa a [saved]. Vacío lo quita, salvo que [saved] siga vigente y lo
+     * haya traído otra cuenta ([from]): el celular de alguien sin Pro no le apaga el Pro a quien lo compró.
+     */
+    fun kept(saved: String?, from: String?, valid: Boolean, arrived: String, account: String, good: Boolean): Pair<String?, String?> = when {
+        good -> arrived to account.ifEmpty { null }
+        arrived.isEmpty() && !(valid && from != null && from != account) -> null to null
+        else -> saved to from
     }
 
     fun valid(until: Long?, now: Long) = until != null && now < until

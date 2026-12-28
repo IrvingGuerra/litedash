@@ -12,10 +12,25 @@ class ProPassTest {
 
     @Test
     fun aGoodPassIsKept_aBadOneDoesNotReplaceIt_andEmptyRemovesIt() {
-        assertEquals("new", ProPass.kept("old", "new", good = true))
-        assertEquals("old", ProPass.kept("old", "bad", good = false))
-        assertNull(ProPass.kept(null, "bad", good = false))
-        assertNull(ProPass.kept("old", "", good = false))
+        assertEquals("new" to "a", ProPass.kept("old", "a", valid = true, arrived = "new", account = "a", good = true))
+        assertEquals("new" to null, ProPass.kept("old", "a", valid = true, arrived = "new", account = "", good = true))
+        assertEquals("old" to "a", ProPass.kept("old", "a", valid = true, arrived = "bad", account = "b", good = false))
+        assertEquals(null to null, ProPass.kept(null, null, valid = false, arrived = "bad", account = "a", good = false))
+        assertEquals(null to null, ProPass.kept("old", "a", valid = true, arrived = "", account = "a", good = false))
+        // Un pase que trajo un Connect que aún no dice su cuenta se quita como siempre.
+        assertEquals(null to null, ProPass.kept("old", null, valid = true, arrived = "", account = "", good = false))
+        assertEquals(null to null, ProPass.kept("old", null, valid = true, arrived = "", account = "b", good = false))
+    }
+
+    /** Auditoría 1.15.7 (13, duda 2): el celular de otra cuenta, sin Pro, no le apaga el Pro a quien lo compró. */
+    @Test
+    fun audit13_anotherAccountWithoutProDoesNotRemoveAValidPass() {
+        assertEquals("old" to "a", ProPass.kept("old", "a", valid = true, arrived = "", account = "b", good = false))
+        assertEquals("old" to "a", ProPass.kept("old", "a", valid = true, arrived = "", account = "", good = false))
+        // Ya vencido no hay nada que cuidar.
+        assertEquals(null to null, ProPass.kept("old", "a", valid = false, arrived = "", account = "b", good = false))
+        // Y el pase bueno de la otra cuenta sí entra.
+        assertEquals("new" to "b", ProPass.kept("old", "a", valid = true, arrived = "new", account = "b", good = true))
     }
 
     @Test

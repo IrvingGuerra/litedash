@@ -60,7 +60,7 @@ class LiteDashApp : Application() {
             wirePhoneWall(link, this) { dependencies }
             wirePhoneNavigation(link, this) { dependencies }
             link.accountPass = BuildConfig.PASS_KEY.isNotEmpty()
-            link.onAccountPass = { pass -> phoneScope.launch { d.pro.accept(pass) } }
+            link.onAccountPass = { pass, account -> phoneScope.launch { d.pro.accept(pass, account) } }
             // Si ya hay una ventana a la vista (lo normal: lo crea onResume), el enlace lo sabe desde el principio.
             if (MainActivity.anyVisible) link.visible(true)
         }
