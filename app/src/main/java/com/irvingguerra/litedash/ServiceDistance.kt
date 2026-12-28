@@ -365,6 +365,24 @@ internal fun ServiceDistanceCard(d: Dependencies) {
     }
 }
 
+/** Lo que falta para el servicio, para el widget Viaje: la distancia con su unidad y si ya toca. */
+internal class ServiceLeft(val distance: String, val due: Boolean)
+
+/**
+ * Cuánto falta para el servicio por kilometraje (D#143), o null con el recordatorio apagado. Redondeado a la unidad:
+ * solo se vuelve a dibujar cuando cambia el número que se ve, no con cada metro contado.
+ */
+@Composable
+internal fun rememberServiceLeft(d: Dependencies): ServiceLeft? {
+    val every = d.prefs.serviceKm
+    if (every <= 0) return null
+    val miles = d.prefs.units.miles
+    val store = rememberServiceDistance()
+    val unitM = 1000.0 * (if (miles) KM_PER_MILE else 1f)
+    val left by remember(store, every, unitM) { derivedStateOf { (serviceDistanceLeftM(store.meters, every) / unitM).roundToLong() } }
+    return ServiceLeft(distanceWithUnit(left * unitM, miles), due = left <= 0L)
+}
+
 /** Aviso en el inicio cuando toca el servicio por kilometraje; «Hecho» empieza a contar otra vez. */
 @Composable
 fun ServiceDistanceBanner(d: Dependencies) {
