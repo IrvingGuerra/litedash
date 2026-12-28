@@ -9,7 +9,9 @@ const TIMEOUT_MS = 20000;
 const TEXT = {
   es: {
     free: "LiteDash gratis",
-    pro: (date) => `LiteDash Pro · desde el ${date}`,
+    pro: (count, date) => `LiteDash Pro${count > 1 ? ` · ${count} autos` : ""} · desde el ${date}`,
+    offer: (count, price) => `${count ? "Pro para otro auto" : "LiteDash Pro"} · ${price}`,
+    buy: (count) => (count ? "Comprar otro con Mercado Pago" : "Comprar con Mercado Pago"),
     noScreens: "Todavía no has vinculado ninguna pantalla. Hazlo desde LiteDash Connect.",
     noCar: "Tu auto",
     screen: (model) => `Pantalla ${model}`,
@@ -33,7 +35,9 @@ const TEXT = {
   },
   en: {
     free: "LiteDash free",
-    pro: (date) => `LiteDash Pro · since ${date}`,
+    pro: (count, date) => `LiteDash Pro${count > 1 ? ` · ${count} cars` : ""} · since ${date}`,
+    offer: (count, price) => `${count ? "Pro for another car" : "LiteDash Pro"} · ${price}`,
+    buy: (count) => (count ? "Buy another with Mercado Pago" : "Buy with Mercado Pago"),
     noScreens: "You haven't linked a screen yet. Do it from LiteDash Connect.",
     noCar: "Your car",
     screen: (model) => `Screen ${model}`,
@@ -62,6 +66,9 @@ const codeForm = $("code-form");
 
 /** Lo que trajo Mercado Pago al regresar ({ state, order }); se atiende una sola vez. */
 let returned = readReturn();
+
+/** Cuántos Pro tiene la cuenta que se ve: uno por auto. */
+let owned = 0;
 
 /** Pide algo al servidor con la sesión de [user]. Si la sesión ya no sirve, sale y avisa (regresa null). */
 async function call(user, path, options = {}) {
@@ -140,7 +147,7 @@ async function confirm(user, { state, order }) {
 async function buy(user) {
   let answer;
   try {
-    const response = await post(user, "/v1/checkout", { lang });
+    const response = await post(user, "/v1/checkout", { lang, another: owned > 0 });
     if (!response || gone(user)) return;
     if (response.status === 429) return say(t.tooMany, true);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -180,10 +187,12 @@ const formatDate = (date) => date.toLocaleDateString(lang === "en" ? "en-US" : "
 
 function fill(user, { email, pro, offer, screens }) {
   $("email").textContent = email || user.displayName || user.uid;
-  $("plan").textContent = pro.active ? t.pro(formatDate(new Date(pro.since))) : t.free;
-  codeForm.hidden = pro.active;
+  owned = pro.count;
+  $("plan").textContent = owned ? t.pro(owned, formatDate(new Date(pro.since))) : t.free;
+  codeForm.hidden = owned > 0;
   $("offer").hidden = !offer;
-  if (offer) $("price").textContent = `$${offer.amount} ${offer.currency}`;
+  if (offer) $("offer-title").textContent = t.offer(owned, `$${offer.amount} ${offer.currency}`);
+  $("buy").textContent = t.buy(owned);
   $("screens").replaceChildren(...(screens.length ? screens.map(carCard) : [element("p", t.noScreens)]));
 }
 
