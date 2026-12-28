@@ -61,6 +61,10 @@
         <form class="cuenta-codigo" id="code-form" novalidate>
           <label>Do you have a promo code? <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64"></label>
           <button type="submit" class="boton principal">Redeem</button>
+          <div class="cuenta-verificar" id="verify" hidden>
+            <p>To redeem a code, confirm your email first.</p>
+            <button type="button" class="boton secundario" id="send-verification">Send me the email</button>
+          </div>
         </form>
         <button type="button" class="boton secundario" data-sign-out>Sign out</button>
       </div>

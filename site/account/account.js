@@ -1,5 +1,5 @@
 // Tu cuenta en la web: plan, compra de Pro, autos vinculados y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { onAuthStateChanged, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { $, attempt, auth, lang, say, show } from "/js/account.js";
 
 const SERVER = "https://litedash-server.fly.dev";
@@ -26,6 +26,7 @@ const TEXT = {
     ended: "Ese código ya venció o se acabaron sus usos.",
     used: "Esta cuenta ya había usado ese código.",
     tooMany: "Demasiados intentos. Prueba otra vez en una hora.",
+    verifySent: (email) => `Te mandamos un enlace a ${email}. Ábrelo y luego toca Canjear otra vez. Si no lo ves, revisa el correo no deseado.`,
     notSent: "No pudimos canjearlo. Revisa tu internet e inténtalo de nuevo.",
     bought: "¡Gracias! Ya tienes LiteDash Pro.",
     alreadyPro: "Esta cuenta ya tiene LiteDash Pro.",
@@ -54,6 +55,7 @@ const TEXT = {
     ended: "That code has expired or has no uses left.",
     used: "This account already used that code.",
     tooMany: "Too many attempts. Try again in an hour.",
+    verifySent: (email) => `We sent a link to ${email}. Open it, then tap Redeem again. If you don't see it, check your spam folder.`,
     notSent: "We couldn't redeem it. Check your internet and try again.",
     bought: "Thank you! You now have LiteDash Pro.",
     alreadyPro: "This account already has LiteDash Pro.",
@@ -167,11 +169,26 @@ async function buy(user) {
   location.assign(answer.url);
 }
 
+/** El correo ya está verificado: la sesión lo sabe hasta que se renueva (pudo confirmarlo hace un momento, aquí o en el celular). */
+async function nowVerified(user) {
+  await user.reload();
+  if (!user.emailVerified) return false;
+  await user.getIdToken(true);
+  return true;
+}
+
 async function redeem(user, code) {
   let result;
+  $("verify").hidden = true;
   try {
-    const response = await post(user, "/v1/redeem", { code });
+    let response = await post(user, "/v1/redeem", { code });
+    if (response?.status === 403 && !gone(user) && await nowVerified(user)) response = await post(user, "/v1/redeem", { code });
     if (!response || gone(user)) return;
+    // 403 = falta confirmar el correo.
+    if (response.status === 403) {
+      $("verify").hidden = false;
+      return;
+    }
     if (response.status === 429) return say(t.tooMany, true);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     ({ result } = await response.json());
@@ -201,6 +218,7 @@ function fill(user, { email, pro, offer, screens, lights }) {
   owned = pro.count;
   $("plan").textContent = owned ? t.pro(owned, formatDate(new Date(pro.since))) : t.free;
   codeForm.hidden = owned > 0;
+  $("verify").hidden = true;
   $("offer").hidden = !offer;
   if (offer) $("offer-title").textContent = t.offer(owned, `$${offer.amount} ${offer.currency}`);
   const notice = lightsNotice(screens, lights);
@@ -246,6 +264,12 @@ onAuthStateChanged(auth, (user) => {
 $("retry").addEventListener("click", () => attempt(() => load(auth.currentUser)));
 
 $("buy").addEventListener("click", () => attempt(() => buy(auth.currentUser)));
+
+$("send-verification").addEventListener("click", () => attempt(async () => {
+  const user = auth.currentUser;
+  await sendEmailVerification(user);
+  if (!gone(user)) say(t.verifySent(user.email));
+}));
 
 codeForm.addEventListener("submit", (event) => {
   event.preventDefault();

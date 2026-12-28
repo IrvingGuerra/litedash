@@ -61,6 +61,10 @@
         <form class="cuenta-codigo" id="code-form" novalidate>
           <label>¿Tienes un código promocional? <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64"></label>
           <button type="submit" class="boton principal">Canjear</button>
+          <div class="cuenta-verificar" id="verify" hidden>
+            <p>Para canjear un código, primero confirma tu correo.</p>
+            <button type="button" class="boton secundario" id="send-verification">Mandarme el correo</button>
+          </div>
         </form>
         <button type="button" class="boton secundario" data-sign-out>Salir</button>
       </div>
