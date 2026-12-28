@@ -12,6 +12,8 @@ const TEXT = {
     pro: (count, date) => `LiteDash Pro${count > 1 ? ` · ${count} autos` : ""} · desde el ${date}`,
     offer: (count, price) => `${count ? "Pro para otro auto" : "LiteDash Pro"} · ${price}`,
     buy: (count) => (count ? "Comprar otro con Mercado Pago" : "Comprar con Mercado Pago"),
+    noLights: (cars) => `Ninguno de tus autos tiene todavía luces Pro. Hoy las tienen: ${cars}. Puedes comprar de todos modos.`,
+    lights: (cars) => `Hoy las luces Pro están en: ${cars}.`,
     noScreens: "Todavía no has vinculado ninguna pantalla. Hazlo desde LiteDash Connect.",
     noCar: "Tu auto",
     screen: (model) => `Pantalla ${model}`,
@@ -38,6 +40,8 @@ const TEXT = {
     pro: (count, date) => `LiteDash Pro${count > 1 ? ` · ${count} cars` : ""} · since ${date}`,
     offer: (count, price) => `${count ? "Pro for another car" : "LiteDash Pro"} · ${price}`,
     buy: (count) => (count ? "Buy another with Mercado Pago" : "Buy with Mercado Pago"),
+    noLights: (cars) => `None of your cars has Pro lights yet. Available today for: ${cars}. You can still buy.`,
+    lights: (cars) => `Pro lights are available today for: ${cars}.`,
     noScreens: "You haven't linked a screen yet. Do it from LiteDash Connect.",
     noCar: "Your car",
     screen: (model) => `Screen ${model}`,
@@ -185,13 +189,23 @@ async function redeem(user, code) {
 
 const formatDate = (date) => date.toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
-function fill(user, { email, pro, offer, screens }) {
+/** Qué autos tienen luces Pro, si ninguno de los suyos las tiene: que lo sepa antes de pagar. */
+function lightsNotice(screens, lights) {
+  // Vacío si el servidor no pudo leer la lista.
+  if (!lights?.length || screens.some((screen) => screen.lights)) return "";
+  return (screens.length ? t.noLights : t.lights)(lights.join(", "));
+}
+
+function fill(user, { email, pro, offer, screens, lights }) {
   $("email").textContent = email || user.displayName || user.uid;
   owned = pro.count;
   $("plan").textContent = owned ? t.pro(owned, formatDate(new Date(pro.since))) : t.free;
   codeForm.hidden = owned > 0;
   $("offer").hidden = !offer;
   if (offer) $("offer-title").textContent = t.offer(owned, `$${offer.amount} ${offer.currency}`);
+  const notice = lightsNotice(screens, lights);
+  $("offer-lights").textContent = notice;
+  $("offer-lights").hidden = !notice;
   $("buy").textContent = t.buy(owned);
   $("screens").replaceChildren(...(screens.length ? screens.map(carCard) : [element("p", t.noScreens)]));
 }

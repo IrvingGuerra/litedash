@@ -25,10 +25,11 @@
     <p>You can delete it from the app: <strong>Your account → Privacy and data → Delete my account</strong>. If you no longer have the app or prefer the web, sign in below with the same account and delete it from this page.</p>
 
     <h2>What is deleted</h2>
-    <p>Your sign-in: the email, name, photo and the Google session or password you used. The name we stored with your account is deleted too. After that you can no longer sign in with it.</p>
+    <p>Your sign-in: the email, name, photo and the Google session or password you used. The name we stored with your account is deleted too. After that you can no longer sign in with it. If you had LiteDash Pro, it's lost with the account.</p>
 
     <h2>What stays, with no personal data</h2>
     <p>An anonymous record that the account existed, for statistics: the sign-up date, whether you signed in with Google or with email, and the date it was deleted. The model of the screen and the LiteDash version you had linked also stay. None of it carries your name or email.</p>
+    <p>If you bought LiteDash Pro, the purchase record also stays (date, order number and, if you paid on the web, the amount), without your name or email, for refunds and tax obligations.</p>
 
     <h2>When</h2>
     <p>It's deleted right away, with no waiting period. The link between your phone and the screen is stored only on those devices: it goes away when you tap <strong>Unlink</strong> in the app or uninstall it.</p>
@@ -62,6 +63,7 @@
         </div>
         <div class="cuenta-confirmar" id="confirm" hidden>
           <p><strong>Are you sure?</strong> This can't be undone.</p>
+          <p id="pro-warning"></p>
           <div class="cuenta-acciones">
             <button type="button" class="boton peligro" id="confirm-yes">Yes, delete it</button>
             <button type="button" class="boton secundario" id="confirm-no">Cancel</button>

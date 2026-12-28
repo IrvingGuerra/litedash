@@ -7,15 +7,21 @@ const DOCS = "projects/litedash/databases/(default)/documents";
 const COMMIT_URL = `https://firestore.googleapis.com/v1/${DOCS}:commit`;
 // Firebase pide una entrada reciente para borrar; mejor pedirla antes de tocar Firestore.
 const RECENT_LOGIN_MS = 4 * 60 * 1000;
+const SERVER = "https://litedash-server.fly.dev";
+const PRO_TIMEOUT_MS = 4000;
 
 const TEXT = {
   es: {
     deleting: "Eliminando tu cuenta…",
     relogin: "Por seguridad, vuelve a entrar y elimínala otra vez.",
+    pro: (count) => `Tu cuenta tiene LiteDash Pro en ${count} ${count === 1 ? "auto" : "autos"}. Si la eliminas, lo pierdes: no se puede recuperar ni pasar a otra cuenta.`,
+    maybePro: "Si tu cuenta tiene LiteDash Pro, lo pierdes al eliminarla: no se puede recuperar ni pasar a otra cuenta.",
   },
   en: {
     deleting: "Deleting your account…",
     relogin: "For your security, sign in again and delete it again.",
+    pro: (count) => `Your account has LiteDash Pro on ${count} ${count === 1 ? "car" : "cars"}. If you delete it, you lose it: it can't be recovered or moved to another account.`,
+    maybePro: "If your account has LiteDash Pro, you lose it when you delete the account: it can't be recovered or moved to another account.",
   },
 };
 const t = TEXT[lang];
@@ -27,11 +33,31 @@ function askConfirm(open) {
   $("confirm").hidden = !open;
 }
 
+/** Avisa que Pro se pierde. Mientras el servidor no conteste (o si falla) queda el aviso general; nada espera por esto. */
+async function warnPro(user) {
+  const warning = $("pro-warning");
+  warning.textContent = t.maybePro;
+  warning.hidden = false;
+  try {
+    const signal = AbortSignal.timeout(PRO_TIMEOUT_MS);
+    const response = await fetch(`${SERVER}/v1/me`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` }, signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { pro } = await response.json();
+    // Salió (o entró otra cuenta) mientras contestaba.
+    if (auth.currentUser?.uid !== user.uid) return;
+    warning.hidden = pro.count === 0;
+    if (pro.count > 0) warning.textContent = t.pro(pro.count);
+  } catch (error) {
+    console.warn("Pro", error);
+  }
+}
+
 onAuthStateChanged(auth, (user) => {
   if (done) return;
   if (user) {
     $("email").textContent = user.email || user.displayName || user.uid;
     askConfirm(false);
+    warnPro(user);
     show("signed-in");
   } else {
     show("signed-out");

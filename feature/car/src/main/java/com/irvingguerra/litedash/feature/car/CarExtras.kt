@@ -29,6 +29,9 @@ interface CarExtras {
         /** Lo pone la app: si esta pantalla tiene Pro (estado de Compose: quien lo lea al componer se entera del cambio). */
         var hasPro: () -> Boolean = { false }
 
+        /** Lo pone la app: el pase de Pro vigente de la cuenta, para bajar lo de paga; null si no hay. Solo en IO. */
+        var pass: () -> String? = { null }
+
         /** El módulo, si viene en esta APK. Se busca por nombre: este repo no lo conoce. */
         val module: CarExtras? by lazy {
             try {

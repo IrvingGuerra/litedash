@@ -25,10 +25,11 @@
     <p>Puedes eliminarla desde la app: <strong>Tu cuenta → Privacidad y datos → Eliminar mi cuenta</strong>. Si ya no tienes la app o prefieres hacerlo en la web, entra aquí abajo con la misma cuenta y elimínala desde esta página.</p>
 
     <h2>Qué se elimina</h2>
-    <p>Tu acceso: el correo, el nombre, la foto y la sesión de Google o la contraseña con la que entrabas. También se borra el nombre que guardamos con tu cuenta. Después de eso ya no podrás entrar con ella.</p>
+    <p>Tu acceso: el correo, el nombre, la foto y la sesión de Google o la contraseña con la que entrabas. También se borra el nombre que guardamos con tu cuenta. Después de eso ya no podrás entrar con ella. Si tenías LiteDash Pro, se pierde con la cuenta.</p>
 
     <h2>Qué se queda, sin datos personales</h2>
     <p>Un registro anónimo de que la cuenta existió, para estadísticas: la fecha de alta, si entraste con Google o con correo y la fecha en que se eliminó. También se queda el modelo de la pantalla y la versión de LiteDash que tenías vinculados. Nada de eso lleva tu nombre ni tu correo.</p>
+    <p>Si compraste LiteDash Pro, también se queda el registro de la compra (fecha, número de orden y, si pagaste en la web, el monto), sin tu nombre ni tu correo, para reembolsos y obligaciones fiscales.</p>
 
     <h2>Cuándo</h2>
     <p>Se borra al momento, sin periodo de espera. El vínculo entre tu celular y la pantalla se guarda solo en esos equipos: se quita al tocar <strong>Desvincular</strong> en la app o al desinstalarla.</p>
@@ -62,6 +63,7 @@
         </div>
         <div class="cuenta-confirmar" id="confirm" hidden>
           <p><strong>¿Seguro?</strong> Esto no se puede deshacer.</p>
+          <p id="pro-warning"></p>
           <div class="cuenta-acciones">
             <button type="button" class="boton peligro" id="confirm-yes">Sí, eliminarla</button>
             <button type="button" class="boton secundario" id="confirm-no">Cancelar</button>

@@ -102,6 +102,9 @@ class ProAccess(private val context: Context) {
         accountExpired = until != null && !byAccount
     }
 
+    /** El pase de la cuenta, si sigue vigente (lo pide la descarga de lo de paga); null si no hay. Solo en IO. */
+    fun pass(): String? = store.getString(KEY_PASS, null)?.takeIf { pass -> until(pass)?.let { System.currentTimeMillis() < it } == true }
+
     private fun until(pass: String): Long? =
         PhoneLink.screenId(context)?.let { AccountPass.until(pass, it, BuildConfig.PASS_KEY) }
 

@@ -114,7 +114,7 @@ class LiteDashApp : Application() {
             wheel = WheelKeys(this, prefs),
             stats = Stats(this) { prefs.stats },
             // Lo de paga del auto (si su módulo viene en esta APK) se prende solo con Pro.
-            pro = ProAccess(this).also { pro -> CarExtras.hasPro = { pro.isPro } },
+            pro = ProAccess(this).also { pro -> CarExtras.hasPro = { pro.isPro }; CarExtras.pass = pro::pass },
             bus = bus,
             obdLazy = lazy { ObdRepository(this, bus).also { it.engineLiters = prefs.engineLiters } },
             obdSaved = { ObdRepository.hasSavedTarget(this) },
