@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.10] - 2026-12-28
+
+### Added
+- **The Trip widget tells you how far the next service is.** With service by mileage on (Settings → Your car → Reminders) it shows “Next service in 2,000 mi”, in red once it is due. You can turn it off in the widget's options.
+
 ## [1.15.9] - 2026-12-28
 
 ### Improved

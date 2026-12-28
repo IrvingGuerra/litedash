@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.10] - 2026-12-28
+
+### Agregado
+- **El widget Viaje te dice cuánto falta para el servicio.** Con el servicio por kilometraje prendido (Ajustes → Tu auto → Recordatorios) sale «Siguiente servicio en 3,200 km», y en rojo cuando ya toca. Se puede quitar en las opciones del widget.
+
 ## [1.15.9] - 2026-12-28
 
 ### Mejorado
