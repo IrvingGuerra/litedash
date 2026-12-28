@@ -60,7 +60,7 @@ const t = TEXT[lang];
 
 const codeForm = $("code-form");
 
-/** Lo que trajo Mercado Pago al regresar ({ state, id }); se atiende una sola vez. */
+/** Lo que trajo Mercado Pago al regresar ({ state, order }); se atiende una sola vez. */
 let returned = readReturn();
 
 /** Pide algo al servidor con la sesión de [user]. Si la sesión ya no sirve, sale y avisa (regresa null). */
@@ -112,18 +112,18 @@ function readReturn() {
   if (!state) return null;
   // Fuera de la dirección: al recargar no se repite.
   history.replaceState(null, "", location.pathname);
-  const id = query.get("payment_id") ?? "";
-  return { state, id: /^\d{1,20}$/.test(id) ? id : null };
+  // Nuestro número de orden, que Mercado Pago regresa tal cual.
+  const order = query.get("external_reference") ?? "";
+  return { state, order: /^[A-Za-z0-9]{1,64}$/.test(order) ? order : null };
 }
 
-/** Al volver de pagar no se espera el aviso de Mercado Pago: se le pregunta por ese pago al servidor. */
-async function confirm(user, { state, id }) {
-  // Sin número no hubo pago: se arrepintió en la página de Mercado Pago.
-  if (!id) return load(user, state === "failure" ? t.unpaid : t.notConfirmed, true);
+/** Al volver de pagar no se espera el aviso de Mercado Pago: se le pregunta por esa orden al servidor. */
+async function confirm(user, { state, order }) {
+  if (!order) return load(user, state === "failure" ? t.unpaid : t.notConfirmed, true);
   show("loading");
   let result;
   try {
-    const response = await post(user, "/v1/checkout/confirm", { payment: id });
+    const response = await post(user, "/v1/checkout/confirm", { order });
     if (!response || gone(user)) return;
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     ({ result } = await response.json());
@@ -131,6 +131,8 @@ async function confirm(user, { state, id }) {
     console.error(error);
   }
   if (gone(user)) return;
+  // Nadie ha pagado esa orden: se arrepintió, o Mercado Pago todavía no la pone al día.
+  if (result === "open" && state === "failure") result = "unpaid";
   const text = { ok: t.bought, pending: t.pending, unpaid: t.unpaid, unknown: t.noPayment }[result] ?? t.notConfirmed;
   await load(user, text, result !== "ok" && result !== "pending");
 }
