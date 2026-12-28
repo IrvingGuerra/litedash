@@ -36,6 +36,8 @@ internal const val KEY_LAST_APP = "last_app"
 internal const val KEY_SOURCES_GUESSED = "sources_guessed"
 /** Ya se buscó la radio dentro de una app de fábrica ([guessRadioScreen]); se queda siempre, como [KEY_SOURCES_GUESSED]. */
 internal const val KEY_RADIO_SCREEN_GUESSED = "radio_screen_guessed"
+/** Ya se buscó la radio de fábrica de las TopWay ([guessTopWayRadio]); se queda siempre. */
+internal const val KEY_TOPWAY_RADIO_GUESSED = "topway_radio_guessed"
 /** La pieza Radio prefiere la de internet (true) o la FM de la pantalla. */
 private const val KEY_RADIO_INTERNET = "radio_internet"
 private const val KEY_RADIO_RETURN = "radio_return"

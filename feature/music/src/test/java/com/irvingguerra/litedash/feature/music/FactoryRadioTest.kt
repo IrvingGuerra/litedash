@@ -22,6 +22,16 @@ class FactoryRadioTest {
         assertNull(radioScreenApp { _, _ -> false })
     }
 
+    // Reporte 5D6B0F (TopWay A133): `com.tw.radio` no trae receptor del botón de play y nadie la enlazaba; la pieza Radio
+    // se quedaba sin app y el Bluetooth le quitaba el audio a la FM. Se enlaza sola, solo en pantallas con el enlace TopWay.
+    @Test
+    fun report5D6B0F_topWayRadioIsLinkedWithoutAPlayReceiver() {
+        assertEquals("com.tw.radio", topWayRadioApp(link = true, system = setOf("com.tw.radio", "com.tw.bt")))
+        // Sin el enlace (otra marca con una app del mismo nombre) o sin la app: nada.
+        assertNull(topWayRadioApp(link = false, system = setOf("com.tw.radio")))
+        assertNull(topWayRadioApp(link = true, system = setOf("com.tw.bt", "com.android.fmradio")))
+    }
+
     @Test
     fun fmInHundredths() = assertEquals("FM 91.1", stationText(am = false, frequency = 9110))
 
