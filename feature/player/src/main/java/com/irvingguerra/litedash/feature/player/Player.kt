@@ -18,7 +18,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,8 +65,6 @@ private const val LOAD_TIMEOUT_MS = 25_000L
 /** La radio AAC que ya sonaba y se cortó (túnel, cambio de antena): se reintenta estas veces antes de mostrar el error. */
 private const val RADIO_RETRIES = 2
 private const val RADIO_RETRY_MS = 2_000L
-/** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta de reintentos empieza otra vez. */
-private const val RADIO_STEADY_MS = 30_000L
 
 /** El volumen mientras otra app habla (la navegación) con el foco "bajar volumen". */
 private const val DUCK_VOLUME = 0.2f
@@ -223,13 +220,8 @@ object Player {
         // Pasar de canción en pausa también la pone a sonar: como play, calla la radio de fábrica.
         if (!s.playing) s.source?.let { onPlay?.invoke(it) }
         state = s.copy(index = i, playing = false, buffering = true, error = null)
-        val item = s.queue[i]
-        PlayerStore(app).run {
-            rememberLast(s.source!!, item.key)
-            // También la estación a la que se llegó con siguiente o anterior: es la que vuelve al reiniciar.
-            if (item is Station) rememberStation(item)
-        }
-        start(item)
+        PlayerStore(app).rememberLast(s.source!!, s.queue[i].key)
+        start(s.queue[i])
     }
 
     fun seekTo(ms: Long) {
@@ -292,29 +284,26 @@ object Player {
 
     /**
      * Radio AAC en vivo con el decodificador propio; si el flujo no es AAC, MediaPlayer. Si ya sonó y se corta (la red del
-     * auto va y viene), se reintenta ([retryAfterCut]) antes de mostrar el error: manejando, eso era tocar la pantalla.
+     * auto va y viene), se reintenta [RADIO_RETRIES] veces antes de mostrar el error: manejando, eso era tocar la pantalla.
      */
     private fun startAac(item: Station, myLoad: Int, retry: Int = 0) {
         if (!requestFocus()) return noFocus()
-        // Cuándo empezó a sonar; lo escribe y lo lee solo el hilo de la transmisión.
-        var soundedAt: Long? = null
+        var sounded = false
         aac = AacStream(app, item.url, object : AacStream.Listener {
             override fun onStarted() {
-                soundedAt = SystemClock.elapsedRealtime()
+                sounded = true
                 main.post { if (myLoad == load) update(playing = true, buffering = false) }
             }
             override fun onNotAac() { main.post { if (myLoad == load) { aac = null; startMediaPlayer(item, myLoad) } } }
             override fun onError(message: String) {
-                val again = retryAfterCut(retry, soundedAt?.let { SystemClock.elapsedRealtime() - it })
+                val again = (sounded || retry > 0) && retry < RADIO_RETRIES
                 main.post {
                     if (myLoad != load) return@post
-                    Log.w("LiteDash", "Radio AAC: $message${if (again != null) " (otra vez)" else ""}")
-                    if (again == null) return@post fail(app.getString(R.string.player_cannot_play))
+                    Log.w("LiteDash", "Radio AAC: $message${if (again) " (otra vez)" else ""}")
+                    if (!again) return@post fail(app.getString(R.string.player_cannot_play))
                     aac = null
-                    // El plazo es del primer arranque: un corte que cae justo antes de cumplirse no se da por perdido.
-                    main.removeCallbacks(loadTimeout)
                     update(playing = false, buffering = true)
-                    main.postDelayed({ if (myLoad == load) startAac(item, myLoad, again) }, RADIO_RETRY_MS)
+                    main.postDelayed({ if (myLoad == load) startAac(item, myLoad, retry + 1) }, RADIO_RETRY_MS)
                 }
             }
         }).also {
@@ -506,10 +495,9 @@ object Player {
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> { pause(); abandonFocus() }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                // También si va cargando (la radio conecta con el foco ya pedido): si no, al colgar se quedaba apagada.
-                val resumes = resumesAfterFocus(state)
+                val wasPlaying = state.playing
                 pause()
-                resumeAfterFocus = resumes
+                resumeAfterFocus = wasPlaying
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { player?.setVolume(DUCK_VOLUME, DUCK_VOLUME); aac?.setVolume(DUCK_VOLUME); ducked = true }
             AudioManager.AUDIOFOCUS_GAIN -> {
@@ -588,17 +576,3 @@ object Player {
         usbWatcher = null
     }
 }
-
-/**
- * Qué reintento toca al cortarse la radio AAC (1, 2…); null = ya no, se avisa. [retry] = los que lleva; [soundedMs] = lo que
- * sonó este intento (null = nada). Solo se insiste con una que ya sonó, y tras [RADIO_STEADY_MS] sonando se cuenta de cero:
- * tres túneles en todo un viaje no son una estación caída.
- */
-internal fun retryAfterCut(retry: Int, soundedMs: Long?): Int? {
-    if (soundedMs == null && retry == 0) return null
-    val used = if (soundedMs != null && soundedMs >= RADIO_STEADY_MS) 0 else retry
-    return if (used < RADIO_RETRIES) used + 1 else null
-}
-
-/** Tras una llamada o un aviso sigue sola: lo que sonaba y lo que iba cargando; lo que estaba en pausa, no. */
-internal fun resumesAfterFocus(state: PlayerState): Boolean = state.playing || state.buffering
