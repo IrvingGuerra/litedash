@@ -3,6 +3,8 @@
   Cache-Control: public, max-age=3600
 /lang/*
   Cache-Control: public, max-age=3600
+/min.json
+  Cache-Control: public, max-age=3600
 /audio/recipes.json
   Cache-Control: public, max-age=3600
 /img/*
