@@ -5,10 +5,15 @@ rules_version = '2';
 // Reportes (app/Reports.kt): solo crear uno nuevo al tocar Enviar; nunca editar ni leer.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Solo versiones que ya publicamos: `config/release.max` es el versionCode más nuevo y se sube ANTES de cada
+    // lanzamiento (litedash-server/tools/release_mark.py). Una compilación ajena con número mayor no escribe.
+    function published(version) {
+      return version <= get(/databases/$(database)/documents/config/release).data.max;
+    }
     match /screens/{id} {
       allow create, update: if id.matches('^[0-9a-f]{32}$')
         && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'language', 'screen', 'since', 'seen', 'radio', 'bluetooth', 'ble', 'btRecipe', 'fmRecipe', 'appWidgets', 'freeform', 'cameras', 'dvrApp', 'aroundApp'])
-        && request.resource.data.version is int && request.resource.data.version < 1000000000
+        && request.resource.data.version is int && published(request.resource.data.version)
         && request.resource.data.channel in ['play', 'github']
         && request.resource.data.android is int && request.resource.data.android < 1000
         && request.resource.data.language is string && request.resource.data.language.size() <= 8
@@ -34,7 +39,7 @@ service cloud.firestore {
     match /reports/{id} {
       allow create: if id.matches('^[0-9a-f]{32}$')
         && request.resource.data.keys().hasOnly(['version', 'channel', 'android', 'debug', 'module', 'detail', 'problem', 'note', 'info', 'sent'])
-        && request.resource.data.version is int && request.resource.data.version < 1000000000
+        && request.resource.data.version is int && published(request.resource.data.version)
         && request.resource.data.channel in ['play', 'github']
         && request.resource.data.android is int && request.resource.data.android < 1000
         && request.resource.data.debug is bool
