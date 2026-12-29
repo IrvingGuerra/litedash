@@ -54,6 +54,7 @@ class LiteDashApp : Application() {
             val edit = PhoneCarEdit(link, d.prefs, d.cars) { getString(it) }
             wirePhoneCar(link, d.prefs, d.cars, edit, carName)
             wirePhoneState(link) { dependencies }
+            wirePhoneSpot(link, this) { dependencies }
             wirePhoneReport(link, this) { dependencies }
             wirePhoneHistory(link) { dependencies }
             wirePhoneLook(link, this) { dependencies }
