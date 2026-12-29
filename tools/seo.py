@@ -3,7 +3,7 @@
 
 Pone en cada página un bloque JSON-LD (SoftwareApplication + preguntas frecuentes tomadas de los
 <details> que ya se ven en la página) entre <!-- seo:begin --> y <!-- seo:end -->, rehace
-site/sitemap.xml y pone al día la versión y los países de site/llms.txt. La versión sale de
+site/sitemap.xml y pone al día la versión, el peso y los países de site/llms.txt. La versión sale de
 version.properties y el peso de la APK de la última release de GitHub (con `gh`; si no contesta,
 se queda el que ya estaba).
 
@@ -22,6 +22,8 @@ BASE = "https://litedash.dev"
 PLAY = "https://play.google.com/store/apps/details?id=com.irvingguerra.litedash"
 PLAY_CONNECT = PLAY + ".connect"
 REPO = "https://github.com/IrvingGuerra/litedash"
+APK_BYTES = None  # peso exacto, si GitHub contestó: las «veces» se redondean igual que en la página
+HEAVIEST_MB = 29.3  # CarWebGuru, el más pesado de la comparativa (tools/compare.py)
 AUTHOR = {"@type": "Person", "name": "Irving Guerra", "url": "https://irvingguerra.github.io/"}
 
 FEATURES = {
@@ -38,7 +40,7 @@ FEATURES = {
         "Mapa en vivo, plano o en 3D, con tu auto en vez de la flecha y el nombre de la calle; también de fondo en el inicio, y acceso directo a Waze y Google Maps",
         "Velocímetro por OBD o GPS con varios estilos, tacómetro, temperatura, gasolina, batería y turbo",
         "Tu auto en 3D de un catálogo de 29 modelos, de tu color y con giro de 360°",
-        "Diseños de un toque (acomodo, colores y foto de fondo de día y de noche) y Diseños propios guardados con su nombre",
+        "Doce Diseños de un toque (acomodo, colores y foto de fondo de día y de noche) y Diseños propios guardados con su nombre",
         "Widgets que se mueven y cambian de tamaño en hasta 5 páginas, con un fondo por página, plantillas de acomodo y tarjetas de vidrio, esmeriladas o lisas con borde opcional",
         "Mandos al volante, día y noche por hora, sensor de luz o faros, pantalla dividida",
         "Acceso directo a Zlink, AutoKit, CarLink y Open Headunit (Android Auto y CarPlay)",
@@ -58,7 +60,7 @@ FEATURES = {
         "Live map, flat or 3D, with your car instead of the arrow and the street name; also as the home screen background, and one-tap Waze and Google Maps",
         "OBD or GPS speedometer in several styles, tachometer, temperature, fuel, battery and boost",
         "Your car in 3D from a catalog of 29 models, in your color, with 360° spin",
-        "One-tap Designs (layout, colors and a day and a night wallpaper photo) and your own saved Designs",
+        "Twelve one-tap Designs (layout, colors and a day and a night wallpaper photo) and your own saved Designs",
         "Movable, resizable widgets on up to 5 pages, a wallpaper per page, layout templates and glass, frosted or plain cards with an optional border",
         "Steering wheel buttons, day/night by time, light sensor or headlights, split screen",
         "One-tap Zlink, AutoKit, CarLink and Open Headunit (Android Auto and CarPlay)",
@@ -120,7 +122,9 @@ def apk_mb(ver):
             ["gh", "release", "view", f"v{ver}", "--repo", "IrvingGuerra/litedash", "--json", "assets",
              "-q", '.assets[] | select(.name=="litedash.apk") | .size'],
             capture_output=True, text=True, timeout=30, check=True).stdout.strip()
-        return f"{int(out) / 1e6:.1f}"
+        global APK_BYTES
+        APK_BYTES = int(out)
+        return f"{APK_BYTES / 1e6:.1f}"
     except Exception:
         print(f"Aviso: no hay release v{ver} en GitHub (¿aún no se publica?); se deja el peso anterior")
         return None
@@ -229,6 +233,14 @@ def bake(page, lang, ver, mb, counts):
     if mb:
         put("version", f"{ver} · {mb} MB")
         put("apk-mb", mb)
+        # Lo mismo donde no hay JS que lo refresque: el atributo, las veces, la barra y las descripciones.
+        size = APK_BYTES / 1e6 if APK_BYTES else float(mb)
+        times = round(HEAVIEST_MB / size)
+        page = re.sub(r'(class="apk-mb" value=")[\d.]+', lambda m: m.group(1) + mb, page)
+        page = re.sub(r'(class="apk-veces" value=")\d+(">)\d+', lambda m: f"{m.group(1)}{times}{m.group(2)}{times}", page)
+        page = re.sub(r'(apk-barra" style="width:)[\d.]+%', lambda m: f"{m.group(1)}{size / HEAVIEST_MB * 100:.1f}%", page)
+        page = re.sub(r'(<meta (?:name|property)="(?:og:|twitter:)?description" content=")([^"]*)"',
+                      lambda m: m.group(1) + re.sub(r"\b\d\.\d MB", f"{mb} MB", m.group(2)) + '"', page)
     if counts:
         stars, forks, downloads = counts
         put("gh-estrellas", fmt(stars))
@@ -237,7 +249,7 @@ def bake(page, lang, ver, mb, counts):
     return page
 
 
-def llms(ver):
+def llms(ver, mb):
     """site/llms.txt: solo la versión (con mes y año) y el número de países, que salen de FEATURES."""
     f = SITE / "llms.txt"
     if not f.exists():
@@ -247,6 +259,9 @@ def llms(ver):
     month = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
              "October", "November", "December"][today.month - 1] + f" {today.year}"
     page = re.sub(r"Latest version: [\d.]+ \([^)]*\)", f"Latest version: {ver} ({month})", page)
+    if mb:
+        page = re.sub(r"about [\d.]+ MB", f"about {mb} MB", page)
+        page = re.sub(r"Download size: ~[\d.]+ MB", f"Download size: ~{mb} MB", page)
     countries = re.search(r"in (\d+) countries", " ".join(FEATURES["en"]))
     if countries:
         page = re.sub(r"\b\d+ countries", f"{countries.group(1)} countries", page)
@@ -287,7 +302,7 @@ def main():
         out.append("  </url>")
     out.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(out) + "\n")
-    llms(ver)
+    llms(ver, mb)
     print(f"LiteDash {ver}, APK {mb} MB, GitHub {counts}; {len(urls)} páginas en el sitemap")
 
 
