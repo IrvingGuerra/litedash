@@ -69,7 +69,6 @@ class PhoneSpotTest {
         step(start + 1_000, 0f)
         assertNull(rule.step(start + 4_000, 0f, null))
         assertNull(rule.step(start + 5_000, 0f, fix(start + 5_000, accuracy = 50.1f)))
-        assertNull(rule.step(start + 20_000, 0f, fix(start + 9_999)))
         assertNotNull(rule.step(start + 20_000, 0f, fix(start + 10_000, accuracy = 50f)))
     }
 
@@ -141,7 +140,8 @@ class PhoneSpotTest {
         step(start, 0f)
         assertNull(rule.waitMs(start))
         step(start + 1_000, 40f)
-        assertNull(rule.waitMs(start + 1_000))
+        // Manejando se revisa cada tanto, por si se pierde la señal.
+        assertEquals(SpotRule.LOST_CHECK_MS, rule.waitMs(start + 1_000))
         step(start + 2_000, 0f)
         assertEquals(3_000L, rule.waitMs(start + 2_000))
         assertEquals(1L, rule.waitMs(start + 4_999))
@@ -192,5 +192,53 @@ class PhoneSpotTest {
         assertEquals(12f, spotSpeed(null, 12f))
         assertEquals(0f, spotSpeed(0f, null))
         assertEquals(null, spotSpeed(null, null))
+    }
+
+    @Test
+    fun losingTheSignalWhileDrivingKeepsTheLastPlaceWithSignal() {
+        // Sin escáner: entra al sótano a 15 km/h y ya no llega nada; la velocidad deja de saberse.
+        step(start, 15f)
+        val entrance = fix(start)
+        assertNull(rule.step(start + 10_000, null, entrance))
+        assertEquals(entrance, rule.step(start + 10_001, null, entrance))
+        // Una sola vez.
+        assertNull(rule.step(start + 20_000, null, entrance))
+        assertNull(rule.waitMs(start + 20_000))
+    }
+
+    @Test
+    fun withAScannerTheStopInTheBasementUsesTheLastPlaceWithSignal() {
+        step(start, 15f)
+        val entrance = fix(start)
+        // El escáner sigue dando la velocidad: no se guarda hasta que el auto para de verdad.
+        assertNull(rule.step(start + 60_000, 8f, entrance))
+        assertNull(rule.step(start + 61_000, 0f, entrance))
+        assertEquals(entrance, rule.step(start + 64_000, 0f, entrance))
+    }
+
+    @Test
+    fun aTunnelOnlyAddsAPointAndTheRealStopStillCounts() {
+        step(start, 80f)
+        assertNotNull(rule.step(start + 11_000, null, fix(start)))
+        step(start + 30_000, 80f, meters = 600.0)
+        step(start + 31_000, 0f, meters = 620.0)
+        assertNotNull(step(start + 34_000, 0f, meters = 620.0))
+    }
+
+    @Test
+    fun crawlingFarFromTheSavedSpotCountsAsDriving() {
+        // Paró por el boleto, avanza a 8 km/h más de un minuto y se estaciona a 120 m.
+        park()
+        step(start + 80_000, 8f, meters = 120.0)
+        step(start + 81_000, 0f, meters = 120.0)
+        assertNotNull(step(start + 84_000, 0f, meters = 120.0))
+    }
+
+    @Test
+    fun crawlingNearTheSavedSpotAfterAMinuteDoesNotReplace() {
+        park()
+        step(start + 80_000, 8f, meters = 30.0)
+        step(start + 81_000, 0f, meters = 30.0)
+        assertNull(step(start + 84_000, 0f, meters = 30.0))
     }
 }

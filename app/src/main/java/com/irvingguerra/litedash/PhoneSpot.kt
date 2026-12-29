@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.edit
 import com.irvingguerra.litedash.core.vehicle.Signal
+import com.irvingguerra.litedash.core.vehicle.Source
 import com.irvingguerra.litedash.feature.link.PhoneLink
 import com.irvingguerra.litedash.feature.map.distanceKm
 import kotlin.math.abs
@@ -21,7 +22,7 @@ import org.json.JSONObject
  * la velocidad y el GPS, guarda el punto donde el auto se detiene y se lo manda. Sin eso no corre nada ni usa el GPS.
  */
 internal fun wirePhoneSpot(link: PhoneLink, context: Context, deps: () -> Dependencies) {
-    link.onSpotOff = { SpotStore.clear(context) }
+    link.onSpotOff = { phoneScope.launch(Dispatchers.IO) { SpotStore.clear(context) } }
     phoneScope.launch {
         // Sobrevive a un corte del enlace: si se cae justo al estacionarse, al volver todavía se guarda el punto.
         val rule = SpotRule()
@@ -30,7 +31,8 @@ internal fun wirePhoneSpot(link: PhoneLink, context: Context, deps: () -> Depend
             when {
                 !link.connected -> SpotNeed.UNLINKED
                 !link.wantsSpot -> SpotNeed.OFF
-                !deps().trip.permitted -> SpotNeed.DENIED
+                // Con solo la aproximada no hay velocidad ni un punto que sirva.
+                !deps().trip.precise -> SpotNeed.DENIED
                 else -> SpotNeed.ON
             }
         }.collectLatest { need ->
@@ -41,7 +43,14 @@ internal fun wirePhoneSpot(link: PhoneLink, context: Context, deps: () -> Depend
                     toldDenied = true
                     link.sendSpot(JSONObject().put("why", "permission"))
                 }
-                SpotNeed.ON -> followSpot(link, context, deps(), rule)
+                SpotNeed.ON -> {
+                    // Ya dieron el permiso: que el celular quite su aviso sin esperar a la primera parada.
+                    if (toldDenied) {
+                        toldDenied = false
+                        link.sendSpot(JSONObject().put("why", "ok"))
+                    }
+                    followSpot(link, context, deps(), rule)
+                }
             }
         }
     }
@@ -64,11 +73,15 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
                 val fix = position?.takeIf { trip.lastFixAt != 0L }
                     ?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, trip.lastFixAt) }
                 // Un escáner en demostración (o uno que se quedó en 0) no debe tapar que el GPS dice que el auto va andando.
-                val gpsKmh = position?.takeIf { it.hasSpeed() && now - trip.lastFixAt <= SpotRule.FIX_FRESH_MS }?.let { it.speed * 3.6f }
-                rule.step(now, spotSpeed(kmh, gpsKmh), fix)?.let {
-                    val spot = SavedSpot(it.lat, it.lon, System.currentTimeMillis(), it.accuracy?.roundToInt())
+                val fresh = now - trip.lastFixAt <= SpotRule.FIX_FRESH_MS
+                val gpsKmh = position?.takeIf { it.hasSpeed() && fresh }?.let { it.speed * 3.6f }
+                // Sin señal, el bus se queda con la última velocidad del GPS: esa ya no dice nada (la del escáner sí).
+                val busKmh = kmh.takeUnless { !fresh && d.bus.source(Signal.SPEED) == Source.GPS }
+                rule.step(now, spotSpeed(busKmh, gpsKmh), fix)?.let {
+                    // La hora es la del punto: puede ser la última señal antes de un sótano.
+                    val spot = SavedSpot(it.lat, it.lon, System.currentTimeMillis() - (now - it.at).coerceAtLeast(0), it.accuracy?.roundToInt())
                     SpotStore.write(context, spot)
-                    spot.message(spot.at)?.let(link::sendSpot)
+                    spot.message(System.currentTimeMillis())?.let(link::sendSpot)
                 }
                 // Quieto, la velocidad puede no volver a cambiar: se revisa al cumplirse el rato.
                 delay(rule.waitMs(now) ?: break)
@@ -103,27 +116,46 @@ internal class SpotRule {
             stillSince = null
             if (kmh != null) {
                 moved = true
-                if (kmh >= DRIVEN_KMH) driven = true
+                // Despacio pero lejos del punto guardado (de la caseta al cajón) también es haber manejado.
+                val away = saved?.let { fix != null && nowMs - fix.at <= FIX_FRESH_MS && metersBetween(it, fix) > AWAY_M } == true
+                if (kmh >= DRIVEN_KMH || away) driven = true
+                return null
             }
-            return null
+            // Venía manejando y se fue la señal (un sótano, otra app al frente): queda el último punto que sí la tuvo.
+            return fix?.takeIf { driven && nowMs - it.at > FIX_FRESH_MS && good(it) }?.let { keep(it, nowMs) }
         }
         val since = stillSince ?: nowMs.also { stillSince = it }
         // Sin un punto bueno la parada sigue pendiente: se guarda con el primero que llegue mientras siga quieto.
-        if (nowMs - since < STILL_MS || !pending(nowMs) || fix == null || !usable(fix, nowMs)) return null
+        // Un punto viejo también vale: con el escáner se sabe que paró aunque el GPS ya no tenga señal (la entrada del sótano).
+        if (nowMs - since < STILL_MS || !pending(nowMs) || fix == null || !good(fix)) return null
         val before = saved
-        val parked = driven || before == null || distanceKm(before.lat, before.lon, fix.lat, fix.lon) * 1000 > MANEUVER_M
+        val parked = driven || before == null || metersBetween(before, fix) > MANEUVER_M
+        if (parked) return keep(fix, nowMs)
         // Esta parada ya se atendió: quieto, el punto «camina» unos metros y no cuenta como otra maniobra.
         driven = false
         moved = false
-        if (!parked) return null
+        return null
+    }
+
+    /** [fix] pasa a ser el punto guardado; null si ya lo era. */
+    private fun keep(fix: SpotFix, nowMs: Long): SpotFix? {
+        driven = false
+        moved = false
+        if (fix == saved) return null
         saved = fix
         savedAt = nowMs
         return fix
     }
 
+    private fun metersBetween(a: SpotFix, b: SpotFix) = distanceKm(a.lat, a.lon, b.lat, b.lon) * 1000
+
     /** Cuánto falta para revisar otra vez aunque no llegue nada nuevo; null = no hace falta. */
-    fun waitMs(nowMs: Long): Long? =
-        stillSince?.takeIf { pending(nowMs) }?.let { it + STILL_MS - nowMs }?.takeIf { it > 0 }
+    fun waitMs(nowMs: Long): Long? {
+        val since = stillSince
+        // Manejando, sin señal no llega nada nuevo: se revisa cada tanto por si se perdió.
+        if (since == null) return if (driven) LOST_CHECK_MS else null
+        return (since + STILL_MS - nowMs).takeIf { it > 0 && pending(nowMs) }
+    }
 
     /** Se deja de mirar: el rato quieto ya no es seguido. */
     fun pause() {
@@ -132,8 +164,7 @@ internal class SpotRule {
 
     private fun pending(nowMs: Long) = driven || (moved && saved != null && nowMs - savedAt <= MANEUVER_MS)
 
-    private fun usable(fix: SpotFix, nowMs: Long) =
-        validSpot(fix.lat, fix.lon) && nowMs - fix.at <= FIX_FRESH_MS && (fix.accuracy == null || fix.accuracy <= ACCURACY_MAX_M)
+    private fun good(fix: SpotFix) = validSpot(fix.lat, fix.lon) && (fix.accuracy == null || fix.accuracy <= ACCURACY_MAX_M)
 
     companion object {
         const val DRIVEN_KMH = 10f
@@ -143,6 +174,8 @@ internal class SpotRule {
         const val FIX_FRESH_MS = 10_000L
         const val MANEUVER_MS = 60_000L
         const val MANEUVER_M = 10.0
+        const val AWAY_M = 50.0
+        const val LOST_CHECK_MS = 5_000L
     }
 }
 

@@ -837,6 +837,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
 
     /** Borra la llave y lo que se sabía del celular; con el panel abierto sale un QR nuevo. */
     private fun forget() {
+        // El punto de «Encuentra tu auto» era para ese celular (§5p).
+        onSpotOff?.invoke()
         store.edit().remove(KEY).remove(PHONE_NAME).remove(PHONE_APP).remove(LAST_ADDRESS).apply()
         beaconed = null
         lastFound = null
