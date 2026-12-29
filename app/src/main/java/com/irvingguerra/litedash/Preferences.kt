@@ -70,6 +70,7 @@ internal object PrefKeys {
     const val WELCOME_SEEN = "welcome_seen"
     const val WELCOME_STEP = "welcome_step"
     const val DONT_ASK_HOME = "dont_ask_home"
+    const val WHATS_NEW_SEEN = "whats_new_seen"
     const val OPEN_ON_BOOT = "open_on_boot"
     const val LANGUAGE = "language"
     const val HIDDEN = "hidden_apps"
@@ -656,6 +657,9 @@ class Preferences(context: Context) {
 
     /** El usuario pidió no volver a ver el aviso de "hazlo tu pantalla de inicio". */
     var dontAskHome by bool(PrefKeys.DONT_ASK_HOME, false)
+
+    /** La última novedad ([WHATS_NEW]) que ya se vio en esta pantalla; 0 = ninguna. */
+    var whatsNewSeen by int(PrefKeys.WHATS_NEW_SEEN, 0)
 
     /** Abrir LiteDash al encender la pantalla ([BootLaunch]); apagado de fábrica. */
     var openOnBoot by bool(PrefKeys.OPEN_ON_BOOT, false)

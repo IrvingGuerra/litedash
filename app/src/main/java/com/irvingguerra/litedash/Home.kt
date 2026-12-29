@@ -1132,6 +1132,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
                                         if (calm && !isShortScreen()) ServiceDistanceBanner(d)
+                                        if (calm && !isShortScreen()) WhatsNewBanner(d, onSee = { panel = Panel.PhoneSettings })
                                         // Mientras la vista en grande crece o se encoge, no: quedaría encima de ella.
                                         if (calm && expandedShown != Expanded.PHONE) PhoneScreenNotice(d) { page -> if (page == null) expand(Expanded.PHONE, null) else d.dashboard.goTo(page) }
                                         if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
