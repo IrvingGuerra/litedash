@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.12] - 2026-12-29
+
+### Added
+- **Find my car, with LiteDash Connect.** If you turn it on in the phone app, your screen saves the place where you stop and sends it to your phone, so you know where you left your car. It is off by default, uses no internet, and the place never leaves your screen and your phone. In covered parking, the last spot with signal is kept.
+
 ## [1.15.11] - 2026-12-28
 
 ### Fixed

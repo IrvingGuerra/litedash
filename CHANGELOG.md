@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.12] - 2026-12-29
+
+### Agregado
+- **Encuentra tu auto, con LiteDash Connect.** Si lo prendes en la app del celular, tu pantalla guarda el lugar donde te detienes y se lo manda al celular para que sepas dónde quedó tu auto. Viene apagado, no usa internet y el lugar no sale de tu pantalla y tu celular. Si entras a un estacionamiento techado, queda el último punto con señal.
+
 ## [1.15.11] - 2026-12-28
 
 ### Corregido
