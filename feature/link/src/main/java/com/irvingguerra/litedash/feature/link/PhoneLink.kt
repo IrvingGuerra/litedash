@@ -144,6 +144,9 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     var wantsState by mutableStateOf(false)
         private set
 
+    /** El celular apagó «Encuentra tu auto» (`spot` con `on: false`, §5p): se olvida el punto guardado; en el hilo principal. */
+    var onSpotOff: (() -> Unit)? = null
+
     /** El celular conectado quiere saber dónde queda el auto (§5p): se le manda con [sendSpot]. */
     var wantsSpot by mutableStateOf(false)
         private set
@@ -1307,7 +1310,12 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                     "place" -> PhonePlace.parse(message)?.let { place -> main.post { if (attempt === this) onPlace?.invoke(place) } }
                     "spot" -> {
                         val on = message.optBoolean("on")
-                        main.post { if (attempt === this) wantsSpot = on }
+                        main.post {
+                            if (attempt === this) {
+                                wantsSpot = on
+                                if (!on) onSpotOff?.invoke()
+                            }
+                        }
                     }
                     "turn" -> {
                         val next = turns.heard(message)

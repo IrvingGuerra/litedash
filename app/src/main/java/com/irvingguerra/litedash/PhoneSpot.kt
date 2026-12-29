@@ -21,6 +21,7 @@ import org.json.JSONObject
  * la velocidad y el GPS, guarda el punto donde el auto se detiene y se lo manda. Sin eso no corre nada ni usa el GPS.
  */
 internal fun wirePhoneSpot(link: PhoneLink, context: Context, deps: () -> Dependencies) {
+    link.onSpotOff = { SpotStore.clear(context) }
     phoneScope.launch {
         // Sobrevive a un corte del enlace: si se cae justo al estacionarse, al volver todavía se guarda el punto.
         val rule = SpotRule()
@@ -178,6 +179,8 @@ private object SpotStore {
             p.getInt(ACCURACY, -1).takeIf { it >= 0 },
         )
     }
+
+    fun clear(context: Context) = prefs(context).edit { clear() }
 
     fun write(context: Context, spot: SavedSpot) = prefs(context).edit {
         putLong(LAT, spot.lat.toRawBits())
