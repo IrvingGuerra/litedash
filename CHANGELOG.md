@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.11] - 2026-12-28
+
+### Corregido
+- **Un salto del GPS ya no infla tu viaje.** Si el GPS de la pantalla daba un punto a kilómetros de donde ibas, el widget Viaje sumaba esa distancia y el promedio salía disparado. Ahora ese salto no cuenta y el viaje sigue desde donde estás.
+
 ## [1.15.10] - 2026-12-28
 
 ### Agregado

@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.11] - 2026-12-28
+
+### Fixed
+- **A GPS jump no longer inflates your trip.** If the screen's GPS gave a point miles away from where you were, the Trip widget added that distance and the average shot up. Now that jump does not count and the trip goes on from where you are.
+
 ## [1.15.10] - 2026-12-28
 
 ### Added
