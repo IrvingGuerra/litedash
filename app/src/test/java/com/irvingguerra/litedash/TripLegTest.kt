@@ -85,4 +85,27 @@ class TripLegTest {
         assertEquals(6, compassIndex(-90f))
         assertEquals(2, compassIndex(450f))
     }
+
+    @Test
+    fun `a GPS jump adds no distance and the trip goes on from there`() {
+        val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
+        val jumped = moving.moved(moving.lastAt + second, 57_000.0)
+        assertEquals(moving.meters, jumped.meters, 0.0)
+        assertEquals(moving.movingMs, jumped.movingMs)
+        assertEquals(moving.lastAt + second, jumped.lastAt)
+        assertEquals(moving.meters + 15.0, jumped.moved(jumped.lastAt + second, 15.0).meters, 0.0)
+    }
+
+    @Test
+    fun `a long gap in a tunnel still counts`() {
+        val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
+        assertEquals(moving.meters + 9_000.0, moving.moved(moving.lastAt + 5 * 60 * second, 9_000.0).meters, 0.0)
+    }
+
+    @Test
+    fun `two good points that arrive together still count`() {
+        val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
+        assertEquals(moving.meters + 33.0, moving.moved(moving.lastAt + 100, 33.0).meters, 0.0)
+        assertEquals(moving.meters + 33.0, moving.moved(moving.lastAt, 33.0).meters, 0.0)
+    }
 }
