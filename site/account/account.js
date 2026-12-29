@@ -25,6 +25,8 @@ const TEXT = {
     invalid: "Ese código no existe. Revisa que esté bien escrito.",
     ended: "Ese código ya venció o se acabaron sus usos.",
     used: "Esta cuenta ya había usado ese código.",
+    discount: (off, price) => `Código aplicado: ${off} % menos. Pagas ${price}.`,
+    codeGone: "Ese código ya no se puede usar. Puedes comprar sin él.",
     tooMany: "Demasiados intentos. Prueba otra vez en una hora.",
     verifySent: (email) => `Te mandamos un enlace a ${email}. Ábrelo y luego toca Canjear otra vez. Si no lo ves, revisa el correo no deseado.`,
     notSent: "No pudimos canjearlo. Revisa tu internet e inténtalo de nuevo.",
@@ -54,6 +56,8 @@ const TEXT = {
     invalid: "That code doesn't exist. Check that it's spelled correctly.",
     ended: "That code has expired or has no uses left.",
     used: "This account already used that code.",
+    discount: (off, price) => `Code applied: ${off}% off. You pay ${price}.`,
+    codeGone: "That code can no longer be used. You can buy without it.",
     tooMany: "Too many attempts. Try again in an hour.",
     verifySent: (email) => `We sent a link to ${email}. Open it, then tap Redeem again. If you don't see it, check your spam folder.`,
     notSent: "We couldn't redeem it. Check your internet and try again.",
@@ -75,6 +79,15 @@ let returned = readReturn();
 
 /** Cuántos Pro tiene la cuenta que se ve: uno por auto. */
 let owned = 0;
+
+/** Lo que se le ofrece ({ amount, currency }) y, si escribió un código de descuento, cuál y en cuánto queda ({ uid, code, amount }). */
+let offered = null;
+let cut = null;
+
+const price = (amount) => `$${amount} ${offered.currency}`;
+function showOffer() {
+  $("offer-title").textContent = t.offer(owned, price(cut?.amount ?? offered.amount));
+}
 
 /** Pide algo al servidor con la sesión de [user]. Si la sesión ya no sirve, sale y avisa (regresa null). */
 async function call(user, path, options = {}) {
@@ -153,7 +166,7 @@ async function confirm(user, { state, order }) {
 async function buy(user) {
   let answer;
   try {
-    const response = await post(user, "/v1/checkout", { lang, another: owned > 0 });
+    const response = await post(user, "/v1/checkout", { lang, another: owned > 0, code: cut?.code });
     if (!response || gone(user)) return;
     if (response.status === 429) return say(t.tooMany, true);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -166,6 +179,12 @@ async function buy(user) {
   if (gone(user)) return;
   // Ya lo compró en otra pestaña: que no pague dos veces.
   if (answer.result === "already_pro") return load(user, t.alreadyPro);
+  // El código se acabó o venció entre que lo escribió y pagó: no se cobra nada; que decida si compra sin él.
+  if (!answer.url) {
+    cut = null;
+    showOffer();
+    return say(t.codeGone, true);
+  }
   location.assign(answer.url);
 }
 
@@ -178,7 +197,7 @@ async function nowVerified(user) {
 }
 
 async function redeem(user, code) {
-  let result;
+  let answer;
   $("verify").hidden = true;
   try {
     let response = await post(user, "/v1/redeem", { code });
@@ -191,17 +210,25 @@ async function redeem(user, code) {
     }
     if (response.status === 429) return say(t.tooMany, true);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    ({ result } = await response.json());
+    answer = await response.json();
   } catch (error) {
     console.error(error);
     if (!gone(user)) say(t.notSent, true);
     return;
   }
   if (gone(user)) return;
+  const { result } = answer;
+  // De descuento: no da Pro, baja lo que se paga al comprar.
+  if (result === "discount" && offered) {
+    cut = { uid: user.uid, code, amount: answer.amount };
+    codeForm.reset();
+    showOffer();
+    return say(t.discount(answer.off, price(answer.amount)));
+  }
   // Ya tenía Pro (lo activó en otra pestaña): basta con volver a leer la cuenta.
   if (result !== "ok" && result !== "already_pro") return say(t[result], true);
   codeForm.reset();
-  await load(user, t.ok);
+  await load(user, result === "ok" ? t.ok : t.alreadyPro);
 }
 
 const formatDate = (date) => date.toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
@@ -217,10 +244,13 @@ function fill(user, { email, pro, offer, screens, lights }) {
   $("email").textContent = email || user.displayName || user.uid;
   owned = pro.count;
   $("plan").textContent = owned ? t.pro(owned, formatDate(new Date(pro.since))) : t.free;
-  codeForm.hidden = owned > 0;
+  offered = offer;
+  if (cut?.uid !== user.uid || !offer) cut = null;
+  // Con Pro el código solo sirve si puede comprar otro: uno de descuento.
+  codeForm.hidden = owned > 0 && !offer;
   $("verify").hidden = true;
   $("offer").hidden = !offer;
-  if (offer) $("offer-title").textContent = t.offer(owned, `$${offer.amount} ${offer.currency}`);
+  if (offer) showOffer();
   const notice = lightsNotice(screens, lights);
   $("offer-lights").textContent = notice;
   $("offer-lights").hidden = !notice;
