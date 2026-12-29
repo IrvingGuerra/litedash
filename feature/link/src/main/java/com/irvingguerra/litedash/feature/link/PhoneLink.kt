@@ -144,6 +144,13 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     var wantsState by mutableStateOf(false)
         private set
 
+    /** El celular apagó «Encuentra tu auto» (`spot` con `on: false`, §5p): se olvida el punto guardado; en el hilo principal. */
+    var onSpotOff: (() -> Unit)? = null
+
+    /** El celular conectado quiere saber dónde queda el auto (§5p): se le manda con [sendSpot]. */
+    var wantsSpot by mutableStateOf(false)
+        private set
+
     /** El celular conectado quiere el aspecto de la pantalla (§5j): se le manda con [sendLook]. */
     var wantsLook by mutableStateOf(false)
         private set
@@ -247,6 +254,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
             phoneSound = null
             wantsCar = false
             wantsState = false
+            wantsSpot = false
             wantsLook = false
             canProject = false
             projection = null
@@ -305,6 +313,11 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     /** El estado de tu auto (§5g), si el celular lo pidió; [state] trae todo menos `t`. */
     fun sendState(state: JSONObject) {
         session?.takeIf { it.state }?.let { send(it, state.put("t", "state")) }
+    }
+
+    /** Dónde quedó el auto (§5p), o por qué no se sabe; [spot] trae todo menos `t`. */
+    fun sendSpot(spot: JSONObject) {
+        session?.let { send(it, spot.put("t", "spot")) }
     }
 
     /** El aspecto de la pantalla (§5j), si el celular lo pidió; [look] trae todo menos `t`. */
@@ -824,6 +837,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
 
     /** Borra la llave y lo que se sabía del celular; con el panel abierto sale un QR nuevo. */
     private fun forget() {
+        // El punto de «Encuentra tu auto» era para ese celular (§5p).
+        onSpotOff?.invoke()
         store.edit().remove(KEY).remove(PHONE_NAME).remove(PHONE_APP).remove(LAST_ADDRESS).apply()
         beaconed = null
         lastFound = null
@@ -1295,6 +1310,15 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
                         main.post { if (attempt === this) onAccountPass?.invoke(pass, account) }
                     }
                     "place" -> PhonePlace.parse(message)?.let { place -> main.post { if (attempt === this) onPlace?.invoke(place) } }
+                    "spot" -> {
+                        val on = message.optBoolean("on")
+                        main.post {
+                            if (attempt === this) {
+                                wantsSpot = on
+                                if (!on) onSpotOff?.invoke()
+                            }
+                        }
+                    }
                     "turn" -> {
                         val next = turns.heard(message)
                         main.post { turned(this, next) }
@@ -1421,6 +1445,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         private const val CAP_STATE = "state"
         private const val CAP_LOOK = "look"
         private const val CAP_PROJECT = "project"
+        private const val CAP_SPOT = "spot"
         private const val PROJECT_MIN = 320
         private const val PROJECT_MAX = 1920
         private const val PROJECT_FPS_MIN = 10
@@ -1437,8 +1462,8 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Solo si esta APK trae con qué comprobar el pase de la cuenta (§5o). */
         private const val CAP_PRO = "pro"
         private val PACKAGE_HALF = Regex("[0-9a-f]{64}")
-        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5n); lo que depende de esta APK se agrega en [caps]. */
-        private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT)
+        /** Lo que entiende esta pantalla (§5, §5b, §5e–§5n, §5p); lo que depende de esta APK se agrega en [caps]. */
+        private val SCREEN_CAPS = listOf(CAP_MUSIC, "carEdit", "carPkg", CAP_STATE, "report", "history", CAP_LOOK, KIND_WALL, "place", "turn", CAP_PROJECT, CAP_SPOT)
         /** El id de un reporte del celular: 32 hex. */
         private val REPORT_ID = Regex("[0-9a-f]{32}")
         /** El diagnóstico que se le pasa al celular para su reporte. */
