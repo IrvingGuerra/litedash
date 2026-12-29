@@ -2,6 +2,7 @@
 .ld-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
 .ld-more .ld-feat-card { grid-column: auto; }
 .ld-feat-full { grid-column: span 6; }
+.ld-feat-full img { aspect-ratio: 5 / 3; } /* reserva su lugar antes de cargar */
 .ld-feat + .autos { margin-top: 28px; }
 
 /* Connect: the phone next to the screen; the dots repaint the car on both. */
@@ -12,6 +13,7 @@
 .ld-link-dots button { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--grafito); background: var(--c); cursor: pointer; box-shadow: 0 0 0 2px var(--linea-2); }
 .ld-link-dots button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--blanco); }
 .ld-link-dots button:focus-visible { outline: 2px solid var(--mundo); outline-offset: 4px; }
+html:not(.js) .ld-link-dots, html:not(.js) .ld-link-cap { display: none; } /* sin JS los puntos no hacen nada */
 .ld-link-cap { text-align: center; color: var(--texto); margin: 0 0 34px; }
 .ld-phones { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px 22px 0; }
 .ld-phones .ld-phone { box-shadow: none; }

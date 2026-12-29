@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.map.RegionName
+import java.util.concurrent.CancellationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,12 +70,39 @@ class MapPackSearchTest {
 
     @Test
     fun aMapRequestNamesAStateByItsCityOnlyAsWrittenAndNeverACountry() {
-        val keysOf = { r: R -> cities[r.id].orEmpty().toSet() - setOf("colombia") }
-        assertEquals(listOf("mx-tabasco"), namedIn("quiero villahermosa mexico", withCities, keysOf, typos = false).map { it.id })
-        assertEquals(emptyList<String>(), namedIn("villahermoza", withCities, keysOf, typos = false).map { it.id })
-        // Una ciudad que se llama como un país no nombra a su estado.
-        val cuba = R("cu-las-tunas", "las tunas")
-        assertEquals(emptyList<R>(), namedIn("colombia", listOf(cuba), { setOf("colombia") - setOf("colombia") }, typos = false))
+        val catalog = listOf(
+            RegionName("mx-tabasco", "MX", emptyMap(), listOf("Villahermosa", "Cárdenas")),
+            RegionName("cu-las-tunas", "CU", emptyMap(), listOf("Las Tunas", "Colombia")),
+        )
+        fun named(note: String, countryNames: Set<String>) =
+            namedIn(note, catalog, { requestCityKeys(it, countryNames) }, typos = false).map { it.id }
+        val countryNames = setOf("colombia", "mexico")
+        assertEquals(listOf("mx-tabasco"), named("quiero villahermosa mexico", countryNames))
+        assertEquals(emptyList<String>(), named("villahermoza", countryNames))
+        // Una ciudad que se llama como un país no nombra a su estado; sin quitar los países, sí lo nombraría.
+        assertEquals(emptyList<String>(), named("colombia", countryNames))
+        assertEquals(listOf("cu-las-tunas"), named("colombia", emptySet()))
+        // Las demás ciudades de ese estado siguen contando.
+        assertEquals(listOf("cu-las-tunas"), named("las tunas", countryNames))
+    }
+
+    @Test
+    fun cityKeysHaveNoAccentsOrCapitals() {
+        val yucatan = RegionName("mx-yucatan", "MX", emptyMap(), listOf("Mérida", "MÉRIDA", "Tizimín"))
+        assertEquals(setOf("merida", "tizimin"), regionCityKeys(yucatan))
+        assertEquals(emptySet<String>(), regionCityKeys(RegionName("mx-colima", "MX", emptyMap())))
+        assertEquals(listOf("mx-yucatan"), packMatches("merida", listOf(yucatan), ::regionCityKeys) { setOf(idName(it.id)) }.map { it.id })
+    }
+
+    @Test
+    fun aCancelledRequestStopsWhileBuildingKeys() {
+        var built = 0
+        var checks = 0
+        val stopped = runCatching {
+            namedIn("kerala", regions, { built++; keys(it) }, check = { if (++checks > 3) throw CancellationException() })
+        }
+        assertTrue(stopped.exceptionOrNull() is CancellationException)
+        assertEquals(3, built)
     }
 
     @Test

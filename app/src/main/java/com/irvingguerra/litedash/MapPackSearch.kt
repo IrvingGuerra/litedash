@@ -19,7 +19,8 @@ internal fun idName(id: String): String = id.substringAfter('-').replace('-', ' 
  * Los de [items] que encuentra lo escrito [q] (ya sin acentos ni mayúsculas) en sus llaves ([keysOf]): por pedazo, como
  * siempre; si así no sale ninguno, por una de sus ciudades ([citiesOf]; reportes 8AE99A «Villahermosa» y 6693CB
  * «guayaquil», que ya estaban como Tabasco y Guayas); y solo al final con faltas ([typoMatch]), primero el nombre y
- * luego la ciudad. Así «kerala» trae Kerala y no también Karbala, y un estado que se llama como lo escrito gana siempre.
+ * luego la ciudad. Así «kerala» trae Kerala y no también Karbala. Ojo: basta con que un nombre CONTENGA lo escrito para
+ * que las ciudades ya no se miren («cali» trae Aguascalientes, no el estado de la ciudad de Cali).
  */
 internal fun <T> packMatches(
     q: String, items: List<T>, citiesOf: (T) -> Collection<String> = { emptyList() }, keysOf: (T) -> Collection<String>,
@@ -89,7 +90,8 @@ internal fun close(a: String, b: String, max: Int): Boolean {
  * texto y, solo si ninguno sale así, los que están a pocas letras de error de un pedazo (1 a 3 palabras seguidas). No
  * cuentan las llaves de menos de [KEY_MIN] letras («goa» en «goal») ni las que son palabras comunes ([COMMON_WORDS]:
  * «para» no es Pará en «el mapa para Cuba»), ni los pedazos de [skip] con faltas (nombres de países: «Kenya» no es Konya).
- * A lo más [limit], los de nombre más largo primero (el más específico). [check] se llama por estado (para cancelar).
+ * A lo más [limit], los de nombre más largo primero (el más específico). [check] se llama por estado,
+ * también al armar sus llaves (para cancelar).
  * Con [typos] = false, solo tal cual.
  */
 internal fun <T> namedIn(
@@ -100,7 +102,7 @@ internal fun <T> namedIn(
     if (words.isEmpty()) return emptyList()
     val text = " " + words.joinToString(" ") + " "
     val pieces = (1..3).flatMap { n -> words.windowed(n) { it.joinToString(" ") } }.toSet().filter { it !in skip }
-    val keys = regions.map { r -> r to ownKeys(r).map { words(it).joinToString(" ") }.filter { it.length >= KEY_MIN && it !in COMMON_WORDS } }
+    val keys = regions.map { r -> check(); r to ownKeys(r).map { words(it).joinToString(" ") }.filter { it.length >= KEY_MIN && it !in COMMON_WORDS } }
     // Tal cual primero (el nombre más largo, el más específico); con faltas solo si nada salió tal cual.
     val exact = keys.mapNotNull { (r, ks) -> check(); ks.filter { " $it " in text }.maxByOrNull { it.length }?.let { r to it.length } }
     if (exact.isNotEmpty()) return exact.sortedByDescending { it.second }.take(limit).map { it.first }

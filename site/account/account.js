@@ -3,7 +3,7 @@ import { onAuthStateChanged, sendEmailVerification, signOut } from "https://www.
 import { $, attempt, auth, lang, say, show } from "/js/account.js";
 
 const SERVER = "https://litedash-server.fly.dev";
-// El servidor duerme si nadie lo usa: despertar le toma unos segundos.
+// El servidor se suspende si nadie lo usa: despierta en menos de un segundo, pero un arranque en frío toma varios.
 const TIMEOUT_MS = 20000;
 
 const TEXT = {
@@ -219,7 +219,10 @@ async function redeem(user, code) {
   if (gone(user)) return;
   const { result } = answer;
   // De descuento: no da Pro, baja lo que se paga al comprar.
-  if (result === "discount" && offered) {
+  if (result === "discount") {
+    // La tienda abrió con la página ya cargada: se vuelve a leer la cuenta para tener la oferta.
+    if (!offered) await load(user);
+    if (gone(user) || !offered) return; // sin oferta, `load` ya dijo qué falló
     cut = { uid: user.uid, code, amount: answer.amount };
     codeForm.reset();
     showOffer();

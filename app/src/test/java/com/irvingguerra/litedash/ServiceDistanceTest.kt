@@ -54,6 +54,17 @@ class ServiceDistanceTest {
     }
 
     @Test
+    fun audit01A3_theWidgetIsDueByRealMeters_notByTheRoundedNumber() {
+        // A 499 m se ve 0 km, pero todavía no toca: igual que el aviso del inicio y Ajustes.
+        assertEquals(RoundedServiceLeft(0, due = false), roundedServiceLeft(4_999_501.0, 5_000, 1_000.0))
+        assertEquals(RoundedServiceLeft(1, due = false), roundedServiceLeft(4_999_400.0, 5_000, 1_000.0))
+        assertEquals(RoundedServiceLeft(0, due = true), roundedServiceLeft(5_000_000.0, 5_000, 1_000.0))
+        assertEquals(RoundedServiceLeft(0, due = true), roundedServiceLeft(6_000_000.0, 5_000, 1_000.0))
+        // En millas, a 800 m (media milla).
+        assertEquals(RoundedServiceLeft(0, due = false), roundedServiceLeft(4_999_200.0, 5_000, 1_000.0 * KM_PER_MILE))
+    }
+
+    @Test
     fun theTypedDistanceIsInTheUsersUnit() {
         assertEquals(3_200_000.0, parseDistanceM("3200", miles = false)!!, 0.0)
         assertEquals(1_609_344.0, parseDistanceM("1000", miles = true)!!, 1.0)

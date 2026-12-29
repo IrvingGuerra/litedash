@@ -3,7 +3,7 @@
 
 Pone en cada página un bloque JSON-LD (SoftwareApplication + preguntas frecuentes tomadas de los
 <details> que ya se ven en la página) entre <!-- seo:begin --> y <!-- seo:end -->, rehace
-site/sitemap.xml y pone al día la versión, el peso y los países de site/llms.txt. La versión sale de
+site/sitemap.xml y pone al día la versión, el peso, los autos y los países de site/llms.txt. La versión sale de
 version.properties y el peso de la APK de la última release de GitHub (con `gh`; si no contesta,
 se queda el que ya estaba).
 
@@ -234,11 +234,12 @@ def bake(page, lang, ver, mb, counts):
         put("version", f"{ver} · {mb} MB")
         put("apk-mb", mb)
         # Lo mismo donde no hay JS que lo refresque: el atributo, las veces, la barra y las descripciones.
-        size = APK_BYTES / 1e6 if APK_BYTES else float(mb)
-        times = round(HEAVIEST_MB / size)
         page = re.sub(r'(class="apk-mb" value=")[\d.]+', lambda m: m.group(1) + mb, page)
-        page = re.sub(r'(class="apk-veces" value=")\d+(">)\d+', lambda m: f"{m.group(1)}{times}{m.group(2)}{times}", page)
-        page = re.sub(r'(apk-barra" style="width:)[\d.]+%', lambda m: f"{m.group(1)}{size / HEAVIEST_MB * 100:.1f}%", page)
+        if APK_BYTES:  # las veces y la barra piden el peso exacto: con el redondeado, 11 veces pasaba a 10
+            size = APK_BYTES / 1e6
+            times = round(HEAVIEST_MB / size)
+            page = re.sub(r'(class="apk-veces" value=")\d+(">)\d+', lambda m: f"{m.group(1)}{times}{m.group(2)}{times}", page)
+            page = re.sub(r'(apk-barra" style="width:)[\d.]+%', lambda m: f"{m.group(1)}{size / HEAVIEST_MB * 100:.1f}%", page)
         page = re.sub(r'(<meta (?:name|property)="(?:og:|twitter:)?description" content=")([^"]*)"',
                       lambda m: m.group(1) + re.sub(r"\b\d\.\d MB", f"{mb} MB", m.group(2)) + '"', page)
     if counts:
@@ -250,7 +251,7 @@ def bake(page, lang, ver, mb, counts):
 
 
 def llms(ver, mb):
-    """site/llms.txt: solo la versión (con mes y año) y el número de países, que salen de FEATURES."""
+    """site/llms.txt: la versión (con mes y año), el peso de la APK y los números de autos y países de FEATURES."""
     f = SITE / "llms.txt"
     if not f.exists():
         return
@@ -260,8 +261,11 @@ def llms(ver, mb):
              "October", "November", "December"][today.month - 1] + f" {today.year}"
     page = re.sub(r"Latest version: [\d.]+ \([^)]*\)", f"Latest version: {ver} ({month})", page)
     if mb:
-        page = re.sub(r"about [\d.]+ MB", f"about {mb} MB", page)
+        page = re.sub(r"The APK is about [\d.]+ MB", f"The APK is about {mb} MB", page)
         page = re.sub(r"Download size: ~[\d.]+ MB", f"Download size: ~{mb} MB", page)
+    models = re.search(r"catalog of (\d+) models", " ".join(FEATURES["en"]))
+    if models:
+        page = re.sub(r"catalog of \d+ pre-rendered models", f"catalog of {models.group(1)} pre-rendered models", page)
     countries = re.search(r"in (\d+) countries", " ".join(FEATURES["en"]))
     if countries:
         page = re.sub(r"\b\d+ countries", f"{countries.group(1)} countries", page)
