@@ -10,7 +10,7 @@ Key facts:
 - Price: free, no ads, no account needed for the launcher. Optional donations on Ko-fi.
 - Source code: https://github.com/IrvingGuerra/litedash (GPL-3.0).
 - Install: Google Play (com.irvingguerra.litedash) or the APK from GitHub Releases. Same app; the Play version updates from the store and the APK has its own updater.
-- Companion phone app: LiteDash Connect 1.2 (Android): your phone's screen in a widget on the head unit (view only; LiteDash 1.10.0+), send a place from Share in Google Maps, Waze or any app and the screen opens the route, the next turn from Google Maps or Waze in the Map widget (both LiteDash 1.8.0+), a garage with each linked car (even when it's not connected), trip, tire and engine history, change your car's color and finish, the screen's look and its wallpaper photo from the phone, and what's playing on your phone with album art and controls on the head unit. Links with a QR code or a 6-digit code.
+- Companion phone app: LiteDash Connect 1.3 (Android): your phone's screen in a widget on the head unit (view only; LiteDash 1.10.0+), send a place from Share in Google Maps, Waze or any app and the screen opens the route, the next turn from Google Maps or Waze in the Map widget (both LiteDash 1.8.0+), a garage with each linked car (even when it's not connected), trip, tire and engine history, change your car's color and finish, the screen's look and its wallpaper photo from the phone, and what's playing on your phone with album art and controls on the head unit. Links with a QR code or a 6-digit code.
 
 ## What it includes
 
@@ -23,7 +23,7 @@ Key facts:
 - Offline navigation: download your state or region (84 countries; others can be requested from the app) or an area of 10 to 30 km from OpenStreetMap, then search for a place, get a route and follow it turn by turn with your 3D car, all on the screen, without internet, API keys or accounts. Guidance with a blue route, lane-striped streets, 3D buildings, the next turn and your music next to the map, voice guidance, each street's speed limit and alerts for stop signs, speed bumps, cameras and tolls. If the map isn't downloaded, an optional online route is used.
 - Map: live position, light or dark, flat or 3D even without a route, a compass (heading up or north up), the street name under your arrow, and your car instead of the arrow if you like; also as a full-screen home background; one tap to Waze or Google Maps.
 - Gauges: OBD or GPS speedometer (dial, needle, digital, bar, gradient), tachometer, coolant, fuel, battery, consumption, boost; km/h or mph, °C or °F, psi, bar or kPa.
-- Your car in 3D: catalog of 21 pre-rendered models (about 2.8 MB each, downloaded only if you want), any color, 360° spin.
+- Your car in 3D: catalog of 29 pre-rendered models (about 2 MB each, downloaded only if you want), any color, 360° spin.
 - Phone screen: with LiteDash Connect, your phone's screen (Maps, Waze, your music) in a home screen widget, view only, over the same encrypted phone link.
 - Phone projection: one tap to Zlink, AutoKit, CarLink and Open Headunit (Android Auto / CarPlay apps).
 - Trip history: trips are saved on the screen (can be turned off) and shown in LiteDash Connect.
