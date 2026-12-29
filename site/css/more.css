@@ -1,0 +1,40 @@
+/* Navigation strip, the Connect section and the install steps (R3). */
+.ld-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+.ld-more .ld-feat-card { grid-column: auto; }
+.ld-feat-full { grid-column: span 6; }
+.ld-feat + .autos { margin-top: 28px; }
+
+/* Connect: the phone next to the screen; the dots repaint the car on both. */
+.ld-link-stage { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: clamp(18px, 4vw, 48px); align-items: center; max-width: 980px; margin: 0 auto; }
+.ld-phone { border-radius: 30px; padding: 7px; background: #05070a; border: 1px solid var(--linea-2); box-shadow: 0 34px 90px rgb(0 0 0 / .55); }
+.ld-phone img { display: block; width: 100%; height: auto; border-radius: 24px; }
+.ld-link-dots { display: flex; justify-content: center; gap: 14px; margin: 26px 0 10px; }
+.ld-link-dots button { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--grafito); background: var(--c); cursor: pointer; box-shadow: 0 0 0 2px var(--linea-2); }
+.ld-link-dots button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--blanco); }
+.ld-link-dots button:focus-visible { outline: 2px solid var(--mundo); outline-offset: 4px; }
+.ld-link-cap { text-align: center; color: var(--texto); margin: 0 0 34px; }
+.ld-phones { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px 22px 0; }
+.ld-phones .ld-phone { box-shadow: none; }
+.ld-feat-card .ld-phones img { aspect-ratio: auto; }
+.ld-list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.ld-list li { position: relative; padding-left: 22px; color: var(--texto); font-size: 15px; line-height: 1.5; }
+.ld-list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--mundo); }
+.ld-feat-note .botones { justify-content: flex-start; margin-top: 24px; }
+
+/* Install: three steps, the middle one with a QR to this page. */
+.ld-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 34px; padding: 0; list-style: none; text-align: left; counter-reset: paso; }
+.ld-steps li { counter-increment: paso; background: var(--grafito-2); border: 1px solid var(--linea); border-radius: 20px; padding: 22px; }
+.ld-steps li::before { content: counter(paso); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ambar-suave); color: var(--ambar); font-weight: 800; margin-bottom: 14px; }
+.ld-steps h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; color: var(--blanco); }
+.ld-steps p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto); }
+.ld-qr { display: flex; gap: 16px; align-items: center; }
+.ld-qr svg { flex: none; width: 104px; height: 104px; border-radius: 10px; background: #fff; }
+
+@media (max-width: 900px) {
+  .ld-more, .ld-steps { grid-template-columns: 1fr; }
+  .ld-link-stage { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .ld-link-stage { grid-template-columns: 1fr; justify-items: center; }
+  .ld-link-stage .ld-phone { max-width: 210px; }
+}
