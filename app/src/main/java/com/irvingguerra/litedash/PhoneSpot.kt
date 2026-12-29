@@ -62,7 +62,9 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
                 // Por el reloj de llegada (el del punto viene mal en algunas pantallas); 0 = es la última conocida, no una nueva.
                 val fix = position?.takeIf { trip.lastFixAt != 0L }
                     ?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, trip.lastFixAt) }
-                rule.step(now, kmh, fix)?.let {
+                // Un escáner en demostración (o uno que se quedó en 0) no debe tapar que el GPS dice que el auto va andando.
+                val gpsKmh = position?.takeIf { it.hasSpeed() && now - trip.lastFixAt <= SpotRule.FIX_FRESH_MS }?.let { it.speed * 3.6f }
+                rule.step(now, spotSpeed(kmh, gpsKmh), fix)?.let {
                     val spot = SavedSpot(it.lat, it.lon, System.currentTimeMillis(), it.accuracy?.roundToInt())
                     SpotStore.write(context, spot)
                     spot.message(spot.at)?.let(link::sendSpot)
@@ -77,6 +79,9 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
         trip.release()
     }
 }
+
+/** La velocidad para la regla: la mayor entre la del bus (el escáner gana ahí) y la del GPS; null = nadie la sabe. */
+internal fun spotSpeed(bus: Float?, gps: Float?): Float? = if (bus == null || gps == null) bus ?: gps else maxOf(bus, gps)
 
 /** Un punto del GPS: grados, precisión en metros (null = no la dio) y a qué hora llegó (reloj de arranque). */
 internal data class SpotFix(val lat: Double, val lon: Double, val accuracy: Float?, val at: Long)

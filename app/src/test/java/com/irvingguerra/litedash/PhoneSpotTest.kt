@@ -185,4 +185,12 @@ class PhoneSpotTest {
         assertEquals("Dónde quedó: pedido=sí, punto guardado hace 12 min, precisión 8 m", line)
         assertTrue(lat.toInt().toString() !in line && "105" !in line)
     }
+
+    @Test fun aScannerStuckAtZeroDoesNotHideThatTheCarMoves() {
+        assertEquals(55f, spotSpeed(0f, 55f))
+        assertEquals(40f, spotSpeed(40f, 0f))
+        assertEquals(12f, spotSpeed(null, 12f))
+        assertEquals(0f, spotSpeed(0f, null))
+        assertEquals(null, spotSpeed(null, null))
+    }
 }
