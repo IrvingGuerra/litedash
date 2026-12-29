@@ -383,15 +383,22 @@ internal fun rememberServiceLeft(d: Dependencies): ServiceLeft? {
     return ServiceLeft(distanceWithUnit(left * unitM, miles), due = left <= 0L)
 }
 
-/** Aviso en el inicio cuando toca el servicio por kilometraje; «Hecho» empieza a contar otra vez. */
+/** ¿Toca mostrar el aviso del servicio por kilometraje? Con el recordatorio apagado no abre su archivo. */
 @Composable
-fun ServiceDistanceBanner(d: Dependencies) {
+internal fun rememberServiceDistanceDue(d: Dependencies): Boolean {
     val every = d.prefs.serviceKm
-    if (every <= 0) return
+    if (every <= 0) return false
     val store = rememberServiceDistance()
     // Solo se vuelve a dibujar cuando cambia «toca o no», no con cada metro contado.
     val due by remember(store, every) { derivedStateOf { serviceDistanceDue(store.meters, every, store.snoozeUntilM) } }
-    if (!due) return
+    return due
+}
+
+/** Aviso en el inicio cuando toca el servicio por kilometraje; «Hecho» empieza a contar otra vez. */
+@Composable
+fun ServiceDistanceBanner(d: Dependencies) {
+    if (!rememberServiceDistanceDue(d)) return
+    val store = rememberServiceDistance()
     Notice(stringResource(R.string.service_distance_due), Icons.bell) {
         Button(stringResource(R.string.reminder_later), { store.later() })
         Button(stringResource(R.string.reminder_done), { store.set(0.0) }, primary = true)

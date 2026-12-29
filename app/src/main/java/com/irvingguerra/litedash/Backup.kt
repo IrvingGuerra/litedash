@@ -55,8 +55,11 @@ internal object Backup {
         PrefKeys.SPLIT_OFF_BY_FAILURE, PrefKeys.DONT_ASK_HOME, PrefKeys.SPEED_BEEP_PATH, PrefKeys.SPEED_BEEP_MARGIN, PrefKeys.VOLUME_KEYS,
     )
 
-    /** Lo que no viaja de un almacén: el último clima leído (con su lugar) se vuelve a pedir. */
-    val LEFT_OUT = mapOf("weather" to setOf("last"))
+    /**
+     * Lo que no viaja de un almacén (al restaurar se queda lo de aquí): el último clima leído (con su lugar) se vuelve a
+     * pedir, y la novedad ya vista es de esta instalación (un respaldo viejo la volvería a mostrar).
+     */
+    val LEFT_OUT = mapOf("weather" to setOf("last"), PrefKeys.FILE to setOf(PrefKeys.WHATS_NEW_SEEN))
 
     /** Carpetas propias que van enteras; además, los archivos sueltos que pasan [ownFile]. */
     val FOLDERS = listOf("images", "designs", "pages")

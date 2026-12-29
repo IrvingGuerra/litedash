@@ -32,10 +32,10 @@ import com.irvingguerra.litedash.core.ui.Https
  * Aviso arriba del tablero (inicio, versión nueva, recordatorio): texto y sus
  * botones. En angosto (teléfono parado) el texto no cabe junto a los botones y va arriba. El ícono va
  * de [iconColor] (p. ej. rojo o ámbar de advertencia) o, sin él, del color de la interfaz. Con [onClose], una ✕ al final
- * lo quita sin esperar (en angosto, arriba a la derecha junto al texto).
+ * lo quita sin esperar (en angosto, arriba a la derecha junto al texto). Con [title], un título encima del texto.
  */
 @Composable
-fun Notice(text: String, icon: ImageVector? = null, iconColor: Color? = null, onClose: (() -> Unit)? = null, buttons: @Composable () -> Unit) {
+fun Notice(text: String, icon: ImageVector? = null, iconColor: Color? = null, onClose: (() -> Unit)? = null, title: String? = null, buttons: @Composable () -> Unit) {
     val c = LocalColors.current
     val box = Modifier
         .fillMaxWidth()
@@ -47,7 +47,11 @@ fun Notice(text: String, icon: ImageVector? = null, iconColor: Color? = null, on
     val label = @Composable { m: Modifier ->
         Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (icon != null) Icon(icon, iconColor ?: c.accent, 22.dp)
-            Label(text, Typography.body, maxLines = 2)
+            if (title == null) Label(text, Typography.body, maxLines = 2)
+            else Column {
+                Label(title, Typography.subtitle, maxLines = 1)
+                Label(text, Typography.body, maxLines = 3)
+            }
         }
     }
     val close = @Composable {
