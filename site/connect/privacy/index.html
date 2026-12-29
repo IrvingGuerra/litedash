@@ -72,6 +72,9 @@
     <h2 id="reportes">Reportes</h2>
     <p>Solo si tú tocas <strong>"Enviar un reporte"</strong>, se manda a nuestra base de datos de <strong>Firebase (Firestore)</strong> el tema y la nota que escribas, más un diagnóstico técnico para encontrar el problema: versión de la app y de Android, modelo del celular, sus redes (tipo, direcciones locales y si hay hotspot o VPN, sin nombres de Wi‑Fi), el estado del enlace y de las pantallas vinculadas (identificador, versión de LiteDash, cuándo se vieron) y los últimos intentos de conexión; si hay una pantalla conectada, también su diagnóstico. El reporte no lleva tu nombre, tu correo ni tu ubicación, y solo lo leemos para arreglar fallas.</p>
 
+    <h2 id="avisos">Avisos de novedades</h2>
+    <p>La app puede avisarte cuando LiteDash estrena una función; vienen prendidos y se apagan en Tu cuenta → «Avisos de novedades». Se mandan con Firebase Cloud Messaging, de Google: para eso la app registra con Google un identificador de esta instalación (no es tu nombre, tu correo ni tu ubicación) y Google reparte el aviso a todos los celulares apuntados al mismo idioma. Nosotros no guardamos una lista de celulares ni sabemos a quién le llegó. Solo son funciones nuevas; nunca publicidad.</p>
+
     <h2>Notificación del enlace</h2>
     <p>Mientras hay una pantalla vinculada, la app mantiene el enlace con una <strong>notificación permanente y discreta</strong> ("Enlace con tu auto"), también después de reiniciar el celular. Es la forma que tiene Android de dejar que la conexión siga con la app cerrada. Sin vínculo, la app no corre en segundo plano.</p>
 
