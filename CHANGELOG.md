@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.13] - 2026-12-29
+
+### Agregado
+- **Novedades en el inicio.** Cuando una versión trae algo importante, tu pantalla te lo dice una sola vez con una tarjeta en el inicio: «Ver» te lleva a donde se usa y «Entendido» la quita. No usa internet y no sale en una instalación nueva.
+
 ## [1.15.12] - 2026-12-29
 
 ### Agregado

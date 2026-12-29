@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.13] - 2026-12-29
+
+### Added
+- **What's new on the home screen.** When a version brings something important, your screen tells you once with a card on the home screen: “View” takes you to where it is used and “Got it” dismisses it. It uses no internet and does not show on a fresh install.
+
 ## [1.15.12] - 2026-12-29
 
 ### Added
