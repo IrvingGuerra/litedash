@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/map.css?v=20261207">
   <link rel="stylesheet" href="css/features.css?v=20261227">
   <link rel="stylesheet" href="css/designs.css?v=20261227">
+  <link rel="stylesheet" href="css/more.css?v=20261228">
   <link rel="stylesheet" href="css/compat.css?v=20261207">
   <link rel="stylesheet" href="css/reviews.css?v=20261207">
   <script>document.documentElement.classList.add('js')</script>
@@ -311,6 +312,20 @@
             <p class="ld-map-note">Demo con calles reales de OpenStreetMap. En LiteDash funciona sin internet en 84 países. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
           </div>
         </div>
+        <div class="ld-more">
+          <figure class="ld-feat-card aparece">
+            <img src="img/nav/guide.webp" alt="Guía de LiteDash en 3D: el Lancer sobre la franja azul de la ruta, con la siguiente vuelta a 110 m y el límite de 50" width="1280" height="768" loading="lazy">
+            <figcaption class="ld-feat-text"><span class="ld-feat-kicker">Tu auto en la guía</span><h3>La calle en 3D, con tu propio auto.</h3><p>Carriles, la siguiente vuelta, tu velocidad y el límite, siempre a la vista.</p></figcaption>
+          </figure>
+          <figure class="ld-feat-card aparece">
+            <img src="img/nav/arrow.webp" alt="Guía de LiteDash con la flecha sobre el mapa, la ruta en rosa y el aviso de un alto" width="1280" height="768" loading="lazy">
+            <figcaption class="ld-feat-text"><span class="ld-feat-kicker">Dos vistas</span><h3>O la flecha de siempre.</h3><p>Cambia de vista con un toque. Te avisa de altos, topes y radares antes de llegar.</p></figcaption>
+          </figure>
+          <figure class="ld-feat-card aparece">
+            <img src="img/nav/route.webp" alt="Ruta trazada en el mapa de LiteDash hacia Bellas Artes: 3.4 km, 4 minutos" width="1280" height="768" loading="lazy">
+            <figcaption class="ld-feat-text"><span class="ld-feat-kicker">Viajes largos</span><h3>De un estado a otro, sin señal.</h3><p>Baja tu estado y las carreteras del país: la ruta sale completa aunque no tengas internet.</p></figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -365,6 +380,12 @@
           <h2>Tu auto, en 3D y de tu color.</h2>
           <p>Veintinueve modelos prerenderizados con su sombra y su reflejo. Bájalo solo si lo quieres (unos 2 MB), gíralo 360° y píntalo como el tuyo.</p>
         </div>
+        <div class="ld-feat">
+          <figure class="ld-feat-card aparece ld-feat-wide ld-feat-full">
+            <img src="img/tu-color.webp" alt="Ajustes de Tu auto en LiteDash: el Lancer plata sobre su plataforma, con los colores, los cuatro acabados y el brillo" width="1280" height="768" loading="lazy">
+            <figcaption class="ld-feat-text"><span class="ld-feat-kicker">Color y acabado</span><h3>Píntalo como el tuyo.</h3><p>Cualquier color, en mate, satinado, brillante o metálico, y con cuánto brillo. Sobre su plataforma de exhibición o sin ella.</p></figcaption>
+          </figure>
+        </div>
         <div class="autos aparece">
           <div class="auto"><img src="img/autos/mitsubishi-lancer-evo-2010.webp" alt="" width="480" height="300" loading="lazy"><b>Lancer Evolution X</b><small>2008–2015</small></div>
           <div class="auto"><img src="img/autos/mitsubishi-lancer-evo-ix-2006.webp" alt="" width="480" height="300" loading="lazy"><b>Lancer Evolution IX</b><small>2005–2007</small></div>
@@ -402,8 +423,45 @@
       </div>
     </section>
 
+    <!-- ── Connect ──────────────────────────────────────────── -->
+    <section id="connect">
+      <div class="contenedor">
+        <div class="titulo centro aparece">
+          <span class="sobre">LiteDash Connect</span>
+          <h2>Tu celular y tu pantalla, juntos.</h2>
+          <p>La app gratis para tu celular. Se vincula con un código QR o uno de 6 dígitos, sin cables ni cuentas de terceros.</p>
+        </div>
+        <div class="aparece" data-demo="link">
+          <div class="ld-link-stage">
+            <div class="ld-phone"><img data-part="phone" src="img/connect/phone-silver.webp" alt="LiteDash Connect en el celular: tu auto con su color, acabado y brillo" width="540" height="1200" loading="lazy"></div>
+            <div class="captura"><img data-part="screen" src="img/connect/screen-silver.webp" alt="Inicio de LiteDash en la pantalla del auto, con el Lancer del color elegido en el celular" width="1280" height="768" loading="lazy"></div>
+          </div>
+          <div class="ld-link-dots" role="group" aria-label="Color del auto"><button type="button" data-color="silver" aria-label="Plata" aria-pressed="true" style="--c:#c9ced4"></button><button type="button" data-color="red" aria-label="Rojo" aria-pressed="false" style="--c:#a3141d"></button><button type="button" data-color="blue" aria-label="Azul" aria-pressed="false" style="--c:#2457a6"></button></div>
+          <p class="ld-link-cap">Cambia el color en tu celular y tu auto cambia en la pantalla. Pruébalo.</p>
+        </div>
+        <div class="ld-feat">
+          <figure class="ld-feat-card ld-feat-half aparece">
+            <div class="ld-phones">
+              <div class="ld-phone"><img src="img/connect/trips.webp" alt="Viajes en LiteDash Connect: 137 km en la semana y la lista de viajes" width="540" height="1200" loading="lazy"></div>
+              <div class="ld-phone"><img src="img/connect/engine.webp" alt="Motor en LiteDash Connect: sin fallas, batería, temperatura y recordatorios" width="540" height="1200" loading="lazy"></div>
+            </div>
+            <figcaption class="ld-feat-text"><span class="ld-feat-kicker">Aunque no estés en el auto</span><h3>Tus viajes, tus llantas y tu motor.</h3><p>El historial de la semana y del mes, la presión de cada llanta y tus recordatorios, en tu bolsillo.</p></figcaption>
+          </figure>
+          <div class="ld-feat-card ld-feat-half ld-feat-note aparece">
+            <div class="ld-feat-text"><span class="ld-feat-kicker">Y además</span><h3>Lo de tu celular, en la pantalla.</h3>
+              <ul class="ld-list"><li>La música de tu celular, con su carátula y sus controles.</li><li>Comparte un lugar desde Maps o Waze y llega al mapa del auto.</li><li>Proyecta la pantalla del celular en un widget.</li><li>Cambia el Diseño o pon una foto tuya de fondo.</li><li>Varios autos en tu garage, cada uno con su pantalla.</li></ul>
+              <div class="botones">
+                <a class="boton principal" href="https://play.google.com/store/apps/details?id=com.irvingguerra.litedash.connect" target="_blank" rel="noopener">Google Play</a>
+                <a class="boton secundario" href="connect/">Conoce Connect →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ── ¿Funciona en mi pantalla? (W5) ────────────────────── -->
-    <section id="compatible">
+    <section class="alterna" id="compatible">
       <div class="contenedor">
         <div class="titulo centro aparece">
           <span class="sobre">¿Funciona en mi pantalla?</span>
@@ -418,7 +476,7 @@
     </section>
 
     <!-- ── Peso ─────────────────────────────────────────────── -->
-    <section class="alterna" id="ligero">
+    <section id="ligero">
       <div class="contenedor">
         <div class="titulo centro aparece">
           <span class="sobre">Ligero por regla</span>
@@ -436,7 +494,7 @@
 
     <!-- ── Gente real (W6) ─────────────────────────────────────── -->
     <!-- Real public reviews only (Play API via litedash-claude/docs/opiniones.py, GitHub issues). First name or initial, never surnames or handles. -->
-    <section id="gente">
+    <section class="alterna" id="gente">
       <div class="contenedor">
         <div class="titulo centro aparece">
           <span class="sobre">Gente real</span>
@@ -475,7 +533,7 @@
 
 
     <!-- ── Comunidad ─────────────────────────────────────────── -->
-    <section class="alterna" id="comunidad">
+    <section id="comunidad">
       <div class="contenedor comunidad aparece">
         <div class="tarjeta">
           <span class="sobre">Código abierto · GPL-3.0</span>
@@ -504,7 +562,7 @@
 
 
     <!-- ── Preguntas ─────────────────────────────────────────── -->
-    <section id="preguntas">
+    <section class="alterna" id="preguntas">
       <div class="contenedor">
         <div class="titulo centro aparece"><span class="sobre">Preguntas</span><h2>Antes de instalarlo.</h2></div>
         <div class="preguntas aparece">
@@ -526,6 +584,11 @@
         <div class="morse" aria-hidden="true"><i></i><i></i><i></i></div>
         <h2>Pruébalo hoy.</h2>
         <p style="color:var(--texto);max-width:600px;margin:0 auto 30px">Descarga el APK, instálalo en tu pantalla y elige LiteDash como inicio. Tu auto, en limpio.</p>
+        <ol class="ld-steps">
+          <li><h3>En tu pantalla</h3><p>Abre Google Play, o escribe <b>litedash.dev</b> en su navegador y baja el APK.</p></li>
+          <li><div class="ld-qr"><svg role="img" aria-label="QR" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#101317" d="M2 2.5h7m2 0h3m1 0h4m5 0h7m-29 1h1m5 0h1m5 0h2m5 0h1m2 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h4m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h4m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m2 0h1m1 0h2m-17 1h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m2 0h2m1 0h2m1 0h1m-27 1h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h3m2 0h1m3 0h3m1 0h3m-29 1h1m1 0h10m2 0h2m1 0h2m1 0h2m2 0h1m3 0h1m-28 1h1m1 0h1m1 0h1m1 0h3m1 0h4m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m-29 1h3m3 0h1m2 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m-25 1h1m2 0h1m2 0h5m3 0h1m3 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m2 0h2m1 0h2m1 0h3m1 0h4m1 0h1m3 0h1m1 0h1m3 0h1m-27 1h1m2 0h1m1 0h1m2 0h1m3 0h1m2 0h2m1 0h4m1 0h1m1 0h1m-26 1h2m2 0h1m2 0h1m3 0h3m1 0h1m2 0h2m5 0h2m-29 1h5m5 0h1m1 0h1m5 0h1m3 0h1m1 0h1m1 0h1m1 0h1m-23 1h7m2 0h4m1 0h1m3 0h2m2 0h1m-24 1h1m3 0h4m2 0h3m1 0h1m4 0h2m-26 1h7m1 0h1m3 0h2m3 0h1m1 0h6m2 0h2m-21 1h2m3 0h1m1 0h2m1 0h3m3 0h1m1 0h1m1 0h1m-29 1h7m2 0h2m2 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m-29 1h1m5 0h1m2 0h2m1 0h1m3 0h5m3 0h2m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h6m3 0h1m1 0h6m3 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m2 0h2m8 0h1m2 0h2m-28 1h1m1 0h3m1 0h1m6 0h5m1 0h3m4 0h3m-29 1h1m5 0h1m1 0h1m4 0h1m2 0h5m1 0h2m3 0h2m-29 1h7m4 0h3m2 0h2m2 0h2m2 0h2m1 0h1"/></svg><div><h3>¿Sin internet en el auto?</h3><p>Escanea el código con tu celular, baja el APK y pásalo con una USB.</p></div></div></li>
+          <li><h3>Ponlo de inicio</h3><p>Toca el botón de inicio y elige LiteDash. El de fábrica no se borra: regresas cuando quieras.</p></li>
+        </ol>
         <div class="botones">
           <a class="boton principal" href="https://play.google.com/store/apps/details?id=com.irvingguerra.litedash" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="flex:none"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Google Play</a>
           <a class="boton secundario" href="https://github.com/IrvingGuerra/litedash/releases/latest/download/litedash.apk" download>Descargar APK <small class="version">1.15.11 · 2.8 MB</small></a>
@@ -600,6 +663,7 @@
   <script src="js/beforeafter.js?v=20261207" defer></script>
   <script src="js/map.js?v=20261227" defer></script>
   <script src="js/designs.js?v=20261227" defer></script>
+  <script src="js/link.js?v=20261228" defer></script>
   <script src="js/compat.js?v=20261207" defer></script>
 </body>
 </html>
