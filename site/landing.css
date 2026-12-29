@@ -197,7 +197,8 @@ h2 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -0.03em; line-height: 
 
 footer { border-top: 1px solid var(--linea); padding: 32px 0 48px; color: var(--suave); font-size: 14px; }
 footer .contenedor { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer nav a { padding: 8px 0; }
 
 /* Aparecer al bajar (solo si el navegador lo permite y sin movimiento reducido) */
 @media (prefers-reduced-motion: no-preference) {
