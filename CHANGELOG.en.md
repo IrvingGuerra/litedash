@@ -3,6 +3,22 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.16] - 2026-12-30
+
+### Added
+- **Find my car: "Last known stop".** If your car has moved from the saved place, or the signal was lost before it stopped, LiteDash Connect says so instead of "Your car was left here" (needs Connect 1.4.2).
+- **Microntek units (PX5, PX6…): your phone's music in the widget.** Song, artist and the play, next and previous buttons with the factory Bluetooth.
+- **Factory radio linked automatically** on NWD, HCN, Jancar and FYT units: the Radio widget no longer starts empty.
+- **Factory player buttons** on FYT and NWD units: play, next and previous from the Music widget.
+- **FYT units:** night mode can follow your car's headlights (Settings → Home and look → night mode → Car lights).
+- **More units notice when you start the car** (TopWay, HCN and others) for "Open on start" and "Music on start". When you turn it off, FYT, QF and HCN units save where your car was left right away.
+
+### Fixed
+- **The speed limit no longer jumps to the side street's** when you drive fast on an avenue or highway.
+- **Average fuel use no longer counts fuel with the engine off.**
+- **NWD units:** after a voice prompt, sound goes back to the radio.
+- Find my car: with a scanner, after 10 minutes without moving LiteDash releases the GPS.
+
 ## [1.15.15] - 2026-12-29
 
 ### Fixed

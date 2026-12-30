@@ -4,6 +4,22 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.16] - 2026-12-30
+
+### Agregado
+- **Encuentra tu auto: «Última parada conocida».** Si tu auto ya se movió del punto guardado, o se fue la señal antes de verlo parar, LiteDash Connect lo dice en lugar de «Tu auto quedó aquí» (necesita Connect 1.4.2).
+- **Pantallas Microntek (PX5, PX6…): tu música del celular en el widget.** Canción, artista y los botones de play, siguiente y anterior con el Bluetooth de fábrica.
+- **Radio de fábrica enlazada sola** en pantallas NWD, HCN, Jancar y FYT: el widget Radio ya no llega vacío.
+- **Botones del reproductor de fábrica** en pantallas FYT y NWD: play, siguiente y anterior desde el widget Música.
+- **Pantallas FYT:** el modo de noche puede seguir los faros del auto (Ajustes → Inicio y apariencia → modo de noche → Luces del auto).
+- **Más pantallas reconocen cuando enciendes el auto** (TopWay, HCN y otras) para «Abrir al encender» y «Música al encender». Al apagarlo, las FYT, QF y HCN guardan al momento dónde quedó tu auto.
+
+### Corregido
+- **El límite de velocidad ya no salta al de la calle lateral** cuando vas rápido por una avenida o autopista.
+- **El consumo promedio ya no cuenta gasolina con el motor apagado.**
+- **Pantallas NWD:** después de una indicación de voz, el sonido regresa a la radio.
+- Encuentra tu auto: con escáner, tras 10 minutos sin moverte LiteDash suelta el GPS.
+
 ## [1.15.15] - 2026-12-29
 
 ### Corregido
