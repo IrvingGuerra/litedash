@@ -306,6 +306,9 @@ class MusicRepository(internal val context: Context) {
     /** QF: órdenes a su app de Bluetooth por aviso ([QfBluetoothLink]); null en otras familias. */
     internal val qfBluetooth: QfBluetoothLink? by lazy { QfBluetoothLink.of(context, headUnit, ::trace) }
 
+    /** Los botones propios de la música de fábrica de FYT y NWD; no hace nada hasta una orden a una de esas apps. */
+    internal val factoryButtons by lazy { FactoryMusicButtons(context, ::trace) }
+
     /**
      * Microntek: órdenes a la música del celular por avisos ([MicrontekBluetoothLink]); null en otras familias. Consulta al
      * instalador: se arma en [warmUp]; [microntekReady] dice si ya se armó sin forzarlo.
@@ -1641,6 +1644,7 @@ class MusicRepository(internal val context: Context) {
                 // Qué pantalla abre LiteDash en las apps con varias (issue #13: "Bluetooth" y "BT Music" en la misma).
                 (sources[SourceKind.BLUETOOTH] ?: knownBluetooth)?.let { appendLine("Inicio de Bluetooth: ${describeLaunch(context, it, bluetooth = true)}") }
                 preferredNow?.let { appendLine("Inicio de la elegida: ${describeLaunch(context, it, bluetooth = sourceOf(it) == SourceKind.BLUETOOTH)}") }
+                factoryButtons.describe(preferredNow)?.let(::appendLine)
                 appendLine("Apps de música: ${browsers.joinToString().ifBlank { "ninguna" }}")
                 appendLine("Botón de play: ${buttons.joinToString().ifBlank { "ninguna" }}")
                 appendLine(ProjectionClues.describe())
