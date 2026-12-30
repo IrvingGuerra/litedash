@@ -535,6 +535,9 @@ object SystemVolume {
     /** ¿Pantalla NWD? Se busca una vez (varias consultas al sistema): no en el hilo principal. */
     fun nwd(context: Context): Boolean = family(context) == NWD_FAMILY
 
+    /** ¿Pantalla FYT/SYU? Como [nwd]: no en el hilo principal. */
+    fun fyt(context: Context): Boolean = family(context) == FYT_FAMILY
+
     /** La familia de la pantalla; se busca una vez (varias consultas al sistema): no en el hilo principal. */
     private fun family(context: Context): String = family ?: FactoryAudio.family(context).also { family = it }
 
@@ -628,6 +631,7 @@ object SystemVolume {
     fun describe(): String = "Volumen: modo=$mode; último=$last"
 
     private const val NWD_FAMILY = "nwd"
+    private const val FYT_FAMILY = "fyt"
     /** Cuándo revisar si la tecla llegó y leer otra vez el volumen del MCU (el kernel lo anota con retraso). */
     private const val MCU_CHECK_MS = 700L
     private const val NO_LEVEL = -1
