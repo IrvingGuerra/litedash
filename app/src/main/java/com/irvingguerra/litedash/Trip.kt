@@ -319,6 +319,9 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         }
         watch.stopped()
         satellitesReported = false
+        main.removeCallbacks(checkSilence)
+        silenceWatched = false
+        speedSilent = false
         speedKmh = null
         releasedAt = SystemClock.elapsedRealtime()
         // Al volver (quizá horas después y en otro lugar), el rumbo no se calcula desde el punto de antes.
@@ -391,6 +394,22 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     private var lastGpsAt = 0L
     private val main = Handler(Looper.getMainLooper())
 
+    /** El GPS lleva [SPEED_SILENT_MS] sin dar puntos: su última velocidad ya no se enseña (reporte 6D31DC). */
+    var speedSilent by mutableStateOf(false)
+        private set
+    private var silenceWatched = false
+
+    // Una revisión cada 10 s mientras llegan puntos, no una por punto.
+    private val checkSilence: Runnable = object : Runnable {
+        override fun run() {
+            val left = SPEED_SILENT_MS - (SystemClock.elapsedRealtime() - lastGpsAt)
+            if (left > 0) main.postDelayed(this, left) else {
+                silenceWatched = false
+                speedSilent = true
+            }
+        }
+    }
+
     // El repositorio vive lo que la app (un solo objeto): el retiro pendiente no retiene nada que deba morir antes.
     private val stopLater = Runnable { if (users.due()) stop() }
 
@@ -458,6 +477,11 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
             return
         }
         lastGpsAt = now
+        speedSilent = false
+        if (!silenceWatched) {
+            silenceWatched = true
+            main.postDelayed(checkSilence, SPEED_SILENT_MS)
+        }
         position = l
         speedKmh = if (l.hasSpeed()) l.speed * 3.6f else null
         bus.publish(Signal.SPEED, speedKmh, Source.GPS)
@@ -722,6 +746,20 @@ private fun TripStat(name: String, value: String, color: Color = LocalColors.cur
 
 /** Tras soltar el último el GPS, esto sigue prendido por si vuelve (cambio de pantalla, cajón de apps). */
 private const val GPS_GRACE_MS = 4_000L
+
+/** Sin puntos del GPS más que esto, su última velocidad deja de enseñarse (puentes y túneles cortos caben). */
+internal const val SPEED_SILENT_MS = 10_000L
+
+/** La velocidad que se enseña: la del GPS no cuenta si ya calló ([silent]); la del escáner, siempre. */
+internal fun heardKmh(kmh: Float?, fromGps: Boolean, silent: Boolean): Float? = kmh.takeUnless { fromGps && silent }
+
+/** Sin velocidad que enseñar: una raya, no «0» (parecería que vas parado). */
+internal const val NO_SPEED = "—"
+
+/** La velocidad del bus para enseñarla: null si viene del GPS y este calló. */
+@Composable
+fun watchShownSpeed(d: Dependencies): Float? =
+    heardKmh(d.bus.watch(Signal.SPEED), d.bus.source(Signal.SPEED) == Source.GPS, d.trip.speedSilent)
 
 /**
  * Quién usa el GPS, sin Android: [count] usuarios y si el retiro está pendiente (nadie lo usa, pero sigue prendido

@@ -38,9 +38,9 @@ fun SpeedometerTile(d: Dependencies, look: GaugeLook) {
     }
     // Sin OBD, el GPS publica la velocidad en el bus mientras la pieza se ve.
     if (!obdOn) KeepTripRunning(d.trip)
-    val kmh = shownKmh(d.bus.watch(Signal.SPEED), d.prefs.speedCorrection)
+    val kmh = shownKmh(watchShownSpeed(d), d.prefs.speedCorrection)
     val miles = d.prefs.units.miles
-    SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look))
+    SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look), silent = d.trip.speedSilent && kmh == null)
 }
 
 /**
@@ -69,7 +69,7 @@ fun speedTag(d: Dependencies) = d.bus.source(Signal.SPEED)?.name.orEmpty()
  * usan la pieza y la vista previa de Personalizar medidor. [front]: ver [rememberSpeedFront].
  */
 @Composable
-fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, carColor: Color, front: (@Composable (Modifier) -> Unit)? = null) {
+fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, carColor: Color, front: (@Composable (Modifier) -> Unit)? = null, silent: Boolean = false) {
     val max = look.speedMax(miles).toFloat()
     // Marcas cada 20 km/h (10 mph); con 240 o más, cada 40 (20 mph) para que no se amontonen.
     val ticks = ticksFor(max, miles)
@@ -77,7 +77,7 @@ fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, c
     // Los números de las marcas, con los dígitos del idioma: una vez por tope, no en cada cuadro.
     val labels = remember(max, ticks, locale) { List(ticks + 1) { i -> String.format(locale, "%d", (max * i / ticks).toInt()) } }
     GaugeCard(
-        number = String.format(locale, "%.0f", speed),
+        number = if (silent) NO_SPEED else String.format(locale, "%.0f", speed),
         unit = speedUnit(miles),
         tag = tag,
         fraction = speed / max,
