@@ -4,6 +4,13 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.15] - 2026-12-29
+
+### Corregido
+- **Mapas sin conexión: tu ciudad también trae su estado.** Si escribes una ciudad que se llama igual que otro estado («guadalajara»), ahora salen los dos: el que coincide por nombre y, detrás, el estado donde está tu ciudad.
+- Al pedir un mapa, palabras comunes que también son ciudades (mobile, nice, split…) ya no contestan «ya está» por error.
+- El widget Viaje marca en rojo que ya toca el servicio justo al llegar al kilometraje, no un poco antes por el redondeo.
+
 ## [1.15.14] - 2026-12-29
 
 ### Agregado

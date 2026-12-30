@@ -3,6 +3,13 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.15] - 2026-12-29
+
+### Fixed
+- **Offline maps: your city also brings its state.** If you type a city that shares its name with another state ("guadalajara"), you now get both: the one that matches by name and, after it, the state where your city is.
+- When requesting a map, common words that are also cities (mobile, nice, split…) no longer answer "already available" by mistake.
+- The Trip widget turns red for a due service exactly at the mileage, not slightly earlier because of rounding.
+
 ## [1.15.14] - 2026-12-29
 
 ### Added
