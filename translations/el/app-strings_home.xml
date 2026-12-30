@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Αφαίρεση του widget Χάρτη</string>
     <string name="apps_loading">Φόρτωση εφαρμογών…</string>
     <string name="min_version_text">Ενημερώστε το LiteDash για να συνεχίσετε να λαμβάνετε αυτοκίνητα και βελτιώσεις.</string>
+    <string name="whats_new">Τι νέο υπάρχει</string>
+    <string name="whats_new_text">Βρες το αυτοκίνητό σου: με το LiteDash Connect το κινητό σου ξέρει πού το άφησες.</string>
 </resources>

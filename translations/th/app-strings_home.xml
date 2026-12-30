@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">เอาวิดเจ็ตแผนที่ออก</string>
     <string name="apps_loading">กำลังโหลดแอป…</string>
     <string name="min_version_text">อัปเดต LiteDash เพื่อรับรถและการปรับปรุงใหม่ๆ ต่อไป</string>
+    <string name="whats_new">มีอะไรใหม่</string>
+    <string name="whats_new_text">ค้นหารถของฉัน: ด้วย LiteDash Connect โทรศัพท์ของคุณจะรู้ว่าคุณจอดรถไว้ที่ไหน</string>
 </resources>

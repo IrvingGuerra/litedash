@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Видалити віджет «Карта»</string>
     <string name="apps_loading">Завантаження застосунків…</string>
     <string name="min_version_text">Оновіть LiteDash, щоб і далі отримувати авто та покращення.</string>
+    <string name="whats_new">Що нового</string>
+    <string name="whats_new_text">Знайти авто: з LiteDash Connect телефон знає, де ви його залишили.</string>
 </resources>

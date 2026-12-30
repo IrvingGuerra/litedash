@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Ta bort Karta-widgeten</string>
     <string name="apps_loading">Läser in appar…</string>
     <string name="min_version_text">Uppdatera LiteDash för att fortsätta få bilar och förbättringar.</string>
+    <string name="whats_new">Nyheter</string>
+    <string name="whats_new_text">Hitta din bil: med LiteDash Connect vet din telefon var du lämnade den.</string>
 </resources>

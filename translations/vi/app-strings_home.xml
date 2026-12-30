@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Bỏ tiện ích Bản đồ</string>
     <string name="apps_loading">Đang tải ứng dụng…</string>
     <string name="min_version_text">Cập nhật LiteDash để tiếp tục nhận xe và các cải tiến.</string>
+    <string name="whats_new">Có gì mới</string>
+    <string name="whats_new_text">Tìm xe của tôi: với LiteDash Connect, điện thoại biết bạn đã đỗ xe ở đâu.</string>
 </resources>

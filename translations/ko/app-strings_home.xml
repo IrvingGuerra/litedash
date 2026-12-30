@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">지도 위젯 빼기</string>
     <string name="apps_loading">앱 불러오는 중…</string>
     <string name="min_version_text">자동차와 개선 사항을 계속 받으려면 LiteDash를 업데이트하세요.</string>
+    <string name="whats_new">새로운 기능</string>
+    <string name="whats_new_text">내 차 찾기: LiteDash Connect를 쓰면 휴대폰이 차를 세워 둔 곳을 알고 있습니다.</string>
 </resources>

@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">移除地图小组件</string>
     <string name="apps_loading">正在加载应用…</string>
     <string name="min_version_text">更新 LiteDash，继续获取车型和改进。</string>
+    <string name="whats_new">新功能</string>
+    <string name="whats_new_text">寻找我的车：有了 LiteDash Connect，手机会知道你把车停在哪里。</string>
 </resources>

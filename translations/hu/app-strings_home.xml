@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Térkép widget eltávolítása</string>
     <string name="apps_loading">Alkalmazások betöltése…</string>
     <string name="min_version_text">Frissítsd a LiteDash-t, hogy továbbra is kapj autókat és fejlesztéseket.</string>
+    <string name="whats_new">Újdonságok</string>
+    <string name="whats_new_text">Találd meg az autód: a LiteDash Connecttel a telefonod tudja, hol hagytad.</string>
 </resources>

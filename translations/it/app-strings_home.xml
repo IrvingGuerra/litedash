@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Rimuovi il widget Mappa</string>
     <string name="apps_loading">Caricamento delle app…</string>
     <string name="min_version_text">Aggiorna LiteDash per continuare a ricevere auto e miglioramenti.</string>
+    <string name="whats_new">Novità</string>
+    <string name="whats_new_text">Trova la tua auto: con LiteDash Connect il telefono sa dove l\'hai lasciata.</string>
 </resources>

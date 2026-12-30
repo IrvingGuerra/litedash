@@ -38,4 +38,6 @@
     <string name="map_backdrop_remove_widget">Usuń widżet Mapa</string>
     <string name="apps_loading">Wczytywanie aplikacji…</string>
     <string name="min_version_text">Zaktualizuj LiteDash, aby nadal otrzymywać auta i ulepszenia.</string>
+    <string name="whats_new">Nowości</string>
+    <string name="whats_new_text">Znajdź swoje auto: dzięki LiteDash Connect telefon wie, gdzie je zostawiłeś.</string>
 </resources>

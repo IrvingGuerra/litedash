@@ -38,4 +38,6 @@
     <string name="map_backdrop_remove_widget">地図ウィジェットを外す</string>
     <string name="apps_loading">アプリを読み込み中…</string>
     <string name="min_version_text">車と改善を引き続き受け取るには、LiteDash をアップデートしてください。</string>
+    <string name="whats_new">新機能</string>
+    <string name="whats_new_text">車を探す：LiteDash Connect があれば、スマホが駐車した場所を覚えています。</string>
 </resources>

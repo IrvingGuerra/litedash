@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Kaart-widget verwijderen</string>
     <string name="apps_loading">Apps laden…</string>
     <string name="min_version_text">Werk LiteDash bij om auto\'s en verbeteringen te blijven krijgen.</string>
+    <string name="whats_new">Nieuw</string>
+    <string name="whats_new_text">Vind je auto: met LiteDash Connect weet je telefoon waar je hem hebt achtergelaten.</string>
 </resources>

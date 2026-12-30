@@ -37,4 +37,6 @@
     <string name="map_backdrop_remove_widget">Elimină widgetul Hartă</string>
     <string name="apps_loading">Se încarcă aplicațiile…</string>
     <string name="min_version_text">Actualizează LiteDash ca să primești în continuare mașini și îmbunătățiri.</string>
+    <string name="whats_new">Noutăți</string>
+    <string name="whats_new_text">Găsește-ți mașina: cu LiteDash Connect, telefonul tău știe unde ai lăsat-o.</string>
 </resources>

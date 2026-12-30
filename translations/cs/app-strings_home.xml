@@ -38,4 +38,6 @@
     <string name="map_backdrop_remove_widget">Odebrat widget Mapa</string>
     <string name="apps_loading">Načítání aplikací…</string>
     <string name="min_version_text">Aktualizuj LiteDash, ať dál dostáváš auta a vylepšení.</string>
+    <string name="whats_new">Novinky</string>
+    <string name="whats_new_text">Najdi své auto: s LiteDash Connect tvůj telefon ví, kde jsi ho nechal.</string>
 </resources>
