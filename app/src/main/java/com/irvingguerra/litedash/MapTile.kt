@@ -1195,8 +1195,10 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         // piden los países de lo encontrado, si no son demasiados (escribiendo más se acota).
         val keys = remember(packs.catalog, locale) { packs.catalog.associate { it.id to regionSearchKeys(it, locale) } }
         val cityKeys = remember(packs.catalog) { packs.catalog.associate { it.id to regionCityKeys(it) } }
-        val matches = remember(packs.catalog, q, countryHits) {
-            packs.catalog.filter { it.country !in countryHits }.let { all ->
+        // Por nombre desde aquí: lo encontrado se muestra en el orden de [packMatches] (los de ciudad, al final).
+        val byName = remember(packs.catalog, language) { packs.catalog.sortedBy { it.name(language) } }
+        val matches = remember(byName, q, countryHits) {
+            byName.filter { it.country !in countryHits }.let { all ->
                 // Si ya es un país, solo lo que coincide tal cual (con faltas, «paraguay» traería Aragua).
                 if (countryHits.isEmpty()) packMatches(q, all, { cityKeys[it.id].orEmpty() }) { keys[it.id].orEmpty() }
                 else all.filter { r -> keys[r.id].orEmpty().any { q in it } }
@@ -1205,9 +1207,9 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         LaunchedEffect(matches) {
             if (matches.size <= SEARCH_LOAD_MAX) matches.map { it.country }.distinct().forEach { packs.need(it, retry = false) }
         }
-        val found = remember(packs.regions, matches, shownIds, language) {
-            val ids = matches.map { it.id }.toSet()
-            packs.regions.filter { it.id in ids && it.id !in shownIds }.sortedBy { it.name(language) }
+        val found = remember(packs.regions, matches, shownIds) {
+            val order = matches.withIndex().associate { (i, r) -> r.id to i }
+            packs.regions.filter { it.id in order && it.id !in shownIds }.sortedBy { order[it.id] }
         }
         for (r in found) StatePackRow(packs, r, language, free)
         // Sin nada que mostrar, decirlo (antes solo quedaba «¿No está tu país? Pídelo» y la gente pedía lo que ya hay).

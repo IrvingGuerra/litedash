@@ -17,17 +17,18 @@ internal fun idName(id: String): String = id.substringAfter('-').replace('-', ' 
 
 /**
  * Los de [items] que encuentra lo escrito [q] (ya sin acentos ni mayúsculas) en sus llaves ([keysOf]): por pedazo, como
- * siempre; si así no sale ninguno, por una de sus ciudades ([citiesOf]; reportes 8AE99A «Villahermosa» y 6693CB
+ * siempre, y detrás los que tienen una ciudad que se llama justo así («guadalajara»: la de España y luego Jalisco); si
+ * por nombre no sale ninguno, por una de sus ciudades ([citiesOf]; reportes 8AE99A «Villahermosa» y 6693CB
  * «guayaquil», que ya estaban como Tabasco y Guayas); y solo al final con faltas ([typoMatch]), primero el nombre y
- * luego la ciudad. Así «kerala» trae Kerala y no también Karbala. Ojo: basta con que un nombre CONTENGA lo escrito para
- * que las ciudades ya no se miren («cali» trae Aguascalientes, no el estado de la ciudad de Cali).
+ * luego la ciudad. Así «kerala» trae Kerala y no también Karbala.
  */
 internal fun <T> packMatches(
     q: String, items: List<T>, citiesOf: (T) -> Collection<String> = { emptyList() }, keysOf: (T) -> Collection<String>,
 ): List<T> {
     if (q.isEmpty()) return emptyList()
-    return items.filter { i -> keysOf(i).any { q in it } }
-        .ifEmpty { items.filter { cityMatch(q, citiesOf(it)) } }
+    val named = items.filter { i -> keysOf(i).any { q in it } }
+    if (named.isNotEmpty()) return if (q.length < CITY_MIN) named else (named + items.filter { q in citiesOf(it) }).distinct()
+    return items.filter { cityMatch(q, citiesOf(it)) }
         .ifEmpty { items.filter { typoMatch(q, keysOf(it)) } }
         .ifEmpty { items.filter { i -> typos(q) > 0 && citiesOf(i).any { close(q, it, typos(q)) } } }
 }
@@ -116,11 +117,12 @@ internal fun words(text: String): List<String> = text.split(NON_LETTERS).filter 
 
 /**
  * Palabras comunes (español, inglés, portugués) que también son nombre de un estado del catálogo: solas no nombran nada
- * (Pará, South en Camerún e Israel, Central, Capital…).
+ * (Pará, South en Camerún e Israel, Central, Capital…), o de una ciudad (Mobile, Nice, Reading, Salé, Split…).
  */
 private val COMMON_WORDS = setOf(
     "para", "south", "north", "east", "west", "central", "capital", "norte", "sur", "este", "oeste", "centro", "centre",
     "center", "sul", "leste", "city", "ciudad", "cidade", "state", "estado", "region", "mapa", "maps",
+    "mobile", "nice", "reading", "sale", "split", "young", "metro", "honda",
 )
 
 /** Letras de un texto libre (cualquier alfabeto); lo demás separa palabras. */

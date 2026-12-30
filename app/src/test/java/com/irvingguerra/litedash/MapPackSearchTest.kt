@@ -68,6 +68,48 @@ class MapPackSearchTest {
         assertEquals(listOf("in-kerala"), search("kerala"))
     }
 
+    private val sameNameCities = mapOf(
+        "mx-jalisco" to listOf("guadalajara", "zapopan"),
+        "es-guadalajara" to listOf("guadalajara"),
+        "us-alabama" to listOf("mobile"),
+    )
+    private val sameName = listOf(
+        R("mx-jalisco", "jalisco"), R("es-guadalajara", "guadalajara"), R("us-alabama", "alabama"), R("ec-guayas", "guayas"),
+    )
+
+    private fun bySameName(q: String) = packMatches(q, sameName, { sameNameCities[it.id].orEmpty() }, ::keys).map { it.id }
+
+    @Test
+    fun audit01B1_cityTypedInFullAlsoBringsItsRegion() {
+        // Primero la que se llama así (aunque en la lista vaya después) y luego la de la ciudad; España, una sola vez.
+        assertEquals(listOf("es-guadalajara", "mx-jalisco"), bySameName("guadalajara"))
+    }
+
+    @Test
+    fun audit01B1_partOfACityIsNotAddedToANameMatch() {
+        assertEquals(listOf("es-guadalajara"), bySameName("guadalajar"))
+        // Sin ningún nombre, el principio de la ciudad sigue bastando.
+        assertEquals(listOf("mx-jalisco"), bySameName("zapo"))
+    }
+
+    @Test
+    fun audit01B1_twoLettersNeverAddACity() {
+        val items = listOf(R("xx-one", "abc"), R("xx-two", "zzz"))
+        assertEquals(listOf("xx-one"), packMatches("ab", items, { listOf("ab") }, ::keys).map { it.id })
+    }
+
+    @Test
+    fun audit01B4_commonWordsAreNotCitiesInARequestButTheSearchBoxFindsThem() {
+        val words = listOf("mobile", "nice", "reading", "sale", "split", "young", "metro", "honda")
+        for (word in words) {
+            val region = RegionName("xx-region", "XX", emptyMap(), listOf(word, "Villahermosa"))
+            fun named(note: String) = namedIn(note, listOf(region), { requestCityKeys(it, emptySet()) }, typos = false)
+            assertTrue(word, named("albania map for my $word").isEmpty())
+            assertEquals(word, listOf(region), named("$word villahermosa"))
+        }
+        assertEquals(listOf("us-alabama"), bySameName("mobile"))
+    }
+
     @Test
     fun aMapRequestNamesAStateByItsCityOnlyAsWrittenAndNeverACountry() {
         val catalog = listOf(
