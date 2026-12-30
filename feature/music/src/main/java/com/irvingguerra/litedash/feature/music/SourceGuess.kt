@@ -2,6 +2,7 @@ package com.irvingguerra.litedash.feature.music
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 
 /** Palabras con las que se reconoce la app de radio de la pantalla (en el paquete o en el nombre). */
@@ -37,11 +38,14 @@ internal fun sourceGuessDone(launchable: Set<String>, buttons: Boolean): Boolean
 private fun MusicRepository.guessed(key: String, radio: String?, note: String? = null) {
     mainHandler.post {
         store.edit().putBoolean(key, true).apply()
-        if (radio == null || SourceKind.RADIO in sourceApps) return@post
+        val found = radioToLink(radio, linked = SourceKind.RADIO in sourceApps) ?: return@post
         note?.let(::trace)
-        setSource(SourceKind.RADIO, radio)
+        setSource(SourceKind.RADIO, found)
     }
 }
+
+/** La radio hallada ([found]) solo si aún no hay enlazada ([linked]): nunca pisa lo que el usuario eligió. */
+internal fun radioToLink(found: String?, linked: Boolean): String? = found.takeUnless { linked }
 
 /**
  * Adivina, una vez, la radio que vive dentro de otra app de fábrica ([radioScreenOf]: `com.ts.MainUI` de las 8227L/AC8257,
@@ -85,6 +89,55 @@ internal fun topWayRadioApp(link: Boolean, system: Set<String>): String? = TopWa
 
 /** La búsqueda cuenta como hecha: no es TopWay, o Android sí dio sus apps (toda pantalla trae alguna; vacío = la consulta falló). */
 internal fun topWayGuessDone(link: Boolean, system: Set<String>): Boolean = !link || system.isNotEmpty()
+
+/**
+ * Las demás radios de fábrica que la adivinanza por nombre no ve: si la pantalla trae [signal] (un paquete que solo tiene
+ * esa familia), su radio es [pkg]. Enlazarla solo la deja como si el usuario la eligiera; con perfil ([FactoryRadioKind])
+ * se controla y, sin él (Jancar, FYT), se abre.
+ * - NWD, Jancar y FYT: sin receptor del botón de play (reportes 71B2B2, 916506, AC04AE).
+ * - HCN: sí lo tiene, pero su paquete (`autoradio`) no trae la palabra suelta y su nombre va en el idioma de la pantalla: con
+ *   «Rádio», en ucraniano o en persa no coincidía con [RADIO_WORDS] (reporte 17CF2A). Su señal es la misma app, como en
+ *   [HeadUnit.detect].
+ */
+internal enum class FamilyRadio(val label: String, val signal: String, val pkg: String) {
+    NWD("NWD", NwdRadio.KERNEL_PACKAGE, NwdRadio.PACKAGE),
+    HCN("HCN", HcnRadio.PACKAGE, HcnRadio.PACKAGE),
+    JANCAR("Jancar", "com.jancar.bluetooth", "com.jancar.radio"),
+    FYT("FYT", "com.syu.ms", "com.syu.radio"),
+    ;
+
+    /** Ya se buscó en esta pantalla; como [KEY_SOURCES_GUESSED]. */
+    val key = "${name.lowercase()}_radio_guessed"
+
+    companion object {
+        /** Las que aún no se buscan en esta pantalla. */
+        fun pending(store: SharedPreferences): List<FamilyRadio> = entries.filter { !store.getBoolean(it.key, false) }
+    }
+}
+
+/**
+ * Adivina, una vez por familia, la radio de fábrica de [FamilyRadio], igual que [guessTopWayRadio]: solo una app del sistema
+ * con pantalla y solo si aún no hay radio enlazada. Si Android no contestó, se intenta la próxima vez.
+ */
+internal fun MusicRepository.guessFamilyRadios() {
+    val system = FactoryAudio.systemLaunchable(context)
+    if (system.isEmpty()) return
+    for (family in FamilyRadio.pending(store)) {
+        val present = try {
+            context.packageManager.getPackageInfo(family.signal, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        } catch (_: Exception) {
+            continue
+        }
+        guessed(family.key, familyRadioApp(family, present, system), "radio de fábrica ${family.label}: se enlaza ${family.pkg}")
+    }
+}
+
+/** La radio de [family] si la pantalla trae su señal ([present]) y la app está entre las del sistema con pantalla ([system]). */
+internal fun familyRadioApp(family: FamilyRadio, present: Boolean, system: Set<String>): String? =
+    family.pkg.takeIf { present && it in system }
 
 /** Palabras sueltas del paquete y del nombre, en minúsculas ("com.syu.bt" → com, syu, bt). */
 internal fun MusicRepository.tokens(pkg: String, label: String): Set<String> =
