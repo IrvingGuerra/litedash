@@ -235,7 +235,7 @@ def bake(page, lang, ver, mb, counts):
         put("apk-mb", mb)
         # Lo mismo donde no hay JS que lo refresque: el atributo, las veces, la barra y las descripciones.
         page = re.sub(r'(class="apk-mb" value=")[\d.]+', lambda m: m.group(1) + mb, page)
-        if APK_BYTES:  # las veces y la barra piden el peso exacto: con el redondeado, 11 veces pasaba a 10
+        if APK_BYTES:  # las veces y la barra piden el peso exacto: el redondeado puede dar otro número
             size = APK_BYTES / 1e6
             times = round(HEAVIEST_MB / size)
             page = re.sub(r'(class="apk-veces" value=")\d+(">)\d+', lambda m: f"{m.group(1)}{times}{m.group(2)}{times}", page)
@@ -263,6 +263,8 @@ def llms(ver, mb):
     if mb:
         page = re.sub(r"The APK is about [\d.]+ MB", f"The APK is about {mb} MB", page)
         page = re.sub(r"Download size: ~[\d.]+ MB", f"Download size: ~{mb} MB", page)
+    if APK_BYTES:
+        page = re.sub(r"\d+ times lighter than CarWebGuru", f"{round(HEAVIEST_MB * 1e6 / APK_BYTES)} times lighter than CarWebGuru", page)
     models = re.search(r"catalog of (\d+) models", " ".join(FEATURES["en"]))
     if models:
         page = re.sub(r"catalog of \d+ pre-rendered models", f"catalog of {models.group(1)} pre-rendered models", page)

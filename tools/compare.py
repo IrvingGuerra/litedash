@@ -11,7 +11,10 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 CHECKED = {"es": "11 de noviembre de 2026", "en": "November 11, 2026"}
-LD_MB = "2.8"  # peso de la APK de LiteDash; en la tabla lo refresca el JS, en las preguntas y su JSON-LD no
+LD_BYTES = 2_806_943  # peso exacto de la APK de LiteDash (la de la última release)
+LD_MB = f"{LD_BYTES / 1e6:.1f}"  # en la tabla lo refresca el JS, en las preguntas y su JSON-LD no
+CWG_MB = 29.3  # peso de CarWebGuru
+CWG_TIMES = round(CWG_MB * 1e6 / LD_BYTES)  # cuántas veces pesa lo de LiteDash; se redondea igual que en la portada
 
 APPS = [  # clave, nombre, nota bajo el nombre
     ("ld", "LiteDash", {"es": "este", "en": "this one"}),
@@ -30,7 +33,7 @@ ROWS = [
         "ld": (T, f'<data class="apk-mb" value="{LD_MB}">{LD_MB}</data> MB', f'<data class="apk-mb" value="{LD_MB}">{LD_MB}</data> MB'),
         "strada": (T, "0.6 MB", "0.6 MB"),
         "agama": (T, "11.6 MB", "11.6 MB"),
-        "cwg": (T, "29.3 MB", "29.3 MB"),
+        "cwg": (T, f"{CWG_MB} MB", f"{CWG_MB} MB"),
         "dashito": (D, "", ""),
         "cl": (D, "", ""),
     }),
@@ -120,7 +123,7 @@ ROWS = [
         "strada": (D, "", ""), "agama": (D, "", ""), "cwg": (D, "", ""), "dashito": (D, "", ""), "cl": (D, "", ""),
     }),
     ("feat", {"es": "Tu auto en 3D", "en": "Your car in 3D"}, {
-        "ld": (S, "29 modelos, de tu color", "29 models, in your color"),
+        "ld": (S, "28 modelos, de tu color", "28 models, in your color"),
         "strada": (N, "Foto de tu auto", "Photo of your car"),
         "agama": (D, "", ""), "cwg": (D, "", ""),
         "dashito": (N, "Foto de tu auto", "Photo of your car"), "cl": (N, "", ""),
@@ -189,7 +192,7 @@ TEXT = {
             ("¿Cuál es el launcher para auto más ligero?", f"De los que publican su peso, StradaOS, con 0.6 MB. LiteDash pesa {LD_MB} MB y suma escáner OBD2, presión de llantas, control de la radio FM de fábrica, reproductor USB y radio por internet, que StradaOS no trae."),
             ("¿Qué launcher trae escáner OBD2 sin otra app?", "LiteDash y Dashito lo traen integrado. En LiteDash conectas un ELM327 por Bluetooth, BLE, Wi‑Fi o USB y ves salud del auto, códigos de falla y gráficas; Dashito lo conecta por Bluetooth o BLE y también lee y borra códigos. AGAMA necesita su app CRAB con licencia aparte y StradaOS no tiene OBD."),
             ("¿LiteDash o AGAMA?", f"AGAMA es más popular y tiene muchos temas, pero es de pago tras 30 días, pesa 11.6 MB y pide apps aparte para OBD y llantas. LiteDash es gratis, de código abierto y los trae dentro en {LD_MB} MB."),
-            ("¿LiteDash o CarWebGuru?", "CarWebGuru tiene anuncios y pesa 29.3 MB, unas 11 veces más. LiteDash no tiene anuncios y trae presión de llantas y control de la radio FM de fábrica."),
+            ("¿LiteDash o CarWebGuru?", f"CarWebGuru tiene anuncios y pesa {CWG_MB} MB, unas {CWG_TIMES} veces más. LiteDash no tiene anuncios y trae presión de llantas y control de la radio FM de fábrica."),
             ("¿LiteDash o Dashito?", "Dashito, también hecho en México, trae escáner OBD2, app de celular, mapa con gasolineras y su precio, y un panel junto a Android Auto, que LiteDash no tiene. Pero tiene anuncios (se quitan con un pago) y no es de código abierto. LiteDash es gratis, sin anuncios y GPL-3.0, y suma presión de llantas, radio FM de fábrica y reproductor USB, que Dashito no anuncia, y tu auto en 3D (Dashito usa una foto)."),
             ("¿De dónde salen los datos?", "De la página de cada app en GitHub, Google Play y RuStore, de su web y, en Dashito, de su video tutorial (Play ya no muestra el tamaño). Abajo están los enlaces. Si un dato no se pudo comprobar, dice \"sin dato\"."),
         ],
@@ -231,7 +234,7 @@ TEXT = {
             ("What is the lightest car launcher?", f"Of those that publish their size, StradaOS, at 0.6 MB. LiteDash is {LD_MB} MB and adds an OBD2 scanner, tire pressure, factory FM radio control, a USB player and internet radio, which StradaOS doesn't have."),
             ("Which launcher has an OBD2 scanner without another app?", "LiteDash and Dashito have it built in. With LiteDash you connect an ELM327 over Bluetooth, BLE, Wi‑Fi or USB and see car health, trouble codes and charts; Dashito connects over Bluetooth or BLE and also reads and clears codes. AGAMA needs its CRAB app with a separate license, and StradaOS has no OBD."),
             ("LiteDash or AGAMA?", f"AGAMA is more popular and has many themes, but it's paid after 30 days, weighs 11.6 MB and needs separate apps for OBD and tires. LiteDash is free, open source and has them built in at {LD_MB} MB."),
-            ("LiteDash or CarWebGuru?", "CarWebGuru has ads and weighs 29.3 MB, about 11 times more. LiteDash has no ads and adds tire pressure and factory FM radio control."),
+            ("LiteDash or CarWebGuru?", f"CarWebGuru has ads and weighs {CWG_MB} MB, about {CWG_TIMES} times more. LiteDash has no ads and adds tire pressure and factory FM radio control."),
             ("LiteDash or Dashito?", "Dashito, also made in Mexico, has an OBD2 scanner, a phone app, a map with gas stations and their prices, and a panel next to Android Auto, which LiteDash doesn't have. But it has ads (a purchase removes them) and isn't open source. LiteDash is free, ad-free and GPL-3.0, and adds tire pressure, factory FM radio and a USB player, which Dashito doesn't advertise, plus your car in 3D (Dashito uses a photo)."),
             ("Where does the data come from?", "From each app's page on GitHub, Google Play and RuStore, its website and, for Dashito, its tutorial video (Play no longer shows the size). Links are below. If something couldn't be verified, it says \"no data\"."),
         ],
