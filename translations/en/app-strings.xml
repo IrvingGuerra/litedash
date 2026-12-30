@@ -326,6 +326,7 @@
     <string name="tile_weather">Weather</string>
     <string name="tap_to_enable">Tap to turn it on</string>
     <string name="weather_loading">Getting the weather…</string>
+    <string name="weather_offline">No internet for weather</string>
     <string name="tile_weather_help">Today and the next days · asks for your approximate location when turned on</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly">Partly cloudy</string>
