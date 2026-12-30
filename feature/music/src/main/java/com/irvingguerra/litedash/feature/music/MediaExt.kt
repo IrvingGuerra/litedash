@@ -46,6 +46,17 @@ internal fun Bundle?.toMap(): Map<String, Any?> {
 internal fun MediaMetadata?.text(vararg keys: String): String =
     keys.firstNotNullOfOrNull { this?.getString(it)?.takeIf(String::isNotBlank) }.orEmpty()
 
+/** Título y artista de la canción de esta sesión ([songTexts]); vacíos si no los trae. */
+internal fun MediaController.songTexts(m: MediaMetadata? = metadata): Pair<String, String> = songTexts(
+    packageName,
+    title = m.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE),
+    artist = m.text(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST),
+)
+
+/** ¿La sesión es de [pkg] y trae algún título, aunque sea de relleno? */
+internal fun MediaController.titledBy(pkg: String): Boolean =
+    packageName == pkg && metadata.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).isNotEmpty()
+
 /** La sesión que comparte un aviso de música; null si no trae. */
 internal fun StatusBarNotification.sessionToken(): MediaSession.Token? =
     BundleCompat.getParcelable(notification.extras, Notification.EXTRA_MEDIA_SESSION, MediaSession.Token::class.java)
