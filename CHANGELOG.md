@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.19] - 2026-12-30
+
+### Cambiado
+- **Reporte de problemas:** ahora anota los datos de volumen de tu pantalla, para que la barra de volumen pueda coincidir con la de tu radio. En pantallas TopWay, el reporte «Día y noche / faros» anota también el volumen de la radio mientras giras la perilla. Nada cambia en el sonido.
+
 ## [1.15.18] - 2026-12-30
 
 ### Agregado

@@ -15,10 +15,11 @@ import java.util.Locale
  * Códigos de otros firmwares TopWay, sin confirmar en TS10/TS18 (por eso se anotan crudos): reversa 0x20B y 0x9F1C,
  * faros 0x204 (1 = noche), puertas 0x505, radar 0x507, temperatura exterior 0x508, clima 0x509, voltaje 0x50C, trama del
  * canbox 0x501, latido 0x202, apagado 0x9F10 y versión del MCU 0x10A. Solo se piden (write con 255) faros y temperatura,
- * como la barra de fábrica.
+ * como la barra de fábrica. El volumen (0x203) solo se escucha: llega al mover la perilla y se anota también leído
+ * ([topWayVolume]); escribirle a ese código podría cambiar el volumen.
  */
 internal object TopWayCanProbe {
-    private val CODES = intArrayOf(0x20B, 0x9F1C, 0x204, 0x505, 0x507, 0x508, 0x509, 0x50C, 0x501, 0x202, 0x9F10, 0x10A)
+    private val CODES = intArrayOf(0x20B, 0x9F1C, 0x204, 0x505, 0x507, 0x508, 0x509, 0x50C, 0x501, 0x202, 0x9F10, 0x10A, TopWayLink.VOLUME)
     private const val OUTSIDE_TEMP = 0x508
     private const val MAX_LINES = 80
     private const val MAX_BYTES = 16
@@ -89,7 +90,8 @@ internal object TopWayCanProbe {
             else -> " (${obj.javaClass.simpleName})"
         }
         // Locale.ROOT: con el sistema en árabe o persa los %d salían con otros dígitos.
-        return String.format(Locale.ROOT, "0x%X %d %d%s", what, arg1, arg2, extra)
+        val volume = if (what == TopWayLink.VOLUME) " = " + topWayVolume(arg1, arg2) else ""
+        return String.format(Locale.ROOT, "0x%X %d %d%s%s", what, arg1, arg2, extra, volume)
     }
 
     /** Para el reporte: lo escuchado en la última vez (hasta [KEEP_MS] después de dejar de escuchar), o null si no aplica. */
@@ -103,4 +105,14 @@ internal object TopWayCanProbe {
         if (lines.isEmpty()) return "$head: no llegó nada"
         return "$head:\n" + lines.joinToString("\n") { "  $it" } + if (dropped > 0) "\n  … $dropped más" else ""
     }
+}
+
+/**
+ * Lo que dice el MCU TopWay de su volumen (0x203), para el reporte: el nivel va en [arg1] y el máximo en [arg2], sin su
+ * bit más alto, que en el nivel marca silencio. Leído de la barra de fábrica, sin confirmar en una pantalla: por eso el
+ * reporte lleva también los números crudos.
+ */
+internal fun topWayVolume(arg1: Int, arg2: Int): String {
+    val muted = if (arg1 < 0) ", silencio" else ""
+    return "volumen ${arg1 and Int.MAX_VALUE} de ${arg2 and Int.MAX_VALUE}$muted"
 }

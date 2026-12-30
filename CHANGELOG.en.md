@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.19] - 2026-12-30
+
+### Changed
+- **Problem report:** it now notes your head unit’s volume data, so the volume bar can match your radio’s. On TopWay units, the "Day and night / headlights" report also notes the radio’s volume while you turn the knob. Nothing changes in the sound.
+
 ## [1.15.18] - 2026-12-30
 
 ### Added
