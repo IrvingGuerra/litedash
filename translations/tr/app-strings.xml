@@ -1072,6 +1072,7 @@
     <string name="service_distance_since">Son servisten bu yana kat edilen</string>
     <string name="service_distance_due">Servis zamanı (kilometre)</string>
     <string name="service_distance_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan mesafe sıfırdan başlar.</string>
+    <string name="weather_offline">Hava durumu için internet yok</string>
     <string name="welcome_basics_title">Temel izinler</string>
     <string name="welcome_basics">Bunlarla harita ve müzik ilk günden çalışır. Daha sonra Ayarlar’dan da izin verebilirsiniz.</string>
     <string name="welcome_location_help">Harita, hızınız ve hava durumu için.</string>

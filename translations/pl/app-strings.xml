@@ -1090,6 +1090,7 @@
     <string name="service_distance_since">Przejechane od ostatniego przeglądu</string>
     <string name="service_distance_due">Czas na przegląd (przebieg)</string>
     <string name="service_distance_done_question">Oznaczyć przegląd jako zrobiony? Dystans do następnego liczy się od nowa.</string>
+    <string name="weather_offline">Brak internetu dla pogody</string>
     <string name="welcome_basics_title">Podstawy</string>
     <string name="welcome_basics">Dzięki nim mapa i muzyka działają od pierwszego dnia. Możesz też zezwolić na nie później w Ustawieniach.</string>
     <string name="welcome_location_help">Dla mapy, twojej prędkości i pogody.</string>

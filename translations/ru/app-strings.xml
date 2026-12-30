@@ -1090,6 +1090,7 @@
     <string name="service_distance_since">Пробег с последнего ТО</string>
     <string name="service_distance_due">Пора на ТО (пробег)</string>
     <string name="service_distance_done_question">Отметить ТО как сделанное? Пробег до следующего начнётся заново.</string>
+    <string name="weather_offline">Нет интернета для погоды</string>
     <string name="welcome_basics_title">Основное</string>
     <string name="welcome_basics">С этими разрешениями карта и музыка работают с первого дня. Их можно дать и позже в Настройках.</string>
     <string name="welcome_location_help">Для карты, твоей скорости и погоды.</string>

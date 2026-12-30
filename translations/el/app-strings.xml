@@ -1072,6 +1072,7 @@
     <string name="service_distance_since">Διανυθέντα από το τελευταίο σέρβις</string>
     <string name="service_distance_due">Ώρα για σέρβις (χιλιόμετρα)</string>
     <string name="service_distance_done_question">Να σημειωθεί ότι έγινε το σέρβις; Η απόσταση ως το επόμενο ξεκινά από την αρχή.</string>
+    <string name="weather_offline">Χωρίς ίντερνετ για τον καιρό</string>
     <string name="welcome_basics_title">Τα βασικά</string>
     <string name="welcome_basics">Με αυτά, ο χάρτης και η μουσική λειτουργούν από την πρώτη μέρα. Μπορείτε να τα επιτρέψετε και αργότερα στις Ρυθμίσεις.</string>
     <string name="welcome_location_help">Για τον χάρτη, την ταχύτητά σας και τον καιρό.</string>

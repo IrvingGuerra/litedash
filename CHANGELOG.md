@@ -4,6 +4,18 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.17] - 2026-12-30
+
+### Agregado
+- **Gaode y Baidu como app de navegación** (pantallas de China). Y si la app que elegiste no acepta el destino, se abre ella misma, nunca otra.
+
+### Corregido
+- **Mapa y velocímetro congelados en Android 9 o anterior:** si el GPS deja de dar tu posición, LiteDash lo vuelve a pedir solo.
+- **Llantas por USB:** si el receptor no abre al enchufarlo o al encender, LiteDash lo reintenta solo, sin ventanas.
+- **Clima sin internet:** el pronóstico guardado ya no se pierde y el widget dice «Sin internet para el clima».
+- **Bluetooth de pantallas TopWay:** «Unavailable» o «Desconocido» ya no salen como si fueran la canción.
+- El reporte trae más datos de las llantas por el escáner, el GPS y la radio de pantallas TS, para arreglar lo que falta.
+
 ## [1.15.16] - 2026-12-30
 
 ### Agregado
