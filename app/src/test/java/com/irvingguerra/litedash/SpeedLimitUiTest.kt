@@ -1,5 +1,6 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.map.RoadHere
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,6 +51,47 @@ class SpeedLimitUiTest {
     @Test
     fun noLimitOnTheStreetShowsNothing() {
         assertNull(LimitFilter().next(3, 0))
+    }
+
+    private fun road(edge: Int, limit: Int, roadClass: Int?) = RoadHere("test", edge, limit, roadClass)
+
+    @Test
+    fun atHighwaySpeedTheSideStreetDoesNotReplaceTheHighwayLimit() {
+        val f = LimitFilter()
+        assertEquals(110, f.heard(road(1, 110, MOTORWAY), 100f))
+        // La lateral, muchas lecturas seguidas (también sin límite marcado): se queda el de la carretera.
+        repeat(5) { assertEquals(110, f.heard(road(2, 30, RESIDENTIAL), 100f)) }
+        repeat(5) { assertEquals(110, f.heard(road(3, 0, RESIDENTIAL), 70f)) }
+        // Otra carretera sí cambia, a la segunda lectura como siempre.
+        assertEquals(110, f.heard(road(4, 80, MOTORWAY), 100f))
+        assertEquals(80, f.heard(road(4, 80, MOTORWAY), 100f))
+    }
+
+    @Test
+    fun belowHighwaySpeedTheSideStreetCountsAsBefore() {
+        for (speed in listOf(40f, 69.9f, null)) {
+            val f = LimitFilter()
+            f.heard(road(1, 110, MOTORWAY), speed)
+            assertEquals(110, f.heard(road(2, 30, RESIDENTIAL), speed))
+            assertEquals(30, f.heard(road(2, 30, RESIDENTIAL), speed))
+        }
+    }
+
+    @Test
+    fun withoutRoadClassItCountsAsBefore() {
+        val f = LimitFilter()
+        f.heard(road(1, 110, null), 100f)
+        assertEquals(110, f.heard(road(2, 30, null), 100f))
+        assertEquals(30, f.heard(road(2, 30, null), 100f))
+    }
+
+    @Test
+    fun startingFastOnASideStreetShowsNothingAndNoRoadStillHidesIt() {
+        val f = LimitFilter()
+        assertNull(f.heard(road(2, 30, RESIDENTIAL), 100f))
+        f.heard(road(1, 110, MOTORWAY), 100f)
+        repeat(2) { assertEquals(110, f.heard(null, 100f)) }
+        assertNull(f.heard(null, 100f))
     }
 
     @Test
@@ -282,5 +324,10 @@ class SpeedLimitUiTest {
         assertTrue(recentFix(100_000, 100_000))
         assertTrue(recentFix(100_000, 115_000))
         assertFalse(recentFix(100_000, 115_001))
+    }
+
+    private companion object {
+        const val MOTORWAY = 0
+        const val RESIDENTIAL = 6
     }
 }

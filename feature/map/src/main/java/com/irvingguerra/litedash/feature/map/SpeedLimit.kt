@@ -2,8 +2,23 @@ package com.irvingguerra.litedash.feature.map
 
 import kotlin.math.abs
 
-/** La calle por la que vas: su estado ([pack]), su tramo ([edge]) y su límite ([limitKmh] km/h; 0 = la calle no lo dice). */
-data class RoadHere(val pack: String, val edge: Int, val limitKmh: Int)
+/**
+ * La calle por la que vas: su estado ([pack]), su tramo ([edge]), su límite ([limitKmh] km/h; 0 = la calle no lo dice) y su
+ * clase ([RoadGraph.roadClass]; null = no se sabe).
+ */
+data class RoadHere(val pack: String, val edge: Int, val limitKmh: Int, val roadClass: Int? = null)
+
+/**
+ * ¿La calle hallada es una lateral y no por la que vas? A [SIDE_STREET_KMH] o más, una residencial, de convivencia o de
+ * servicio pegada a la carretera. Sin velocidad o sin clase, no se descarta.
+ */
+fun besideTheRoad(roadClass: Int?, speedKmh: Float?): Boolean =
+    speedKmh != null && speedKmh >= SIDE_STREET_KMH && roadClass in SIDE_STREET_CLASSES
+
+private const val SIDE_STREET_KMH = 70f
+
+/** residential, living_street y service (CLASSES de armar_mapa.py). Sin unclassified: hay carreteras rurales así. */
+private val SIDE_STREET_CLASSES = setOf(6, 7, 14)
 
 /**
  * El tramo de [graph] por el que vas en ([lat], [lon]): el más cercano a [MATCH_M] metros que va hacia [headingDeg] (en
