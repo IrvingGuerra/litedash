@@ -165,10 +165,15 @@ fun MapTile(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (!granted || maxHeight < COMPACT_HEIGHT) {
             // Un toque, igual que al mapa en vivo: tu app de mapas o el mapa en grande.
+            // Sin permiso, un botón lo pide: con su nombre si cabe (un ícono solo no decía qué faltaba) y, en un widget
+            // chico, el ícono de siempre. Al acomodar se esconde (estorba al botón de tamaño).
+            val named = maxHeight >= COMPACT_HEIGHT && maxWidth >= ALLOW_WIDTH
             Box(Modifier.fillMaxSize()) {
-                NavigationTile(d.navigation, app, d.prefs.homeAddress, d.prefs.workAddress, onPlace, onTap, endInset = if (!editing && !granted) 46.dp else 0.dp)
-                // Sin permiso, el botón lo pide. Al acomodar se esconde (estorba al botón de tamaño).
-                if (!editing && !granted) IconButton(Icons.map, ask, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 40.dp, background = c.surfaceHigh, color = c.accent)
+                NavigationTile(d.navigation, app, d.prefs.homeAddress, d.prefs.workAddress, onPlace, onTap, endInset = if (!editing && !granted && !named) 46.dp else 0.dp)
+                if (!editing && !granted) {
+                    if (named) Button(stringResource(R.string.map_allow_location), ask, Modifier.align(Alignment.BottomEnd).padding(10.dp), primary = true)
+                    else IconButton(Icons.map, ask, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 40.dp, background = c.surfaceHigh, color = c.accent)
+                }
             }
             return@BoxWithConstraints
         }
@@ -455,6 +460,9 @@ private fun NextTurn(d: Dependencies, modifier: Modifier, shown: Boolean = true)
 
 /** Abajo de esto el mapa no luce: se ve como el widget Navegar. */
 private val COMPACT_HEIGHT = 120.dp
+
+/** Desde este ancho, sin permiso de ubicación el botón que lo pide lleva su nombre. */
+private val ALLOW_WIDTH = 300.dp
 
 /** Más bajo, Casa y Trabajo se encimarían con la vuelta: se quedan solo en el modo de una fila. */
 private val PLACES_HEIGHT = 170.dp

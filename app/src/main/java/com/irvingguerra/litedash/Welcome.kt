@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -51,12 +52,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
+import com.irvingguerra.litedash.core.ui.Icon
+import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
@@ -120,12 +124,15 @@ internal fun rememberIsHome(vararg keys: Any): Boolean? {
     return isHome
 }
 
-/** El último de los pasos de la bienvenida (Diseño, nombre y auto). */
-private const val LAST_STEP = 2
+/** El último de los pasos de la bienvenida (Diseño, nombre, lo básico y auto). */
+private const val LAST_STEP = 3
+
+/** El paso de «Lo básico» (ubicación y música). */
+private const val BASICS_STEP = 2
 
 /**
- * Primer arranque (solo instalaciones nuevas): 1) tu Diseño, 2) tu nombre, 3) tu auto (y hacer LiteDash tu pantalla de
- * inicio). Nada es obligatorio: «Ahora no» deja lo de fábrica. [onFinish] con true abre el catálogo de autos.
+ * Primer arranque (solo instalaciones nuevas): 1) tu Diseño, 2) tu nombre, 3) lo básico (ubicación y música: se piden
+ * solo al tocar), 4) tu auto (y hacer LiteDash tu pantalla de inicio). Nada es obligatorio: «Ahora no» deja lo de fábrica. [onFinish] con true abre el catálogo de autos.
  */
 @Composable
 fun Welcome(d: Dependencies, revision: Int, onFinish: (catalog: Boolean) -> Unit) {
@@ -163,7 +170,7 @@ fun Welcome(d: Dependencies, revision: Int, onFinish: (catalog: Boolean) -> Unit
                 .padding(horizontal = 32.dp, vertical = if (short) 8.dp else 16.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Tres puntos: dónde vas.
+                // Un punto por paso: dónde vas.
                 for (i in 0..LAST_STEP) {
                     Box(
                         Modifier
@@ -195,6 +202,9 @@ fun Welcome(d: Dependencies, revision: Int, onFinish: (catalog: Boolean) -> Unit
                         if (step == 1) {
                             Titles(stringResource(R.string.your_name_hint), stringResource(R.string.your_name_help), short)
                             NameStep(prefs, release)
+                        } else if (step == BASICS_STEP) {
+                            Titles(stringResource(R.string.welcome_basics_title), stringResource(R.string.welcome_basics), short)
+                            BasicsStep(d, revision)
                         } else {
                             Titles(stringResource(R.string.your_car), stringResource(R.string.welcome_car), short)
                             CarStep(prefs, revision, short, release, onCatalog = { release(); onFinish(true) })
@@ -328,7 +338,47 @@ private fun NameStep(prefs: Preferences, release: () -> Unit) {
 }
 
 /**
- * Paso 3: tu auto. De fábrica hoy solo está el sedán: tres colores que van con tu Diseño, su nombre (opcional), «Ver el
+ * Paso 3: lo básico. Los dos permisos sin los que el inicio se ve a medias (el mapa y la canción que suena), cada uno con
+ * para qué es. Nada se pide solo: «Permitir» abre el diálogo de Android (ubicación) o su pantalla del acceso a avisos
+ * (música; al volver, [revision] lo revisa). Lo ya dado se dice y no lleva botón.
+ */
+@Composable
+private fun BasicsStep(d: Dependencies, revision: Int) {
+    val context = LocalContext.current
+    val (location, askLocation) = rememberGpsPermission(d, revision)
+    val music = remember(revision) { d.music.hasPermission() }
+    Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BasicRow(Icons.location, stringResource(R.string.module_location), stringResource(R.string.welcome_location_help), location, askLocation)
+        BasicRow(Icons.music, stringResource(R.string.music), stringResource(R.string.welcome_music_help), music) { openNotificationAccess(context, d) }
+    }
+}
+
+/** Un permiso de «Lo básico»: para qué es y, si falta, el botón que lo pide. */
+@Composable
+private fun BasicRow(icon: ImageVector, title: String, help: String, granted: Boolean, ask: () -> Unit) {
+    val c = LocalColors.current
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Icon(icon, if (granted) c.accent else c.textMuted, 28.dp)
+            Column(Modifier.weight(1f)) {
+                Label(title, Typography.subtitle, maxLines = 1)
+                Label(help, Typography.small, c.textMuted, maxLines = 2)
+            }
+            // Del mismo alto con botón que con palomita: el renglón no brinca al dar el permiso.
+            Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+                if (granted) Icon(Icons.done, c.accent, 28.dp)
+                else Button(stringResource(R.string.local_network_allow), ask, primary = true)
+            }
+        }
+    }
+}
+
+/**
+ * Paso 4: tu auto. De fábrica hoy solo está el sedán: tres colores que van con tu Diseño, su nombre (opcional), «Ver el
  * catálogo» (tu modelo exacto, al terminar) y hacer LiteDash tu pantalla de inicio.
  */
 @Composable

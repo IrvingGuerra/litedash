@@ -254,6 +254,11 @@
     <string name="see_catalog">Ver el catálogo</string>
     <string name="not_now">Ahora no</string>
     <string name="layout">Acomodo</string>
+    <string name="welcome_basics_title">Lo básico</string>
+    <string name="welcome_basics">Con esto el mapa y la música funcionan desde hoy. También puedes darlos después en Ajustes.</string>
+    <string name="welcome_location_help">Para el mapa, tu velocidad y el clima.</string>
+    <string name="welcome_music_help">Para ver y controlar la canción que suena.</string>
+    <string name="map_allow_location">Permitir ubicación</string>
     <string name="welcome_home_title">Hazlo tu pantalla de inicio</string>
     <string name="make_home">Elegir LiteDash</string>
     <string name="welcome_already_home">LiteDash ya es tu pantalla de inicio</string>
