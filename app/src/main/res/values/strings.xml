@@ -280,6 +280,9 @@
     <string name="language_report">¿Ves un error de traducción? Repórtalo en litedash.dev/translate</string>
     <string name="units_title">Unidades</string>
     <string name="units_speed">Velocidad y distancia</string>
+    <string name="speed_correction">Corrección del velocímetro</string>
+    <string name="speed_correction_help">Solo cambia el número que ves, para que coincida con tu tablero.</string>
+    <string name="speed_correction_value">%1$s %%</string>
     <string name="units_temp">Temperatura</string>
     <string name="units_auto">Automático</string>
     <string name="units_metric">km/h y km</string>
