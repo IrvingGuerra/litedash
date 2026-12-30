@@ -196,7 +196,7 @@ fun WeatherTile(repo: WeatherRepository, days: Boolean = true, range: Boolean = 
                         Label(detail, Typography.small, c.textMuted, maxLines = 1)
                     }
                     // Los días solo si caben a lo alto (si no, salían cortados).
-                    if (width > 340.dp && height > 64.dp) for (d in nextDays) DayColumn(dayName(d.date), iconOf(skyOf(d.code), true), stringResource(R.string.weather_degrees, d.max))
+                    if (width > 340.dp && height > 64.dp) for (d in nextDays.take(((width - ROW_TODAY) / ROW_DAY).toInt())) DayColumn(dayName(d.date), iconOf(skyOf(d.code), true), stringResource(R.string.weather_degrees, d.max))
                 }
                 return@BoxWithConstraints
             }
@@ -239,6 +239,10 @@ fun WeatherTile(repo: WeatherRepository, days: Boolean = true, range: Boolean = 
 }
 
 /** La lista de días del widget alto: lo que ocupa lo de hoy arriba, el alto de cada renglón y desde cuántos se usa. */
+/** El widget de una fila: lo que ocupa lo de hoy y el ancho de cada día que sigue (a 340 dp caben tres, como antes). */
+private val ROW_TODAY = 148.dp
+private val ROW_DAY = 64.dp
+
 private val LIST_TOP = 130.dp
 private val LIST_ROW = 40.dp
 private const val LIST_MIN_ROWS = 3

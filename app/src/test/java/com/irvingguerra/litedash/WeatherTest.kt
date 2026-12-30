@@ -37,6 +37,13 @@ class WeatherTest {
     }
 
     @Test
+    fun aWeekShowsTheSixDaysAfterToday() {
+        val week = forecast.copy(days = (16..24).map { ForecastDay("2026-11-$it", 0, 20.0, 10.0) })
+        val w = week.at(fetchedAt + hour, Day(2026, 11, 16), fahrenheit = false)!!
+        assertEquals((17..22).map { "2026-11-$it" }, w.next.map { it.date })
+    }
+
+    @Test
     fun enFahrenheitSeRedondeaAlFinal() {
         // 20.4 °C = 68.7 °F → 69 (redondeando primero en °C saldría 68).
         assertEquals(69, forecast.at(fetchedAt, Day(2026, 11, 16), fahrenheit = true)!!.temperature)
