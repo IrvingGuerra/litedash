@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Gefahren seit der letzten Wartung</string>
     <string name="service_distance_due">Wartung fällig (Fahrstrecke)</string>
     <string name="service_distance_done_question">Wartung als erledigt markieren? Die Strecke bis zur nächsten beginnt von vorn.</string>
+    <string name="welcome_basics_title">Das Wichtigste</string>
+    <string name="welcome_basics">Damit funktionieren Karte und Musik vom ersten Tag an. Du kannst es auch später in den Einstellungen erlauben.</string>
+    <string name="welcome_location_help">Für die Karte, dein Tempo und das Wetter.</string>
+    <string name="welcome_music_help">Um den laufenden Song zu sehen und zu steuern.</string>
+    <string name="map_allow_location">Standort erlauben</string>
+    <string name="speed_correction">Tacho-Korrektur</string>
+    <string name="speed_correction_help">Ändert nur die angezeigte Zahl, damit sie zu deinem Armaturenbrett passt.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

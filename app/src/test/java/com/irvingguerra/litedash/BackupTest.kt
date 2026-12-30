@@ -322,6 +322,15 @@ class BackupTest {
     }
 
     @Test
+    fun theSeenNewsStaysOnThisInstall() {
+        fun after(backup: Map<String, Any>, now: Map<String, *>) =
+            Backup.merged(backup, now, Backup.kept("settings", now, sameScreen = true, sameInstall = true))[PrefKeys.WHATS_NEW_SEEN]
+        // Un respaldo de antes de verla no la regresa, y uno que la traiga no la esconde donde no se ha visto.
+        assertEquals(1, after(mapOf("theme" to "dark"), mapOf(PrefKeys.WHATS_NEW_SEEN to 1)))
+        assertEquals(null, after(mapOf(PrefKeys.WHATS_NEW_SEEN to 1), mapOf("theme" to "dark")))
+    }
+
+    @Test
     fun audit01A9_theReportSaysTheRestoreWasUndoneAndWhen() {
         val app = usedApp("told")
         assertEquals(null, Backup.undoneLine(app.files))

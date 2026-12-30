@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Αυτή η σελίδα έχει widget Χάρτη: με τον χάρτη στο φόντο θα βλέπεις δύο.</string>
     <string name="map_backdrop_remove_widget">Αφαίρεση του widget Χάρτη</string>
     <string name="apps_loading">Φόρτωση εφαρμογών…</string>
+    <string name="min_version_text">Ενημερώστε το LiteDash για να συνεχίσετε να λαμβάνετε αυτοκίνητα και βελτιώσεις.</string>
 </resources>

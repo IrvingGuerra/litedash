@@ -192,7 +192,7 @@ fun rememberLightsNight(prefs: Preferences): Boolean? {
         // NWD: el MCU también avisa los faros (a veces escribe el ajuste sin avisar al observador).
         val ill = if (key == NWD_LIGHTS) object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
-                (i.extras?.get(NWD_ILL_EXTRA) as? Number)?.let { night = it.toInt() != 0 }
+                (runCatching { i.extras?.get(NWD_ILL_EXTRA) }.getOrNull() as? Number)?.let { night = it.toInt() != 0 }
             }
         } else null
         ill?.let { ContextCompat.registerReceiver(context, it, IntentFilter(NWD_ILL), ContextCompat.RECEIVER_EXPORTED) }

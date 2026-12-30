@@ -44,4 +44,7 @@
     <string name="map_backdrop_has_widget">Esta página tiene un widget Mapa: con el mapa de fondo se verían dos.</string>
     <string name="map_backdrop_remove_widget">Quitar el widget Mapa</string>
     <string name="apps_loading">Cargando apps…</string>
+    <string name="whats_new">Novedades</string>
+    <string name="whats_new_text">Encuentra tu auto: con LiteDash Connect, tu celular sabe dónde lo dejaste.</string>
+    <string name="min_version_text">Actualiza LiteDash para seguir recibiendo autos y mejoras.</string>
 </resources>

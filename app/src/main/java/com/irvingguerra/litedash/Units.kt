@@ -10,6 +10,17 @@ const val KM_PER_MILE = 1.609344f
 /** Kilómetros (o km/h) a millas (o mph) si [imperial]; si no, tal cual. */
 fun Float.toMiles(imperial: Boolean): Float = if (imperial) this / KM_PER_MILE else this
 
+/** Lo más que se le puede quitar o sumar a la velocidad que se enseña, en por ciento. */
+const val SPEED_CORRECTION_MIN = -10
+const val SPEED_CORRECTION_MAX = 15
+
+/**
+ * La velocidad que se ENSEÑA, con la corrección del usuario en [percent] para que coincida con su tablero. Solo para el
+ * número y la aguja: el viaje, el servicio y el aviso del límite siguen con la velocidad real.
+ */
+fun shownKmh(kmh: Float?, percent: Int): Float? =
+    if (kmh == null || percent == 0) kmh else kmh * (1f + percent.coerceIn(SPEED_CORRECTION_MIN, SPEED_CORRECTION_MAX) / 100f)
+
 /** Metros a la unidad de distancia que se muestra: millas o kilómetros. */
 fun Double.metersToDistance(imperial: Boolean): Double = if (imperial) this / (KM_PER_MILE * 1000.0) else this / 1000.0
 

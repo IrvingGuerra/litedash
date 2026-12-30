@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">หน้านี้มีวิดเจ็ตแผนที่ ถ้าใช้แผนที่เป็นพื้นหลังจะเห็นแผนที่สองอัน</string>
     <string name="map_backdrop_remove_widget">เอาวิดเจ็ตแผนที่ออก</string>
     <string name="apps_loading">กำลังโหลดแอป…</string>
+    <string name="min_version_text">อัปเดต LiteDash เพื่อรับรถและการปรับปรุงใหม่ๆ ต่อไป</string>
 </resources>

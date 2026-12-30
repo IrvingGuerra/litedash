@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">此页面有地图小组件：使用地图背景会看到两个地图。</string>
     <string name="map_backdrop_remove_widget">移除地图小组件</string>
     <string name="apps_loading">正在加载应用…</string>
+    <string name="min_version_text">更新 LiteDash，继续获取车型和改进。</string>
 </resources>

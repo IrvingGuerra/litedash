@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Deze pagina heeft een Kaart-widget: met de kaart als achtergrond zie je er twee.</string>
     <string name="map_backdrop_remove_widget">Kaart-widget verwijderen</string>
     <string name="apps_loading">Apps laden…</string>
+    <string name="min_version_text">Werk LiteDash bij om auto\'s en verbeteringen te blijven krijgen.</string>
 </resources>

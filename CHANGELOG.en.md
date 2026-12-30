@@ -3,6 +3,28 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.14] - 2026-12-29
+
+### Added
+- **Speedometer correction.** If your screen and your dashboard disagree, in Settings → Home & look → Language & units you can add or subtract a percentage from the speed you see (−10% to +15%). It only changes the number and the needle: your trip and the speed limit alert keep using the real speed.
+- **“The basics” in the welcome.** On a fresh install, a new step lets you allow location (map, speed and weather) and music access with one tap each. Nothing is requested on its own and you can skip it.
+- **“Allow location” button on the Map widget.** Without the permission, the map now says so with a clear button instead of an icon.
+
+### Fixed
+- When it stops using the GPS, LiteDash releases it in an order that is safer on Android 14.
+- FYT units: the button that brings back the phone's sound also works with the other version of their Bluetooth app.
+- “unknow” no longer shows as a song title on some units.
+
+## [1.15.13] - 2026-12-29
+
+### Added
+- **What's new on the home screen.** When a version brings something important, your screen tells you once with a card on the home screen: “View” takes you to where it is used and “Got it” dismisses it. It uses no internet and does not show on a fresh install.
+
+## [1.15.12] - 2026-12-29
+
+### Added
+- **Find my car, with LiteDash Connect.** If you turn it on in the phone app, your screen saves the place where you stop and sends it to your phone, so you know where you left your car. It is off by default, uses no internet, and the place never leaves your screen and your phone. In covered parking, the last spot with signal is kept.
+
 ## [1.15.11] - 2026-12-28
 
 ### Fixed

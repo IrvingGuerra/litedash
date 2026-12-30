@@ -4,6 +4,28 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.14] - 2026-12-29
+
+### Agregado
+- **Corrección del velocímetro.** Si tu pantalla y tu tablero no marcan lo mismo, en Ajustes → Inicio y apariencia → Idioma y unidades puedes sumarle o restarle un por ciento a la velocidad que ves (de −10 % a +15 %). Solo cambia el número y la aguja: tu viaje y el aviso del límite siguen con la velocidad real.
+- **«Lo básico» en la bienvenida.** Al instalar, un paso nuevo te deja dar la ubicación (mapa, velocidad y clima) y el acceso a la música con un toque cada uno. Nada se pide solo y puedes saltarlo.
+- **Botón «Permitir ubicación» en el widget Mapa.** Sin el permiso, el mapa ahora lo dice con un botón claro en lugar de un ícono.
+
+### Corregido
+- Al dejar de usar el GPS, LiteDash lo suelta en un orden más seguro para Android 14.
+- Pantallas FYT: el botón que devuelve el sonido del celular funciona también con la otra versión de su app de Bluetooth.
+- Ya no aparece «unknow» como título de canción en algunas pantallas.
+
+## [1.15.13] - 2026-12-29
+
+### Agregado
+- **Novedades en el inicio.** Cuando una versión trae algo importante, tu pantalla te lo dice una sola vez con una tarjeta en el inicio: «Ver» te lleva a donde se usa y «Entendido» la quita. No usa internet y no sale en una instalación nueva.
+
+## [1.15.12] - 2026-12-29
+
+### Agregado
+- **Encuentra tu auto, con LiteDash Connect.** Si lo prendes en la app del celular, tu pantalla guarda el lugar donde te detienes y se lo manda al celular para que sepas dónde quedó tu auto. Viene apagado, no usa internet y el lugar no sale de tu pantalla y tu celular. Si entras a un estacionamiento techado, queda el último punto con señal.
+
 ## [1.15.11] - 2026-12-28
 
 ### Corregido

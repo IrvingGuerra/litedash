@@ -1063,4 +1063,12 @@
     <string name="service_distance_since">自上次保养以来的里程</string>
     <string name="service_distance_due">该保养了（里程）</string>
     <string name="service_distance_done_question">将保养标记为已完成？距下次保养的里程将重新开始计算。</string>
+    <string name="welcome_basics_title">基本权限</string>
+    <string name="welcome_basics">允许这些权限后，地图和音乐从第一天起就能使用。你也可以稍后在设置中允许。</string>
+    <string name="welcome_location_help">用于地图、车速和天气。</string>
+    <string name="welcome_music_help">用于查看和控制正在播放的歌曲。</string>
+    <string name="map_allow_location">允许位置</string>
+    <string name="speed_correction">车速表校正</string>
+    <string name="speed_correction_help">只改变你看到的数字，使其与汽车仪表盘一致。</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

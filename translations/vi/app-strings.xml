@@ -1063,4 +1063,12 @@
     <string name="service_distance_since">Đã đi từ lần bảo dưỡng gần nhất</string>
     <string name="service_distance_due">Đến hạn bảo dưỡng (quãng đường)</string>
     <string name="service_distance_done_question">Đánh dấu đã bảo dưỡng? Quãng đường đến lần tiếp theo sẽ tính lại từ đầu.</string>
+    <string name="welcome_basics_title">Những điều cơ bản</string>
+    <string name="welcome_basics">Với các quyền này, bản đồ và nhạc hoạt động ngay từ ngày đầu. Bạn cũng có thể cho phép sau trong Cài đặt.</string>
+    <string name="welcome_location_help">Cho bản đồ, tốc độ của bạn và thời tiết.</string>
+    <string name="welcome_music_help">Để xem và điều khiển bài hát đang phát.</string>
+    <string name="map_allow_location">Cho phép vị trí</string>
+    <string name="speed_correction">Hiệu chỉnh đồng hồ tốc độ</string>
+    <string name="speed_correction_help">Chỉ thay đổi con số bạn thấy, để khớp với bảng đồng hồ của xe.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

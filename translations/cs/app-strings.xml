@@ -1090,4 +1090,12 @@
     <string name="service_distance_since">Ujeto od posledního servisu</string>
     <string name="service_distance_due">Je čas na servis (ujetá vzdálenost)</string>
     <string name="service_distance_done_question">Označit servis jako hotový? Vzdálenost do dalšího se začne počítat znovu.</string>
+    <string name="welcome_basics_title">Základ</string>
+    <string name="welcome_basics">S tímhle funguje mapa i hudba od prvního dne. Povolit to můžeš i později v Nastavení.</string>
+    <string name="welcome_location_help">Pro mapu, tvou rychlost a počasí.</string>
+    <string name="welcome_music_help">Pro zobrazení a ovládání skladby, která hraje.</string>
+    <string name="map_allow_location">Povolit polohu</string>
+    <string name="speed_correction">Korekce tachometru</string>
+    <string name="speed_correction_help">Mění jen zobrazené číslo, aby odpovídalo palubní desce.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

@@ -19,7 +19,7 @@
   </header>
   <main class="contenedor texto">
     <h1>Política de privacidad de LiteDash Connect</h1>
-    <p>Última actualización: 28 de diciembre de 2026 · Aplica a LiteDash Connect para Android, la app del celular que acompaña a LiteDash. La de la pantalla del auto está en <a href="/privacidad/">la política de LiteDash</a>.</p>
+    <p>Última actualización: 29 de diciembre de 2026 · Aplica a LiteDash Connect para Android, la app del celular que acompaña a LiteDash. La de la pantalla del auto está en <a href="/privacidad/">la política de LiteDash</a>.</p>
 
     <h2>En corto</h2>
     <p><strong>LiteDash Connect guarda lo mínimo y no vende ni comparte tus datos.</strong> No tiene anuncios ni analíticas propias. Para usarla entras con tu cuenta (Google o correo); de ella guardamos solo lo que se explica abajo. Lo demás es hablar con la pantalla de tu auto que tú vinculaste, por tu red local y con un canal cifrado. Si compras LiteDash Pro, el pago lo procesa Mercado Pago o Google, como se explica en <a href="#pro">Compras de LiteDash Pro</a>. Fuera de tu cuenta, de Pro, de los reportes que tú decidas mandar y del catálogo de autos, lo único que sale a internet son datos técnicos anónimos que el lector de códigos QR de Google (ML Kit) le manda a Google sobre su funcionamiento; también lo explicamos abajo.</p>
@@ -60,6 +60,9 @@
     <h2 id="estado">El estado de tu auto</h2>
     <p>Si tu pantalla lo tiene prendido, te manda una foto de cómo va tu auto: el viaje de ahora (kilómetros y minutos), cuántos códigos de falla hay, el voltaje de la batería, la temperatura del motor y la presión de las llantas. Se guarda <strong>solo en tu celular</strong> (la última de cada pantalla) para verla aunque no estés conectado. No se sube a internet.</p>
 
+    <h2 id="encuentra">Encuentra tu auto (opcional)</h2>
+    <p>Viene apagado. Si lo prendes, mientras manejas con el celular conectado tu pantalla usa su GPS y le manda a la app el lugar donde el auto se detiene (coordenadas y precisión), cifrado y por tu red local. La app guarda <strong>solo el último lugar de cada auto, solo en tu celular</strong>; cada lugar nuevo reemplaza al anterior, así que no queda un recorrido. La app no usa la ubicación de tu celular ni pide ese permiso. Al tocar «Ir a mi auto», el lugar se le pasa a la app de mapas de tu celular (por ejemplo Google Maps), que lo trata según su propia política. Nunca llega a servidores nuestros y no entra en los reportes. Al apagarlo se borran los lugares guardados de todos tus autos; también se borra el de una pantalla al desvincularla.</p>
+
     <h2 id="historial">El historial, el aspecto y la foto de fondo</h2>
     <p>Si tu pantalla guarda tus viajes, al conectarse le pasa a la app su historial: cuándo empezó y terminó cada viaje, la distancia y el tiempo en movimiento (nunca por dónde fuiste), la presión de las llantas de los últimos días, los códigos de falla de ahora y tus recordatorios. Se guarda <strong>solo en tu celular</strong> y se borra al desvincular esa pantalla. Desde la app puedes cambiar el aspecto de tu pantalla (tema, colores, tarjetas, Diseño y página) y ponerle de fondo una foto: tú la eliges con el selector de fotos de Android (la app no ve tu galería), se reduce en el celular y viaja cifrada por tu red local solo a tu pantalla. Si la pantalla no está conectada, la foto y los cambios esperan en tu celular hasta que se conecte. Nada de esto se sube a internet.</p>
 
@@ -68,6 +71,9 @@
 
     <h2 id="reportes">Reportes</h2>
     <p>Solo si tú tocas <strong>"Enviar un reporte"</strong>, se manda a nuestra base de datos de <strong>Firebase (Firestore)</strong> el tema y la nota que escribas, más un diagnóstico técnico para encontrar el problema: versión de la app y de Android, modelo del celular, sus redes (tipo, direcciones locales y si hay hotspot o VPN, sin nombres de Wi‑Fi), el estado del enlace y de las pantallas vinculadas (identificador, versión de LiteDash, cuándo se vieron) y los últimos intentos de conexión; si hay una pantalla conectada, también su diagnóstico. El reporte no lleva tu nombre, tu correo ni tu ubicación, y solo lo leemos para arreglar fallas.</p>
+
+    <h2 id="avisos">Avisos de novedades</h2>
+    <p>La app puede avisarte cuando LiteDash estrena una función; vienen prendidos y se apagan en Tu cuenta → «Avisos de novedades». Se mandan con Firebase Cloud Messaging, de Google: para eso la app registra con Google un identificador de esta instalación (no es tu nombre, tu correo ni tu ubicación) y Google reparte el aviso a todos los celulares apuntados al mismo idioma. Nosotros no guardamos una lista de celulares ni sabemos a quién le llegó. Solo son funciones nuevas; nunca publicidad.</p>
 
     <h2>Notificación del enlace</h2>
     <p>Mientras hay una pantalla vinculada, la app mantiene el enlace con una <strong>notificación permanente y discreta</strong> ("Enlace con tu auto"), también después de reiniciar el celular. Es la forma que tiene Android de dejar que la conexión siga con la app cerrada. Sin vínculo, la app no corre en segundo plano.</p>

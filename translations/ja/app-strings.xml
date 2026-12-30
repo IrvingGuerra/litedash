@@ -1063,4 +1063,12 @@
     <string name="service_distance_since">前回の整備からの走行距離</string>
     <string name="service_distance_due">整備の時期です（走行距離）</string>
     <string name="service_distance_done_question">整備済みにしますか？次の整備までの距離が最初から数え直されます。</string>
+    <string name="welcome_basics_title">基本の設定</string>
+    <string name="welcome_basics">これらを許可すると、地図と音楽が初日から使えます。あとで設定から許可することもできます。</string>
+    <string name="welcome_location_help">地図、速度、天気に使います。</string>
+    <string name="welcome_music_help">再生中の曲を表示して操作するために使います。</string>
+    <string name="map_allow_location">位置情報を許可</string>
+    <string name="speed_correction">スピードメーターの補正</string>
+    <string name="speed_correction_help">表示される数字だけを変え、車のメーターに合わせます。</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

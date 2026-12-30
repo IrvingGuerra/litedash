@@ -1081,4 +1081,12 @@
     <string name="service_distance_since">Parcurs de la ultima revizie</string>
     <string name="service_distance_due">E timpul pentru revizie (kilometraj)</string>
     <string name="service_distance_done_question">Marchezi revizia ca făcută? Distanța până la următoarea pornește de la zero.</string>
+    <string name="welcome_basics_title">Esențialul</string>
+    <string name="welcome_basics">Cu acestea, harta și muzica funcționează din prima zi. Le poți permite și mai târziu din Setări.</string>
+    <string name="welcome_location_help">Pentru hartă, viteza ta și vreme.</string>
+    <string name="welcome_music_help">Ca să vezi și să controlezi melodia care se redă.</string>
+    <string name="map_allow_location">Permite locația</string>
+    <string name="speed_correction">Corecția vitezometrului</string>
+    <string name="speed_correction_help">Schimbă doar numărul pe care îl vezi, ca să se potrivească cu bordul.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

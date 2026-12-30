@@ -254,6 +254,11 @@
     <string name="see_catalog">See the catalog</string>
     <string name="not_now">Not now</string>
     <string name="layout">Layout</string>
+    <string name="welcome_basics_title">The basics</string>
+    <string name="welcome_basics">With these, the map and music work from day one. You can also allow them later in Settings.</string>
+    <string name="welcome_location_help">For the map, your speed and the weather.</string>
+    <string name="welcome_music_help">To see and control the song that\'s playing.</string>
+    <string name="map_allow_location">Allow location</string>
     <string name="welcome_home_title">Make it your home screen</string>
     <string name="make_home">Choose LiteDash</string>
     <string name="welcome_already_home">LiteDash is already your home screen</string>
@@ -266,6 +271,9 @@
     <string name="language">Language</string>
     <string name="units_title">Units</string>
     <string name="units_speed">Speed and distance</string>
+    <string name="speed_correction">Speedometer correction</string>
+    <string name="speed_correction_help">Only changes the number you see, so it matches your dashboard.</string>
+    <string name="speed_correction_value">%1$s%%</string>
     <string name="units_temp">Temperature</string>
     <string name="units_auto">Automatic</string>
     <string name="units_metric">km/h and km</string>

@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">На цій сторінці вже є віджет «Карта»: із картою на тлі їх буде дві.</string>
     <string name="map_backdrop_remove_widget">Видалити віджет «Карта»</string>
     <string name="apps_loading">Завантаження застосунків…</string>
+    <string name="min_version_text">Оновіть LiteDash, щоб і далі отримувати авто та покращення.</string>
 </resources>

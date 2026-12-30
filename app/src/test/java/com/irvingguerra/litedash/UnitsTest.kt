@@ -30,4 +30,15 @@ class UnitsTest {
         assertEquals(12, roundMiles(20))
         assertEquals(20, roundMiles(32))
     }
+
+    @Test
+    fun speedCorrection_onlyScalesTheShownNumber() {
+        assertEquals(null, shownKmh(null, 5))
+        assertEquals(80f, shownKmh(80f, 0)!!, 0f)
+        assertEquals(84f, shownKmh(80f, 5)!!, 0.001f)
+        assertEquals(76f, shownKmh(80f, -5)!!, 0.001f)
+        // Un valor guardado fuera de rango no pasa del tope.
+        assertEquals(92f, shownKmh(80f, 40)!!, 0.001f)
+        assertEquals(72f, shownKmh(80f, -40)!!, 0.001f)
+    }
 }

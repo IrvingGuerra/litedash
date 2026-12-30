@@ -38,7 +38,7 @@ fun SpeedometerTile(d: Dependencies, look: GaugeLook) {
     }
     // Sin OBD, el GPS publica la velocidad en el bus mientras la pieza se ve.
     if (!obdOn) KeepTripRunning(d.trip)
-    val kmh = d.bus.watch(Signal.SPEED)
+    val kmh = shownKmh(d.bus.watch(Signal.SPEED), d.prefs.speedCorrection)
     val miles = d.prefs.units.miles
     SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look))
 }

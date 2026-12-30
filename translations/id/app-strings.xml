@@ -1063,4 +1063,12 @@
     <string name="service_distance_since">Ditempuh sejak servis terakhir</string>
     <string name="service_distance_due">Waktunya servis (jarak tempuh)</string>
     <string name="service_distance_done_question">Tandai servis sudah selesai? Jarak menuju servis berikutnya dimulai dari awal.</string>
+    <string name="welcome_basics_title">Dasar-dasar</string>
+    <string name="welcome_basics">Dengan ini, peta dan musik berfungsi sejak hari pertama. Anda juga bisa mengizinkannya nanti di Setelan.</string>
+    <string name="welcome_location_help">Untuk peta, kecepatan Anda, dan cuaca.</string>
+    <string name="welcome_music_help">Untuk melihat dan mengontrol lagu yang sedang diputar.</string>
+    <string name="map_allow_location">Izinkan lokasi</string>
+    <string name="speed_correction">Koreksi speedometer</string>
+    <string name="speed_correction_help">Hanya mengubah angka yang Anda lihat, agar cocok dengan dasbor mobil.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

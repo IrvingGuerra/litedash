@@ -1132,9 +1132,13 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
                                         if (calm && !isShortScreen()) ServiceDistanceBanner(d)
+                                        if (calm && !isShortScreen()) WhatsNewBanner(d, onSee = { panel = Panel.PhoneSettings })
                                         // Mientras la vista en grande crece o se encoge, no: quedaría encima de ella.
                                         if (calm && expandedShown != Expanded.PHONE) PhoneScreenNotice(d) { page -> if (page == null) expand(Expanded.PHONE, null) else d.dashboard.goTo(page) }
-                                        if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
+                                        // Por debajo de la versión mínima, su aviso (fijo) en lugar del de versión nueva.
+                                        if (rememberBelowMinimum(revision)) {
+                                            if (calm) MinVersionNotice(onUpdate = { if (d.updates != null) { openAbout(); panel = Panel.Updates } else openStore(context) })
+                                        } else if (calm) d.updates?.Banner(onOpen = { openAbout(); panel = Panel.Updates })
                                         val newModel = d.cars.outdated?.takeIf { it.id == car?.id }
                                         if (calm && car != null && newModel != null && carNoticeClosed != newModel.id) {
                                             CarUpdateNotice(d.cars, car, newModel, onClose = { carNoticeClosed = newModel.id })
