@@ -40,7 +40,7 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action !in BootLaunch.ACTIONS) return
         // NWD avisa prendido Y apagado con la misma acción: solo cuenta el prendido.
-        if (action == BootLaunch.NWD_MCU_STATE && !BootLaunch.nwdAccOn(intent.extras?.get(BootLaunch.NWD_MCU_EXTRA))) return
+        if (action == BootLaunch.NWD_MCU_STATE && !BootLaunch.nwdAccOn(runCatching { intent.extras?.get(BootLaunch.NWD_MCU_EXTRA) }.getOrNull())) return
         val app = context.applicationContext
         val opens = BootLaunch.enabled(app)
         val plays = playsOnAcc(app)

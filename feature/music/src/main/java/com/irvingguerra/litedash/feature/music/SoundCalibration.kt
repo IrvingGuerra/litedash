@@ -29,6 +29,9 @@ private const val FYT_CHECK_MS = 4_000L
 /** FYT: el play va poco después de alternar la fuente (no dos veces en menos de 1.5 s). */
 private const val FYT_REPLAY_MS = 700L
 
+/** El servicio de play/pausa de la app de Bluetooth FYT, con sus dos nombres conocidos; primero el de siempre. */
+private val FYT_TOGGLE_SERVICES = listOf("com.syu.bt.broadcast.BtavPlayPauseService", "com.syu.broadcast.BtavPlayPauseService")
+
 /** El catálogo compartido y cada cuánto se vuelve a bajar. */
 private const val CATALOG_URL = "https://litedash.dev/audio/recipes.json"
 private const val CATALOG_FILE = "audio-recipes.json"
@@ -359,8 +362,12 @@ private class FytToggle(private val host: SoundHost) : BluetoothRecipe(Recipes.F
             return@Runnable host.log("fyt: no se alterna la fuente (celular suena=${yes(host.phonePlaying())}, audio=${yes(host.musicActive())}, play=${yes(host.canReplay())})")
         }
         host.log("fyt: el celular suena pero no hay audio; se alterna la fuente")
+        // El servicio cambia de paquete según la versión de la app; startService da null (sin excepción) si no existe.
         runCatching {
-            host.context.startService(Intent("com.syu.bt.byav.widgetPlayPause").setClassName(HeadUnit.FYT_BLUETOOTH, "com.syu.bt.broadcast.BtavPlayPauseService"))
+            val started = FYT_TOGGLE_SERVICES.any { name ->
+                host.context.startService(Intent("com.syu.bt.byav.widgetPlayPause").setClassName(HeadUnit.FYT_BLUETOOTH, name)) != null
+            }
+            if (!started) host.log("fyt: la app de Bluetooth no tiene el servicio de play/pausa")
         }.onFailure { host.log("fyt: no se pudo alternar la fuente: ${it.javaClass.simpleName}") }
         host.main.postDelayed(replay, FYT_REPLAY_MS)
     }

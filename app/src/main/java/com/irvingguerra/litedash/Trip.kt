@@ -211,8 +211,9 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         precise = granted(Manifest.permission.ACCESS_FINE_LOCATION)
         // Ya escuchando (p. ej. la guía tiene el GPS) y cambió la precisa: se vuelve a registrar con los proveedores de ahora.
         if (listening && precise != wasPrecise) {
-            runCatching { manager.removeUpdates(listener) }
+            // Primero los satélites y luego las lecturas: al revés, en Android 14 el servicio del sistema se puede trabar.
             unwatchSatellites()
+            runCatching { manager.removeUpdates(listener) }
             listen()
         }
     }
@@ -287,8 +288,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /** Apaga el GPS de verdad y olvida la velocidad y el punto del rumbo. */
     private fun stop() {
         if (listening) {
-            manager.removeUpdates(listener)
             unwatchSatellites()
+            manager.removeUpdates(listener)
             listening = false
             registered = emptyList()
         }
