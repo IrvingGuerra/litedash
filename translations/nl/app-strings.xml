@@ -635,6 +635,10 @@
     <string name="gauge_throttle_tag">PEDAAL</string>
     <string name="gauge_oil">Olietemp.</string>
     <string name="gauge_oil_tag">OLIE</string>
+    <string name="gauge_range">Bereik</string>
+    <string name="gauge_range_tag">BEREIK</string>
+    <string name="gauge_range_help">Hoe ver je komt met de resterende brandstof, bij je verbruik over de laatste 200 km. Het eerste getal verschijnt na een paar kilometer. Hiervoor is de tankinhoud nodig: Werkplaats → Adapter → Brandstof, in liters of gallons.</string>
+    <string name="gauge_range_no_tank">Tankinhoud ontbreekt</string>
     <string name="gauge_fuel_rate">Brandstofverbruik</string>
     <string name="gauge_fuel_rate_tag">NU</string>
     <string name="sensor_fuel_trim_short">Brandstofcorrectie (kort)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">Correctie snelheidsmeter</string>
     <string name="speed_correction_help">Verandert alleen het getal dat je ziet, zodat het klopt met je dashboard.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Je eigen metingen</string>
+    <string name="own_help">Voor wie de code kent van een meting die de auto geeft en die LiteDash niet heeft. Er worden alleen leesverzoeken verstuurd; “Testen” toont wat de auto antwoordt.</string>
+    <string name="own_add">Meting toevoegen</string>
+    <string name="own_name">Naam</string>
+    <string name="own_command">Code (bijv. 22F40D)</string>
+    <string name="own_formula">Formule (bijv. A-40)</string>
+    <string name="own_unit">Eenheid</string>
+    <string name="own_test">Testen</string>
+    <string name="own_bad_command">Die code kan niet worden verstuurd: alleen leesverzoeken (ze beginnen met 01, 09, 21 of 22).</string>
+    <string name="own_bad_formula">De formule is niet te lezen. Gebruik A, B, C… voor de bytes van het antwoord.</string>
+    <string name="own_testing">Auto wordt bevraagd…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">De auto antwoordde, maar de formule geeft geen getal: %1$s</string>
+    <string name="own_rejected">De auto weigerde die code (%1$s)</string>
+    <string name="own_silent">De auto antwoordde niet (%1$s)</string>
+    <string name="own_unavailable">Opvragen mislukt: controleer of de scanner nog verbonden is.</string>
+    <string name="own_remove_question">“%1$s” verwijderen?</string>
 </resources>

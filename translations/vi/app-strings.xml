@@ -630,6 +630,10 @@
     <string name="gauge_throttle_tag">CHÂN GA</string>
     <string name="gauge_oil">Nhiệt độ dầu</string>
     <string name="gauge_oil_tag">DẦU</string>
+    <string name="gauge_range">Quãng đường còn lại</string>
+    <string name="gauge_range_tag">CÒN ĐI</string>
+    <string name="gauge_range_help">Nhiên liệu còn lại đi được bao xa, theo mức tiêu hao trong 200 km gần nhất. Cần chạy vài km để có con số đầu tiên. Cần dung tích bình xăng: Xưởng → Bộ chuyển đổi → Nhiên liệu, tính bằng lít hoặc gallon.</string>
+    <string name="gauge_range_no_tank">Thiếu dung tích bình</string>
     <string name="gauge_fuel_rate">Lưu lượng nhiên liệu</string>
     <string name="gauge_fuel_rate_tag">HIỆN TẠI</string>
     <string name="sensor_fuel_trim_short">Hiệu chỉnh nhiên liệu (ngắn hạn)</string>
@@ -1072,4 +1076,21 @@
     <string name="speed_correction">Hiệu chỉnh đồng hồ tốc độ</string>
     <string name="speed_correction_help">Chỉ thay đổi con số bạn thấy, để khớp với bảng đồng hồ của xe.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Thông số của riêng bạn</string>
+    <string name="own_help">Dành cho người biết mã của một thông số mà xe cung cấp nhưng LiteDash chưa có. Chỉ gửi yêu cầu đọc; “Thử” cho thấy xe trả lời gì.</string>
+    <string name="own_add">Thêm thông số</string>
+    <string name="own_name">Tên</string>
+    <string name="own_command">Mã (vd. 22F40D)</string>
+    <string name="own_formula">Công thức (vd. A-40)</string>
+    <string name="own_unit">Đơn vị</string>
+    <string name="own_test">Thử</string>
+    <string name="own_bad_command">Không thể gửi mã này: chỉ gửi yêu cầu đọc (bắt đầu bằng 01, 09, 21 hoặc 22).</string>
+    <string name="own_bad_formula">Không hiểu công thức. Dùng A, B, C… cho các byte của câu trả lời.</string>
+    <string name="own_testing">Đang hỏi xe…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Xe đã trả lời, nhưng công thức không cho ra số: %1$s</string>
+    <string name="own_rejected">Xe từ chối mã này (%1$s)</string>
+    <string name="own_silent">Xe không trả lời (%1$s)</string>
+    <string name="own_unavailable">Không hỏi được: hãy kiểm tra máy quét còn kết nối không.</string>
+    <string name="own_remove_question">Xóa “%1$s”?</string>
 </resources>

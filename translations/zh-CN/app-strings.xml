@@ -630,6 +630,10 @@
     <string name="gauge_throttle_tag">踏板</string>
     <string name="gauge_oil">机油温度</string>
     <string name="gauge_oil_tag">机油</string>
+    <string name="gauge_range">续航里程</string>
+    <string name="gauge_range_tag">续航</string>
+    <string name="gauge_range_help">按最近 200 公里的油耗计算，剩余燃油还能行驶多远。行驶几公里后才会显示第一个数字。需要填写油箱容量：检修 → 适配器 → 燃油，单位为升或加仑。</string>
+    <string name="gauge_range_no_tank">未填油箱容量</string>
     <string name="gauge_fuel_rate">燃油流量</string>
     <string name="gauge_fuel_rate_tag">瞬时</string>
     <string name="sensor_fuel_trim_short">燃油修正（短期）</string>
@@ -1072,4 +1076,21 @@
     <string name="speed_correction">车速表校正</string>
     <string name="speed_correction_help">只改变你看到的数字，使其与汽车仪表盘一致。</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">自定义读数</string>
+    <string name="own_help">适合知道某项读数代码的用户：车辆能提供该读数，但 LiteDash 没有收录。只发送读取请求；“测试”会显示车辆的应答。</string>
+    <string name="own_add">添加读数</string>
+    <string name="own_name">名称</string>
+    <string name="own_command">代码（如 22F40D）</string>
+    <string name="own_formula">公式（如 A-40）</string>
+    <string name="own_unit">单位</string>
+    <string name="own_test">测试</string>
+    <string name="own_bad_command">无法发送此代码：仅限读取请求（以 01, 09, 21 或 22 开头）。</string>
+    <string name="own_bad_formula">无法识别公式。请用 A, B, C… 表示应答中的字节。</string>
+    <string name="own_testing">正在询问车辆…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">车辆已应答，但公式得不出数字：%1$s</string>
+    <string name="own_rejected">车辆拒绝了此代码（%1$s）</string>
+    <string name="own_silent">车辆没有应答（%1$s）</string>
+    <string name="own_unavailable">无法询问：请检查 OBD 诊断是否仍已连接。</string>
+    <string name="own_remove_question">删除“%1$s”？</string>
 </resources>

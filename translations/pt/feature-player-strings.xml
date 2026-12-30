@@ -18,6 +18,7 @@
     <string name="library_folders">Pastas</string>
     <string name="library_artists">Artistas</string>
     <string name="library_albums">Álbuns</string>
+    <string name="library_no_favorites">Toque na estrela de uma música para tê-la aqui.</string>
     <string name="library_all">Todas</string>
     <string name="library_play_all">Tocar tudo</string>
     <plurals name="library_songs">

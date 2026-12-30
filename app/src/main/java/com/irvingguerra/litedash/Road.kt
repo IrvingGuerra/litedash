@@ -173,17 +173,19 @@ fun RoadView(
 
         val miles = d.prefs.units.miles
         // Lo que se enseña lleva la corrección del usuario; las rayas avanzan con la real.
-        val shown = if (live) shownKmh(kmh, d.prefs.speedCorrection) else kmh
+        val shown = if (live) shownKmh(watchShownSpeed(d), d.prefs.speedCorrection) else kmh
+        // El GPS calló: una raya en vez de su última velocidad (antes del primer punto sigue el 0 de siempre).
+        val silent = live && shown == null && d.trip.speedSilent
         val big = (height.value * 0.16f).coerceIn(30f, 96f)
         when (look.speed) {
             RoadSpeed.TEXT -> Column(Modifier.padding(16.dp)) {
-                Label(speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
+                Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
                 Label(speedUnit(miles), Typography.small, c.textMuted, maxLines = 1)
             }
             // El velocímetro de siempre (el mismo de la pieza), sin tarjeta, arriba a la izquierda.
             RoadSpeed.GAUGE -> Box(Modifier.padding(8.dp).width(minOf(maxWidth * 0.36f, height * 0.6f)).height(height * 0.5f)) {
                 CompositionLocalProvider(LocalPlainCard provides true) {
-                    SpeedGaugeCard((shown ?: 0f).toMiles(miles), miles, if (live) speedTag(d) else "", look.gauge, d.prefs.carColor)
+                    SpeedGaugeCard((shown ?: 0f).toMiles(miles), miles, if (live) speedTag(d) else "", look.gauge, d.prefs.carColor, silent = silent)
                 }
             }
             RoadSpeed.HIDDEN -> Unit

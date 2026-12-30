@@ -118,7 +118,7 @@ fun Forecast.at(now: Long, today: Day, fahrenheit: Boolean): Weather? {
     val todays = days.firstOrNull { it.date == date }?.inUnits()
     if (!current && hour == null && todays == null) return null
     // Las fechas "aaaa-mm-dd" se ordenan igual como texto.
-    val next = days.filter { it.date > date }.take(3).map { it.inUnits() }
+    val next = days.filter { it.date > date }.take(FORECAST_DAYS - 1).map { it.inUnits() }
     return when {
         current -> Weather(shown(temperature), code, day, todays, next)
         hour != null -> Weather(shown(hour.temperature), hour.code, hour.day, todays, next)
@@ -143,6 +143,9 @@ fun nextMidnight(now: Long): Long = GregorianCalendar().apply {
     set(Calendar.MILLISECOND, 0)
     add(Calendar.DAY_OF_MONTH, 1)
 }.timeInMillis
+
+/** Hoy y los seis días que siguen: la semana. El widget enseña los que le quepan. */
+internal const val FORECAST_DAYS = 7
 
 /**
  * La respuesta de Open-Meteo ya leída, bajada a [fetchedAt]. Las horas se toman seguidas mientras traigan dato (una sin
@@ -325,7 +328,7 @@ class WeatherRepository(private val context: Context, private val prefs: Prefere
         val url = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f".format(Locale.US, lat, lon) +
             "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min" +
             "&hourly=temperature_2m,weather_code,is_day" +
-            "&timezone=auto&forecast_days=4"
+            "&timezone=auto&forecast_days=$FORECAST_DAYS"
         // Https.get revisa el código (un 5xx se reintenta solo) y aquí se cierra la conexión al terminar.
         val connection = Https.get(context, url)
         val json = try {

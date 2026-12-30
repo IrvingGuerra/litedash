@@ -16,6 +16,7 @@
     <string name="library_folders">フォルダ</string>
     <string name="library_artists">アーティスト</string>
     <string name="library_albums">アルバム</string>
+    <string name="library_no_favorites">曲の星をタップすると、ここに保存されます。</string>
     <string name="library_all">すべて</string>
     <string name="library_play_all">すべて再生</string>
     <plurals name="library_songs">

@@ -635,6 +635,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Oljetemp</string>
     <string name="gauge_oil_tag">OLJA</string>
+    <string name="gauge_range">Räckvidd</string>
+    <string name="gauge_range_tag">RÄCKVIDD</string>
+    <string name="gauge_range_help">Så långt räcker bränslet du har kvar, med förbrukningen från de senaste 200 km. Den första siffran visas efter några kilometer. Kräver tankens storlek: Verkstad → Adapter → Bränsle, i liter eller gallon.</string>
+    <string name="gauge_range_no_tank">Tankstorlek saknas</string>
     <string name="gauge_fuel_rate">Bränsleflöde</string>
     <string name="gauge_fuel_rate_tag">NU</string>
     <string name="sensor_fuel_trim_short">Bränslekorrigering (kort)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">Korrigering av hastighetsmätaren</string>
     <string name="speed_correction_help">Ändrar bara siffran du ser, så att den stämmer med din instrumentbräda.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Egna mätvärden</string>
+    <string name="own_help">För dig som kan koden till ett mätvärde som bilen ger men som inte finns i LiteDash. Bara läsförfrågningar skickas; ”Testa” visar vad bilen svarar.</string>
+    <string name="own_add">Lägg till mätvärde</string>
+    <string name="own_name">Namn</string>
+    <string name="own_command">Kod (t.ex. 22F40D)</string>
+    <string name="own_formula">Formel (t.ex. A-40)</string>
+    <string name="own_unit">Enhet</string>
+    <string name="own_test">Testa</string>
+    <string name="own_bad_command">Koden kan inte skickas: bara läsförfrågningar (de börjar med 01, 09, 21 eller 22).</string>
+    <string name="own_bad_formula">Formeln går inte att förstå. Använd A, B, C… för svarets byte.</string>
+    <string name="own_testing">Frågar bilen…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Bilen svarade, men formeln ger inget tal: %1$s</string>
+    <string name="own_rejected">Bilen avvisade koden (%1$s)</string>
+    <string name="own_silent">Bilen svarade inte (%1$s)</string>
+    <string name="own_unavailable">Det gick inte att fråga: kontrollera att läsaren fortfarande är ansluten.</string>
+    <string name="own_remove_question">Ta bort ”%1$s”?</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.irvingguerra.litedash.feature.music.Drives
+import com.irvingguerra.litedash.feature.music.Lyrics
 import com.irvingguerra.litedash.feature.music.OwnShuffle
 import java.util.concurrent.Executors
 
@@ -110,6 +111,10 @@ object Player {
      * [Playable.key], que no dice la memoria: la misma ruta en la USB y en la carpeta interna son dos archivos.
      */
     private val noArt = HashSet<Uri>()
+
+    /** La letra de lo que suena, si hay un `.lrc` junto a la canción ([lyricsOf]); null = no hay. */
+    var lyrics by mutableStateOf<Lyrics?>(null)
+        private set
 
     /**
      * Ya se llamó [init]. Android puede arrancar el proceso solo para [PlaybackService] (un botón del aviso que quedó
@@ -270,13 +275,16 @@ object Player {
         if (item is Station && item.isAac) startAac(item, myLoad) else startMediaPlayer(item, myLoad)
         // La carátula aparte (ver [art]): la carga del audio no espera a un logo lento.
         if (known != null) return
+        lyrics = null
         art.execute {
             if (myLoad != load) return@execute
             // Las canciones de una carpeta o USB solo traen el nombre del archivo: título, artista y álbum de sus etiquetas.
             val tags = (item as? Track)?.let(::tagsOf)
             val art = artworkOf(item)
+            val words = (item as? Track)?.let { lyricsOf(app, it) }
             main.post {
                 if (myLoad != load) return@post
+                lyrics = words
                 publishMetadata(item, art, tags)
                 // El aviso también con las etiquetas y la carátula (en Android 6–10 pinta su propio título).
                 PlaybackService.update(app)

@@ -645,6 +645,10 @@
     <string name="gauge_throttle_tag">ПЕДАЛЬ</string>
     <string name="gauge_oil">Темп. мастила</string>
     <string name="gauge_oil_tag">МАСТИЛО</string>
+    <string name="gauge_range">Запас ходу</string>
+    <string name="gauge_range_tag">ЗАПАС</string>
+    <string name="gauge_range_help">Скільки ще можна проїхати на пальному, що лишилося, за витрати останніх 200 км. Перше число з’явиться через кілька кілометрів. Потрібен об’єм бака: Майстерня → Адаптер → Пальне, у літрах або галонах.</string>
+    <string name="gauge_range_no_tank">Не вказано об’єм бака</string>
     <string name="gauge_fuel_rate">Витрата за годину</string>
     <string name="gauge_fuel_rate_tag">ЗАРАЗ</string>
     <string name="sensor_fuel_trim_short">Паливна корекція (короткострокова)</string>
@@ -1099,4 +1103,21 @@
     <string name="speed_correction">Корекція спідометра</string>
     <string name="speed_correction_help">Змінює лише число, яке ви бачите, щоб воно збігалося з приладовою панеллю.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Власні показники</string>
+    <string name="own_help">Для тих, хто знає код показника, який авто надає, а в LiteDash його немає. Надсилаються лише запити на читання; «Перевірити» показує, що відповідає авто.</string>
+    <string name="own_add">Додати показник</string>
+    <string name="own_name">Назва</string>
+    <string name="own_command">Код (напр. 22F40D)</string>
+    <string name="own_formula">Формула (напр. A-40)</string>
+    <string name="own_unit">Одиниця</string>
+    <string name="own_test">Перевірити</string>
+    <string name="own_bad_command">Цей код не можна надіслати: лише запити на читання (починаються з 01, 09, 21 або 22).</string>
+    <string name="own_bad_formula">Формула незрозуміла. Використовуйте A, B, C… для байтів відповіді.</string>
+    <string name="own_testing">Запитуємо авто…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Авто відповіло, але формула не дає числа: %1$s</string>
+    <string name="own_rejected">Авто відхилило цей код (%1$s)</string>
+    <string name="own_silent">Авто не відповіло (%1$s)</string>
+    <string name="own_unavailable">Не вдалося запитати: перевірте, чи сканер досі під’єднано.</string>
+    <string name="own_remove_question">Видалити «%1$s»?</string>
 </resources>

@@ -16,6 +16,7 @@
     <string name="library_folders">Cartelle</string>
     <string name="library_artists">Artisti</string>
     <string name="library_albums">Album</string>
+    <string name="library_no_favorites">Tocca la stella di un brano per tenerlo qui.</string>
     <string name="library_all">Tutti</string>
     <string name="library_play_all">Riproduci tutto</string>
     <plurals name="library_songs">

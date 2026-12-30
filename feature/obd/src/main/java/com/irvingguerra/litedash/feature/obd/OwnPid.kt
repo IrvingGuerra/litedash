@@ -1,0 +1,203 @@
+package com.irvingguerra.litedash.feature.obd
+
+/**
+ * Un dato propio del escáner: lo que el usuario sabe que su auto contesta y LiteDash no trae. [command] es la
+ * pregunta en hex ("22F40D") y [formula] cómo se calcula con los bytes de la respuesta ("A-40").
+ */
+data class OwnPid(val name: String, val command: String, val formula: String, val unit: String)
+
+/** Por qué un dato propio no se puede guardar ni preguntar. */
+enum class OwnProblem { NAME, COMMAND, FORMULA }
+
+/** Cuántos se guardan y lo más largo de cada campo. */
+const val OWN_PIDS_MAX = 20
+const val OWN_NAME_MAX = 40
+const val OWN_UNIT_MAX = 12
+const val OWN_FORMULA_MAX = 200
+
+/**
+ * Los servicios que solo LEEN (datos en vivo, datos del auto y los de fabricante) con su largo exacto en letras hex.
+ * Nada más se manda nunca: los demás borran códigos, mueven actuadores o escriben en el auto.
+ */
+private val READ_SERVICES = mapOf("01" to 4, "09" to 4, "21" to 4, "22" to 6)
+
+/** [text] como pregunta lista para mandar (mayúsculas, sin espacios); null si no es una de [READ_SERVICES]. */
+fun ownCommand(text: String): String? {
+    val hex = text.replace(" ", "").uppercase()
+    if (hex.length < 2 || hex.any { it !in "0123456789ABCDEF" }) return null
+    return hex.takeIf { READ_SERVICES[it.substring(0, 2)] == it.length }
+}
+
+/** Lo que le falta a [p] para poder guardarse; null = está bien. Se revisa al guardar, al leer lo guardado y antes de mandar. */
+fun ownProblem(p: OwnPid): OwnProblem? = when {
+    p.name.isBlank() || p.name.length > OWN_NAME_MAX || p.unit.length > OWN_UNIT_MAX || SEPARATORS.any { it in p.name + p.unit } -> OwnProblem.NAME
+    ownCommand(p.command) == null -> OwnProblem.COMMAND
+    Formula.parse(p.formula) == null -> OwnProblem.FORMULA
+    else -> null
+}
+
+private const val FIELD = '\u001F'
+private const val RECORD = '\n'
+private val SEPARATORS = charArrayOf(FIELD, RECORD)
+
+/** Los datos propios como texto para guardarlos, y de regreso (lo que no pase [ownProblem] se descarta). */
+fun encodeOwnPids(list: List<OwnPid>): String =
+    list.joinToString(RECORD.toString()) { listOf(it.name, it.command, it.formula, it.unit).joinToString(FIELD.toString()) }
+
+fun decodeOwnPids(text: String?): List<OwnPid> = text.orEmpty().split(RECORD).mapNotNull { line ->
+    val f = line.split(FIELD)
+    if (f.size != 4) null else OwnPid(f[0], f[1], f[2], f[3]).takeIf { ownProblem(it) == null }
+}.take(OWN_PIDS_MAX)
+
+/** Lo que salió de probar un dato propio. [raw] = lo que contestó el adaptador, tal cual. */
+sealed class OwnResult {
+    /** Contestó y la fórmula dio [value]; [bytes] son A, B, C… */
+    class Value(val value: Float, val bytes: IntArray) : OwnResult()
+
+    /** Contestó, pero con menos bytes de los que pide la fórmula, o el resultado no es un número. */
+    class NoValue(val bytes: IntArray) : OwnResult()
+
+    /** El auto dijo que no a esa pregunta. */
+    class Rejected(val raw: String) : OwnResult()
+
+    /** Nadie contestó. */
+    class Silent(val raw: String) : OwnResult()
+
+    /** No hay escáner conectado o el dato no pasa [ownProblem]. */
+    object Unavailable : OwnResult()
+}
+
+/** Qué significa lo que contestó el adaptador ([lines]) a [p]. */
+internal fun ownResult(p: OwnPid, lines: List<String>): OwnResult {
+    val command = ownCommand(p.command) ?: return OwnResult.Unavailable
+    val formula = Formula.parse(p.formula) ?: return OwnResult.Unavailable
+    val raw = lines.joinToString(" ").take(120)
+    val bytes = parseModuleReply(command, lines)
+    if (bytes == null) return if ("7F" + command.substring(0, 2) in joinedReply(lines)) OwnResult.Rejected(raw) else OwnResult.Silent(raw)
+    val value = formula.value(bytes) ?: return OwnResult.NoValue(bytes)
+    return OwnResult.Value(value, bytes)
+}
+
+/**
+ * Una fórmula con los bytes de la respuesta: A es el primero, B el segundo… y después de Z siguen AA, AB…
+ * Entiende números (con punto o coma), `+ - * /`, paréntesis, `& | << >>`, `{A:3}` (el bit 3 de A, 0 o 1),
+ * `SIGNED(A)` (un byte con signo) y `ABS(x)`.
+ */
+class Formula private constructor(private val run: (IntArray) -> Double) {
+    /** El resultado con [bytes]; null si faltan bytes o no sale un número (p. ej. entre cero). */
+    fun value(bytes: IntArray): Float? = try {
+        run(bytes).takeIf { it.isFinite() }?.toFloat()?.takeIf { it.isFinite() }
+    } catch (_: IndexOutOfBoundsException) {
+        null
+    }
+
+    companion object {
+        /** null = no se entiende. */
+        fun parse(text: String): Formula? {
+            if (text.isBlank() || text.length > OWN_FORMULA_MAX) return null
+            val p = Parser(text.uppercase().replace(',', '.').filterNot { it.isWhitespace() })
+            return try {
+                val run = p.expression(0)
+                if (p.done) Formula(run) else null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+    }
+}
+
+private typealias Node = (IntArray) -> Double
+
+private const val DEPTH_MAX = 20
+
+private class Parser(private val s: String) {
+    private var i = 0
+    val done get() = i == s.length
+
+    private fun eat(token: String): Boolean = s.startsWith(token, i).also { if (it) i += token.length }
+    private fun fail(): Nothing = throw IllegalArgumentException()
+
+    /** De menor a mayor prioridad: `|`, `&`, `<< >>`, `+ -`, `* /`. */
+    fun expression(depth: Int, level: Int = 0): Node {
+        if (depth > DEPTH_MAX) fail()
+        if (level == LEVELS.size) return unary(depth)
+        var left = expression(depth, level + 1)
+        while (true) {
+            val op = LEVELS[level].firstOrNull { eat(it) } ?: return left
+            val a = left
+            val b = expression(depth, level + 1)
+            left = when (op) {
+                "|" -> { d -> (a(d).toLong() or b(d).toLong()).toDouble() }
+                "&" -> { d -> (a(d).toLong() and b(d).toLong()).toDouble() }
+                "<<" -> { d -> (a(d).toLong() shl b(d).toInt().coerceIn(0, 32)).toDouble() }
+                ">>" -> { d -> (a(d).toLong() shr b(d).toInt().coerceIn(0, 32)).toDouble() }
+                "+" -> { d -> a(d) + b(d) }
+                "-" -> { d -> a(d) - b(d) }
+                "*" -> { d -> a(d) * b(d) }
+                else -> { d -> a(d) / b(d) }
+            }
+        }
+    }
+
+    private fun unary(depth: Int): Node {
+        if (eat("-")) {
+            val x = unary(depth + 1)
+            return { d -> -x(d) }
+        }
+        return primary(depth)
+    }
+
+    private fun primary(depth: Int): Node {
+        if (eat("(")) return expression(depth + 1).also { if (!eat(")")) fail() }
+        if (eat("{")) {
+            val at = byteIndex(letters())
+            if (!eat(":")) fail()
+            val bit = s.getOrNull(i)?.digitToIntOrNull()?.takeIf { it < 8 } ?: fail()
+            i++
+            if (!eat("}")) fail()
+            return { d -> ((d[at] shr bit) and 1).toDouble() }
+        }
+        val c = s.getOrNull(i) ?: fail()
+        if (c.isDigit() || c == '.') {
+            val start = i
+            while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
+            val n = s.substring(start, i).toDoubleOrNull() ?: fail()
+            return { n }
+        }
+        val name = letters()
+        if (eat("(")) {
+            val x = expression(depth + 1)
+            if (!eat(")")) fail()
+            return when (name) {
+                "SIGNED" -> { d -> x(d).toLong().toByte().toDouble() }
+                "ABS" -> { d -> kotlin.math.abs(x(d)) }
+                else -> fail()
+            }
+        }
+        val at = byteIndex(name)
+        return { d -> d[at].toDouble() }
+    }
+
+    private fun letters(): String {
+        val start = i
+        while (i < s.length && s[i] in 'A'..'Z') i++
+        return s.substring(start, i).ifEmpty { fail() }
+    }
+
+    /** A–Z = 0–25; AA, AB… = 26 en adelante. */
+    private fun byteIndex(name: String): Int = when (name.length) {
+        1 -> name[0] - 'A'
+        2 -> 26 + (name[0] - 'A') * 26 + (name[1] - 'A')
+        else -> fail()
+    }.also { if (it >= BYTES_MAX) fail() }
+}
+
+private val LEVELS = listOf(listOf("|"), listOf("&"), listOf("<<", ">>"), listOf("+", "-"), listOf("*", "/"))
+
+/** Hasta dónde llegan las letras (A…BZ). */
+private const val BYTES_MAX = 78
+
+/** Las letras de los bytes, para enseñarlos: «A=7B B=01». */
+fun ownBytesText(bytes: IntArray): String = bytes.take(12).withIndex().joinToString(" ") { (i, b) ->
+    (if (i < 26) "${'A' + i}" else "A${'A' + (i - 26)}") + "=" + "%02X".format(b)
+}

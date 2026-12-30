@@ -635,6 +635,10 @@
     <string name="gauge_throttle_tag">PEDÁL</string>
     <string name="gauge_oil">Olajhőfok</string>
     <string name="gauge_oil_tag">OLAJ</string>
+    <string name="gauge_range">Hatótáv</string>
+    <string name="gauge_range_tag">HATÓTÁV</string>
+    <string name="gauge_range_help">Ennyire elég a maradék üzemanyag az utolsó 200 km fogyasztása alapján. Az első szám néhány kilométer után jelenik meg. Kell hozzá a tank mérete: Műhely → Adapter → Üzemanyag, literben vagy gallonban.</string>
+    <string name="gauge_range_no_tank">Nincs tankméret</string>
     <string name="gauge_fuel_rate">Üzemanyag-áram</string>
     <string name="gauge_fuel_rate_tag">MOST</string>
     <string name="sensor_fuel_trim_short">Keverékkorrekció (rövid távú)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">Sebességmérő korrekciója</string>
     <string name="speed_correction_help">Csak a látott számot módosítja, hogy egyezzen a műszerfaladdal.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Saját értékek</string>
+    <string name="own_help">Azoknak, akik ismerik egy olyan érték kódját, amelyet az autójuk megad, de a LiteDash nem tartalmaz. Csak olvasási kéréseket küld; a „Teszt” megmutatja, mit válaszol az autó.</string>
+    <string name="own_add">Érték hozzáadása</string>
+    <string name="own_name">Név</string>
+    <string name="own_command">Kód (pl. 22F40D)</string>
+    <string name="own_formula">Képlet (pl. A-40)</string>
+    <string name="own_unit">Mértékegység</string>
+    <string name="own_test">Teszt</string>
+    <string name="own_bad_command">Ez a kód nem küldhető el: csak olvasási kérések (01, 09, 21 vagy 22 az elejük).</string>
+    <string name="own_bad_formula">A képlet nem értelmezhető. A válasz bájtjaihoz használd ezeket: A, B, C…</string>
+    <string name="own_testing">Az autó lekérdezése…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Az autó válaszolt, de a képlet nem ad számot: %1$s</string>
+    <string name="own_rejected">Az autó elutasította ezt a kódot (%1$s)</string>
+    <string name="own_silent">Az autó nem válaszolt (%1$s)</string>
+    <string name="own_unavailable">Nem sikerült lekérdezni: ellenőrizd, hogy a szkenner még csatlakozik-e.</string>
+    <string name="own_remove_question">Eltávolítod ezt: „%1$s”?</string>
 </resources>

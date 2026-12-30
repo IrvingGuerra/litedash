@@ -20,6 +20,7 @@ import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.feature.music.MusicExpanded
 import com.irvingguerra.litedash.feature.music.RadioExpanded
 import com.irvingguerra.litedash.feature.player.PlayerBrowser
+import com.irvingguerra.litedash.feature.player.Player
 import com.irvingguerra.litedash.feature.player.PlayerSource
 import com.irvingguerra.litedash.feature.player.R as PlayerR
 
@@ -57,7 +58,7 @@ fun MediaScreen(
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when (tab) {
-                MediaTab.MUSIC -> MusicExpanded(d.music, startBrowsing = browse, browser = { picked -> PlayerBrowser(PlayerSource.USB, picked, Modifier.fillMaxSize()) })
+                MediaTab.MUSIC -> MusicExpanded(d.music, startBrowsing = browse, lyrics = Player.lyrics, browser = { picked -> PlayerBrowser(PlayerSource.USB, picked, Modifier.fillMaxSize()) })
                 MediaTab.RADIO -> RadioExpanded(
                     d.music, onSettings = onRadioSettings,
                     browser = if (d.music.radioInternet) { picked ->

@@ -10,6 +10,7 @@ private const val STORE = "player"
 private const val KEY_LAST_USB = "last_usb"
 private const val KEY_LAST_RADIO = "last_radio"
 private const val KEY_FAVORITES = "radio_favorites"
+private const val KEY_SONG_FAVORITES = "usb_favorites"
 private const val KEY_NEARBY = "radio_nearby"
 /** Cuántas estaciones de "Cerca de ti" se guardan para cuando no hay servidor. */
 private const val NEARBY_KEEP = 60
@@ -37,6 +38,14 @@ class PlayerStore internal constructor(private val p: SharedPreferences) {
     fun favorites(): List<Station> = stations(KEY_FAVORITES)
 
     fun setFavorites(list: List<Station>) = putStations(KEY_FAVORITES, list)
+
+    /**
+     * Las canciones con estrella, por su [Track.key] (carpeta y archivo): siguen marcadas aunque se saque la memoria. Las
+     * de una memoria que no está puesta se quedan guardadas y vuelven con ella.
+     */
+    fun songFavorites(): Set<String> = p.getStringSet(KEY_SONG_FAVORITES, null)?.toSet().orEmpty()
+
+    fun setSongFavorites(keys: Set<String>) = p.edit { putStringSet(KEY_SONG_FAVORITES, keys) }
 
     private fun stations(key: String) = stationsFromJson(p.getString(key, null))
 

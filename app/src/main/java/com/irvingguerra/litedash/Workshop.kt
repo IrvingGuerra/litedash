@@ -215,7 +215,10 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             }
             InspectionCard(report, reading)
         }
-        tab == 2 -> LiveSensors(d)
+        tab == 2 -> {
+            LiveSensors(d)
+            OwnPidsCard(obd)
+        }
         else -> LiveCharts(d)
     }
 }

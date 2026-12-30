@@ -59,7 +59,9 @@ import com.irvingguerra.litedash.feature.obd.AccelTimer
 import com.irvingguerra.litedash.feature.obd.DerivedSignals
 import com.irvingguerra.litedash.feature.obd.ObdState
 import com.irvingguerra.litedash.feature.obd.Pids
+import com.irvingguerra.litedash.feature.obd.RangeAverage
 import com.irvingguerra.litedash.feature.obd.TripAverage
+import com.irvingguerra.litedash.feature.obd.rangeKm
 import com.irvingguerra.litedash.feature.obd.TripRecorder
 import com.irvingguerra.litedash.feature.obd.TripStore
 import com.irvingguerra.litedash.feature.obd.TripSummary
@@ -367,6 +369,56 @@ fun TripAverageEffect(d: Dependencies) {
     }
     // Al dejar de mostrarse o desconectarse, nadie más lo publica: que no quede un valor viejo en el bus.
     DisposableEffect(Unit) { onDispose { d.bus.publish(Signal.TRIP_CONSUMPTION, null, Source.OBD) } }
+}
+
+/** Cada cuánto se guarda lo juntado para la autonomía (y al dejar de contarse). */
+private const val RANGE_SAVE_MS = 60_000L
+
+/**
+ * El medidor «Autonomía»: mientras haya uno en cualquier página o en la barra de arriba y el OBD esté conectado, junta el
+ * rendimiento de lo manejado ([RangeAverage], guardado entre arranques) y publica los km que alcanza la gasolina que
+ * queda. Sin medidor puesto no corre nada; sin el tamaño del tanque no hay número.
+ */
+@Composable
+fun RangeEffect(d: Dependencies) {
+    val placed by remember {
+        derivedStateOf {
+            Signal.RANGE in d.prefs.topCarData || d.dashboard.allTiles.any { it.type == TileTypes.GAUGE && signalOf(it.data) == Signal.RANGE }
+        }
+    }
+    if (!placed) return
+    val obd = d.obdIfCreated()?.takeIf { d.obdModule }
+    if (obd?.state != ObdState.ON || !obd.canShow(Signal.RANGE)) return
+    val fuel = if (obd.canRead(Signal.FUEL_RATE)) Signal.FUEL_RATE else Signal.MAF
+    DisposableEffect(fuel) {
+        val signals = listOf(Signal.SPEED, Signal.RPM, fuel, Signal.FUEL)
+        for (s in signals) d.bus.want(s)
+        onDispose { for (s in signals) d.bus.unwant(s) }
+    }
+    val average = remember { RangeAverage(d.prefs.rangeKm, d.prefs.rangeLiters) }
+    fun save() {
+        d.prefs.rangeKm = average.km
+        d.prefs.rangeLiters = average.liters
+    }
+    LaunchedEffect(obd) {
+        var saved = SystemClock.elapsedRealtime()
+        while (true) {
+            val now = SystemClock.elapsedRealtime()
+            if (!obd.carSilent) average.add(now, d.bus.value(Signal.SPEED), d.bus.value(Signal.RPM), d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE))
+            d.bus.publish(Signal.RANGE, rangeKm(d.bus.value(Signal.FUEL), rangeTank(d.prefs.fuelTankL), average.kmPerLiter()), Source.OBD)
+            if (now - saved >= RANGE_SAVE_MS) {
+                saved = now
+                save()
+            }
+            delay(1_000)
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            save()
+            d.bus.publish(Signal.RANGE, null, Source.OBD)
+        }
+    }
 }
 
 /** Sube cuando se guarda un viaje, para que la lista se vuelva a leer. */

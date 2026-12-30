@@ -16,6 +16,7 @@
     <string name="library_folders">Mappar</string>
     <string name="library_artists">Artister</string>
     <string name="library_albums">Album</string>
+    <string name="library_no_favorites">Tryck på en låts stjärna för att spara den här.</string>
     <string name="library_all">Alla</string>
     <string name="library_play_all">Spela alla</string>
     <plurals name="library_songs">

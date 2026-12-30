@@ -635,6 +635,10 @@
     <string name="gauge_throttle_tag">ΠΕΝΤΑΛ</string>
     <string name="gauge_oil">Θερμ. λαδιού</string>
     <string name="gauge_oil_tag">ΛΑΔΙ</string>
+    <string name="gauge_range">Αυτονομία</string>
+    <string name="gauge_range_tag">ΑΥΤΟΝΟΜΙΑ</string>
+    <string name="gauge_range_help">Πόσο μακριά φτάνετε με το καύσιμο που απομένει, με την κατανάλωση των τελευταίων 200 km. Ο πρώτος αριθμός εμφανίζεται μετά από λίγα χιλιόμετρα. Χρειάζεται τη χωρητικότητα του ρεζερβουάρ: Συνεργείο → Αντάπτορας → Καύσιμο, σε λίτρα ή γαλόνια.</string>
+    <string name="gauge_range_no_tank">Λείπει το ρεζερβουάρ</string>
     <string name="gauge_fuel_rate">Ροή καυσίμου</string>
     <string name="gauge_fuel_rate_tag">ΤΩΡΑ</string>
     <string name="sensor_fuel_trim_short">Διόρθωση καυσίμου (βραχυπρόθεσμη)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">Διόρθωση ταχύμετρου</string>
     <string name="speed_correction_help">Αλλάζει μόνο τον αριθμό που βλέπετε, ώστε να συμφωνεί με το ταμπλό σας.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Δικές σας μετρήσεις</string>
+    <string name="own_help">Για όσους γνωρίζουν τον κωδικό μιας μέτρησης που δίνει το αυτοκίνητό τους και δεν περιλαμβάνει το LiteDash. Στέλνονται μόνο αιτήματα ανάγνωσης· η «Δοκιμή» δείχνει τι απαντά το αυτοκίνητο.</string>
+    <string name="own_add">Προσθήκη μέτρησης</string>
+    <string name="own_name">Όνομα</string>
+    <string name="own_command">Κωδικός (π.χ. 22F40D)</string>
+    <string name="own_formula">Τύπος (π.χ. A-40)</string>
+    <string name="own_unit">Μονάδα</string>
+    <string name="own_test">Δοκιμή</string>
+    <string name="own_bad_command">Αυτός ο κωδικός δεν μπορεί να σταλεί: μόνο αιτήματα ανάγνωσης (ξεκινούν με 01, 09, 21 ή 22).</string>
+    <string name="own_bad_formula">Ο τύπος δεν είναι κατανοητός. Χρησιμοποιήστε A, B, C… για τα byte της απάντησης.</string>
+    <string name="own_testing">Ερώτηση προς το αυτοκίνητο…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Το αυτοκίνητο απάντησε, αλλά ο τύπος δεν δίνει αριθμό: %1$s</string>
+    <string name="own_rejected">Το αυτοκίνητο απέρριψε αυτόν τον κωδικό (%1$s)</string>
+    <string name="own_silent">Το αυτοκίνητο δεν απάντησε (%1$s)</string>
+    <string name="own_unavailable">Η ερώτηση δεν στάλθηκε: ελέγξτε ότι ο σαρωτής είναι ακόμα συνδεδεμένος.</string>
+    <string name="own_remove_question">Κατάργηση του «%1$s»;</string>
 </resources>

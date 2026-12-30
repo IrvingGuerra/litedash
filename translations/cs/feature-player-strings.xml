@@ -16,6 +16,7 @@
     <string name="library_folders">Složky</string>
     <string name="library_artists">Interpreti</string>
     <string name="library_albums">Alba</string>
+    <string name="library_no_favorites">Klepnutím na hvězdičku skladby si ji tu uložíš.</string>
     <string name="library_all">Vše</string>
     <string name="library_play_all">Přehrát vše</string>
     <plurals name="library_songs">

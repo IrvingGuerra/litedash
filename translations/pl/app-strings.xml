@@ -645,6 +645,10 @@
     <string name="gauge_throttle_tag">PEDAŁ</string>
     <string name="gauge_oil">Temp. oleju</string>
     <string name="gauge_oil_tag">OLEJ</string>
+    <string name="gauge_range">Zasięg</string>
+    <string name="gauge_range_tag">ZASIĘG</string>
+    <string name="gauge_range_help">Ile przejedziesz na pozostałym paliwie przy spalaniu z ostatnich 200 km. Pierwsza liczba pojawi się po kilku kilometrach. Wymaga pojemności zbiornika: Warsztat → Adapter → Paliwo, w litrach lub galonach.</string>
+    <string name="gauge_range_no_tank">Brak pojemności baku</string>
     <string name="gauge_fuel_rate">Zużycie paliwa</string>
     <string name="gauge_fuel_rate_tag">TERAZ</string>
     <string name="sensor_fuel_trim_short">Korekta paliwa (krótkoterminowa)</string>
@@ -1099,4 +1103,21 @@
     <string name="speed_correction">Korekta prędkościomierza</string>
     <string name="speed_correction_help">Zmienia tylko wyświetlaną liczbę, aby zgadzała się z deską rozdzielczą.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Własne odczyty</string>
+    <string name="own_help">Dla osób, które znają kod odczytu podawanego przez ich auto, a którego nie ma w LiteDash. Wysyłane są tylko zapytania odczytu; „Testuj” pokazuje, co odpowiada auto.</string>
+    <string name="own_add">Dodaj odczyt</string>
+    <string name="own_name">Nazwa</string>
+    <string name="own_command">Kod (np. 22F40D)</string>
+    <string name="own_formula">Wzór (np. A-40)</string>
+    <string name="own_unit">Jednostka</string>
+    <string name="own_test">Testuj</string>
+    <string name="own_bad_command">Tego kodu nie można wysłać: tylko zapytania odczytu (zaczynają się od 01, 09, 21 lub 22).</string>
+    <string name="own_bad_formula">Nie można zrozumieć wzoru. Użyj A, B, C… dla bajtów odpowiedzi.</string>
+    <string name="own_testing">Pytam auto…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Auto odpowiedziało, ale wzór nie daje liczby: %1$s</string>
+    <string name="own_rejected">Auto odrzuciło ten kod (%1$s)</string>
+    <string name="own_silent">Auto nie odpowiedziało (%1$s)</string>
+    <string name="own_unavailable">Nie udało się zapytać: sprawdź, czy skaner jest nadal połączony.</string>
+    <string name="own_remove_question">Usunąć „%1$s”?</string>
 </resources>

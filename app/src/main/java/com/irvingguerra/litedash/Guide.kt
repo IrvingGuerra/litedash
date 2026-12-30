@@ -421,7 +421,7 @@ private fun CarView(d: Dependencies, session: DriveSession, modifier: Modifier, 
         Column(Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = topDp + 8.dp)) {
             val miles = d.prefs.units.miles
             // Mismo número que el velocímetro: la misma conversión (Units.kt) y redondeado igual.
-            val speed = shownKmh(kmh, d.prefs.speedCorrection)?.takeIf { it.isFinite() }?.let { "${it.toMiles(miles).roundToInt()}" } ?: NO_SPEED
+            val speed = shownKmh(watchShownSpeed(d), d.prefs.speedCorrection)?.takeIf { it.isFinite() }?.let { "${it.toMiles(miles).roundToInt()}" } ?: NO_SPEED
             Label(speed, Typography.clock.copy(fontSize = 52.sp, fontWeight = FontWeight.Bold), maxLines = 1)
             Label(stringResource(if (miles) R.string.unit_mph else R.string.unit_kmh), Typography.small, c.textMuted, maxLines = 1)
         }
@@ -1015,7 +1015,6 @@ private val PILL_ARROW = 30.dp
 private val CAR_VIEW_MIN_SIDE = 240.dp
 
 /** La velocidad cuando no hay dato. */
-private const val NO_SPEED = "—"
 
 /** Lo que ocupa la velocidad de la vista Auto a la izquierda (la tarjeta para bajar el mapa no se le encima). */
 private val SPEED_CLEARANCE = 132.dp

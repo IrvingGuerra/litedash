@@ -632,6 +632,10 @@
     <string name="gauge_throttle_tag">पैडल</string>
     <string name="gauge_oil">ऑयल तापमान</string>
     <string name="gauge_oil_tag">ऑयल</string>
+    <string name="gauge_range">रेंज</string>
+    <string name="gauge_range_tag">रेंज</string>
+    <string name="gauge_range_help">पिछले 200 km के माइलेज के हिसाब से बचे हुए फ़्यूल में आप कितनी दूर जा सकते हैं। पहला नंबर दिखने में कुछ किलोमीटर लगते हैं। टैंक का आकार ज़रूरी है: वर्कशॉप → अडैप्टर → फ़्यूल, लीटर या गैलन में।</string>
+    <string name="gauge_range_no_tank">टैंक का आकार नहीं है</string>
     <string name="gauge_fuel_rate">फ़्यूल खपत</string>
     <string name="gauge_fuel_rate_tag">अभी</string>
     <string name="sensor_fuel_trim_short">फ़्यूल ट्रिम (कम समय)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">स्पीडोमीटर सुधार</string>
     <string name="speed_correction_help">सिर्फ़ दिखने वाला नंबर बदलता है, ताकि वह आपकी कार के डैशबोर्ड से मेल खाए।</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">आपकी अपनी रीडिंग</string>
+    <string name="own_help">उनके लिए जिन्हें ऐसी रीडिंग का कोड पता है जो उनकी कार देती है पर LiteDash में नहीं है। सिर्फ़ पढ़ने के अनुरोध भेजे जाते हैं; “जाँचें” दिखाता है कि कार क्या जवाब देती है।</string>
+    <string name="own_add">रीडिंग जोड़ें</string>
+    <string name="own_name">नाम</string>
+    <string name="own_command">कोड (जैसे 22F40D)</string>
+    <string name="own_formula">फ़ॉर्मूला (जैसे A-40)</string>
+    <string name="own_unit">इकाई</string>
+    <string name="own_test">जाँचें</string>
+    <string name="own_bad_command">यह कोड नहीं भेजा जा सकता: सिर्फ़ पढ़ने के अनुरोध (जो 01, 09, 21 या 22 से शुरू होते हैं)।</string>
+    <string name="own_bad_formula">फ़ॉर्मूला समझ नहीं आया। जवाब के बाइट के लिए A, B, C… इस्तेमाल करें।</string>
+    <string name="own_testing">कार से पूछ रहे हैं…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">कार ने जवाब दिया, पर फ़ॉर्मूले से कोई नंबर नहीं मिला: %1$s</string>
+    <string name="own_rejected">कार ने यह कोड अस्वीकार किया (%1$s)</string>
+    <string name="own_silent">कार ने जवाब नहीं दिया (%1$s)</string>
+    <string name="own_unavailable">पूछा नहीं जा सका: देखें कि स्कैनर अब भी जुड़ा है या नहीं।</string>
+    <string name="own_remove_question">“%1$s” हटाएँ?</string>
 </resources>
