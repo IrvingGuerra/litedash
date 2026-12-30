@@ -38,6 +38,7 @@ internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: Str
     fytBluetooth?.let { appendLine(it.describe()) }
     nwdBluetooth?.let { appendLine(it.describe()) }
     qfBluetooth?.let { appendLine(it.describe()) }
+    microntekBluetooth?.let { appendLine(it.describe()) }
     if (context.hasPackage(HeadUnit.TOPWAY_BLUETOOTH)) appendLine(topWayKeys.describe())
 }
 

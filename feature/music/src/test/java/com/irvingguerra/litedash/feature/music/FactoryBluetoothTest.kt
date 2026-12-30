@@ -17,6 +17,10 @@ class FactoryBluetoothTest {
         Triple("com.tw.service", HeadUnit.TOPWAY, false),
         Triple("com.ts.bt", HeadUnit.TOPWAY, false),
         Triple("com.microntek.bt", HeadUnit.MICRONTEK, true),
+        // Reportes 394FA2 y D55102 (2026-12-30): las otras apps de Microntek, detrás de la suya de siempre.
+        Triple("com.microntek.btmusic", HeadUnit.MICRONTEK, true),
+        Triple("com.microntek.bluetooth", HeadUnit.MICRONTEK, true),
+        Triple("android.microntek.mtcser", HeadUnit.MICRONTEK, false),
         Triple("com.clw.btmusic", HeadUnit.CLINKWAY, true),
         Triple("com.goodocom.gocsdk", HeadUnit.GENERIC, false),
         Triple("com.autochips.bluetooth", HeadUnit.AUTOCHIPS, true),

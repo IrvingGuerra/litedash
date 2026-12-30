@@ -82,6 +82,7 @@ internal fun MusicRepository.start() {
     // FYT: la música del celular por el módulo Bluetooth de com.syu.ms y lo que sus apps le avisan al launcher. La
     // primera vez el módulo se arma y se conecta en [MusicRepository.warmUp] (consulta al instalador); ya armado, aquí.
     if (fytReady) fytBluetooth?.open()
+    askMicrontek()
     FytLauncherService.sink = ::hear
     NotificationService.media = notifications
     loadSourceNotes()
@@ -113,6 +114,7 @@ internal fun MusicRepository.stop() {
     avrcpController = null
     runCatching { context.unregisterReceiver(broadcasts) }
     if (fytReady) fytBluetooth?.close()
+    if (microntekReady) microntekBluetooth?.close()
     FytLauncherService.sink = null
     if (NotificationService.media === notifications) NotificationService.media = null
     if (listening) runCatching { sessionManager.removeOnActiveSessionsChangedListener(onSessionsChanged) }

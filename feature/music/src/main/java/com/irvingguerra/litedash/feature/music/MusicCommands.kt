@@ -194,6 +194,7 @@ internal fun MusicRepository.skip(lens: Lens, forward: Boolean) {
  * - TopWay con `com.tw.bt` (#68): como tecla al MCU ([TopWayBluetoothKeys]), solo si la pieza ya muestra su canción (su
  *   sesión no atiende órdenes); sin canción sigue como antes (reporte E48170).
  * - QF: por el aviso que escucha su app ([QfBluetoothLink]).
+ * - Microntek con `com.microntek.btmusic`: por los avisos de su widget ([MicrontekBluetoothLink]).
  */
 private fun MusicRepository.throughFactoryBluetooth(pkg: String?, lens: Lens, command: Command): Boolean {
     if (pkg == null || pkg == avrcpPackage || sourceOf(pkg) != SourceKind.BLUETOOTH) return false
@@ -210,6 +211,11 @@ private fun MusicRepository.throughFactoryBluetooth(pkg: String?, lens: Lens, co
     qfBluetooth?.let { link ->
         link.music(command)
         trace("${command.label} $pkg: aviso bluetooth qf")
+        return true
+    }
+    microntekBluetooth?.let { link ->
+        link.music(command)
+        trace("${command.label} $pkg: aviso bluetooth microntek")
         return true
     }
     if (pkg == HeadUnit.TOPWAY_BLUETOOTH && lens.song != null && topWayKeys.usable) {

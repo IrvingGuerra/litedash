@@ -100,10 +100,14 @@ internal fun launchIntent(context: Context, pkg: String, bluetooth: Boolean = fa
 }
 
 /**
- * Apps de Bluetooth de fábrica cuya pantalla de la música no es la de inicio: se abre esa (QF).
- * Solo si existe y se puede abrir desde fuera; si no, como siempre.
+ * Apps de Bluetooth de fábrica cuya pantalla de la música no es la de inicio (o puede no tener ícono): se abre esa (QF,
+ * Microntek). Solo si existe y se puede abrir desde fuera; si no, como siempre.
  */
-private val BLUETOOTH_SCREENS = mapOf(QfBluetoothLink.PACKAGE to "com.qf.bluetooth.MusicActivity")
+private val BLUETOOTH_SCREENS = mapOf(
+    QfBluetoothLink.PACKAGE to "com.qf.bluetooth.MusicActivity",
+    MicrontekBluetooth.MUSIC_APP to "com.microntek.btmusic.MainActivity",
+    MicrontekBluetooth.OLD_MUSIC_APP to "com.microntek.bluetooth.BtMusicActivity",
+)
 
 /** La pantalla de la música del Bluetooth [pkg], si es una de [BLUETOOTH_SCREENS]; null = se abre como cualquiera. */
 internal fun bluetoothScreenOf(pkg: String): String? = BLUETOOTH_SCREENS[pkg]

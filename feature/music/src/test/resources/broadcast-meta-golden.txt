@@ -13,6 +13,8 @@ com.android.music.metachanged | track-event | null
 com.android.music.metachanged | track-event-pausa | null
 com.android.music.metachanged | nwd-id3 | null
 com.android.music.metachanged | qf-info | null
+com.android.music.metachanged | microntek-info | null
+com.android.music.metachanged | microntek-state | null
 com.android.music.playstatechanged | vacío | null
 com.android.music.playstatechanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.android.music.playstatechanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -28,6 +30,8 @@ com.android.music.playstatechanged | track-event | null
 com.android.music.playstatechanged | track-event-pausa | null
 com.android.music.playstatechanged | nwd-id3 | null
 com.android.music.playstatechanged | qf-info | null
+com.android.music.playstatechanged | microntek-info | null
+com.android.music.playstatechanged | microntek-state | null
 com.spotify.music.metadatachanged | vacío | null
 com.spotify.music.metadatachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.spotify.music.metadatachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -43,6 +47,8 @@ com.spotify.music.metadatachanged | track-event | null
 com.spotify.music.metadatachanged | track-event-pausa | null
 com.spotify.music.metadatachanged | nwd-id3 | null
 com.spotify.music.metadatachanged | qf-info | null
+com.spotify.music.metadatachanged | microntek-info | null
+com.spotify.music.metadatachanged | microntek-state | null
 com.spotify.music.playbackstatechanged | vacío | null
 com.spotify.music.playbackstatechanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.spotify.music.playbackstatechanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -58,6 +64,8 @@ com.spotify.music.playbackstatechanged | track-event | null
 com.spotify.music.playbackstatechanged | track-event-pausa | null
 com.spotify.music.playbackstatechanged | nwd-id3 | null
 com.spotify.music.playbackstatechanged | qf-info | null
+com.spotify.music.playbackstatechanged | microntek-info | null
+com.spotify.music.playbackstatechanged | microntek-state | null
 com.tbig.playerpro.metachanged | vacío | null
 com.tbig.playerpro.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.tbig.playerpro.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -73,6 +81,8 @@ com.tbig.playerpro.metachanged | track-event | null
 com.tbig.playerpro.metachanged | track-event-pausa | null
 com.tbig.playerpro.metachanged | nwd-id3 | null
 com.tbig.playerpro.metachanged | qf-info | null
+com.tbig.playerpro.metachanged | microntek-info | null
+com.tbig.playerpro.metachanged | microntek-state | null
 com.tbig.playerpro.playstatechanged | vacío | null
 com.tbig.playerpro.playstatechanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.tbig.playerpro.playstatechanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -88,6 +98,8 @@ com.tbig.playerpro.playstatechanged | track-event | null
 com.tbig.playerpro.playstatechanged | track-event-pausa | null
 com.tbig.playerpro.playstatechanged | nwd-id3 | null
 com.tbig.playerpro.playstatechanged | qf-info | null
+com.tbig.playerpro.playstatechanged | microntek-info | null
+com.tbig.playerpro.playstatechanged | microntek-state | null
 com.maxmpz.audioplayer.TRACK_CHANGED | vacío | null
 com.maxmpz.audioplayer.TRACK_CHANGED | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.maxmpz.audioplayer.TRACK_CHANGED | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=com.maxmpz.audioplayer, bluetooth=false)
@@ -103,6 +115,8 @@ com.maxmpz.audioplayer.TRACK_CHANGED | track-event | null
 com.maxmpz.audioplayer.TRACK_CHANGED | track-event-pausa | null
 com.maxmpz.audioplayer.TRACK_CHANGED | nwd-id3 | null
 com.maxmpz.audioplayer.TRACK_CHANGED | qf-info | null
+com.maxmpz.audioplayer.TRACK_CHANGED | microntek-info | null
+com.maxmpz.audioplayer.TRACK_CHANGED | microntek-state | null
 com.maxmpz.audioplayer.STATUS_CHANGED | vacío | null
 com.maxmpz.audioplayer.STATUS_CHANGED | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.maxmpz.audioplayer.STATUS_CHANGED | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=com.maxmpz.audioplayer, bluetooth=false)
@@ -118,6 +132,8 @@ com.maxmpz.audioplayer.STATUS_CHANGED | track-event | null
 com.maxmpz.audioplayer.STATUS_CHANGED | track-event-pausa | null
 com.maxmpz.audioplayer.STATUS_CHANGED | nwd-id3 | null
 com.maxmpz.audioplayer.STATUS_CHANGED | qf-info | null
+com.maxmpz.audioplayer.STATUS_CHANGED | microntek-info | null
+com.maxmpz.audioplayer.STATUS_CHANGED | microntek-state | null
 com.htc.music.metachanged | vacío | null
 com.htc.music.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.htc.music.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -133,6 +149,8 @@ com.htc.music.metachanged | track-event | null
 com.htc.music.metachanged | track-event-pausa | null
 com.htc.music.metachanged | nwd-id3 | null
 com.htc.music.metachanged | qf-info | null
+com.htc.music.metachanged | microntek-info | null
+com.htc.music.metachanged | microntek-state | null
 com.htc.music.playstatechanged | vacío | null
 com.htc.music.playstatechanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.htc.music.playstatechanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -148,6 +166,8 @@ com.htc.music.playstatechanged | track-event | null
 com.htc.music.playstatechanged | track-event-pausa | null
 com.htc.music.playstatechanged | nwd-id3 | null
 com.htc.music.playstatechanged | qf-info | null
+com.htc.music.playstatechanged | microntek-info | null
+com.htc.music.playstatechanged | microntek-state | null
 com.sec.android.app.music.metachanged | vacío | null
 com.sec.android.app.music.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.sec.android.app.music.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -163,6 +183,8 @@ com.sec.android.app.music.metachanged | track-event | null
 com.sec.android.app.music.metachanged | track-event-pausa | null
 com.sec.android.app.music.metachanged | nwd-id3 | null
 com.sec.android.app.music.metachanged | qf-info | null
+com.sec.android.app.music.metachanged | microntek-info | null
+com.sec.android.app.music.metachanged | microntek-state | null
 com.miui.player.metachanged | vacío | null
 com.miui.player.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.miui.player.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -178,6 +200,8 @@ com.miui.player.metachanged | track-event | null
 com.miui.player.metachanged | track-event-pausa | null
 com.miui.player.metachanged | nwd-id3 | null
 com.miui.player.metachanged | qf-info | null
+com.miui.player.metachanged | microntek-info | null
+com.miui.player.metachanged | microntek-state | null
 com.andrew.apollo.metachanged | vacío | null
 com.andrew.apollo.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.andrew.apollo.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -193,6 +217,8 @@ com.andrew.apollo.metachanged | track-event | null
 com.andrew.apollo.metachanged | track-event-pausa | null
 com.andrew.apollo.metachanged | nwd-id3 | null
 com.andrew.apollo.metachanged | qf-info | null
+com.andrew.apollo.metachanged | microntek-info | null
+com.andrew.apollo.metachanged | microntek-state | null
 com.andrew.apollo.playstatechanged | vacío | null
 com.andrew.apollo.playstatechanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.andrew.apollo.playstatechanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -208,6 +234,8 @@ com.andrew.apollo.playstatechanged | track-event | null
 com.andrew.apollo.playstatechanged | track-event-pausa | null
 com.andrew.apollo.playstatechanged | nwd-id3 | null
 com.andrew.apollo.playstatechanged | qf-info | null
+com.andrew.apollo.playstatechanged | microntek-info | null
+com.andrew.apollo.playstatechanged | microntek-state | null
 com.jrtstudio.AnotherMusicPlayer.metachanged | vacío | null
 com.jrtstudio.AnotherMusicPlayer.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.jrtstudio.AnotherMusicPlayer.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -223,6 +251,8 @@ com.jrtstudio.AnotherMusicPlayer.metachanged | track-event | null
 com.jrtstudio.AnotherMusicPlayer.metachanged | track-event-pausa | null
 com.jrtstudio.AnotherMusicPlayer.metachanged | nwd-id3 | null
 com.jrtstudio.AnotherMusicPlayer.metachanged | qf-info | null
+com.jrtstudio.AnotherMusicPlayer.metachanged | microntek-info | null
+com.jrtstudio.AnotherMusicPlayer.metachanged | microntek-state | null
 com.jrtstudio.music.metachanged | vacío | null
 com.jrtstudio.music.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.jrtstudio.music.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -238,6 +268,8 @@ com.jrtstudio.music.metachanged | track-event | null
 com.jrtstudio.music.metachanged | track-event-pausa | null
 com.jrtstudio.music.metachanged | nwd-id3 | null
 com.jrtstudio.music.metachanged | qf-info | null
+com.jrtstudio.music.metachanged | microntek-info | null
+com.jrtstudio.music.metachanged | microntek-state | null
 com.doubleTwist.androidPlayer.metachanged | vacío | null
 com.doubleTwist.androidPlayer.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.doubleTwist.androidPlayer.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -253,6 +285,8 @@ com.doubleTwist.androidPlayer.metachanged | track-event | null
 com.doubleTwist.androidPlayer.metachanged | track-event-pausa | null
 com.doubleTwist.androidPlayer.metachanged | nwd-id3 | null
 com.doubleTwist.androidPlayer.metachanged | qf-info | null
+com.doubleTwist.androidPlayer.metachanged | microntek-info | null
+com.doubleTwist.androidPlayer.metachanged | microntek-state | null
 com.real.IMP.metachanged | vacío | null
 com.real.IMP.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.real.IMP.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -268,6 +302,8 @@ com.real.IMP.metachanged | track-event | null
 com.real.IMP.metachanged | track-event-pausa | null
 com.real.IMP.metachanged | nwd-id3 | null
 com.real.IMP.metachanged | qf-info | null
+com.real.IMP.metachanged | microntek-info | null
+com.real.IMP.metachanged | microntek-state | null
 com.amazon.mp3.metachanged | vacío | null
 com.amazon.mp3.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.amazon.mp3.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -283,6 +319,8 @@ com.amazon.mp3.metachanged | track-event | null
 com.amazon.mp3.metachanged | track-event-pausa | null
 com.amazon.mp3.metachanged | nwd-id3 | null
 com.amazon.mp3.metachanged | qf-info | null
+com.amazon.mp3.metachanged | microntek-info | null
+com.amazon.mp3.metachanged | microntek-state | null
 fm.last.android.metachanged | vacío | null
 fm.last.android.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 fm.last.android.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -298,6 +336,8 @@ fm.last.android.metachanged | track-event | null
 fm.last.android.metachanged | track-event-pausa | null
 fm.last.android.metachanged | nwd-id3 | null
 fm.last.android.metachanged | qf-info | null
+fm.last.android.metachanged | microntek-info | null
+fm.last.android.metachanged | microntek-state | null
 deezer.android.app.metachanged | vacío | null
 deezer.android.app.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 deezer.android.app.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -313,6 +353,8 @@ deezer.android.app.metachanged | track-event | null
 deezer.android.app.metachanged | track-event-pausa | null
 deezer.android.app.metachanged | nwd-id3 | null
 deezer.android.app.metachanged | qf-info | null
+deezer.android.app.metachanged | microntek-info | null
+deezer.android.app.metachanged | microntek-state | null
 com.lge.music.metachanged | vacío | null
 com.lge.music.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.lge.music.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -328,6 +370,8 @@ com.lge.music.metachanged | track-event | null
 com.lge.music.metachanged | track-event-pausa | null
 com.lge.music.metachanged | nwd-id3 | null
 com.lge.music.metachanged | qf-info | null
+com.lge.music.metachanged | microntek-info | null
+com.lge.music.metachanged | microntek-state | null
 com.sonyericsson.music.metachanged | vacío | null
 com.sonyericsson.music.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.sonyericsson.music.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -343,6 +387,8 @@ com.sonyericsson.music.metachanged | track-event | null
 com.sonyericsson.music.metachanged | track-event-pausa | null
 com.sonyericsson.music.metachanged | nwd-id3 | null
 com.sonyericsson.music.metachanged | qf-info | null
+com.sonyericsson.music.metachanged | microntek-info | null
+com.sonyericsson.music.metachanged | microntek-state | null
 com.rdio.android.metachanged | vacío | null
 com.rdio.android.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.rdio.android.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -358,6 +404,8 @@ com.rdio.android.metachanged | track-event | null
 com.rdio.android.metachanged | track-event-pausa | null
 com.rdio.android.metachanged | nwd-id3 | null
 com.rdio.android.metachanged | qf-info | null
+com.rdio.android.metachanged | microntek-info | null
+com.rdio.android.metachanged | microntek-state | null
 com.samsung.sec.android.MusicPlayer.metachanged | vacío | null
 com.samsung.sec.android.MusicPlayer.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.samsung.sec.android.MusicPlayer.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -373,6 +421,8 @@ com.samsung.sec.android.MusicPlayer.metachanged | track-event | null
 com.samsung.sec.android.MusicPlayer.metachanged | track-event-pausa | null
 com.samsung.sec.android.MusicPlayer.metachanged | nwd-id3 | null
 com.samsung.sec.android.MusicPlayer.metachanged | qf-info | null
+com.samsung.sec.android.MusicPlayer.metachanged | microntek-info | null
+com.samsung.sec.android.MusicPlayer.metachanged | microntek-state | null
 com.nullsoft.winamp.metachanged | vacío | null
 com.nullsoft.winamp.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.nullsoft.winamp.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -388,6 +438,8 @@ com.nullsoft.winamp.metachanged | track-event | null
 com.nullsoft.winamp.metachanged | track-event-pausa | null
 com.nullsoft.winamp.metachanged | nwd-id3 | null
 com.nullsoft.winamp.metachanged | qf-info | null
+com.nullsoft.winamp.metachanged | microntek-info | null
+com.nullsoft.winamp.metachanged | microntek-state | null
 org.videolan.vlc.metachanged | vacío | null
 org.videolan.vlc.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 org.videolan.vlc.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -403,6 +455,8 @@ org.videolan.vlc.metachanged | track-event | null
 org.videolan.vlc.metachanged | track-event-pausa | null
 org.videolan.vlc.metachanged | nwd-id3 | null
 org.videolan.vlc.metachanged | qf-info | null
+org.videolan.vlc.metachanged | microntek-info | null
+org.videolan.vlc.metachanged | microntek-state | null
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | vacío | null
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -418,6 +472,8 @@ android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | track-event | Br
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | track-event-pausa | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | nwd-id3 | null
 android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | qf-info | null
+android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | microntek-info | null
+android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT | microntek-state | null
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | vacío | null
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -433,6 +489,8 @@ com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | track-event | null
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | track-event-pausa | null
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | nwd-id3 | null
 com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | qf-info | null
+com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | microntek-info | null
+com.android.bluetooth.a2dpsink.action.METADATA_CHANGED | microntek-state | null
 com.android.music.bluetooth.metachanged | vacío | null
 com.android.music.bluetooth.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.android.music.bluetooth.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -448,6 +506,8 @@ com.android.music.bluetooth.metachanged | track-event | null
 com.android.music.bluetooth.metachanged | track-event-pausa | null
 com.android.music.bluetooth.metachanged | nwd-id3 | null
 com.android.music.bluetooth.metachanged | qf-info | null
+com.android.music.bluetooth.metachanged | microntek-info | null
+com.android.music.bluetooth.metachanged | microntek-state | null
 com.microntek.music.report | vacío | null
 com.microntek.music.report | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.microntek.music.report | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -463,6 +523,8 @@ com.microntek.music.report | track-event | null
 com.microntek.music.report | track-event-pausa | null
 com.microntek.music.report | nwd-id3 | null
 com.microntek.music.report | qf-info | null
+com.microntek.music.report | microntek-info | null
+com.microntek.music.report | microntek-state | null
 com.microntek.bt.report | vacío | null
 com.microntek.bt.report | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.microntek.bt.report | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -478,6 +540,25 @@ com.microntek.bt.report | track-event | null
 com.microntek.bt.report | track-event-pausa | null
 com.microntek.bt.report | nwd-id3 | null
 com.microntek.bt.report | qf-info | null
+com.microntek.bt.report | microntek-info | BroadcastMeta(title=Mtc, artist=MtcA, playing=null, pkg=null, bluetooth=true)
+com.microntek.bt.report | microntek-state | null
+com.microntek.widget.btstatechange | vacío | null
+com.microntek.widget.btstatechange | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
+com.microntek.widget.btstatechange | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
+com.microntek.widget.btstatechange | sin-dato | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=false)
+com.microntek.widget.btstatechange | id3 | BroadcastMeta(title=Id3, artist=Id3A, playing=true, pkg=null, bluetooth=false)
+com.microntek.widget.btstatechange | solo-pausa | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=false)
+com.microntek.widget.btstatechange | autochips-media | null
+com.microntek.widget.btstatechange | autochips-estado | null
+com.microntek.widget.btstatechange | autochips-pausa | null
+com.microntek.widget.btstatechange | clw-bt | null
+com.microntek.widget.btstatechange | clw-usb | null
+com.microntek.widget.btstatechange | track-event | null
+com.microntek.widget.btstatechange | track-event-pausa | null
+com.microntek.widget.btstatechange | nwd-id3 | null
+com.microntek.widget.btstatechange | qf-info | null
+com.microntek.widget.btstatechange | microntek-info | null
+com.microntek.widget.btstatechange | microntek-state | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.syu.bt.music.id3 | vacío | null
 com.syu.bt.music.id3 | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.syu.bt.music.id3 | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -493,6 +574,8 @@ com.syu.bt.music.id3 | track-event | null
 com.syu.bt.music.id3 | track-event-pausa | null
 com.syu.bt.music.id3 | nwd-id3 | null
 com.syu.bt.music.id3 | qf-info | null
+com.syu.bt.music.id3 | microntek-info | null
+com.syu.bt.music.id3 | microntek-state | null
 com.syu.ms.bt.id3 | vacío | null
 com.syu.ms.bt.id3 | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.syu.ms.bt.id3 | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -508,6 +591,8 @@ com.syu.ms.bt.id3 | track-event | null
 com.syu.ms.bt.id3 | track-event-pausa | null
 com.syu.ms.bt.id3 | nwd-id3 | null
 com.syu.ms.bt.id3 | qf-info | null
+com.syu.ms.bt.id3 | microntek-info | null
+com.syu.ms.bt.id3 | microntek-state | null
 com.goodocom.gocsdk.music.info | vacío | null
 com.goodocom.gocsdk.music.info | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.goodocom.gocsdk.music.info | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -523,6 +608,8 @@ com.goodocom.gocsdk.music.info | track-event | null
 com.goodocom.gocsdk.music.info | track-event-pausa | null
 com.goodocom.gocsdk.music.info | nwd-id3 | null
 com.goodocom.gocsdk.music.info | qf-info | null
+com.goodocom.gocsdk.music.info | microntek-info | null
+com.goodocom.gocsdk.music.info | microntek-state | null
 com.goodocom.gocsdk.action.MUSIC_INFO | vacío | null
 com.goodocom.gocsdk.action.MUSIC_INFO | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.goodocom.gocsdk.action.MUSIC_INFO | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -538,6 +625,8 @@ com.goodocom.gocsdk.action.MUSIC_INFO | track-event | null
 com.goodocom.gocsdk.action.MUSIC_INFO | track-event-pausa | null
 com.goodocom.gocsdk.action.MUSIC_INFO | nwd-id3 | null
 com.goodocom.gocsdk.action.MUSIC_INFO | qf-info | null
+com.goodocom.gocsdk.action.MUSIC_INFO | microntek-info | null
+com.goodocom.gocsdk.action.MUSIC_INFO | microntek-state | null
 com.ts.bt.music.info | vacío | null
 com.ts.bt.music.info | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.ts.bt.music.info | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -553,6 +642,8 @@ com.ts.bt.music.info | track-event | null
 com.ts.bt.music.info | track-event-pausa | null
 com.ts.bt.music.info | nwd-id3 | null
 com.ts.bt.music.info | qf-info | null
+com.ts.bt.music.info | microntek-info | null
+com.ts.bt.music.info | microntek-state | null
 com.fyt.bt.music.id3 | vacío | null
 com.fyt.bt.music.id3 | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.fyt.bt.music.id3 | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -568,6 +659,8 @@ com.fyt.bt.music.id3 | track-event | null
 com.fyt.bt.music.id3 | track-event-pausa | null
 com.fyt.bt.music.id3 | nwd-id3 | null
 com.fyt.bt.music.id3 | qf-info | null
+com.fyt.bt.music.id3 | microntek-info | null
+com.fyt.bt.music.id3 | microntek-state | null
 com.autochips.bluetooth.MUSIC_INFO | vacío | null
 com.autochips.bluetooth.MUSIC_INFO | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.autochips.bluetooth.MUSIC_INFO | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -583,6 +676,8 @@ com.autochips.bluetooth.MUSIC_INFO | track-event | null
 com.autochips.bluetooth.MUSIC_INFO | track-event-pausa | null
 com.autochips.bluetooth.MUSIC_INFO | nwd-id3 | null
 com.autochips.bluetooth.MUSIC_INFO | qf-info | null
+com.autochips.bluetooth.MUSIC_INFO | microntek-info | null
+com.autochips.bluetooth.MUSIC_INFO | microntek-state | null
 com.autochips.bt.music.id3 | vacío | null
 com.autochips.bt.music.id3 | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.autochips.bt.music.id3 | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -598,6 +693,8 @@ com.autochips.bt.music.id3 | track-event | null
 com.autochips.bt.music.id3 | track-event-pausa | null
 com.autochips.bt.music.id3 | nwd-id3 | null
 com.autochips.bt.music.id3 | qf-info | null
+com.autochips.bt.music.id3 | microntek-info | null
+com.autochips.bt.music.id3 | microntek-state | null
 com.nwd.action.ACTION_BT_MUSIC_ID3 | vacío | null
 com.nwd.action.ACTION_BT_MUSIC_ID3 | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
 com.nwd.action.ACTION_BT_MUSIC_ID3 | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
@@ -613,6 +710,8 @@ com.nwd.action.ACTION_BT_MUSIC_ID3 | track-event | null
 com.nwd.action.ACTION_BT_MUSIC_ID3 | track-event-pausa | null
 com.nwd.action.ACTION_BT_MUSIC_ID3 | nwd-id3 | null
 com.nwd.action.ACTION_BT_MUSIC_ID3 | qf-info | null
+com.nwd.action.ACTION_BT_MUSIC_ID3 | microntek-info | null
+com.nwd.action.ACTION_BT_MUSIC_ID3 | microntek-state | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | vacío | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | genérico | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | genérico-2 | null
@@ -628,6 +727,8 @@ com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UP
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | track-event-pausa | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | nwd-id3 | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | qf-info | null
+com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | microntek-info | null
+com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE | microntek-state | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | vacío | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | genérico | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | genérico-2 | null
@@ -643,6 +744,8 @@ com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | track-event-pausa | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | nwd-id3 | null
 com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | qf-info | null
+com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | microntek-info | null
+com.autochips.bluetooth.avrcpct.AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE | microntek-state | null
 com.clw.intent.MEDIA_INFO | vacío | null
 com.clw.intent.MEDIA_INFO | genérico | null
 com.clw.intent.MEDIA_INFO | genérico-2 | null
@@ -658,6 +761,8 @@ com.clw.intent.MEDIA_INFO | track-event | null
 com.clw.intent.MEDIA_INFO | track-event-pausa | null
 com.clw.intent.MEDIA_INFO | nwd-id3 | null
 com.clw.intent.MEDIA_INFO | qf-info | null
+com.clw.intent.MEDIA_INFO | microntek-info | null
+com.clw.intent.MEDIA_INFO | microntek-state | null
 com.clw.intent.MEDIA_PLAY_STATE | vacío | null
 com.clw.intent.MEDIA_PLAY_STATE | genérico | null
 com.clw.intent.MEDIA_PLAY_STATE | genérico-2 | null
@@ -673,6 +778,8 @@ com.clw.intent.MEDIA_PLAY_STATE | track-event | null
 com.clw.intent.MEDIA_PLAY_STATE | track-event-pausa | null
 com.clw.intent.MEDIA_PLAY_STATE | nwd-id3 | null
 com.clw.intent.MEDIA_PLAY_STATE | qf-info | null
+com.clw.intent.MEDIA_PLAY_STATE | microntek-info | null
+com.clw.intent.MEDIA_PLAY_STATE | microntek-state | null
 com.bt.ACTION_AVRCP_MUSIC_ID3 | vacío | null
 com.bt.ACTION_AVRCP_MUSIC_ID3 | genérico | null
 com.bt.ACTION_AVRCP_MUSIC_ID3 | genérico-2 | null
@@ -688,6 +795,8 @@ com.bt.ACTION_AVRCP_MUSIC_ID3 | track-event | null
 com.bt.ACTION_AVRCP_MUSIC_ID3 | track-event-pausa | null
 com.bt.ACTION_AVRCP_MUSIC_ID3 | nwd-id3 | BroadcastMeta(title=Nwd, artist=NwdA, playing=null, pkg=null, bluetooth=true)
 com.bt.ACTION_AVRCP_MUSIC_ID3 | qf-info | null
+com.bt.ACTION_AVRCP_MUSIC_ID3 | microntek-info | null
+com.bt.ACTION_AVRCP_MUSIC_ID3 | microntek-state | null
 com.bt.ACTION_BT_MUSIC_PLAY | vacío | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PLAY | genérico | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PLAY | genérico-2 | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
@@ -703,6 +812,8 @@ com.bt.ACTION_BT_MUSIC_PLAY | track-event | BroadcastMeta(title=null, artist=nul
 com.bt.ACTION_BT_MUSIC_PLAY | track-event-pausa | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PLAY | nwd-id3 | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PLAY | qf-info | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
+com.bt.ACTION_BT_MUSIC_PLAY | microntek-info | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
+com.bt.ACTION_BT_MUSIC_PLAY | microntek-state | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PAUSE | vacío | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PAUSE | genérico | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PAUSE | genérico-2 | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
@@ -718,6 +829,8 @@ com.bt.ACTION_BT_MUSIC_PAUSE | track-event | BroadcastMeta(title=null, artist=nu
 com.bt.ACTION_BT_MUSIC_PAUSE | track-event-pausa | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PAUSE | nwd-id3 | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 com.bt.ACTION_BT_MUSIC_PAUSE | qf-info | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
+com.bt.ACTION_BT_MUSIC_PAUSE | microntek-info | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
+com.bt.ACTION_BT_MUSIC_PAUSE | microntek-state | BroadcastMeta(title=null, artist=null, playing=false, pkg=null, bluetooth=true)
 com.qf.action.BT.MUSIC.INFO | vacío | null
 com.qf.action.BT.MUSIC.INFO | genérico | null
 com.qf.action.BT.MUSIC.INFO | genérico-2 | null
@@ -733,6 +846,8 @@ com.qf.action.BT.MUSIC.INFO | track-event | null
 com.qf.action.BT.MUSIC.INFO | track-event-pausa | null
 com.qf.action.BT.MUSIC.INFO | nwd-id3 | null
 com.qf.action.BT.MUSIC.INFO | qf-info | BroadcastMeta(title=Qf, artist=QfA, playing=true, pkg=null, bluetooth=true)
+com.qf.action.BT.MUSIC.INFO | microntek-info | null
+com.qf.action.BT.MUSIC.INFO | microntek-state | null
 com.x.unknown.metachanged | vacío | null
 com.x.unknown.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.x.unknown.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)
@@ -748,6 +863,8 @@ com.x.unknown.metachanged | track-event | null
 com.x.unknown.metachanged | track-event-pausa | null
 com.x.unknown.metachanged | nwd-id3 | null
 com.x.unknown.metachanged | qf-info | null
+com.x.unknown.metachanged | microntek-info | null
+com.x.unknown.metachanged | microntek-state | null
 com.maxmpz.audioplayer.OTHER | vacío | null
 com.maxmpz.audioplayer.OTHER | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.maxmpz.audioplayer.OTHER | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=com.maxmpz.audioplayer, bluetooth=false)
@@ -763,3 +880,5 @@ com.maxmpz.audioplayer.OTHER | track-event | null
 com.maxmpz.audioplayer.OTHER | track-event-pausa | null
 com.maxmpz.audioplayer.OTHER | nwd-id3 | null
 com.maxmpz.audioplayer.OTHER | qf-info | null
+com.maxmpz.audioplayer.OTHER | microntek-info | null
+com.maxmpz.audioplayer.OTHER | microntek-state | null
