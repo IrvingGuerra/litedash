@@ -30,6 +30,9 @@
         <!-- Pantallas NWD: su servicio de Bluetooth (órdenes a la música del celular) y el de ajustes (ecualizador). -->
         <package android:name="com.bt.bc03" />
         <package android:name="com.nwd.setting.service" />
+        <!-- La música de fábrica de FYT y NWD: sus botones (su servicio y el receptor de su widget). -->
+        <package android:name="com.syu.music" />
+        <package android:name="com.nwd.android.music.ui" />
         <!-- Radio FM de las pantallas Hengchen (HCN): su servicio FMPlugService. -->
         <package android:name="com.hcn.autoradio" />
         <!-- Apps de Bluetooth de fábrica sin perfil que se pueden exportar para soporte (Android 11+ no las deja ver). -->

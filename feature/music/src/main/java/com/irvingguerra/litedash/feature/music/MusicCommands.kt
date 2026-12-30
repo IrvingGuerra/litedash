@@ -78,7 +78,7 @@ internal fun MusicRepository.play(lens: Lens, onIdle: () -> Unit = {}) {
             session = session,
             silent = silent,
         ),
-    )
+    ).withButtons(this, pkg, lens)
     if (!radioLens && s?.phone != true && throughFactoryBluetooth(pkg, lens, Command.PLAY)) {
         quietRadio(pkg)
         lens.assume(pkg ?: return, true)
@@ -120,7 +120,7 @@ internal fun MusicRepository.play(lens: Lens, onIdle: () -> Unit = {}) {
         // LiteDash prendió la radio: una de las señales para callarla después.
         radioClaimedAt = SystemClock.elapsedRealtime()
     } else {
-        if (via == Channel.SESSION || plan.wake) watchPlay(pkg)
+        if (via == Channel.SESSION || via == Channel.FACTORY || plan.wake) watchPlay(pkg)
         val standIn = mode == MusicMode.BLUETOOTH && pkg in BluetoothAvrcp.ANDROID_PACKAGES
         if (standIn && sessionPlayYields(bluetoothKind.family, sounding, heardWithoutInput)) {
             trace("play $pkg: ya se oye por Android, no se pide la entrada")
@@ -158,10 +158,10 @@ internal fun MusicRepository.pause(lens: Lens) {
             profile = factoryFor(lens) != null,
             silent = silentFor(pkg, lens),
         ),
-    )
+    ).withButtons(this, pkg, lens)
     if (!radioLens && pkg in BluetoothAvrcp.ANDROID_PACKAGES) heardWithoutInput = btApplied == null && musicActive()
     val via = deliver(pkg, lens, Command.PAUSE, plan.route)
-    if (pkg != null && !isOwn(pkg) && (via == Channel.RECEIVER || via == Channel.SESSION_KEY || via == Channel.SYSTEM)) lens.assume(pkg, false)
+    if (pkg != null && !isOwn(pkg) && (via == Channel.FACTORY || via == Channel.RECEIVER || via == Channel.SESSION_KEY || via == Channel.SYSTEM)) lens.assume(pkg, false)
     // La radio le había quitado la salida al Bluetooth de la pantalla: con el método Bluetooth, se le regresa.
     if (radioLens && modeState == MusicMode.BLUETOOTH && btApplied?.stale == true) calibrateBluetooth()
 }
@@ -182,7 +182,7 @@ internal fun MusicRepository.skip(lens: Lens, forward: Boolean) {
             profile = factoryFor(lens) != null,
             silent = silentFor(pkg, lens),
         ),
-    )
+    ).withButtons(this, pkg, lens)
     deliver(pkg, lens, if (forward) Command.NEXT else Command.PREVIOUS, plan.route)
 }
 
@@ -219,6 +219,19 @@ private fun MusicRepository.throughFactoryBluetooth(pkg: String?, lens: Lens, co
     return false
 }
 
+/** El plan con los botones propios de la música de fábrica primero, si [pkg] los tiene ([FactoryMusicButtons]); la radio nunca. */
+private fun Plan.withButtons(repo: MusicRepository, pkg: String?, lens: Lens): Plan =
+    if (lens !== repo.radio && repo.factoryButtons.pathOf(pkg) != null) withFactoryButtons(this) else this
+
+/** Una orden a la música de fábrica [pkg] por sus botones. El play alterna: si ya suena no se manda (la pausaría). */
+private fun MusicRepository.throughButtons(pkg: String, lens: Lens, command: Command): Boolean {
+    if (command == Command.PLAY && factoryMusicSounds(sessionOf(pkg, lens)?.busy() == true, musicActive(), othersPlaying(listOf(pkg)), hasPermission())) {
+        trace("botones de $pkg: ya suena, no se manda play")
+        return true
+    }
+    return factoryButtons.send(pkg, command)
+}
+
 /**
  * La única cadena para mandar una orden: prueba cada canal de [route] en orden y se queda en el primero que tiene a
  * quién; lo anota en el registro. Devuelve por dónde se mandó (null = por ninguno).
@@ -245,6 +258,7 @@ internal fun MusicRepository.through(channel: Channel, pkg: String?, lens: Lens,
         }
         true
     } ?: false
+    Channel.FACTORY -> pkg != null && throughButtons(pkg, lens, command)
     Channel.SESSION -> pkg?.let { sessionOf(it, lens) }?.let { c ->
         runCatching {
             val t = c.transportControls
