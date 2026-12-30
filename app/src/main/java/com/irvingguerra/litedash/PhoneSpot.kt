@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash
 
 import android.content.Context
+import android.location.Location
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.edit
@@ -79,20 +80,31 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
     hold(true)
     // El escáner solo lee lo que alguien pide: sin esto su última velocidad se quedaría fija y le ganaría a la del GPS.
     d.bus.want(Signal.SPEED)
+    var spot: SavedSpot? = null
+    fun keep(next: SavedSpot) {
+        spot = next
+        SpotStore.write(context, next)
+        next.message(System.currentTimeMillis())?.let(link::sendSpot)
+    }
+    /** [moved] = no se le vio parar ahí. La hora es la del punto: puede ser la última señal antes de un sótano. */
+    fun save(fix: SpotFix, now: Long, moved: Boolean = false) =
+        keep(SavedSpot(fix.lat, fix.lon, System.currentTimeMillis() - (now - fix.at).coerceAtLeast(0), fix.accuracy?.roundToInt(), moved))
+    // La pantalla avisa que el auto se apagó: el punto pendiente se guarda ya, antes de que se quede sin corriente.
+    val stopListening = listenAccOff(context) { off, label ->
+        if (off == false) return@listenAccOff
+        val now = SystemClock.elapsedRealtime()
+        val fix = if (off == true) rule.ignitionOff(now, trip.spotFix()) else null
+        fix?.let { save(it, now) }
+        SpotStore.noteOff(context, label, saved = fix != null, understood = off != null)
+    }
     try {
-        var spot = withContext(Dispatchers.IO) { SpotStore.read(context) }
+        // Si el aviso de apagado ya guardó uno mientras se leía, ese es el bueno.
+        withContext(Dispatchers.IO) { SpotStore.read(context) }?.let { if (spot == null) spot = it }
         spot?.message(System.currentTimeMillis())?.let(link::sendSpot)
-        fun keep(next: SavedSpot) {
-            spot = next
-            SpotStore.write(context, next)
-            next.message(System.currentTimeMillis())?.let(link::sendSpot)
-        }
         snapshotFlow { Triple(d.bus.value(Signal.SPEED), trip.position, trip.starts) }.collectLatest { (kmh, position) ->
             while (true) {
                 val now = SystemClock.elapsedRealtime()
-                // Por el reloj de llegada (el del punto viene mal en algunas pantallas); 0 = es la última conocida, no una nueva.
-                val fix = position?.takeIf { trip.lastFixAt != 0L }
-                    ?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, trip.lastFixAt) }
+                val fix = trip.spotFix(position)
                 // Un escáner en demostración (o uno que se quedó en 0) no debe tapar que el GPS dice que el auto va andando.
                 val fresh = now - trip.lastFixAt <= SpotRule.FIX_FRESH_MS
                 val gpsKmh = position?.takeIf { it.hasSpeed() && fresh }?.let { it.speed * 3.6f }
@@ -102,10 +114,8 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
                 val parked = rule.step(now, speed, fix)
                 val before = spot
                 if (parked != null) {
-                    // La hora es la del punto: puede ser la última señal antes de un sótano.
-                    val at = System.currentTimeMillis() - (now - parked.at).coerceAtLeast(0)
                     // Sin velocidad no se le vio parar: se fue la señal andando y pudo seguir (otra app al frente).
-                    keep(SavedSpot(parked.lat, parked.lon, at, parked.accuracy?.roundToInt(), moved = speed == null))
+                    save(parked, now, moved = speed == null)
                 } else if (before != null && !before.moved && leftSpot(before, now, speed, fix)) {
                     keep(before.copy(moved = true))
                 }
@@ -117,11 +127,16 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
             }
         }
     } finally {
+        stopListening()
         rule.pause()
         d.bus.unwant(Signal.SPEED)
         if (holding) trip.release()
     }
 }
+
+/** El punto [position] para la regla. Por el reloj de llegada (el del punto viene mal en algunas pantallas); 0 = es la última conocida, no una nueva. */
+private fun TripRepository.spotFix(position: Location? = this.position): SpotFix? = position?.takeIf { lastFixAt != 0L }
+    ?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, lastFixAt) }
 
 /** La velocidad para la regla: la mayor entre la del bus (el escáner gana ahí) y la del GPS; null = nadie la sabe. */
 internal fun spotSpeed(bus: Float?, gps: Float?): Float? = if (bus == null || gps == null) bus ?: gps else maxOf(bus, gps)
@@ -169,6 +184,16 @@ internal class SpotRule {
         driven = false
         moved = false
         return null
+    }
+
+    /**
+     * El auto se apagó: la parada pendiente se guarda ya, sin esperar a los 3 s quieto; null si no hay ninguna pendiente
+     * (el punto guardado es el bueno) o no hay un punto que sirva. Si el aviso fue falso, la siguiente parada lo corrige.
+     */
+    fun ignitionOff(nowMs: Long, fix: SpotFix?): SpotFix? {
+        if (!pending(nowMs) || fix == null || !fix.good) return null
+        val before = saved
+        return if (driven || before == null || metersBetween(before, fix) > MANEUVER_M) keep(fix, nowMs) else null
     }
 
     /** [fix] pasa a ser el punto guardado; null si ya lo era. */
@@ -293,6 +318,11 @@ private object SpotStore {
     private const val AT = "at"
     private const val ACCURACY = "acc"
     private const val MOVED = "moved"
+    private const val OFF = "off"
+    private const val OFF_AT = "off_at"
+    private const val OFF_SAVED = "off_saved"
+    private const val OFF_UNDERSTOOD = "off_understood"
+    private const val OFF_REPEAT_MS = 60_000L
 
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -314,11 +344,41 @@ private object SpotStore {
         putInt(ACCURACY, spot.accuracy ?: -1)
         putBoolean(MOVED, spot.moved)
     }
+
+    /**
+     * El último aviso de auto apagado ([label], nunca el lugar), si se entiende y si con él se guardó el punto. Repetido en
+     * el mismo apagado ya no hay nada que guardar: se queda anotado el que sí guardó.
+     */
+    fun noteOff(context: Context, label: String, saved: Boolean, understood: Boolean) {
+        val p = prefs(context)
+        val now = System.currentTimeMillis()
+        if (!saved && p.getBoolean(OFF_SAVED, false) && now - p.getLong(OFF_AT, 0) in 0..OFF_REPEAT_MS) return
+        p.edit {
+            putString(OFF, label)
+            putLong(OFF_AT, now)
+            putBoolean(OFF_SAVED, saved)
+            putBoolean(OFF_UNDERSTOOD, understood)
+        }
+    }
+
+    /** Para el reporte; null si nunca avisó. */
+    fun offLine(context: Context, now: Long): String? {
+        val p = prefs(context)
+        val label = p.getString(OFF, null) ?: return null
+        val result = when {
+            p.getBoolean(OFF_SAVED, false) -> "guardó el punto"
+            p.getBoolean(OFF_UNDERSTOOD, false) -> "nada pendiente o sin punto bueno"
+            else -> "no se entiende, no hizo nada"
+        }
+        return "$label hace ${(now - p.getLong(OFF_AT, 0)) / 60_000} min, $result"
+    }
 }
 
 /** Para el reporte (en IO), nunca con el lugar; null si el celular no lo pide y no hay punto. */
-internal fun spotInfo(context: Context, wanted: Boolean, permitted: Boolean): String? =
-    spotLine(wanted, permitted, SpotStore.read(context), System.currentTimeMillis())
+internal fun spotInfo(context: Context, wanted: Boolean, permitted: Boolean): String? {
+    val now = System.currentTimeMillis()
+    return spotLine(wanted, permitted, SpotStore.read(context), now)?.let { "$it\nAuto apagado: ${SpotStore.offLine(context, now) ?: "sin avisos"}" }
+}
 
 internal fun spotLine(wanted: Boolean, permitted: Boolean, spot: SavedSpot?, now: Long): String? {
     if (!wanted && spot == null) return null
