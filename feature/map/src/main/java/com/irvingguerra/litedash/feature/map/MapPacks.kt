@@ -1472,7 +1472,7 @@ class MapPacks private constructor(private val app: Context) {
         if (!File(dir, "${pack.id}.ldm").isFile) return null
         val graph = synchronized(openLock) { graphOf(pack.id, retry = false) } ?: return null
         return try {
-            roadMatch(graph, lat, lon, headingDeg)?.let { RoadHere(pack.id, it.edge, graph.maxKmh(it.edge)) }
+            roadMatch(graph, lat, lon, headingDeg)?.let { RoadHere(pack.id, it.edge, graph.maxKmh(it.edge), graph.roadClass(it.edge)) }
         } catch (_: Exception) {
             null
         }
