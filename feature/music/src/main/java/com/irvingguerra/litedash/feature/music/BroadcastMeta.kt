@@ -87,9 +87,9 @@ data class BroadcastMeta(
     }
 }
 
-/** El primer texto de los extras de un aviso con alguna de [keys]; las apps mandan "Not Provided" o "unknown" cuando no saben. */
+/** El primer texto de los extras de un aviso con alguna de [keys]; las apps mandan "Not Provided" o "unknown" (y alguna, "unknow") cuando no saben. */
 internal fun Map<String, Any?>.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { k ->
-    (this[k] as? String)?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) }
+    (this[k] as? String)?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) && !it.equals("unknow", true) }
 }
 
 /** Sonando: true/false, 1 (o 3 = PlaybackState.STATE_PLAYING) o "playing"/"true"/"1". */

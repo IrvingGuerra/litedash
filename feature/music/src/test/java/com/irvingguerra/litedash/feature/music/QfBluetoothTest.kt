@@ -20,6 +20,8 @@ class QfBluetoothTest {
         assertEquals(BroadcastMeta("Ojitos", "BB", true, null, true), meta)
         // "Not Provided" (lo que manda cuando el celular no dice) no es canción.
         assertNull(BroadcastMeta.parse(QfBluetooth.INFO, mapOf("songName" to "Not Provided")))
+        // Su errata cuando no hay canción: tampoco.
+        assertNull(BroadcastMeta.parse(QfBluetooth.INFO, mapOf("songName" to "unknow")))
     }
 
     @Test
