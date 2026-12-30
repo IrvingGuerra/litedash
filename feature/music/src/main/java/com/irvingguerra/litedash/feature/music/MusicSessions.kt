@@ -165,8 +165,8 @@ internal fun MusicRepository.loadSourceNotes() {
 /** Título y texto del aviso de música de [pkg]; null si no tiene. */
 internal fun MusicRepository.notified(pkg: String): Pair<String, String>? {
     val extras = sourceNotes[pkg]?.notification?.extras ?: return null
-    val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-    return if (title.isEmpty()) null else title to extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+    fun text(key: String) = extras.getCharSequence(key)?.toString()?.trim().orEmpty()
+    return songTexts(pkg, text(Notification.EXTRA_TITLE), text(Notification.EXTRA_TEXT)).takeIf { it.first.isNotEmpty() }
 }
 
 internal fun MusicRepository.musicActive() = context.getSystemService(AudioManager::class.java).isMusicActive

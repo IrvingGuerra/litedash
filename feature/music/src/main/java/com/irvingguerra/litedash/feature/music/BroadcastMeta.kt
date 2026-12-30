@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash.feature.music
 
+import java.util.Locale
+
 /**
  * Lo que suena según un aviso (broadcast) de otra app: las de Bluetooth de muchas pantallas
  * chinas no publican sesión de medios pero sí avisan la canción así. Campos null = el aviso no
@@ -93,6 +95,21 @@ internal fun Map<String, Any?>.text(vararg keys: String): String? = keys.firstNo
 /** El texto sin espacios a los lados; null si no dice nada: las apps mandan "Not Provided" o "unknown" (y alguna, "unknow") cuando no saben. */
 internal fun cleanText(text: String?): String? =
     text?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) && !it.equals("unknow", true) }
+
+/** Lo que la app de Bluetooth de TopWay publica como título o artista cuando no hay canción. */
+private val TOPWAY_PLACEHOLDERS = setOf("unavailable", "desconocido", "unknown", "<unknown>")
+
+/**
+ * Título y artista de la sesión o el aviso de música de [pkg]. Solo en `com.tw.bt` se quitan los de relleno
+ * ([TOPWAY_PLACEHOLDERS]): sin título de verdad no hay canción (los dos vacíos); con título, solo se vacía el artista.
+ * Las demás apps, tal cual: en ellas una canción sí se puede llamar "Unknown".
+ */
+internal fun songTexts(pkg: String, title: String, artist: String): Pair<String, String> {
+    if (pkg != HeadUnit.TOPWAY_BLUETOOTH) return title to artist
+    fun real(text: String) = text.takeUnless { it.isBlank() || it.trim().lowercase(Locale.ROOT) in TOPWAY_PLACEHOLDERS }.orEmpty()
+    val song = real(title)
+    return if (song.isEmpty()) "" to "" else song to real(artist)
+}
 
 /** Sonando: true/false, 1 (o 3 = PlaybackState.STATE_PLAYING) o "playing"/"true"/"1". */
 internal fun playingFlag(v: Any?): Boolean? = when (v) {

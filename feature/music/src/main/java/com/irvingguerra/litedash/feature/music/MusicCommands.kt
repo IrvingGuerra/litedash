@@ -191,8 +191,8 @@ internal fun MusicRepository.skip(lens: Lens, forward: Boolean) {
  * se mandó por ahí.
  * - FYT: por el módulo Bluetooth de `com.syu.ms` ([FytBluetoothLink]), si está conectado (play/pausa solo sabiendo si suena).
  * - NWD: por su servicio de Bluetooth ([NwdBluetoothLink]).
- * - TopWay con `com.tw.bt` (#68): como tecla al MCU ([TopWayBluetoothKeys]), solo si la pieza ya muestra su canción (su
- *   sesión no atiende órdenes); sin canción sigue como antes (reporte E48170).
+ * - TopWay con `com.tw.bt` (#68): como tecla al MCU ([TopWayBluetoothKeys]), solo si la pieza ya muestra su canción o su
+ *   sesión trae título (no atiende órdenes); sin nada sigue como antes (reporte E48170).
  * - QF: por el aviso que escucha su app ([QfBluetoothLink]).
  * - Microntek con `com.microntek.btmusic`: por los avisos de su widget ([MicrontekBluetoothLink]).
  */
@@ -218,7 +218,8 @@ private fun MusicRepository.throughFactoryBluetooth(pkg: String?, lens: Lens, co
         trace("${command.label} $pkg: aviso bluetooth microntek")
         return true
     }
-    if (pkg == HeadUnit.TOPWAY_BLUETOOTH && lens.song != null && topWayKeys.usable) {
+    // Su sesión con los textos de relleno ([songTexts]) no se muestra como canción, pero los botones siguen yendo por aquí.
+    if (pkg == HeadUnit.TOPWAY_BLUETOOTH && (lens.song != null || lens.controller?.titledBy(pkg) == true) && topWayKeys.usable) {
         topWayKeys.send(command)
         return true
     }
