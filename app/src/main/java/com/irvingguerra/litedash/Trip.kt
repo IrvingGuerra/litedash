@@ -193,7 +193,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /** Cuántas veces se ha pedido el GPS. Estado: quien lo soltó por estar quieto se entera de que otro lo empezó a usar. */
     internal var starts by mutableIntStateOf(0)
         private set
-    private var listening = false
+    private val watch = GpsWatch(Build.VERSION.SDK_INT)
+    private val listening get() = watch.listening
     /** Los proveedores que sí quedaron escuchando y la última falla al registrarlos (para el reporte). */
     private var registered = emptyList<String>()
     private var failure: String? = null
@@ -215,12 +216,24 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         permitted = hasPermission()
         precise = granted(Manifest.permission.ACCESS_FINE_LOCATION)
         // Ya escuchando (p. ej. la guía tiene el GPS) y cambió la precisa: se vuelve a registrar con los proveedores de ahora.
-        if (listening && precise != wasPrecise) {
-            // Primero los satélites y luego las lecturas: al revés, en Android 14 el servicio del sistema se puede trabar.
-            unwatchSatellites()
-            runCatching { manager.removeUpdates(listener) }
-            listen()
-        }
+        // También si alguien lo quiere y antes no quedó ninguno (p. ej. solo la aproximada en una pantalla sin red).
+        if (precise != wasPrecise && (listening || (inUse && permitted))) registerAgain()
+    }
+
+    /** Suelta el GPS y lo vuelve a pedir, sin olvidar la velocidad ni el punto. */
+    private fun registerAgain() {
+        // Primero los satélites y luego las lecturas: al revés, en Android 14 el servicio del sistema se puede trabar.
+        unwatchSatellites()
+        runCatching { manager.removeUpdates(listener) }
+        listen()
+    }
+
+    /** Programa la siguiente revisión del GPS, si toca vigilarlo (ver [GpsWatch.retryIn]). */
+    private fun scheduleCheck() {
+        main.removeCallbacks(checkGps)
+        val wait = watch.retryIn(SystemClock.elapsedRealtime(), users.count)
+        checking = wait != null
+        if (wait != null) main.postDelayed(checkGps, wait)
     }
 
     /**
@@ -244,7 +257,10 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         // Volvió antes del retiro: el GPS nunca se apagó, nada que olvidar ni que registrar.
         val kept = users.acquire()
         starts++
-        if (kept) main.removeCallbacks(stopLater)
+        if (kept) {
+            main.removeCallbacks(stopLater)
+            scheduleCheck()
+        }
         // Tras un buen rato sin escuchar (estacionado, en otra app) el último rumbo ya no es de ahora: no se sigue
         // mostrando. Un cambio de pantalla (soltar y volver a pedir enseguida) lo conserva.
         if (!kept && users.count == 1 && releasedAt != 0L && SystemClock.elapsedRealtime() - releasedAt > BEARING_STALE_MS) bearing = null
@@ -254,7 +270,6 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     @SuppressLint("MissingPermission") // se revisa con permitted
     private fun listen() {
-        listening = true
         // La falla de antes no se queda en el reporte si esta vez sale bien.
         failure = null
         val providers = providers()
@@ -270,6 +285,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
                 false
             }
         }
+        // Sin ningún proveedor no se está escuchando: el siguiente que lo pida lo intenta otra vez.
+        watch.registered(SystemClock.elapsedRealtime(), registered.isNotEmpty())
         if (LocationManager.GPS_PROVIDER in registered && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) watchSatellites()
         // Mientras llega el primer punto, la última conocida (el mapa no espera en blanco). Es una
         // llamada al sistema: fuera del hilo principal (el estado se puede escribir desde ahí).
@@ -293,12 +310,15 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     /** Apaga el GPS de verdad y olvida la velocidad y el punto del rumbo. */
     private fun stop() {
+        main.removeCallbacks(checkGps)
+        checking = false
         if (listening) {
             unwatchSatellites()
             manager.removeUpdates(listener)
-            listening = false
             registered = emptyList()
         }
+        watch.stopped()
+        satellitesReported = false
         speedKmh = null
         releasedAt = SystemClock.elapsedRealtime()
         // Al volver (quizá horas después y en otro lugar), el rumbo no se calcula desde el punto de antes.
@@ -319,39 +339,45 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     var satellites by mutableStateOf<Int?>(null)
         private set
     private var satellitesUsed = 0
+    /** Si la pantalla avisó de satélites alguna vez desde que se pidió el GPS (para el reporte). */
+    private var satellitesReported = false
     /** El oyente de satélites registrado (un [SatelliteWatch]; Any para no nombrar GnssStatus en Android 6). */
     private var satelliteWatch: Any? = null
 
     @RequiresApi(Build.VERSION_CODES.N)
     @SuppressLint("MissingPermission") // solo con el GPS ya registrado (precisa)
     private fun watchSatellites() {
-        val watch = SatelliteWatch { seen, used ->
+        val callback = SatelliteWatch { seen, used ->
+            satellitesReported = true
             satellitesUsed = used
             satellites = seen
         }
         try {
             @Suppress("DEPRECATION") // la versión con Executor es de Android 11; esta sirve de 7 en adelante
-            if (manager.registerGnssStatusCallback(watch, main)) satelliteWatch = watch
+            if (manager.registerGnssStatusCallback(callback, main)) satelliteWatch = callback
         } catch (e: RuntimeException) {
             // Algunas pantallas truenan con el estado del GNSS: sin satélites en el reporte, nada más.
         }
     }
 
     private fun unwatchSatellites() {
-        val watch = satelliteWatch ?: return
+        val callback = satelliteWatch ?: return
         satelliteWatch = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) runCatching { manager.unregisterGnssStatusCallback(watch as GnssStatus.Callback) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) runCatching { manager.unregisterGnssStatusCallback(callback as GnssStatus.Callback) }
         satellites = null
         satellitesUsed = 0
     }
 
-    /** Para el reporte técnico: qué proveedores escuchan, satélites, el último punto y la última falla al registrarlos. */
+    /** Para el reporte técnico: qué proveedores escuchan, satélites, quién lo usa, desde cuándo, el último punto y la última falla al registrarlos. */
     fun describe(): String {
         val now = SystemClock.elapsedRealtime()
-        val sky = satellites?.let { " · satélites $satellitesUsed/$it (usados/vistos)" } ?: ""
+        val sky = satellites?.let { " · satélites $satellitesUsed/$it (usados/vistos)" }
+            ?: if (!satellitesReported && LocationManager.GPS_PROVIDER in registered && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) " · satélites: nunca avisó" else ""
+        val since = if (listening) " desde hace ${(now - watch.startedAt) / 1000} s" else ""
+        val use = " · lo usan ${users.count}$since · vuelto a registrar ${watch.repeats} veces"
         val lastFix = if (lastFixAt == 0L) " · sin puntos" else " · último punto $lastFixProvider hace ${(now - lastFixAt) / 1000} s"
         return "GPS: " + (if (listening) "escucha ${registered.ifEmpty { listOf("ninguno") }.joinToString()}$sky" else "sin escuchar") +
-            lastFix + (failure?.let { " · falló $it" } ?: "")
+            use + lastFix + (failure?.let { " · falló $it" } ?: "")
     }
 
     /** De dónde llegó el último punto que se usó (gps, network, fused…) y su reloj de arranque (0 = ninguno). */
@@ -367,6 +393,16 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     // El repositorio vive lo que la app (un solo objeto): el retiro pendiente no retiene nada que deba morir antes.
     private val stopLater = Runnable { if (users.due()) stop() }
+
+    /** Si hay una revisión del GPS programada. */
+    private var checking = false
+    private val checkGps: Runnable = Runnable {
+        if (watch.retryIn(SystemClock.elapsedRealtime(), users.count) == 0L) {
+            watch.retried()
+            registerAgain()
+        }
+        scheduleCheck()
+    }
 
     /** Donde se midió el último rumbo calculado con el avance (para cuando el GPS no da uno confiable). */
     private var courseFrom: Location? = null
@@ -414,6 +450,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         if (!gps) lastOtherAt = now
         lastFixProvider = l.provider
         lastFixAt = now
+        if (watch.fix(now) || !checking) scheduleCheck()
         if (use == FixUse.MAP) {
             // La red solo mueve el punto del mapa: no trae velocidad ni rumbo y no cuenta para el viaje
             // (sin GPS, el velocímetro se queda con lo último en vez de apagarse en un túnel).
@@ -711,6 +748,71 @@ internal class GpsUsers {
 
     /** Llegó la hora del retiro: true = nadie volvió y se apaga. */
     fun due(): Boolean = (stopPending && count == 0).also { stopPending = false }
+}
+
+/** Desde Android 10 no se vigila el GPS: soltarlo y pedirlo seguido puede trabar la ubicación del sistema (Android 14). */
+private const val GPS_WATCH_MAX_API = 28
+
+/** Cuánto sin puntos antes de volver a pedir el GPS, según los intentos ya hechos; el último se repite. */
+private val GPS_RETRY_MS = longArrayOf(45_000L, 90_000L, 180_000L, 300_000L)
+
+/**
+ * Vigila que sigan llegando puntos, sin Android (reporte 6D31DC, Autochips 8227L: dejaron de llegar y el mapa y el
+ * velocímetro se quedaron congelados). Los relojes son de arranque; 0 = nunca.
+ */
+internal class GpsWatch(private val api: Int) {
+    /** Si quedó escuchando algún proveedor. */
+    var listening = false
+        private set
+
+    /** Desde cuándo se pide el GPS sin que todos lo suelten. */
+    var startedAt = 0L
+        private set
+    private var registeredAt = 0L
+    private var fixAt = 0L
+
+    /** Intentos desde el último punto. */
+    private var attempts = 0
+
+    /** Veces que se volvió a registrar por falta de puntos desde que abrió la app (para el reporte). */
+    var repeats = 0
+        private set
+
+    /** Se intentó registrar; [any] = quedó al menos un proveedor. */
+    fun registered(now: Long, any: Boolean) {
+        listening = any
+        registeredAt = now
+        if (startedAt == 0L) startedAt = now
+    }
+
+    /** Llegó un punto; true = había intentos y la espera vuelve a la primera. */
+    fun fix(now: Long): Boolean {
+        fixAt = now
+        return (attempts > 0).also { attempts = 0 }
+    }
+
+    /**
+     * En cuánto hay que volver a registrar (0 = ya); null = nada que vigilar: Android más nuevo, nadie lo usa o todavía
+     * no llega el primer punto (buscando satélites, no congelado).
+     */
+    fun retryIn(now: Long, users: Int): Long? {
+        if (api > GPS_WATCH_MAX_API || users == 0 || startedAt == 0L || fixAt < startedAt) return null
+        val wait = GPS_RETRY_MS[attempts.coerceAtMost(GPS_RETRY_MS.lastIndex)]
+        return (maxOf(fixAt, registeredAt) + wait - now).coerceAtLeast(0L)
+    }
+
+    /** Se va a registrar otra vez: la siguiente espera es más larga. */
+    fun retried() {
+        attempts++
+        repeats++
+    }
+
+    /** Nadie lo usa y se apagó. */
+    fun stopped() {
+        listening = false
+        startedAt = 0L
+        attempts = 0
+    }
 }
 
 /** Cuenta los satélites que ve el GPS y los que usa en la posición. */
