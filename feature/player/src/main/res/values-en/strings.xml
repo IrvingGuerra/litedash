@@ -17,6 +17,7 @@
     <string name="library_artists">Artists</string>
     <string name="library_albums">Albums</string>
     <string name="library_all">All</string>
+    <string name="library_no_favorites">Tap a song\'s star to keep it here.</string>
     <string name="library_play_all">Play all</string>
     <plurals name="library_songs">
         <item quantity="one">%1$d song</item>
