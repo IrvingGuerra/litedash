@@ -22,6 +22,7 @@ internal fun MusicRepository.switchMode(v: MusicMode, silence: Boolean = true) {
     // Lo que se supo del método anterior (avisos, supuestos) ya no vale.
     music.clear()
     if (users > 0) choose(sessions())
+    askMicrontek()
 }
 
 /**

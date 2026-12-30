@@ -21,6 +21,9 @@
         <package android:name="com.tw.service" />
         <package android:name="com.ts.bt" />
         <package android:name="com.microntek.bt" />
+        <package android:name="com.microntek.btmusic" />
+        <package android:name="com.microntek.bluetooth" />
+        <package android:name="android.microntek.mtcser" />
         <package android:name="com.goodocom.gocsdk" />
         <package android:name="com.autochips.bluetooth" />
         <package android:name="com.yftech.service.bluetooth" />

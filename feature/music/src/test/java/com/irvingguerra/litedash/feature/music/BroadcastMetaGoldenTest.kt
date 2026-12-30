@@ -37,6 +37,9 @@ class BroadcastMetaGoldenTest {
         "nwd-id3" to mapOf("extra_avrcp_id3_title" to "Nwd", "extra_avrcp_id3_artist" to "NwdA"),
         // QF `com.qf.bluetooth`, desde la 1.9.2.
         "qf-info" to mapOf("songName" to "Qf", "songSinger" to "QfA"),
+        // Microntek `com.microntek.btmusic` (reporte 394FA2).
+        "microntek-info" to mapOf("music_info" to "Mtc\nMtcA\nMtcB"),
+        "microntek-state" to mapOf("state" to 16),
     )
 
     private fun render(): String = buildString {

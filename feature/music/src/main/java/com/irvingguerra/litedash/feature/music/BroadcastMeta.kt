@@ -50,7 +50,7 @@ data class BroadcastMeta(
             AndroidAvrcpBluetooth.TRACK_EVENT,
             "com.android.bluetooth.a2dpsink.action.METADATA_CHANGED",
             "com.android.music.bluetooth.metachanged",
-            "com.microntek.music.report", "com.microntek.bt.report",
+            "com.microntek.music.report", MicrontekBluetooth.REPORT, MicrontekBluetooth.STATE,
             "com.syu.bt.music.id3", "com.syu.ms.bt.id3",
             "com.goodocom.gocsdk.music.info", "com.goodocom.gocsdk.action.MUSIC_INFO",
             "com.ts.bt.music.info", "com.fyt.bt.music.id3",
@@ -87,10 +87,12 @@ data class BroadcastMeta(
     }
 }
 
-/** El primer texto de los extras de un aviso con alguna de [keys]; las apps mandan "Not Provided" o "unknown" (y alguna, "unknow") cuando no saben. */
-internal fun Map<String, Any?>.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { k ->
-    (this[k] as? String)?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) && !it.equals("unknow", true) }
-}
+/** El primer texto de los extras de un aviso con alguna de [keys] ([cleanText]). */
+internal fun Map<String, Any?>.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { k -> cleanText(this[k] as? String) }
+
+/** El texto sin espacios a los lados; null si no dice nada: las apps mandan "Not Provided" o "unknown" (y alguna, "unknow") cuando no saben. */
+internal fun cleanText(text: String?): String? =
+    text?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) && !it.equals("unknow", true) }
 
 /** Sonando: true/false, 1 (o 3 = PlaybackState.STATE_PLAYING) o "playing"/"true"/"1". */
 internal fun playingFlag(v: Any?): Boolean? = when (v) {

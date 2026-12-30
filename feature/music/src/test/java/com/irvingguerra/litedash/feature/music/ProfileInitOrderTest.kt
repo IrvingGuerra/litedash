@@ -23,7 +23,7 @@ class ProfileInitOrderTest {
 
     @Test
     fun anyClassCanBeTheFirstToStart() {
-        for (first in listOf("BroadcastMeta", "FactoryBluetoothKind", "AutochipsBluetooth", "GenericBluetooth", "AndroidAvrcpBluetooth", "QfBluetooth", "HeadUnit", "FactoryBluetoothKt")) {
+        for (first in listOf("BroadcastMeta", "FactoryBluetoothKind", "AutochipsBluetooth", "GenericBluetooth", "AndroidAvrcpBluetooth", "QfBluetooth", "MicrontekBluetooth", "HeadUnit", "FactoryBluetoothKt")) {
             val loader = freshLoader()
             Class.forName("$pkg.$first", true, loader)
             if (first == "BroadcastMeta") {
@@ -35,7 +35,7 @@ class ProfileInitOrderTest {
                 )
             }
             val apps = brandApps(loader)
-            assertEquals(first, 15, apps.size) // 14 de antes + QF (1.9.2)
+            assertEquals(first, 18, apps.size) // 14 de antes + QF (1.9.2) + 3 de Microntek (394FA2)
             assertEquals(first, 0, apps.count { it == null })
         }
     }
