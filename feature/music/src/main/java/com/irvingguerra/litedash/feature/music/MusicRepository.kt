@@ -1666,6 +1666,8 @@ class MusicRepository(internal val context: Context) {
                 appendLine("Audio sonando en Android: ${yes(musicActive())}")
                 // Los perfiles de radio de cada marca (y lo de su Bluetooth): cada uno dice si esta pantalla es suya.
                 for (kind in HeadUnit.factoryRadios) kind.describe(context, store, radioNow, profile, btRecipe)?.let(::appendLine)
+                // La radio de las pantallas TS (#81), aún sin perfil: si se deja leer. Se conecta y espera, solo aquí.
+                TsRadioReport.describe(context)?.let(::appendLine)
                 appendLine(calibration)
                 append("Últimos eventos:")
                 val events = synchronized(traceLog) { traceLog.toList() }
