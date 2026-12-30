@@ -16,6 +16,7 @@
     <string name="library_folders">Mappák</string>
     <string name="library_artists">Előadók</string>
     <string name="library_albums">Albumok</string>
+    <string name="library_no_favorites">Koppints egy dal csillagára, hogy itt maradjon.</string>
     <string name="library_all">Összes</string>
     <string name="library_play_all">Összes lejátszása</string>
     <plurals name="library_songs">

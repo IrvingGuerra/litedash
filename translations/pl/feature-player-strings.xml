@@ -16,6 +16,7 @@
     <string name="library_folders">Foldery</string>
     <string name="library_artists">Wykonawcy</string>
     <string name="library_albums">Albumy</string>
+    <string name="library_no_favorites">Dotknij gwiazdki utworu, aby go tu zachować.</string>
     <string name="library_all">Wszystko</string>
     <string name="library_play_all">Odtwórz wszystko</string>
     <plurals name="library_songs">

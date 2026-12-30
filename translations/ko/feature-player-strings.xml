@@ -16,6 +16,7 @@
     <string name="library_folders">폴더</string>
     <string name="library_artists">아티스트</string>
     <string name="library_albums">앨범</string>
+    <string name="library_no_favorites">노래의 별을 탭하면 여기에 저장돼요.</string>
     <string name="library_all">전체</string>
     <string name="library_play_all">모두 재생</string>
     <plurals name="library_songs">

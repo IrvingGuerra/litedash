@@ -4,6 +4,18 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.18] - 2026-12-30
+
+### Agregado
+- **Autonomía:** dato nuevo para el widget Medidor y la barra de arriba. Dice cuánto te alcanza la gasolina, con tu rendimiento de los últimos 200 km. Necesita el escáner y el tamaño del tanque (Taller → Adaptador → Gasolina).
+- **Letra de la canción:** si junto a tu canción hay un archivo `.lrc` con el mismo nombre, Música → Archivos enseña la letra en grande y avanza con la canción. Nada se busca en internet.
+- **Canciones favoritas:** en Música → Archivos, cada canción tiene una estrella y hay una pestaña «Favoritas».
+- **Pronóstico de 7 días:** el widget del clima enseña hasta seis días más, los que quepan en su tamaño.
+- **Datos propios del escáner:** en Taller → Sensores puedes agregar una lectura con su código y su fórmula y probar qué contesta tu auto. Solo se mandan códigos de lectura.
+
+### Cambiado
+- **Velocímetro sin señal de GPS:** si el GPS lleva 10 segundos sin dar tu posición, se ve «—» en lugar de la última velocidad. Con escáner no cambia.
+
 ## [1.15.17] - 2026-12-30
 
 ### Agregado

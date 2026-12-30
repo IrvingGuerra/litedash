@@ -630,6 +630,10 @@
     <string name="gauge_throttle_tag">ペダル</string>
     <string name="gauge_oil">油温</string>
     <string name="gauge_oil_tag">オイル</string>
+    <string name="gauge_range">航続可能距離</string>
+    <string name="gauge_range_tag">航続</string>
+    <string name="gauge_range_help">直近 200 km の燃費で、残りの燃料であとどれだけ走れるかを示します。最初の数字が出るまで数キロかかります。タンク容量の入力が必要です：整備 → アダプタ → 燃料（リットルまたはガロン）。</string>
+    <string name="gauge_range_no_tank">タンク容量が未設定</string>
     <string name="gauge_fuel_rate">燃料消費率</string>
     <string name="gauge_fuel_rate_tag">現在</string>
     <string name="sensor_fuel_trim_short">燃料補正（短期）</string>
@@ -1072,4 +1076,21 @@
     <string name="speed_correction">スピードメーターの補正</string>
     <string name="speed_correction_help">表示される数字だけを変え、車のメーターに合わせます。</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">自分で追加した値</string>
+    <string name="own_help">車が出していて LiteDash にはない値のコードを知っている方向けです。送信するのは読み取り要求だけです。「テスト」で車の応答を確認できます。</string>
+    <string name="own_add">値を追加</string>
+    <string name="own_name">名前</string>
+    <string name="own_command">コード（例：22F40D）</string>
+    <string name="own_formula">計算式（例：A-40）</string>
+    <string name="own_unit">単位</string>
+    <string name="own_test">テスト</string>
+    <string name="own_bad_command">このコードは送信できません。読み取り要求（01, 09, 21, 22 で始まるもの）のみ使えます。</string>
+    <string name="own_bad_formula">計算式を読み取れません。応答のバイトには A, B, C… を使ってください。</string>
+    <string name="own_testing">車に問い合わせ中…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">車は応答しましたが、計算式の結果が数値になりません：%1$s</string>
+    <string name="own_rejected">車がこのコードを拒否しました（%1$s）</string>
+    <string name="own_silent">車が応答しませんでした（%1$s）</string>
+    <string name="own_unavailable">問い合わせできませんでした。スキャナーがまだ接続されているか確認してください。</string>
+    <string name="own_remove_question">「%1$s」を削除しますか？</string>
 </resources>

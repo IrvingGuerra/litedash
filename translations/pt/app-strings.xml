@@ -637,6 +637,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Temp. do óleo</string>
     <string name="gauge_oil_tag">ÓLEO</string>
+    <string name="gauge_range">Autonomia</string>
+    <string name="gauge_range_tag">AUTONOMIA</string>
+    <string name="gauge_range_help">Até onde vai o combustível que resta, com o seu consumo dos últimos 200 km. O primeiro número leva alguns quilômetros para aparecer. Precisa do tamanho do tanque: Oficina → Adaptador → Combustível, em litros ou galões.</string>
+    <string name="gauge_range_no_tank">Falta o tanque</string>
     <string name="gauge_fuel_rate">Gasto de combustível</string>
     <string name="gauge_fuel_rate_tag">AGORA</string>
     <string name="sensor_fuel_trim_short">Correção de mistura (curto prazo)</string>
@@ -1083,4 +1087,21 @@
     <string name="speed_correction">Correção do velocímetro</string>
     <string name="speed_correction_help">Muda só o número que você vê, para coincidir com o painel do carro.</string>
     <string name="speed_correction_value">%1$s %%</string>
+    <string name="own_title">Seus próprios dados</string>
+    <string name="own_help">Para quem conhece o código de um dado que o carro fornece e o LiteDash não traz. Só são enviados pedidos de leitura; “Testar” mostra o que o carro responde.</string>
+    <string name="own_add">Adicionar dado</string>
+    <string name="own_name">Nome</string>
+    <string name="own_command">Código (ex.: 22F40D)</string>
+    <string name="own_formula">Fórmula (ex.: A-40)</string>
+    <string name="own_unit">Unidade</string>
+    <string name="own_test">Testar</string>
+    <string name="own_bad_command">Esse código não pode ser enviado: só pedidos de leitura (começam com 01, 09, 21 ou 22).</string>
+    <string name="own_bad_formula">Não dá para entender a fórmula. Use A, B, C… para os bytes da resposta.</string>
+    <string name="own_testing">Perguntando ao carro…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">O carro respondeu, mas a fórmula não dá um número: %1$s</string>
+    <string name="own_rejected">O carro recusou esse código (%1$s)</string>
+    <string name="own_silent">O carro não respondeu (%1$s)</string>
+    <string name="own_unavailable">Não foi possível perguntar: verifique se o scanner continua conectado.</string>
+    <string name="own_remove_question">Remover “%1$s”?</string>
 </resources>

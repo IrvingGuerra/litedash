@@ -16,6 +16,7 @@
     <string name="library_folders">Thư mục</string>
     <string name="library_artists">Nghệ sĩ</string>
     <string name="library_albums">Album</string>
+    <string name="library_no_favorites">Nhấn ngôi sao của một bài hát để giữ nó ở đây.</string>
     <string name="library_all">Tất cả</string>
     <string name="library_play_all">Phát tất cả</string>
     <plurals name="library_songs">

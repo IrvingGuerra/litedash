@@ -645,6 +645,10 @@
     <string name="gauge_throttle_tag">PEDÁL</string>
     <string name="gauge_oil">Teplota oleje</string>
     <string name="gauge_oil_tag">OLEJ</string>
+    <string name="gauge_range">Dojezd</string>
+    <string name="gauge_range_tag">DOJEZD</string>
+    <string name="gauge_range_help">Kam dojedeš se zbývajícím palivem při spotřebě z posledních 200 km. První číslo se ukáže až po několika kilometrech. Potřebuje objem nádrže: Dílna → Adaptér → Palivo, v litrech nebo galonech.</string>
+    <string name="gauge_range_no_tank">Chybí objem nádrže</string>
     <string name="gauge_fuel_rate">Průtok paliva</string>
     <string name="gauge_fuel_rate_tag">TEĎ</string>
     <string name="sensor_fuel_trim_short">Korekce paliva (krátkodobá)</string>
@@ -1099,4 +1103,21 @@
     <string name="speed_correction">Korekce tachometru</string>
     <string name="speed_correction_help">Mění jen zobrazené číslo, aby odpovídalo palubní desce.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Vlastní hodnoty</string>
+    <string name="own_help">Pro ty, kdo znají kód hodnoty, kterou jejich auto poskytuje a LiteDash ji nemá. Posílají se jen dotazy na čtení; „Vyzkoušet“ ukáže, co auto odpoví.</string>
+    <string name="own_add">Přidat hodnotu</string>
+    <string name="own_name">Název</string>
+    <string name="own_command">Kód (např. 22F40D)</string>
+    <string name="own_formula">Vzorec (např. A-40)</string>
+    <string name="own_unit">Jednotka</string>
+    <string name="own_test">Vyzkoušet</string>
+    <string name="own_bad_command">Tento kód nelze poslat: jen dotazy na čtení (začínají 01, 09, 21 nebo 22).</string>
+    <string name="own_bad_formula">Vzorci nelze porozumět. Pro bajty odpovědi použij A, B, C…</string>
+    <string name="own_testing">Ptám se auta…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Auto odpovědělo, ale vzorec nedává číslo: %1$s</string>
+    <string name="own_rejected">Auto tento kód odmítlo (%1$s)</string>
+    <string name="own_silent">Auto neodpovědělo (%1$s)</string>
+    <string name="own_unavailable">Dotaz se nepodařil: zkontroluj, jestli je skener stále připojený.</string>
+    <string name="own_remove_question">Odebrat „%1$s“?</string>
 </resources>

@@ -630,6 +630,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Suhu oli</string>
     <string name="gauge_oil_tag">OLI</string>
+    <string name="gauge_range">Jarak tempuh</string>
+    <string name="gauge_range_tag">JARAK</string>
+    <string name="gauge_range_help">Seberapa jauh sisa bahan bakar bisa membawa Anda, dengan konsumsi 200 km terakhir. Angka pertama muncul setelah beberapa kilometer. Perlu ukuran tangki: Bengkel → Adaptor → Bahan bakar, dalam liter atau galon.</string>
+    <string name="gauge_range_no_tank">Isi ukuran tangki</string>
     <string name="gauge_fuel_rate">Laju BBM</string>
     <string name="gauge_fuel_rate_tag">SAAT INI</string>
     <string name="sensor_fuel_trim_short">Fuel trim (jangka pendek)</string>
@@ -1072,4 +1076,21 @@
     <string name="speed_correction">Koreksi speedometer</string>
     <string name="speed_correction_help">Hanya mengubah angka yang Anda lihat, agar cocok dengan dasbor mobil.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Pembacaan Anda sendiri</string>
+    <string name="own_help">Untuk yang tahu kode pembacaan yang diberikan mobilnya dan belum ada di LiteDash. Hanya permintaan baca yang dikirim; “Uji” menampilkan jawaban mobil.</string>
+    <string name="own_add">Tambah pembacaan</string>
+    <string name="own_name">Nama</string>
+    <string name="own_command">Kode (mis. 22F40D)</string>
+    <string name="own_formula">Rumus (mis. A-40)</string>
+    <string name="own_unit">Satuan</string>
+    <string name="own_test">Uji</string>
+    <string name="own_bad_command">Kode itu tidak bisa dikirim: hanya permintaan baca (diawali 01, 09, 21, atau 22).</string>
+    <string name="own_bad_formula">Rumus tidak bisa dipahami. Gunakan A, B, C… untuk byte jawaban.</string>
+    <string name="own_testing">Bertanya ke mobil…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Mobil menjawab, tetapi rumusnya tidak menghasilkan angka: %1$s</string>
+    <string name="own_rejected">Mobil menolak kode itu (%1$s)</string>
+    <string name="own_silent">Mobil tidak menjawab (%1$s)</string>
+    <string name="own_unavailable">Tidak bisa bertanya: periksa apakah pemindai masih terhubung.</string>
+    <string name="own_remove_question">Hapus “%1$s”?</string>
 </resources>

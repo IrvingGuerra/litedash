@@ -16,6 +16,7 @@
     <string name="library_folders">Folder</string>
     <string name="library_artists">Artis</string>
     <string name="library_albums">Album</string>
+    <string name="library_no_favorites">Ketuk bintang sebuah lagu untuk menyimpannya di sini.</string>
     <string name="library_all">Semua</string>
     <string name="library_play_all">Putar semua</string>
     <plurals name="library_songs">

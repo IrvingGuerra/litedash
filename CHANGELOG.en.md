@@ -3,6 +3,18 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.18] - 2026-12-30
+
+### Added
+- **Range:** a new reading for the Gauge widget and the top bar. It tells how far the fuel you have left will take you, at your economy over the last 125 miles. Needs the scanner and your tank size (Workshop → Adapter → Fuel).
+- **Song lyrics:** if there is a `.lrc` file with the same name next to your song, Music → Files shows the lyrics big and follows the song. Nothing is looked up online.
+- **Favorite songs:** in Music → Files every song has a star, and there is a "Favorites" tab.
+- **7-day forecast:** the weather widget shows up to six more days, as many as fit its size.
+- **Your own scanner readings:** in Workshop → Sensors you can add a reading with its code and formula and test what your car answers. Only read codes are sent.
+
+### Changed
+- **Speedometer without GPS signal:** if GPS goes 10 seconds without giving your position, you see "—" instead of the last speed. With a scanner nothing changes.
+
 ## [1.15.17] - 2026-12-30
 
 ### Added

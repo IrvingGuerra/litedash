@@ -16,6 +16,7 @@
     <string name="library_folders">文件夹</string>
     <string name="library_artists">歌手</string>
     <string name="library_albums">专辑</string>
+    <string name="library_no_favorites">点按歌曲的星标，即可收藏到这里。</string>
     <string name="library_all">全部</string>
     <string name="library_play_all">全部播放</string>
     <plurals name="library_songs">

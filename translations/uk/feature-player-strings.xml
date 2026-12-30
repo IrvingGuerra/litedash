@@ -16,6 +16,7 @@
     <string name="library_folders">Папки</string>
     <string name="library_artists">Виконавці</string>
     <string name="library_albums">Альбоми</string>
+    <string name="library_no_favorites">Натисніть на зірочку біля пісні, щоб зберегти її тут.</string>
     <string name="library_all">Усі</string>
     <string name="library_play_all">Грати все</string>
     <plurals name="library_songs">

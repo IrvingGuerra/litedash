@@ -640,6 +640,10 @@
     <string name="gauge_throttle_tag">PEDALĂ</string>
     <string name="gauge_oil">Temp. ulei</string>
     <string name="gauge_oil_tag">ULEI</string>
+    <string name="gauge_range">Autonomie</string>
+    <string name="gauge_range_tag">AUTONOMIE</string>
+    <string name="gauge_range_help">Cât de departe ajungi cu combustibilul rămas, la consumul din ultimii 200 km. Primul număr apare după câțiva kilometri. Are nevoie de capacitatea rezervorului: Atelier → Adaptor → Combustibil, în litri sau galoane.</string>
+    <string name="gauge_range_no_tank">Lipsește rezervorul</string>
     <string name="gauge_fuel_rate">Debit combustibil</string>
     <string name="gauge_fuel_rate_tag">ACUM</string>
     <string name="sensor_fuel_trim_short">Corecție amestec (termen scurt)</string>
@@ -1090,4 +1094,21 @@
     <string name="speed_correction">Corecția vitezometrului</string>
     <string name="speed_correction_help">Schimbă doar numărul pe care îl vezi, ca să se potrivească cu bordul.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Citirile tale</string>
+    <string name="own_help">Pentru cine știe codul unei citiri pe care mașina o oferă și LiteDash nu o include. Se trimit doar cereri de citire; „Testează” arată ce răspunde mașina.</string>
+    <string name="own_add">Adaugă o citire</string>
+    <string name="own_name">Nume</string>
+    <string name="own_command">Cod (ex. 22F40D)</string>
+    <string name="own_formula">Formulă (ex. A-40)</string>
+    <string name="own_unit">Unitate</string>
+    <string name="own_test">Testează</string>
+    <string name="own_bad_command">Codul nu poate fi trimis: doar cereri de citire (încep cu 01, 09, 21 sau 22).</string>
+    <string name="own_bad_formula">Formula nu poate fi înțeleasă. Folosește A, B, C… pentru octeții răspunsului.</string>
+    <string name="own_testing">Se întreabă mașina…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Mașina a răspuns, dar formula nu dă un număr: %1$s</string>
+    <string name="own_rejected">Mașina a respins acest cod (%1$s)</string>
+    <string name="own_silent">Mașina nu a răspuns (%1$s)</string>
+    <string name="own_unavailable">Nu s-a putut întreba: verifică dacă scanerul mai este conectat.</string>
+    <string name="own_remove_question">Elimini „%1$s”?</string>
 </resources>

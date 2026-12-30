@@ -627,6 +627,10 @@
     <string name="gauge_throttle_tag">คันเร่ง</string>
     <string name="gauge_oil">อุณหภูมิน้ำมันเครื่อง</string>
     <string name="gauge_oil_tag">น้ำมันเครื่อง</string>
+    <string name="gauge_range">ระยะที่วิ่งได้</string>
+    <string name="gauge_range_tag">วิ่งได้</string>
+    <string name="gauge_range_help">น้ำมันที่เหลือวิ่งได้อีกไกลแค่ไหน ตามอัตราสิ้นเปลืองใน 200 กม. ล่าสุด ต้องขับไปสักสองสามกิโลเมตรก่อนตัวเลขแรกจะขึ้น ต้องใส่ขนาดถังน้ำมัน: อู่ → อะแดปเตอร์ → น้ำมัน เป็นลิตรหรือแกลลอน</string>
+    <string name="gauge_range_no_tank">ยังไม่ใส่ขนาดถัง</string>
     <string name="gauge_fuel_rate">อัตราใช้น้ำมัน</string>
     <string name="gauge_fuel_rate_tag">ตอนนี้</string>
     <string name="sensor_fuel_trim_short">การปรับน้ำมัน (ระยะสั้น)</string>
@@ -1072,4 +1076,21 @@
     <string name="speed_correction">ปรับแก้มาตรวัดความเร็ว</string>
     <string name="speed_correction_help">เปลี่ยนเฉพาะตัวเลขที่คุณเห็น เพื่อให้ตรงกับแผงหน้าปัดรถ</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">ค่าที่คุณเพิ่มเอง</string>
+    <string name="own_help">สำหรับผู้ที่รู้รหัสของค่าที่รถส่งให้แต่ LiteDash ไม่มี ส่งเฉพาะคำขออ่านเท่านั้น “ทดสอบ” จะแสดงสิ่งที่รถตอบกลับ</string>
+    <string name="own_add">เพิ่มค่า</string>
+    <string name="own_name">ชื่อ</string>
+    <string name="own_command">รหัส (เช่น 22F40D)</string>
+    <string name="own_formula">สูตร (เช่น A-40)</string>
+    <string name="own_unit">หน่วย</string>
+    <string name="own_test">ทดสอบ</string>
+    <string name="own_bad_command">ส่งรหัสนี้ไม่ได้: ส่งได้เฉพาะคำขออ่าน (ขึ้นต้นด้วย 01, 09, 21 หรือ 22)</string>
+    <string name="own_bad_formula">อ่านสูตรไม่ได้ ใช้ A, B, C… แทนไบต์ของคำตอบ</string>
+    <string name="own_testing">กำลังถามรถ…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">รถตอบแล้ว แต่สูตรไม่ได้ผลเป็นตัวเลข: %1$s</string>
+    <string name="own_rejected">รถปฏิเสธรหัสนี้ (%1$s)</string>
+    <string name="own_silent">รถไม่ตอบ (%1$s)</string>
+    <string name="own_unavailable">ถามรถไม่ได้: ตรวจสอบว่าสแกนเนอร์ยังเชื่อมต่ออยู่</string>
+    <string name="own_remove_question">ลบ “%1$s” ไหม</string>
 </resources>

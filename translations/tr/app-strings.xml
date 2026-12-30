@@ -635,6 +635,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Yağ sıcaklığı</string>
     <string name="gauge_oil_tag">YAĞ</string>
+    <string name="gauge_range">Menzil</string>
+    <string name="gauge_range_tag">MENZİL</string>
+    <string name="gauge_range_help">Son 200 km’deki tüketiminizle kalan yakıtın sizi ne kadar götüreceği. İlk sayının çıkması birkaç kilometre sürer. Depo hacmi gerekir: Atölye → Adaptör → Yakıt, litre veya galon olarak.</string>
+    <string name="gauge_range_no_tank">Depo hacmi eksik</string>
     <string name="gauge_fuel_rate">Yakıt debisi</string>
     <string name="gauge_fuel_rate_tag">ŞİMDİ</string>
     <string name="sensor_fuel_trim_short">Yakıt düzeltmesi (kısa vadeli)</string>
@@ -1081,4 +1085,21 @@
     <string name="speed_correction">Hız göstergesi düzeltmesi</string>
     <string name="speed_correction_help">Yalnızca gördüğünüz sayıyı değiştirir, böylece aracınızın göstergesiyle eşleşir.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Kendi değerleriniz</string>
+    <string name="own_help">Arabasının verdiği ama LiteDash’te olmayan bir değerin kodunu bilenler için. Yalnızca okuma istekleri gönderilir; “Test et” arabanın ne yanıt verdiğini gösterir.</string>
+    <string name="own_add">Değer ekle</string>
+    <string name="own_name">Ad</string>
+    <string name="own_command">Kod (örn. 22F40D)</string>
+    <string name="own_formula">Formül (örn. A-40)</string>
+    <string name="own_unit">Birim</string>
+    <string name="own_test">Test et</string>
+    <string name="own_bad_command">Bu kod gönderilemez: yalnızca okuma istekleri (01, 09, 21 veya 22 ile başlar).</string>
+    <string name="own_bad_formula">Formül anlaşılamadı. Yanıtın baytları için A, B, C… kullanın.</string>
+    <string name="own_testing">Arabaya soruluyor…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Araba yanıt verdi ama formül bir sayı vermiyor: %1$s</string>
+    <string name="own_rejected">Araba bu kodu reddetti (%1$s)</string>
+    <string name="own_silent">Araba yanıt vermedi (%1$s)</string>
+    <string name="own_unavailable">Sorulamadı: tarayıcının hâlâ bağlı olduğunu kontrol edin.</string>
+    <string name="own_remove_question">“%1$s” kaldırılsın mı?</string>
 </resources>

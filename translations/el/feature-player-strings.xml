@@ -16,6 +16,7 @@
     <string name="library_folders">Φάκελοι</string>
     <string name="library_artists">Καλλιτέχνες</string>
     <string name="library_albums">Άλμπουμ</string>
+    <string name="library_no_favorites">Πατήστε το αστέρι ενός τραγουδιού για να το κρατήσετε εδώ.</string>
     <string name="library_all">Όλα</string>
     <string name="library_play_all">Αναπαραγωγή όλων</string>
     <plurals name="library_songs">

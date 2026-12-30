@@ -669,6 +669,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Oil temp</string>
     <string name="gauge_oil_tag">OIL</string>
+    <string name="gauge_range">Range</string>
+    <string name="gauge_range_tag">RANGE</string>
+    <string name="gauge_range_help">How far the fuel you have left will take you, at your economy over the last 125 miles. It takes a few miles to show the first number. Needs your tank size: Workshop → Adapter → Fuel, in liters or gallons.</string>
+    <string name="gauge_range_no_tank">Tank size missing</string>
     <string name="gauge_fuel_rate">Fuel rate</string>
     <string name="gauge_fuel_rate_tag">NOW</string>
     <string name="sensor_fuel_trim_short">Fuel trim (short term)</string>
@@ -1083,4 +1087,21 @@
     <string name="service_distance_since">Driven since the last service</string>
     <string name="service_distance_due">Service is due (mileage)</string>
     <string name="service_distance_done_question">Mark the service as done? The distance to the next one starts over.</string>
+    <string name="own_title">Your own readings</string>
+    <string name="own_help">For those who know the code of a reading their car gives and LiteDash doesn\'t include. Only read requests are sent; “Test” shows what the car answers.</string>
+    <string name="own_add">Add reading</string>
+    <string name="own_name">Name</string>
+    <string name="own_command">Code (e.g. 22F40D)</string>
+    <string name="own_formula">Formula (e.g. A-40)</string>
+    <string name="own_unit">Unit</string>
+    <string name="own_test">Test</string>
+    <string name="own_bad_command">That code can\'t be sent: read requests only (they start with 01, 09, 21 or 22).</string>
+    <string name="own_bad_formula">Can\'t read the formula. Use A, B, C… for the bytes of the answer.</string>
+    <string name="own_testing">Asking the car…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">The car answered, but the formula gives no number: %1$s</string>
+    <string name="own_rejected">The car rejected that code (%1$s)</string>
+    <string name="own_silent">The car didn\'t answer (%1$s)</string>
+    <string name="own_unavailable">Couldn\'t ask: check that the scanner is still connected.</string>
+    <string name="own_remove_question">Remove “%1$s”?</string>
 </resources>

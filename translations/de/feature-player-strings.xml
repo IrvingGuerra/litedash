@@ -16,6 +16,7 @@
     <string name="library_folders">Ordner</string>
     <string name="library_artists">Künstler</string>
     <string name="library_albums">Alben</string>
+    <string name="library_no_favorites">Tippe auf den Stern eines Titels, um ihn hier zu behalten.</string>
     <string name="library_all">Alle</string>
     <string name="library_play_all">Alle abspielen</string>
     <plurals name="library_songs">

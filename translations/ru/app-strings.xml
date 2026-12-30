@@ -645,6 +645,10 @@
     <string name="gauge_throttle_tag">ПЕДАЛЬ</string>
     <string name="gauge_oil">Темп. масла</string>
     <string name="gauge_oil_tag">МАСЛО</string>
+    <string name="gauge_range">Запас хода</string>
+    <string name="gauge_range_tag">ЗАПАС</string>
+    <string name="gauge_range_help">Сколько ещё можно проехать на оставшемся топливе при расходе за последние 200 км. Первое число появится через несколько километров. Нужен объём бака: Мастерская → Адаптер → Топливо, в литрах или галлонах.</string>
+    <string name="gauge_range_no_tank">Не указан объём бака</string>
     <string name="gauge_fuel_rate">Расход в час</string>
     <string name="gauge_fuel_rate_tag">СЕЙЧАС</string>
     <string name="sensor_fuel_trim_short">Топливная коррекция (краткосрочная)</string>
@@ -1099,4 +1103,21 @@
     <string name="speed_correction">Коррекция спидометра</string>
     <string name="speed_correction_help">Меняет только число на экране, чтобы оно совпадало с приборной панелью.</string>
     <string name="speed_correction_value">%1$s%%</string>
+    <string name="own_title">Свои показатели</string>
+    <string name="own_help">Для тех, кто знает код показателя, который машина выдаёт, а в LiteDash его нет. Отправляются только запросы на чтение; «Проверить» показывает, что отвечает машина.</string>
+    <string name="own_add">Добавить показатель</string>
+    <string name="own_name">Название</string>
+    <string name="own_command">Код (напр. 22F40D)</string>
+    <string name="own_formula">Формула (напр. A-40)</string>
+    <string name="own_unit">Единица</string>
+    <string name="own_test">Проверить</string>
+    <string name="own_bad_command">Этот код нельзя отправить: только запросы на чтение (начинаются с 01, 09, 21 или 22).</string>
+    <string name="own_bad_formula">Формула непонятна. Используй A, B, C… для байтов ответа.</string>
+    <string name="own_testing">Спрашиваем машину…</string>
+    <string name="own_result">%1$s · %2$s</string>
+    <string name="own_no_value">Машина ответила, но формула не даёт числа: %1$s</string>
+    <string name="own_rejected">Машина отклонила этот код (%1$s)</string>
+    <string name="own_silent">Машина не ответила (%1$s)</string>
+    <string name="own_unavailable">Не удалось спросить: проверь, подключён ли ещё сканер.</string>
+    <string name="own_remove_question">Удалить «%1$s»?</string>
 </resources>

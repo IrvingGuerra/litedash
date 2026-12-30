@@ -16,6 +16,7 @@
     <string name="library_folders">โฟลเดอร์</string>
     <string name="library_artists">ศิลปิน</string>
     <string name="library_albums">อัลบั้ม</string>
+    <string name="library_no_favorites">แตะดาวของเพลงเพื่อเก็บไว้ที่นี่</string>
     <string name="library_all">ทั้งหมด</string>
     <string name="library_play_all">เล่นทั้งหมด</string>
     <plurals name="library_songs">

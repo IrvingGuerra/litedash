@@ -18,6 +18,7 @@
     <string name="library_folders">Dossiers</string>
     <string name="library_artists">Artistes</string>
     <string name="library_albums">Albums</string>
+    <string name="library_no_favorites">Touchez l\'étoile d\'un morceau pour le garder ici.</string>
     <string name="library_all">Tout</string>
     <string name="library_play_all">Tout lire</string>
     <plurals name="library_songs">

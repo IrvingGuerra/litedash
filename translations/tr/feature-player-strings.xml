@@ -16,6 +16,7 @@
     <string name="library_folders">Klasörler</string>
     <string name="library_artists">Sanatçılar</string>
     <string name="library_albums">Albümler</string>
+    <string name="library_no_favorites">Burada tutmak için bir şarkının yıldızına dokunun.</string>
     <string name="library_all">Tümü</string>
     <string name="library_play_all">Tümünü çal</string>
     <plurals name="library_songs">

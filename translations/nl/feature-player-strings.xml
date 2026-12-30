@@ -16,6 +16,7 @@
     <string name="library_folders">Mappen</string>
     <string name="library_artists">Artiesten</string>
     <string name="library_albums">Albums</string>
+    <string name="library_no_favorites">Tik op de ster van een nummer om het hier te bewaren.</string>
     <string name="library_all">Alles</string>
     <string name="library_play_all">Alles afspelen</string>
     <plurals name="library_songs">
