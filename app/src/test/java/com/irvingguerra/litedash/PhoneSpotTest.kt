@@ -282,15 +282,27 @@ class PhoneSpotTest {
     // Soltar el GPS tras 10 minutos quieto.
 
     private val rest = SpotRest()
+
+    @Test
+    fun withoutAScannerTheGpsIsNeverReleased() {
+        val blind = SpotRest()
+        assertTrue(blind.step(0, 0f, 0, false))
+        assertNull(blind.waitMs(0))
+        assertTrue(blind.step(SpotRest.REST_MS * 3, 0f, 0, false))
+        // Con escáner sí se suelta, y si el escáner se va se vuelve a pedir.
+        assertTrue(blind.step(SpotRest.REST_MS * 3, 0f, 0, true))
+        assertFalse(blind.step(SpotRest.REST_MS * 4, 0f, 0, true))
+        assertTrue(blind.step(SpotRest.REST_MS * 4 + 1, 0f, 0, false))
+    }
     private val tenMinutes = 10 * 60_000L
 
     /** Quieto desde [start]: a los 10 minutos lo suelta. */
     private fun restNow() {
-        assertTrue(rest.step(start, 0f, 0))
+        assertTrue(rest.step(start, 0f, 0, true))
         assertEquals(tenMinutes, rest.waitMs(start))
-        assertTrue(rest.step(start + tenMinutes - 1, 3f, 0))
+        assertTrue(rest.step(start + tenMinutes - 1, 3f, 0, true))
         assertEquals(1L, rest.waitMs(start + tenMinutes - 1))
-        assertFalse(rest.step(start + tenMinutes, 0f, 0))
+        assertFalse(rest.step(start + tenMinutes, 0f, 0, true))
         assertNull(rest.waitMs(start + tenMinutes))
     }
 
@@ -298,44 +310,44 @@ class PhoneSpotTest {
     fun tenMinutesStillReleasesTheGpsAndMovementTakesItAgain() {
         restNow()
         // Al apagarse el GPS la velocidad deja de saberse: sigue suelto.
-        assertFalse(rest.step(start + tenMinutes + 1, null, 0))
+        assertFalse(rest.step(start + tenMinutes + 1, null, 0, true))
         assertNull(rest.waitMs(start + tenMinutes + 1))
-        assertFalse(rest.step(start + tenMinutes + 5_000, 0f, 0))
-        assertTrue(rest.step(start + tenMinutes + 6_000, 3.1f, 0))
+        assertFalse(rest.step(start + tenMinutes + 5_000, 0f, 0, true))
+        assertTrue(rest.step(start + tenMinutes + 6_000, 3.1f, 0, true))
         // Y vuelve a contar desde que se detiene.
-        assertTrue(rest.step(start + tenMinutes + 7_000, 0f, 0))
-        assertTrue(rest.step(start + 2 * tenMinutes, 0f, 0))
-        assertFalse(rest.step(start + 2 * tenMinutes + 7_000, 0f, 0))
+        assertTrue(rest.step(start + tenMinutes + 7_000, 0f, 0, true))
+        assertTrue(rest.step(start + 2 * tenMinutes, 0f, 0, true))
+        assertFalse(rest.step(start + 2 * tenMinutes + 7_000, 0f, 0, true))
     }
 
     @Test
     fun someoneElseUsingTheLocationTakesTheGpsAgainForAnotherTenMinutes() {
         restNow()
         val at = start + tenMinutes + 60_000
-        assertTrue(rest.step(at, null, 1))
-        assertTrue(rest.step(at + 1_000, 0f, 1))
-        assertFalse(rest.step(at + 1_000 + tenMinutes, 0f, 1))
+        assertTrue(rest.step(at, null, 1, true))
+        assertTrue(rest.step(at + 1_000, 0f, 1, true))
+        assertFalse(rest.step(at + 1_000 + tenMinutes, 0f, 1, true))
     }
 
     @Test
     fun ownRequestIsNotSomeoneElse() {
         restNow()
         rest.seen(1)
-        assertFalse(rest.step(start + tenMinutes + 1, 0f, 1))
+        assertFalse(rest.step(start + tenMinutes + 1, 0f, 1, true))
     }
 
     @Test
     fun movingOrUnknownSpeedStartsTheCountOver() {
         for (other in listOf(20f, null)) {
             val rest = SpotRest()
-            rest.step(start, 0f, 0)
-            assertTrue(rest.step(start + tenMinutes - 1_000, other, 0))
+            rest.step(start, 0f, 0, true)
+            assertTrue(rest.step(start + tenMinutes - 1_000, other, 0, true))
             assertNull(rest.waitMs(start + tenMinutes - 1_000))
-            assertTrue(rest.step(start + tenMinutes, 0f, 0))
-            assertFalse(rest.step(start + 2 * tenMinutes, 0f, 0))
+            assertTrue(rest.step(start + tenMinutes, 0f, 0, true))
+            assertFalse(rest.step(start + 2 * tenMinutes, 0f, 0, true))
         }
         // Sin saber nunca la velocidad no se suelta.
         val blind = SpotRest()
-        for (m in 0L..60L) assertTrue(blind.step(start + m * 60_000, null, 0))
+        for (m in 0L..60L) assertTrue(blind.step(start + m * 60_000, null, 0, true))
     }
 }

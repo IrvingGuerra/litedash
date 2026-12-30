@@ -109,7 +109,9 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
                 } else if (before != null && !before.moved && leftSpot(before, now, speed, fix)) {
                     keep(before.copy(moved = true))
                 }
-                hold(rest.step(now, speed, trip.starts))
+                // Solo se suelta si el escáner o el auto dan la velocidad: sin ellos nadie avisaría que volvió a moverse.
+                val wakes = busKmh != null && d.bus.source(Signal.SPEED) != Source.GPS
+                hold(rest.step(now, speed, trip.starts, wakes))
                 // Quieto, la velocidad puede no volver a cambiar: se revisa al cumplirse el rato.
                 delay(listOfNotNull(rule.waitMs(now), rest.waitMs(now)).minOrNull() ?: break)
             }
@@ -221,8 +223,8 @@ internal fun leftSpot(spot: SavedSpot, nowMs: Long, kmh: Float?, fix: SpotFix?):
 }
 
 /**
- * Cuándo sostiene el GPS «Encuentra tu auto»: lo suelta tras [REST_MS] seguidos quieto y lo vuelve a pedir si algo que no
- * cuesta dice que el auto se mueve (el escáner, o el GPS que use otro) o si alguien más empieza a usar la ubicación.
+ * Cuándo sostiene el GPS «Encuentra tu auto»: lo suelta tras [REST_MS] seguidos quieto, solo si hay quien avise sin él que
+ * el auto volvió a moverse (el escáner), y lo vuelve a pedir entonces o si alguien más empieza a usar la ubicación.
  * Sin saber la velocidad no se cuenta como quieto: con otra app al frente Android puede no dar ubicación, y va manejando.
  */
 internal class SpotRest {
@@ -235,15 +237,15 @@ internal class SpotRest {
         this.starts = starts
     }
 
-    /** ¿Se sostiene el GPS a las [nowMs] (reloj de arranque)? */
-    fun step(nowMs: Long, kmh: Float?, starts: Int): Boolean {
+    /** ¿Se sostiene el GPS a las [nowMs] (reloj de arranque)? [wakes] = la velocidad llega sin el GPS. */
+    fun step(nowMs: Long, kmh: Float?, starts: Int, wakes: Boolean): Boolean {
         val moving = kmh != null && kmh > SpotRule.STILL_KMH
-        if (moving || starts != this.starts) {
+        if (moving || !wakes || starts != this.starts) {
             resting = false
             stillSince = null
         }
         this.starts = starts
-        if (kmh == null || moving) {
+        if (kmh == null || moving || !wakes) {
             stillSince = null
         } else {
             val since = stillSince ?: nowMs.also { stillSince = it }
