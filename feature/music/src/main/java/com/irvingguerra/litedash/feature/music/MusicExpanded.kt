@@ -58,6 +58,8 @@ fun MusicExpanded(
     modifier: Modifier = Modifier,
     /** Abre ya en la biblioteca (se llegó aquí por play sin nada que sonar). */
     startBrowsing: Boolean = false,
+    /** La letra de lo que toca el reproductor propio (un `.lrc` junto a la canción); null = no hay. */
+    lyrics: Lyrics? = null,
     browser: @Composable (onPicked: () -> Unit) -> Unit,
 ) {
     val song = repo.song
@@ -67,6 +69,10 @@ fun MusicExpanded(
     // Al salir de Archivos se cierra: lo que se eligiera ahí sonaría con otro método y play iría a la otra app.
     LaunchedEffect(files) { if (!files) browsing = false }
     val library = libraryShown(repo.mode, browsing)
+    // Solo de lo que toca el reproductor propio: la letra es del archivo, no de lo que suene en otra app.
+    val words = lyrics?.takeIf { files && song != null && repo.isOwn(song.pkg) && !library }
+    // Quien puso el archivo quiere verla: sale sola y el botón regresa a la carátula.
+    var showLyrics by remember { mutableStateOf(true) }
     // Con Archivos, play sin nada que tocar abre la biblioteca.
     OnFilesEmpty(repo, files, remember { { browsing = true } })
     PhoneOnlySound(repo)
@@ -74,6 +80,7 @@ fun MusicExpanded(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Lo que sobra es del selector; los botones, siempre a la derecha.
             Box(Modifier.weight(1f)) { ModePicker(repo) }
+            if (words != null) HeaderButton(if (showLyrics) Icons.image else Icons.lyrics) { showLyrics = !showLyrics }
             if (files) HeaderButton(if (library) Icons.music else Icons.list) { browsing = !browsing }
             val app = song?.pkg?.ifEmpty { null } ?: repo.modeApp
             if (app != null && !repo.isOwn(app)) HeaderButton(Icons.openExternal) { repo.openApp() }
@@ -101,6 +108,7 @@ fun MusicExpanded(
             // Deslizar solo sobre la carátula: la barra de avance ya se arrastra.
             onNext = { repo.next() }.takeIf { repo.soundCheckFor(SoundPiece.MUSIC) == null },
             onPrevious = { repo.previous() },
+            lyrics = words.takeIf { showLyrics },
         ) { PlayerControls(repo, song, it) }
     }
 }
