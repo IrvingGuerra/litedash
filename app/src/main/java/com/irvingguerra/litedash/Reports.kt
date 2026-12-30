@@ -442,6 +442,35 @@ private fun volumeInfo(context: Context): String = runCatching {
     "Volumen: música ${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}/${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}, fijo=${if (audio.isVolumeFixed) "sí" else "no"}"
 }.getOrDefault("Volumen: ?")
 
+/**
+ * Los ajustes del sistema que hablan del volumen o del chip de la pantalla, tal cual: en varias familias el volumen que se
+ * oye lo lleva el chip y lo anota ahí (NWD: `mcu_system_volume`). Solo lectura; cientos de filas: fuera del hilo principal.
+ */
+private fun volumeSettings(context: Context): String? {
+    val found = snapshotSettings(context).filterKeys(::speaksOfVolume)
+    if (found.isEmpty()) return null
+    return "Ajustes de volumen: " + found.entries.take(VOLUME_SETTINGS_MAX).joinToString(", ") { "${it.key}=${it.value.take(VOLUME_VALUE_MAX)}" } +
+        if (found.size > VOLUME_SETTINGS_MAX) " … ${found.size - VOLUME_SETTINGS_MAX} más" else ""
+}
+
+private const val VOLUME_SETTINGS_MAX = 40
+private const val VOLUME_VALUE_MAX = 16
+
+/**
+ * ¿El nombre de un ajuste ("tabla/nombre") habla del volumen o del chip? Los de Android no (sus `volume_music_speaker`…
+ * repiten lo que ya dice el renglón de arriba), ni los tonos (`notification_sound`) ni las llamadas por datos (`volte_…`).
+ */
+internal fun speaksOfVolume(key: String): Boolean {
+    val name = key.substringAfter('/').lowercase()
+    if ("volte" in name || ANDROID_VOLUMES.any(name::startsWith)) return false
+    return "vol" in name || "mcu" in name || "mute" in name
+}
+
+private val ANDROID_VOLUMES = listOf(
+    "volume_music", "volume_ring", "volume_system", "volume_voice", "volume_alarm", "volume_notification", "volume_bluetooth_sco",
+    "volume_accessibility", "volume_assistant", "volume_master", "volume_dtmf", "volume_tts",
+)
+
 /** Datos técnicos de la pantalla para los reportes (equipo, Android, pantalla, acomodo [layout], luces y noche [lights], ubicación y de dónde viene su Pro [pro]) más [details] (música, OBD, extras y voz) y las apps [silent]. */
 private fun systemInfo(context: Context, pro: String, layout: String, lights: String, details: String, silent: List<String>): String {
     val m = context.resources.displayMetrics
@@ -463,6 +492,7 @@ private fun systemInfo(context: Context, pro: String, layout: String, lights: St
         appendLine(CameraProbe.describe(context))
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
+        volumeSettings(context)?.let(::appendLine)
         BeepTrace.describe()?.let(::appendLine)
         appendLine(pro)
         appendLine(lights)

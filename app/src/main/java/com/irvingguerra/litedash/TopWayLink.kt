@@ -55,6 +55,8 @@ internal class TopWayLink(private val tag: String, private val looper: Looper, p
     companion object {
         private const val CLASS = "android.tw.john.TWUtil"
         const val LIGHTS = 0x204
+        /** El volumen del MCU: lo avisa al mover la perilla ([topWayVolume]). Nunca se pide ni se escribe. */
+        const val VOLUME = 0x203
         private const val ASK = 0xFF
 
         /** Se abren de uno en uno: comparten la marca de «abriendo». */
