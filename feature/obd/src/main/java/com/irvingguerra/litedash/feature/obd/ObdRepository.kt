@@ -662,6 +662,22 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     }
 
     /** El último reporte del motor que se leyó (la pieza Taller y Salud lo muestran sin volver a leer). */
+    /** Los datos propios guardados (ver [OwnPid]); lo que ya no pase la revisión se descarta al leer. */
+    var ownPids by mutableStateOf(decodeOwnPids(prefs.getString(KEY_OWN_PIDS, null)))
+        private set
+
+    fun saveOwnPids(list: List<OwnPid>) {
+        ownPids = list.filter { ownProblem(it) == null }.take(OWN_PIDS_MAX)
+        prefs.edit().putString(KEY_OWN_PIDS, encodeOwnPids(ownPids)).apply()
+    }
+
+    /** Una sola pregunta al auto con [p], revisada otra vez justo antes de mandarla. No guarda nada. */
+    suspend fun testOwn(p: OwnPid): OwnResult {
+        val command = ownCommand(p.command)
+        if (command == null || ownProblem(p) != null) return OwnResult.Unavailable
+        return withElm("dato propio $command") { e -> ownResult(p, e.command(command, OWN_TIMEOUT_MS)) } ?: OwnResult.Unavailable
+    }
+
     var lastReport by mutableStateOf<EngineReport?>(null)
         private set
 
@@ -1070,6 +1086,10 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         /** Archivo de ajustes (la app lo escucha para ofrecer LiteDash al conectar el cable). */
         const val PREFS = "obd"
         private const val KEY_TYPE = "type"
+        private const val KEY_OWN_PIDS = "own_pids"
+
+        /** Lo que se espera a un dato propio: una respuesta larga o de otro módulo tarda más que las del motor. */
+        private const val OWN_TIMEOUT_MS = 5_000L
         private const val KEY_BT_SOCKET = "bt_socket"
         /** El `deviceName` del último cable que contestó como ELM327 (Llantas no lo toma). */
         private const val KEY_USB_DEVICE = "usb_device"
