@@ -103,7 +103,7 @@ class Audit1157MusicTest {
         assertTrue(sourceGuessDone(launchable = setOf("com.android.settings"), buttons = true))
     }
 
-    private val guesses = listOf(KEY_SOURCES_GUESSED, KEY_RADIO_SCREEN_GUESSED, KEY_TOPWAY_RADIO_GUESSED)
+    private val guesses = listOf(KEY_SOURCES_GUESSED, KEY_RADIO_SCREEN_GUESSED, KEY_TOPWAY_RADIO_GUESSED) + FamilyRadio.entries.map { it.key }
 
     @Test
     fun audit08A8_anotherScreenSearchesAgainAndKeepsLinkedApps() {
