@@ -241,4 +241,101 @@ class PhoneSpotTest {
         step(start + 81_000, 0f, meters = 30.0)
         assertNull(step(start + 84_000, 0f, meters = 30.0))
     }
+
+    // «Última parada conocida»: el auto ya no está en el punto guardado.
+
+    private val parked = SavedSpot(lat, lon, at = 1_000, accuracy = 8)
+
+    @Test
+    fun drivingMeansTheCarLeftTheSpot() {
+        assertTrue(leftSpot(parked, start, 10f, null))
+        assertFalse(leftSpot(parked, start, 9.9f, null))
+        assertFalse(leftSpot(parked, start, null, null))
+        // Acomodarlo despacio ahí mismo no es irse.
+        assertFalse(leftSpot(parked, start, 6f, fix(start, 30.0)))
+    }
+
+    @Test
+    fun aFreshGoodFixFarAwayMeansTheCarWasMovedWithoutThePhone() {
+        // 50 m más lo que pueden errar los dos puntos (8 + 8).
+        assertTrue(leftSpot(parked, start, 0f, fix(start, 67.0)))
+        assertFalse(leftSpot(parked, start, 0f, fix(start, 65.0)))
+        assertFalse(leftSpot(parked, start, 0f, fix(start, 90.0, accuracy = 45f)))
+        assertFalse(leftSpot(parked, start, 0f, fix(start, 900.0, accuracy = 51f)))
+        assertFalse(leftSpot(parked, start + 10_001, 0f, fix(start, 900.0)))
+        assertTrue(leftSpot(parked, start + 10_000, 0f, fix(start, 900.0)))
+    }
+
+    @Test
+    fun messageSaysTheCarMovedAndKeepsThePlace() {
+        assertFalse(parked.message(2_000)!!.has("moved"))
+        val moved = parked.copy(moved = true).message(61_000)!!
+        assertTrue(moved.getBoolean("moved"))
+        assertEquals(lat, moved.getDouble("lat"), 0.0)
+        assertEquals(60L, moved.getLong("age"))
+        // Con el reloj cambiado el punto no se manda, pero que se movió sí.
+        val bare = parked.copy(moved = true).message(0)!!
+        assertEquals(listOf("moved"), bare.keys().asSequence().toList())
+        assertNull(parked.message(0))
+    }
+
+    // Soltar el GPS tras 10 minutos quieto.
+
+    private val rest = SpotRest()
+    private val tenMinutes = 10 * 60_000L
+
+    /** Quieto desde [start]: a los 10 minutos lo suelta. */
+    private fun restNow() {
+        assertTrue(rest.step(start, 0f, 0))
+        assertEquals(tenMinutes, rest.waitMs(start))
+        assertTrue(rest.step(start + tenMinutes - 1, 3f, 0))
+        assertEquals(1L, rest.waitMs(start + tenMinutes - 1))
+        assertFalse(rest.step(start + tenMinutes, 0f, 0))
+        assertNull(rest.waitMs(start + tenMinutes))
+    }
+
+    @Test
+    fun tenMinutesStillReleasesTheGpsAndMovementTakesItAgain() {
+        restNow()
+        // Al apagarse el GPS la velocidad deja de saberse: sigue suelto.
+        assertFalse(rest.step(start + tenMinutes + 1, null, 0))
+        assertNull(rest.waitMs(start + tenMinutes + 1))
+        assertFalse(rest.step(start + tenMinutes + 5_000, 0f, 0))
+        assertTrue(rest.step(start + tenMinutes + 6_000, 3.1f, 0))
+        // Y vuelve a contar desde que se detiene.
+        assertTrue(rest.step(start + tenMinutes + 7_000, 0f, 0))
+        assertTrue(rest.step(start + 2 * tenMinutes, 0f, 0))
+        assertFalse(rest.step(start + 2 * tenMinutes + 7_000, 0f, 0))
+    }
+
+    @Test
+    fun someoneElseUsingTheLocationTakesTheGpsAgainForAnotherTenMinutes() {
+        restNow()
+        val at = start + tenMinutes + 60_000
+        assertTrue(rest.step(at, null, 1))
+        assertTrue(rest.step(at + 1_000, 0f, 1))
+        assertFalse(rest.step(at + 1_000 + tenMinutes, 0f, 1))
+    }
+
+    @Test
+    fun ownRequestIsNotSomeoneElse() {
+        restNow()
+        rest.seen(1)
+        assertFalse(rest.step(start + tenMinutes + 1, 0f, 1))
+    }
+
+    @Test
+    fun movingOrUnknownSpeedStartsTheCountOver() {
+        for (other in listOf(20f, null)) {
+            val rest = SpotRest()
+            rest.step(start, 0f, 0)
+            assertTrue(rest.step(start + tenMinutes - 1_000, other, 0))
+            assertNull(rest.waitMs(start + tenMinutes - 1_000))
+            assertTrue(rest.step(start + tenMinutes, 0f, 0))
+            assertFalse(rest.step(start + 2 * tenMinutes, 0f, 0))
+        }
+        // Sin saber nunca la velocidad no se suelta.
+        val blind = SpotRest()
+        for (m in 0L..60L) assertTrue(blind.step(start + m * 60_000, null, 0))
+    }
 }

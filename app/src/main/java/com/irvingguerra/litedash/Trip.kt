@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -188,6 +189,10 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     /** ¿Alguien escucha el GPS ahora (un widget, el mapa, la guía)? Lo pregunta «Apagar pantalla» para no soltarlo. */
     internal val inUse get() = users.count > 0
+
+    /** Cuántas veces se ha pedido el GPS. Estado: quien lo soltó por estar quieto se entera de que otro lo empezó a usar. */
+    internal var starts by mutableIntStateOf(0)
+        private set
     private var listening = false
     /** Los proveedores que sí quedaron escuchando y la última falla al registrarlos (para el reporte). */
     private var registered = emptyList<String>()
@@ -238,6 +243,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     fun acquire() {
         // Volvió antes del retiro: el GPS nunca se apagó, nada que olvidar ni que registrar.
         val kept = users.acquire()
+        starts++
         if (kept) main.removeCallbacks(stopLater)
         // Tras un buen rato sin escuchar (estacionado, en otra app) el último rumbo ya no es de ahora: no se sigue
         // mostrando. Un cambio de pantalla (soltar y volver a pedir enseguida) lo conserva.
