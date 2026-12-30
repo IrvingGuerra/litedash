@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Gereden sinds het laatste onderhoud</string>
     <string name="service_distance_due">Onderhoud nodig (kilometerstand)</string>
     <string name="service_distance_done_question">Onderhoud als gedaan markeren? De afstand tot het volgende begint opnieuw.</string>
+    <string name="welcome_basics_title">De basis</string>
+    <string name="welcome_basics">Hiermee werken de kaart en muziek vanaf dag één. Je kunt ze ook later toestaan in Instellingen.</string>
+    <string name="welcome_location_help">Voor de kaart, je snelheid en het weer.</string>
+    <string name="welcome_music_help">Om het nummer dat speelt te zien en te bedienen.</string>
+    <string name="map_allow_location">Locatie toestaan</string>
+    <string name="speed_correction">Correctie snelheidsmeter</string>
+    <string name="speed_correction_help">Verandert alleen het getal dat je ziet, zodat het klopt met je dashboard.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Trang này có tiện ích Bản đồ: khi dùng bản đồ làm nền sẽ thấy hai bản đồ.</string>
     <string name="map_backdrop_remove_widget">Bỏ tiện ích Bản đồ</string>
     <string name="apps_loading">Đang tải ứng dụng…</string>
+    <string name="min_version_text">Cập nhật LiteDash để tiếp tục nhận xe và các cải tiến.</string>
 </resources>

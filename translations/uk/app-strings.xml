@@ -1090,4 +1090,12 @@
     <string name="service_distance_since">Пробіг від останнього ТО</string>
     <string name="service_distance_due">Час на ТО (пробіг)</string>
     <string name="service_distance_done_question">Позначити ТО як виконане? Пробіг до наступного почнеться спочатку.</string>
+    <string name="welcome_basics_title">Основне</string>
+    <string name="welcome_basics">З цими дозволами карта й музика працюють із першого дня. Їх можна надати й пізніше в Налаштуваннях.</string>
+    <string name="welcome_location_help">Для карти, вашої швидкості та погоди.</string>
+    <string name="welcome_music_help">Щоб бачити пісню, яка грає, і керувати нею.</string>
+    <string name="map_allow_location">Дозволити місцезнаходження</string>
+    <string name="speed_correction">Корекція спідометра</string>
+    <string name="speed_correction_help">Змінює лише число, яке ви бачите, щоб воно збігалося з приладовою панеллю.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

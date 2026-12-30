@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Pagina are un widget Hartă: cu harta pe fundal s-ar vedea două.</string>
     <string name="map_backdrop_remove_widget">Elimină widgetul Hartă</string>
     <string name="apps_loading">Se încarcă aplicațiile…</string>
+    <string name="min_version_text">Actualizează LiteDash ca să primești în continuare mașini și îmbunătățiri.</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Halaman ini punya widget Peta: dengan peta sebagai latar, akan terlihat dua.</string>
     <string name="map_backdrop_remove_widget">Hapus widget Peta</string>
     <string name="apps_loading">Memuat aplikasi…</string>
+    <string name="min_version_text">Perbarui LiteDash untuk terus mendapatkan mobil dan peningkatan.</string>
 </resources>

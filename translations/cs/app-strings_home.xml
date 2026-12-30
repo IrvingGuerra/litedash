@@ -37,4 +37,5 @@
     <string name="map_backdrop_has_widget">Tato stránka má widget Mapa: s mapou na pozadí by byly vidět dvě.</string>
     <string name="map_backdrop_remove_widget">Odebrat widget Mapa</string>
     <string name="apps_loading">Načítání aplikací…</string>
+    <string name="min_version_text">Aktualizuj LiteDash, ať dál dostáváš auta a vylepšení.</string>
 </resources>

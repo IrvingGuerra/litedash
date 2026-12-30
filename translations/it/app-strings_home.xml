@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">Questa pagina ha un widget Mappa: con la mappa di sfondo ne vedresti due.</string>
     <string name="map_backdrop_remove_widget">Rimuovi il widget Mappa</string>
     <string name="apps_loading">Caricamento delle app…</string>
+    <string name="min_version_text">Aggiorna LiteDash per continuare a ricevere auto e miglioramenti.</string>
 </resources>

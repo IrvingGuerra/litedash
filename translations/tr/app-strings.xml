@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Son servisten bu yana kat edilen</string>
     <string name="service_distance_due">Servis zamanı (kilometre)</string>
     <string name="service_distance_done_question">Servis yapıldı olarak işaretlensin mi? Sonrakine kalan mesafe sıfırdan başlar.</string>
+    <string name="welcome_basics_title">Temel izinler</string>
+    <string name="welcome_basics">Bunlarla harita ve müzik ilk günden çalışır. Daha sonra Ayarlar’dan da izin verebilirsiniz.</string>
+    <string name="welcome_location_help">Harita, hızınız ve hava durumu için.</string>
+    <string name="welcome_music_help">Çalan şarkıyı görmek ve kontrol etmek için.</string>
+    <string name="map_allow_location">Konuma izin ver</string>
+    <string name="speed_correction">Hız göstergesi düzeltmesi</string>
+    <string name="speed_correction_help">Yalnızca gördüğünüz sayıyı değiştirir, böylece aracınızın göstergesiyle eşleşir.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

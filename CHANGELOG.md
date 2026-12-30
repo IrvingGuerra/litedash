@@ -4,6 +4,18 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.14] - 2026-12-29
+
+### Agregado
+- **Corrección del velocímetro.** Si tu pantalla y tu tablero no marcan lo mismo, en Ajustes → Inicio y apariencia → Idioma y unidades puedes sumarle o restarle un por ciento a la velocidad que ves (de −10 % a +15 %). Solo cambia el número y la aguja: tu viaje y el aviso del límite siguen con la velocidad real.
+- **«Lo básico» en la bienvenida.** Al instalar, un paso nuevo te deja dar la ubicación (mapa, velocidad y clima) y el acceso a la música con un toque cada uno. Nada se pide solo y puedes saltarlo.
+- **Botón «Permitir ubicación» en el widget Mapa.** Sin el permiso, el mapa ahora lo dice con un botón claro en lugar de un ícono.
+
+### Corregido
+- Al dejar de usar el GPS, LiteDash lo suelta en un orden más seguro para Android 14.
+- Pantallas FYT: el botón que devuelve el sonido del celular funciona también con la otra versión de su app de Bluetooth.
+- Ya no aparece «unknow» como título de canción en algunas pantallas.
+
 ## [1.15.13] - 2026-12-29
 
 ### Agregado

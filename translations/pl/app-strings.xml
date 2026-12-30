@@ -1090,4 +1090,12 @@
     <string name="service_distance_since">Przejechane od ostatniego przeglądu</string>
     <string name="service_distance_due">Czas na przegląd (przebieg)</string>
     <string name="service_distance_done_question">Oznaczyć przegląd jako zrobiony? Dystans do następnego liczy się od nowa.</string>
+    <string name="welcome_basics_title">Podstawy</string>
+    <string name="welcome_basics">Dzięki nim mapa i muzyka działają od pierwszego dnia. Możesz też zezwolić na nie później w Ustawieniach.</string>
+    <string name="welcome_location_help">Dla mapy, twojej prędkości i pogody.</string>
+    <string name="welcome_music_help">Aby widzieć odtwarzany utwór i nim sterować.</string>
+    <string name="map_allow_location">Zezwól na lokalizację</string>
+    <string name="speed_correction">Korekta prędkościomierza</string>
+    <string name="speed_correction_help">Zmienia tylko wyświetlaną liczbę, aby zgadzała się z deską rozdzielczą.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

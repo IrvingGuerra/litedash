@@ -1074,4 +1074,12 @@
     <string name="service_distance_since">Rodado desde a última revisão</string>
     <string name="service_distance_due">Hora da revisão (quilometragem)</string>
     <string name="service_distance_done_question">Marcar a revisão como feita? A distância até a próxima recomeça do zero.</string>
+    <string name="welcome_basics_title">O básico</string>
+    <string name="welcome_basics">Com estas permissões, o mapa e a música funcionam desde o primeiro dia. Você também pode permitir depois em Configurações.</string>
+    <string name="welcome_location_help">Para o mapa, sua velocidade e o clima.</string>
+    <string name="welcome_music_help">Para ver e controlar a música que está tocando.</string>
+    <string name="map_allow_location">Permitir localização</string>
+    <string name="speed_correction">Correção do velocímetro</string>
+    <string name="speed_correction_help">Muda só o número que você vê, para coincidir com o painel do carro.</string>
+    <string name="speed_correction_value">%1$s %%</string>
 </resources>

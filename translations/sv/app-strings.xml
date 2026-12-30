@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Kört sedan senaste servicen</string>
     <string name="service_distance_due">Dags för service (körsträcka)</string>
     <string name="service_distance_done_question">Markera servicen som klar? Sträckan till nästa börjar om.</string>
+    <string name="welcome_basics_title">Grunderna</string>
+    <string name="welcome_basics">Med dessa fungerar kartan och musiken från första dagen. Du kan också tillåta dem senare i Inställningar.</string>
+    <string name="welcome_location_help">För kartan, din hastighet och vädret.</string>
+    <string name="welcome_music_help">För att se och styra låten som spelas.</string>
+    <string name="map_allow_location">Tillåt plats</string>
+    <string name="speed_correction">Korrigering av hastighetsmätaren</string>
+    <string name="speed_correction_help">Ändrar bara siffran du ser, så att den stämmer med din instrumentbräda.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

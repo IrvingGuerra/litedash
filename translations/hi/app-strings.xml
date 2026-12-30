@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">पिछली सर्विस के बाद चली दूरी</string>
     <string name="service_distance_due">सर्विस का समय (दूरी)</string>
     <string name="service_distance_done_question">सर्विस को हो गई मानें? अगली सर्विस तक की दूरी फिर से शुरू होगी।</string>
+    <string name="welcome_basics_title">ज़रूरी बातें</string>
+    <string name="welcome_basics">इनसे मैप और म्यूज़िक पहले दिन से काम करते हैं। आप बाद में सेटिंग्स में भी अनुमति दे सकते हैं।</string>
+    <string name="welcome_location_help">मैप, आपकी स्पीड और मौसम के लिए।</string>
+    <string name="welcome_music_help">बज रहा गाना देखने और कंट्रोल करने के लिए।</string>
+    <string name="map_allow_location">लोकेशन की अनुमति दें</string>
+    <string name="speed_correction">स्पीडोमीटर सुधार</string>
+    <string name="speed_correction_help">सिर्फ़ दिखने वाला नंबर बदलता है, ताकि वह आपकी कार के डैशबोर्ड से मेल खाए।</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

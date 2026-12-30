@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Διανυθέντα από το τελευταίο σέρβις</string>
     <string name="service_distance_due">Ώρα για σέρβις (χιλιόμετρα)</string>
     <string name="service_distance_done_question">Να σημειωθεί ότι έγινε το σέρβις; Η απόσταση ως το επόμενο ξεκινά από την αρχή.</string>
+    <string name="welcome_basics_title">Τα βασικά</string>
+    <string name="welcome_basics">Με αυτά, ο χάρτης και η μουσική λειτουργούν από την πρώτη μέρα. Μπορείτε να τα επιτρέψετε και αργότερα στις Ρυθμίσεις.</string>
+    <string name="welcome_location_help">Για τον χάρτη, την ταχύτητά σας και τον καιρό.</string>
+    <string name="welcome_music_help">Για να βλέπετε και να ελέγχετε το τραγούδι που παίζει.</string>
+    <string name="map_allow_location">Να επιτρέπεται η τοποθεσία</string>
+    <string name="speed_correction">Διόρθωση ταχύμετρου</string>
+    <string name="speed_correction_help">Αλλάζει μόνο τον αριθμό που βλέπετε, ώστε να συμφωνεί με το ταμπλό σας.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>

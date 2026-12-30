@@ -1074,4 +1074,12 @@
     <string name="service_distance_since">Parcouru depuis le dernier entretien</string>
     <string name="service_distance_due">Entretien à faire (kilométrage)</string>
     <string name="service_distance_done_question">Marquer l\'entretien comme fait ? La distance jusqu\'au prochain repart de zéro.</string>
+    <string name="welcome_basics_title">L\'essentiel</string>
+    <string name="welcome_basics">Avec ces autorisations, la carte et la musique fonctionnent dès le premier jour. Vous pouvez aussi les accorder plus tard dans les Paramètres.</string>
+    <string name="welcome_location_help">Pour la carte, votre vitesse et la météo.</string>
+    <string name="welcome_music_help">Pour voir et contrôler le morceau en cours.</string>
+    <string name="map_allow_location">Autoriser la position</string>
+    <string name="speed_correction">Correction du compteur</string>
+    <string name="speed_correction_help">Change seulement le chiffre affiché, pour qu\'il corresponde à votre tableau de bord.</string>
+    <string name="speed_correction_value">%1$s %%</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="map_backdrop_has_widget">इस पेज पर मैप विजेट है: पृष्ठभूमि में मैप के साथ दो मैप दिखेंगे।</string>
     <string name="map_backdrop_remove_widget">मैप विजेट हटाएँ</string>
     <string name="apps_loading">ऐप्स लोड हो रहे हैं…</string>
+    <string name="min_version_text">नई कारें और सुधार पाते रहने के लिए LiteDash अपडेट करें।</string>
 </resources>

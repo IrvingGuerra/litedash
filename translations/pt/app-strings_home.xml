@@ -39,4 +39,5 @@
     <string name="map_backdrop_has_widget">Esta página tem um widget Mapa: com o mapa de fundo, você veria dois.</string>
     <string name="map_backdrop_remove_widget">Remover o widget Mapa</string>
     <string name="apps_loading">Carregando apps…</string>
+    <string name="min_version_text">Atualize o LiteDash para continuar recebendo carros e melhorias.</string>
 </resources>

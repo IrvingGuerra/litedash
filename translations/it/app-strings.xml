@@ -1072,4 +1072,12 @@
     <string name="service_distance_since">Percorsi dall\'ultimo tagliando</string>
     <string name="service_distance_due">Tagliando da fare (chilometraggio)</string>
     <string name="service_distance_done_question">Segnare il tagliando come fatto? La distanza fino al prossimo riparte da zero.</string>
+    <string name="welcome_basics_title">L\'essenziale</string>
+    <string name="welcome_basics">Con questi permessi, mappa e musica funzionano dal primo giorno. Puoi concederli anche più tardi nelle Impostazioni.</string>
+    <string name="welcome_location_help">Per la mappa, la tua velocità e il meteo.</string>
+    <string name="welcome_music_help">Per vedere e controllare il brano in riproduzione.</string>
+    <string name="map_allow_location">Consenti posizione</string>
+    <string name="speed_correction">Correzione del tachimetro</string>
+    <string name="speed_correction_help">Cambia solo il numero che vedi, così corrisponde al tuo cruscotto.</string>
+    <string name="speed_correction_value">%1$s%%</string>
 </resources>
