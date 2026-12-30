@@ -1014,8 +1014,6 @@ private val PILL_ARROW = 30.dp
  */
 private val CAR_VIEW_MIN_SIDE = 240.dp
 
-/** La velocidad cuando no hay dato. */
-
 /** Lo que ocupa la velocidad de la vista Auto a la izquierda (la tarjeta para bajar el mapa no se le encima). */
 private val SPEED_CLEARANCE = 132.dp
 

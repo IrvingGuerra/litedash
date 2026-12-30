@@ -135,6 +135,31 @@ class PhoneSpotTest {
     }
 
     @Test
+    fun slowMoveFarFromTheRestoredSpotSavesAfterARestart() {
+        rule.restore(fix(0))
+        step(start, 8f, 200.0)
+        assertNull(step(start + 1_000, 0f, 200.0))
+        assertEquals(fix(start + 4_000, 200.0), step(start + 4_000, 0f, 200.0))
+    }
+
+    @Test
+    fun slowMoveNearTheRestoredSpotDoesNotSave() {
+        rule.restore(fix(0))
+        step(start, 8f, 30.0)
+        step(start + 1_000, 0f, 30.0)
+        assertNull(step(start + 4_000, 0f, 30.0))
+    }
+
+    @Test
+    fun restoringDoesNotReplaceTheSpotOfThisRun() {
+        park()
+        rule.restore(fix(0, 200.0))
+        step(start + 600_000, 8f, 5.0)
+        step(start + 601_000, 0f, 5.0)
+        assertNull(step(start + 604_000, 0f, 5.0))
+    }
+
+    @Test
     fun waitsOnlyWhileAStopIsPending() {
         assertNull(rule.waitMs(start))
         step(start, 0f)
@@ -184,6 +209,7 @@ class PhoneSpotTest {
         val line = spotLine(true, permitted = true, SavedSpot(lat, lon, 0, 8), now = 12 * 60_000)!!
         assertEquals("Dónde quedó: pedido=sí, punto guardado hace 12 min, precisión 8 m", line)
         assertTrue(lat.toInt().toString() !in line && "105" !in line)
+        assertEquals("$line, última conocida", spotLine(true, permitted = true, SavedSpot(lat, lon, 0, 8, moved = true), now = 12 * 60_000))
     }
 
     @Test fun aScannerStuckAtZeroDoesNotHideThatTheCarMoves() {

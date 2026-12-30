@@ -20,12 +20,17 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 
 /** Dónde dice el sitio cuál es la versión más vieja que sigue recibiendo autos y mejoras: `{"min": versionCode}`. */
 private const val MIN_VERSION_URL = "https://litedash.dev/min.json"
 
 /** La última respuesta leída, junto a los datos de la app: sin internet vale la que haya. */
 private const val MIN_VERSION_FILE = "min.json"
+
+/** Un `min.json` no pesa más que esto; lo que pase es otra cosa (la página de un wifi con registro). */
+internal const val MIN_VERSION_MAX_BYTES = 4 * 1024
 
 /** Cuándo se preguntó por última vez desde que abrió la app: sin internet no se insiste en cada vuelta al inicio. */
 @Volatile private var minVersionAsked = 0L
@@ -38,6 +43,19 @@ internal fun parseMinVersion(text: String): Int? = try {
     JSONObject(text).getInt("min")
 } catch (e: JSONException) {
     null
+}
+
+/** Copia [input] a [output]; lanza en cuanto pasa de [max] bytes. */
+internal fun copyAtMost(input: InputStream, output: OutputStream, max: Int) {
+    val buffer = ByteArray(1024)
+    var total = 0
+    while (true) {
+        val n = input.read(buffer)
+        if (n < 0) return
+        total += n
+        if (total > max) throw IOException("more than $max bytes")
+        output.write(buffer, 0, n)
+    }
 }
 
 private fun readMinVersion(file: File): Int? = try {
@@ -58,7 +76,7 @@ internal suspend fun minVersion(context: Context): Int? = withContext(Dispatcher
     val downloaded = if (recent) null else try {
         minVersionAsked = now
         replaceFile(file) { temp ->
-            Https.get(context, MIN_VERSION_URL).inputStream.use { input -> temp.outputStream().use { input.copyTo(it) } }
+            Https.get(context, MIN_VERSION_URL).inputStream.use { input -> temp.outputStream().use { copyAtMost(input, it, MIN_VERSION_MAX_BYTES) } }
             readMinVersion(temp) ?: throw IOException("unreadable min.json")
         }
     } catch (e: IOException) {

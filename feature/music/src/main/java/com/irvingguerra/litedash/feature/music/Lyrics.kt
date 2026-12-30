@@ -67,18 +67,21 @@ fun parseLrc(text: String): Lyrics? {
     val out = ArrayList<Pair<Long, String>>()
     for (raw in text.lineSequence()) {
         if (out.size >= LRC_MAX_LINES) break
-        var rest = raw.trim()
+        val row = raw.trim()
+        var i = 0
         val stamps = ArrayList<Long>()
         while (true) {
-            val m = STAMP.matchAt(rest, 0) ?: break
+            val m = STAMP.matchAt(row, i) ?: break
             val (min, sec, frac) = m.destructured
             // «.5» son 500 ms, «.50» también y «.500» también.
             val ms = if (frac.isEmpty()) 0 else frac.padEnd(3, '0').toLong()
-            stamps += min.toLong() * 60_000 + sec.toLong() * 1000 + ms
-            rest = rest.substring(m.range.last + 1).trimStart()
+            // Las que pasen del tope se leen (para saltarlas) y no cuentan.
+            if (out.size + stamps.size < LRC_MAX_LINES) stamps += min.toLong() * 60_000 + sec.toLong() * 1000 + ms
+            i = m.range.last + 1
+            while (i < row.length && row[i].isWhitespace()) i++
         }
         if (stamps.isEmpty()) continue
-        val line = rest.replace(WORD_STAMP, "").trim()
+        val line = row.substring(i).replace(WORD_STAMP, "").trim()
         for (t in stamps) out += (t - offset).coerceAtLeast(0) to line
     }
     if (out.isEmpty()) return null

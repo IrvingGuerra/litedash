@@ -27,6 +27,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -443,6 +444,8 @@ internal fun ColumnScope.NowPlaying(
     onPrevious: (() -> Unit)? = null,
     /** La letra en el lugar de la carátula, donde la carátula va grande; null = la carátula. */
     lyrics: Lyrics? = null,
+    /** Avisa si la carátula va grande, donde cabe la letra. */
+    onLargeCover: (Boolean) -> Unit = {},
     controls: @Composable ColumnScope.(ControlsFit) -> Unit,
 ) {
     val artModifier = Modifier.horizontalSwipe(onNext, onPrevious)
@@ -455,6 +458,8 @@ internal fun ColumnScope.NowPlaying(
         val wide = width > height * 1.1f && width >= WIDE_MIN
         val above = minOf(width, height - detailsHeight - 16.dp)
         val fit = if (height < detailsHeight) ControlsFit.COMPACT else ControlsFit.FULL
+        val largeCover = height >= SHORT_MAX && (wide || above >= ARTWORK_ABOVE_MIN)
+        SideEffect { onLargeCover(largeCover) }
         when {
             height < SHORT_MAX -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 val art = minOf(height, width * 0.3f, ARTWORK_SHORT)

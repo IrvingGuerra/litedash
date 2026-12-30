@@ -238,11 +238,11 @@ fun WeatherTile(repo: WeatherRepository, days: Boolean = true, range: Boolean = 
     }
 }
 
-/** La lista de días del widget alto: lo que ocupa lo de hoy arriba, el alto de cada renglón y desde cuántos se usa. */
 /** El widget de una fila: lo que ocupa lo de hoy y el ancho de cada día que sigue (a 340 dp caben tres, como antes). */
 private val ROW_TODAY = 148.dp
 private val ROW_DAY = 64.dp
 
+/** La lista de días del widget alto: lo que ocupa lo de hoy arriba, el alto de cada renglón y desde cuántos se usa. */
 private val LIST_TOP = 130.dp
 private val LIST_ROW = 40.dp
 private const val LIST_MIN_ROWS = 3

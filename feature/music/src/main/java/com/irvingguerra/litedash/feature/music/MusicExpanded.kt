@@ -73,6 +73,8 @@ fun MusicExpanded(
     val words = lyrics?.takeIf { files && song != null && repo.isOwn(song.pkg) && !library }
     // Quien puso el archivo quiere verla: sale sola y el botón regresa a la carátula.
     var showLyrics by remember { mutableStateOf(true) }
+    // Con la carátula chica no hay letra que enseñar: sin botón.
+    var largeCover by remember { mutableStateOf(true) }
     // Con Archivos, play sin nada que tocar abre la biblioteca.
     OnFilesEmpty(repo, files, remember { { browsing = true } })
     PhoneOnlySound(repo)
@@ -80,7 +82,11 @@ fun MusicExpanded(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Lo que sobra es del selector; los botones, siempre a la derecha.
             Box(Modifier.weight(1f)) { ModePicker(repo) }
-            if (words != null) HeaderButton(if (showLyrics) Icons.image else Icons.lyrics) { showLyrics = !showLyrics }
+            if (words != null) {
+                if (largeCover) HeaderButton(if (showLyrics) Icons.image else Icons.lyrics) { showLyrics = !showLyrics }
+                // Su lugar se queda: si el selector cambiara de renglones, el alto cambiaría y el botón iría y vendría.
+                else Spacer(Modifier.size(48.dp))
+            }
             if (files) HeaderButton(if (library) Icons.music else Icons.list) { browsing = !browsing }
             val app = song?.pkg?.ifEmpty { null } ?: repo.modeApp
             if (app != null && !repo.isOwn(app)) HeaderButton(Icons.openExternal) { repo.openApp() }
@@ -109,6 +115,7 @@ fun MusicExpanded(
             onNext = { repo.next() }.takeIf { repo.soundCheckFor(SoundPiece.MUSIC) == null },
             onPrevious = { repo.previous() },
             lyrics = words.takeIf { showLyrics },
+            onLargeCover = { largeCover = it },
         ) { PlayerControls(repo, song, it) }
     }
 }

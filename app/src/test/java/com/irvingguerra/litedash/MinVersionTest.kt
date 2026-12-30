@@ -3,8 +3,12 @@ package com.irvingguerra.litedash
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 /** El aviso de versión mínima: solo a quien quedó por debajo, y nunca por un archivo ilegible. */
 class MinVersionTest {
@@ -35,5 +39,15 @@ class MinVersionTest {
         assertNull(parseMinVersion("{}"))
         assertNull(parseMinVersion("""{"min": "soon"}"""))
         assertNull(parseMinVersion(""))
+    }
+
+    @Test
+    fun aDownloadOverTheLimitIsRejected() {
+        val out = ByteArrayOutputStream()
+        copyAtMost(ByteArrayInputStream(ByteArray(MIN_VERSION_MAX_BYTES)), out, MIN_VERSION_MAX_BYTES)
+        assertEquals(MIN_VERSION_MAX_BYTES, out.size())
+        assertThrows(IOException::class.java) {
+            copyAtMost(ByteArrayInputStream(ByteArray(MIN_VERSION_MAX_BYTES + 1)), ByteArrayOutputStream(), MIN_VERSION_MAX_BYTES)
+        }
     }
 }

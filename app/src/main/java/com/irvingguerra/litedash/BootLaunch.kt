@@ -28,8 +28,8 @@ import java.util.concurrent.TimeUnit
  * arrancar o despertar la pantalla LiteDash se pone al frente unos segundos después.
  *
  * Avisos de encendido: el de Android (BOOT_COMPLETED), el encendido rápido de MediaTek y los de
- * cada marca (FYT, GLSX, Microntek), según lo que manda cada una al arrancar. Desde Android 10 una app solo
- * puede abrirse sola con el permiso "Mostrar sobre otras apps". El receptor está apagado (no corre)
+ * cada marca (FYT, GLSX, Microntek, NWD, HCN, TopWay…; ver [BootLaunch.ACTIONS]), según lo que
+ * manda cada una al arrancar. Desde Android 10 una app solo puede abrirse sola con el permiso "Mostrar sobre otras apps". El receptor está apagado (no corre)
  * mientras la opción esté apagada. Desde Android 8 los avisos de marca (ACC) solo llegan al
  * manifiesto si el sistema los manda a apps en segundo plano; el que siempre llega es el de arranque.
  * Por eso, con la opción prendida, el mismo receptor también se registra mientras LiteDash esté

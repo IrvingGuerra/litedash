@@ -99,7 +99,12 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
     }
     try {
         // Si el aviso de apagado ya guardó uno mientras se leía, ese es el bueno.
-        withContext(Dispatchers.IO) { SpotStore.read(context) }?.let { if (spot == null) spot = it }
+        withContext(Dispatchers.IO) { SpotStore.read(context) }?.let {
+            if (spot == null) {
+                spot = it
+                rule.restore(SpotFix(it.lat, it.lon, it.accuracy?.toFloat(), at = 0))
+            }
+        }
         spot?.message(System.currentTimeMillis())?.let(link::sendSpot)
         snapshotFlow { Triple(d.bus.value(Signal.SPEED), trip.position, trip.starts) }.collectLatest { (kmh, position) ->
             while (true) {
@@ -194,6 +199,11 @@ internal class SpotRule {
         if (!pending(nowMs) || fix == null || !fix.good) return null
         val before = saved
         return if (driven || before == null || metersBetween(before, fix) > MANEUVER_M) keep(fix, nowMs) else null
+    }
+
+    /** El punto guardado de antes de reiniciarse la app, para medir contra él; si la regla ya tiene el suyo, ese es el bueno. */
+    fun restore(fix: SpotFix) {
+        if (saved == null) saved = fix
     }
 
     /** [fix] pasa a ser el punto guardado; null si ya lo era. */
@@ -383,5 +393,5 @@ internal fun spotInfo(context: Context, wanted: Boolean, permitted: Boolean): St
 internal fun spotLine(wanted: Boolean, permitted: Boolean, spot: SavedSpot?, now: Long): String? {
     if (!wanted && spot == null) return null
     return "Dónde quedó: pedido=${if (wanted) "sí" else "no"}" + (if (permitted) "" else ", sin permiso") +
-        (spot?.let { ", punto guardado hace ${(now - it.at) / 60_000} min" + (it.accuracy?.let { m -> ", precisión $m m" } ?: "") } ?: ", sin punto guardado")
+        (spot?.let { ", punto guardado hace ${(now - it.at) / 60_000} min" + (it.accuracy?.let { m -> ", precisión $m m" } ?: "") + if (it.moved) ", última conocida" else "" } ?: ", sin punto guardado")
 }

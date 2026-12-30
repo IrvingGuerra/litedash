@@ -203,8 +203,10 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         private set(t) {
             val changed = t != savedTarget
             savedTarget = t
+            // Los datos propios los escribió el usuario: no se van con el adaptador.
+            val own = prefs.getString(KEY_OWN_PIDS, null)
             prefs.edit().apply {
-                if (t == null) clear() else putString(KEY_TYPE, t.key)
+                if (t == null) clear().putString(KEY_OWN_PIDS, own) else putString(KEY_TYPE, t.key)
                 // Otro adaptador: el cable que contestó antes ya no cuenta.
                 if (changed) remove(KEY_USB_DEVICE)
                 when (t) {
@@ -653,7 +655,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     /** Olvida el adaptador guardado (para elegir otro). */
     fun forget() {
         disconnect()
-        // Sin adaptador guardado (se borra su archivo con la receta de llantas y el socket recordado): otro auto empieza de cero.
+        // Sin adaptador guardado (se borran la receta de llantas y el socket recordado; los datos propios se quedan): otro auto empieza de cero.
         target = null
         attempting = null
         tireProfile = null
@@ -661,7 +663,6 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         needsLocalNetwork = false
     }
 
-    /** El último reporte del motor que se leyó (la pieza Taller y Salud lo muestran sin volver a leer). */
     /** Los datos propios guardados (ver [OwnPid]); lo que ya no pase la revisión se descarta al leer. */
     var ownPids by mutableStateOf(decodeOwnPids(prefs.getString(KEY_OWN_PIDS, null)))
         private set
@@ -678,6 +679,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         return withElm("dato propio $command") { e -> ownResult(p, e.command(command, OWN_TIMEOUT_MS)) } ?: OwnResult.Unavailable
     }
 
+    /** El último reporte del motor que se leyó (la pieza Taller y Salud lo muestran sin volver a leer). */
     var lastReport by mutableStateOf<EngineReport?>(null)
         private set
 

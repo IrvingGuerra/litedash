@@ -322,7 +322,6 @@ private fun NightSourceCard(prefs: Preferences) {
     }
 }
 
-/** Unidades: velocidad y distancia, temperatura y consumo (la presión va en Llantas). Automático = según idioma y región. */
 /** Un renglón: para qué sirve, −, el por ciento que se suma a la velocidad que se enseña y +. */
 @Composable
 private fun SpeedCorrection(prefs: Preferences) {
@@ -342,6 +341,7 @@ private fun SpeedCorrection(prefs: Preferences) {
     }
 }
 
+/** Unidades: velocidad y distancia, temperatura y consumo (la presión va en Llantas). Automático = según idioma y región. */
 @Composable
 private fun UnitsSettings(prefs: Preferences) {
     val c = LocalColors.current

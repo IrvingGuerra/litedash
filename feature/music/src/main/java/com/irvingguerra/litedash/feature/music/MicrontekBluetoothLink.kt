@@ -11,7 +11,8 @@ import android.os.SystemClock
  * [MicrontekBluetooth]. Nunca por el Binder de `android.microntek.mtcser`: sus códigos cambian con cada ROM y uno
  * equivocado puede contestar una llamada. Reportes 394FA2 y D55102; sin probar en una pantalla nuestra.
  *
- * Solo se crea en la familia Microntek ([of]); con `com.microntek.bt` no (esa sigue como siempre). Desde el hilo principal.
+ * Solo se crea en la familia Microntek ([of]); con `com.microntek.bt` no: sus órdenes siguen como siempre, aunque sus
+ * avisos sí se leen. Desde el hilo principal.
  */
 internal class MicrontekBluetoothLink private constructor(
     private val context: Context,

@@ -220,7 +220,7 @@ fun skyOf(code: Int) = when (code) {
 class WeatherRepository(private val context: Context, private val prefs: Preferences) {
     private val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
 
-    // Lo guardado (≈ 96 horas en JSON) se lee la primera vez que alguien lo pide: con el clima apagado, nunca. El estado
+    // Lo guardado (≈ 168 horas en JSON) se lee la primera vez que alguien lo pide: con el clima apagado, nunca. El estado
     // nace aquí (no dentro de un lazy que se abre en plena composición, cuya instantánea podría no aplicarse); lo
     // perezoso es solo la lectura del disco.
     private var memory by mutableStateOf<Lazy<WeatherMemory>>(lazy { WeatherMemory(read()) })

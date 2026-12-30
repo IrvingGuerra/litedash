@@ -28,6 +28,14 @@ class LyricsTest {
     }
 
     @Test
+    fun aHugeRowOfTimesIsCutAtTheLimit() {
+        val l = parseLrc("[00:01]a\n" + "[0:2] ".repeat(LRC_MAX_BYTES / 6) + "b\n[00:03]c")!!
+        assertEquals(2000, l.times.size)
+        assertEquals("a", l.lines.first())
+        assertEquals(List(1999) { "b" }, l.lines.drop(1))
+    }
+
+    @Test
     fun theLineBeingSung() {
         val l = parseLrc("[00:10]a\n[00:20]b\n[00:30]c")!!
         assertEquals(-1, l.indexAt(0))

@@ -132,9 +132,9 @@ internal fun LocationManager.newestLastKnown(providers: List<String>): Location?
 
 /**
  * Velocidad (al bus), rumbo y distancia del viaje con el GPS. Solo escucha mientras algo
- * lo pide ([acquire]/[release]) y la app está al frente: así no gasta batería
- * con la pantalla en otra app ni en segundo plano. Con solo la ubicación aproximada (o en pantallas
- * sin antena GPS) usa la red: mueve el punto del mapa, pero no da velocidad ni rumbo ni suma al viaje.
+ * lo pide ([acquire]/[release]): las piezas, con la app al frente, para no gastar batería de más; «Encuentra tu
+ * auto» ([wirePhoneSpot]), también en segundo plano mientras el celular esté conectado y lo pida. Con solo la
+ * ubicación aproximada (o en pantallas sin antena GPS) usa la red: mueve el punto del mapa, pero no da velocidad ni rumbo ni suma al viaje.
  */
 class TripRepository(private val context: Context, private val bus: VehicleBus) {
     /** km/h del GPS; null = sin señal todavía. Las piezas leen la velocidad del bus (el OBD gana). */

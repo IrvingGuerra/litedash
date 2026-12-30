@@ -199,5 +199,5 @@ private const val BYTES_MAX = 78
 
 /** Las letras de los bytes, para enseñarlos: «A=7B B=01». */
 fun ownBytesText(bytes: IntArray): String = bytes.take(12).withIndex().joinToString(" ") { (i, b) ->
-    (if (i < 26) "${'A' + i}" else "A${'A' + (i - 26)}") + "=" + "%02X".format(b)
+    "${'A' + i}=" + "%02X".format(b)
 }
