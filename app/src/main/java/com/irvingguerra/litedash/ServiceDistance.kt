@@ -368,9 +368,19 @@ internal fun ServiceDistanceCard(d: Dependencies) {
 /** Lo que falta para el servicio, para el widget Viaje: la distancia con su unidad y si ya toca. */
 internal class ServiceLeft(val distance: String, val due: Boolean)
 
+/** Lo que falta ya redondeado a la unidad que se ve ([units]) y si ya toca ([due]). */
+internal data class RoundedServiceLeft(val units: Long, val due: Boolean)
+
+/**
+ * Lo que falta con [meters] recorridos, en unidades de [unitM] metros. [RoundedServiceLeft.due] sale de los metros reales,
+ * como en el aviso del inicio y en Ajustes: a 400 m del servicio se ve 0, pero todavía no toca.
+ */
+internal fun roundedServiceLeft(meters: Double, everyKm: Int, unitM: Double) =
+    RoundedServiceLeft((serviceDistanceLeftM(meters, everyKm) / unitM).roundToLong(), serviceDistanceDue(meters, everyKm, 0.0))
+
 /**
  * Cuánto falta para el servicio por kilometraje (D#143), o null con el recordatorio apagado. Redondeado a la unidad:
- * solo se vuelve a dibujar cuando cambia el número que se ve, no con cada metro contado.
+ * solo se vuelve a dibujar cuando cambia el número que se ve o si ya toca, no con cada metro contado.
  */
 @Composable
 internal fun rememberServiceLeft(d: Dependencies): ServiceLeft? {
@@ -379,8 +389,8 @@ internal fun rememberServiceLeft(d: Dependencies): ServiceLeft? {
     val miles = d.prefs.units.miles
     val store = rememberServiceDistance()
     val unitM = 1000.0 * (if (miles) KM_PER_MILE else 1f)
-    val left by remember(store, every, unitM) { derivedStateOf { (serviceDistanceLeftM(store.meters, every) / unitM).roundToLong() } }
-    return ServiceLeft(distanceWithUnit(left * unitM, miles), due = left <= 0L)
+    val left by remember(store, every, unitM) { derivedStateOf { roundedServiceLeft(store.meters, every, unitM) } }
+    return ServiceLeft(distanceWithUnit(left.units * unitM, miles), left.due)
 }
 
 /** ¿Toca mostrar el aviso del servicio por kilometraje? Con el recordatorio apagado no abre su archivo. */

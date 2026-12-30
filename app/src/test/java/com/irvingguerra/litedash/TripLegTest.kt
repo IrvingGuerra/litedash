@@ -97,6 +97,25 @@ class TripLegTest {
     }
 
     @Test
+    fun `a GPS jump and its return add no distance when both come right away`() {
+        val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
+        val back = moving.moved(moving.lastAt + second, 57_000.0).moved(moving.lastAt + 2 * second, 57_000.0)
+        assertEquals(moving.meters, back.meters, 0.0)
+        assertEquals(moving.movingMs, back.movingMs)
+        assertEquals(moving.lastAt + 2 * second, back.lastAt)
+        assertEquals(moving.meters + 15.0, back.moved(back.lastAt + second, 15.0).meters, 0.0)
+    }
+
+    @Test
+    fun `the return from a GPS jump still counts today when the car stopped in between`() {
+        // Lo que hace hoy, no lo ideal (auditoría 1.15.11, 01-B2): 5 km de regreso tras 61 s ya no piden más de 300 km/h.
+        val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
+        val jumped = moving.moved(moving.lastAt + second, 5_000.0)
+        assertEquals(moving.meters, jumped.meters, 0.0)
+        assertEquals(moving.meters + 5_000.0, jumped.moved(jumped.lastAt + 61 * second, 5_000.0).meters, 0.0)
+    }
+
+    @Test
     fun `a long gap in a tunnel still counts`() {
         val moving = drive(TripLeg().moved(T0, 0.0), T0, 120, 15.0)
         assertEquals(moving.meters + 9_000.0, moving.moved(moving.lastAt + 5 * 60 * second, 9_000.0).meters, 0.0)

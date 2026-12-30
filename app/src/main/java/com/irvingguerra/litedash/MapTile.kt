@@ -119,6 +119,7 @@ import java.text.SimpleDateFormat
 import java.text.Collator
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -1194,8 +1195,10 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         // piden los países de lo encontrado, si no son demasiados (escribiendo más se acota).
         val keys = remember(packs.catalog, locale) { packs.catalog.associate { it.id to regionSearchKeys(it, locale) } }
         val cityKeys = remember(packs.catalog) { packs.catalog.associate { it.id to regionCityKeys(it) } }
-        val matches = remember(packs.catalog, q, countryHits) {
-            packs.catalog.filter { it.country !in countryHits }.let { all ->
+        // Por nombre desde aquí: lo encontrado se muestra en el orden de [packMatches] (los de ciudad, al final).
+        val byName = remember(packs.catalog, language) { packs.catalog.sortedBy { it.name(language) } }
+        val matches = remember(byName, q, countryHits) {
+            byName.filter { it.country !in countryHits }.let { all ->
                 // Si ya es un país, solo lo que coincide tal cual (con faltas, «paraguay» traería Aragua).
                 if (countryHits.isEmpty()) packMatches(q, all, { cityKeys[it.id].orEmpty() }) { keys[it.id].orEmpty() }
                 else all.filter { r -> keys[r.id].orEmpty().any { q in it } }
@@ -1204,9 +1207,9 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         LaunchedEffect(matches) {
             if (matches.size <= SEARCH_LOAD_MAX) matches.map { it.country }.distinct().forEach { packs.need(it, retry = false) }
         }
-        val found = remember(packs.regions, matches, shownIds, language) {
-            val ids = matches.map { it.id }.toSet()
-            packs.regions.filter { it.id in ids && it.id !in shownIds }.sortedBy { it.name(language) }
+        val found = remember(packs.regions, matches, shownIds) {
+            val order = matches.withIndex().associate { (i, r) -> r.id to i }
+            packs.regions.filter { it.id in order && it.id !in shownIds }.sortedBy { order[it.id] }
         }
         for (r in found) StatePackRow(packs, r, language, free)
         // Sin nada que mostrar, decirlo (antes solo quedaba «¿No está tu país? Pídelo» y la gente pedía lo que ya hay).
@@ -1427,6 +1430,9 @@ internal fun regionOwnKeys(region: NamedRegion, locale: Locale): Set<String> =
 /** Las ciudades principales del estado como llaves del buscador (sin acentos ni mayúsculas). */
 internal fun regionCityKeys(region: NamedRegion): Set<String> = region.cities.map { normalize(it) }.toSet()
 
+/** Las ciudades que nombran a su estado en un pedido de mapa: una que se llama como un país no cuenta («Colombia»). */
+internal fun requestCityKeys(region: NamedRegion, countryNames: Set<String>): Set<String> = regionCityKeys(region) - countryNames
+
 /**
  * Lo que el buscador de estados trae escrito la próxima vez que se abre ([openOfflineMaps]). Es estado de Compose para
  * que también lo tome una sección Sin conexión ya abierta, y se consume en un efecto, no al componer.
@@ -1452,6 +1458,9 @@ internal fun MapRequestFound(note: String, openMaps: (String) -> Unit) {
     val countryNames = remember(locale) {
         Locale.getISOCountries().flatMap { code -> listOf(locale, SPANISH, Locale.ENGLISH).map { normalize(countryName(code, it)) } }.toSet()
     }
+    // Las de ciudad se arman al primer uso, dentro de la búsqueda (fuera del hilo principal), y se guardan por estado: si se
+    // cancela a medias, la siguiente búsqueda sigue desde ahí.
+    val cityKeys = remember(packs.catalog, countryNames) { ConcurrentHashMap<String, Set<String>>() }
     // Con faltas se prueba contra todos los estados: fuera del hilo principal, tras una pausa al escribir y cancelable.
     val states by produceState(emptyList<NamedRegion>(), keys, text, countryNames) {
         if (text.length < REQUEST_NOTE_MIN) { value = emptyList(); return@produceState }
@@ -1461,7 +1470,7 @@ internal fun MapRequestFound(note: String, openMaps: (String) -> Unit) {
             // Tal cual por el estado; si no, por una de sus ciudades («Villahermosa» → Tabasco; una que se llama como un
             // país no cuenta: «Colombia» es el país); con faltas, solo el nombre del estado.
             namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, typos = false, check = check)
-                .ifEmpty { namedIn(text, packs.catalog, { regionCityKeys(it) - countryNames }, typos = false, check = check) }
+                .ifEmpty { namedIn(text, packs.catalog, { r -> cityKeys.getOrPut(r.id) { requestCityKeys(r, countryNames) } }, typos = false, check = check) }
                 .ifEmpty { namedIn(text, packs.catalog, { keys[it.id].orEmpty() }, skip = countryNames, check = check) }
         }
     }

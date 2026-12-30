@@ -138,7 +138,7 @@ h2 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -0.03em; line-height: 
 .auto img { width: 100%; aspect-ratio: 480 / 300; object-fit: contain; }
 .auto b { display: block; font-size: 14px; margin-top: 8px; }
 .auto small { color: var(--suave); font-size: 12px; }
-/* En celular los 21 autos van en dos filas que se deslizan de lado (antes eran ~6 pantallas de scroll). */
+/* En celular los autos van en dos filas que se deslizan de lado (antes eran ~6 pantallas de scroll). */
 @media (max-width: 640px) { .autos { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .auto { scroll-snap-align: start; } }
 .colores { display: flex; justify-content: center; gap: 10px; margin-top: 28px; }
 .colores i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .15); }

@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.map.RegionName
+import java.util.concurrent.CancellationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,14 +68,83 @@ class MapPackSearchTest {
         assertEquals(listOf("in-kerala"), search("kerala"))
     }
 
+    private val sameNameCities = mapOf(
+        "mx-jalisco" to listOf("guadalajara", "zapopan"),
+        "es-guadalajara" to listOf("guadalajara"),
+        "us-alabama" to listOf("mobile"),
+    )
+    private val sameName = listOf(
+        R("mx-jalisco", "jalisco"), R("es-guadalajara", "guadalajara"), R("us-alabama", "alabama"), R("ec-guayas", "guayas"),
+    )
+
+    private fun bySameName(q: String) = packMatches(q, sameName, { sameNameCities[it.id].orEmpty() }, ::keys).map { it.id }
+
+    @Test
+    fun audit01B1_cityTypedInFullAlsoBringsItsRegion() {
+        // Primero la que se llama así (aunque en la lista vaya después) y luego la de la ciudad; España, una sola vez.
+        assertEquals(listOf("es-guadalajara", "mx-jalisco"), bySameName("guadalajara"))
+    }
+
+    @Test
+    fun audit01B1_partOfACityIsNotAddedToANameMatch() {
+        assertEquals(listOf("es-guadalajara"), bySameName("guadalajar"))
+        // Sin ningún nombre, el principio de la ciudad sigue bastando.
+        assertEquals(listOf("mx-jalisco"), bySameName("zapo"))
+    }
+
+    @Test
+    fun audit01B1_twoLettersNeverAddACity() {
+        val items = listOf(R("xx-one", "abc"), R("xx-two", "zzz"))
+        assertEquals(listOf("xx-one"), packMatches("ab", items, { listOf("ab") }, ::keys).map { it.id })
+    }
+
+    @Test
+    fun audit01B4_commonWordsAreNotCitiesInARequestButTheSearchBoxFindsThem() {
+        val words = listOf("mobile", "nice", "reading", "sale", "split", "young", "metro", "honda")
+        for (word in words) {
+            val region = RegionName("xx-region", "XX", emptyMap(), listOf(word, "Villahermosa"))
+            fun named(note: String) = namedIn(note, listOf(region), { requestCityKeys(it, emptySet()) }, typos = false)
+            assertTrue(word, named("albania map for my $word").isEmpty())
+            assertEquals(word, listOf(region), named("$word villahermosa"))
+        }
+        assertEquals(listOf("us-alabama"), bySameName("mobile"))
+    }
+
     @Test
     fun aMapRequestNamesAStateByItsCityOnlyAsWrittenAndNeverACountry() {
-        val keysOf = { r: R -> cities[r.id].orEmpty().toSet() - setOf("colombia") }
-        assertEquals(listOf("mx-tabasco"), namedIn("quiero villahermosa mexico", withCities, keysOf, typos = false).map { it.id })
-        assertEquals(emptyList<String>(), namedIn("villahermoza", withCities, keysOf, typos = false).map { it.id })
-        // Una ciudad que se llama como un país no nombra a su estado.
-        val cuba = R("cu-las-tunas", "las tunas")
-        assertEquals(emptyList<R>(), namedIn("colombia", listOf(cuba), { setOf("colombia") - setOf("colombia") }, typos = false))
+        val catalog = listOf(
+            RegionName("mx-tabasco", "MX", emptyMap(), listOf("Villahermosa", "Cárdenas")),
+            RegionName("cu-las-tunas", "CU", emptyMap(), listOf("Las Tunas", "Colombia")),
+        )
+        fun named(note: String, countryNames: Set<String>) =
+            namedIn(note, catalog, { requestCityKeys(it, countryNames) }, typos = false).map { it.id }
+        val countryNames = setOf("colombia", "mexico")
+        assertEquals(listOf("mx-tabasco"), named("quiero villahermosa mexico", countryNames))
+        assertEquals(emptyList<String>(), named("villahermoza", countryNames))
+        // Una ciudad que se llama como un país no nombra a su estado; sin quitar los países, sí lo nombraría.
+        assertEquals(emptyList<String>(), named("colombia", countryNames))
+        assertEquals(listOf("cu-las-tunas"), named("colombia", emptySet()))
+        // Las demás ciudades de ese estado siguen contando.
+        assertEquals(listOf("cu-las-tunas"), named("las tunas", countryNames))
+    }
+
+    @Test
+    fun cityKeysHaveNoAccentsOrCapitals() {
+        val yucatan = RegionName("mx-yucatan", "MX", emptyMap(), listOf("Mérida", "MÉRIDA", "Tizimín"))
+        assertEquals(setOf("merida", "tizimin"), regionCityKeys(yucatan))
+        assertEquals(emptySet<String>(), regionCityKeys(RegionName("mx-colima", "MX", emptyMap())))
+        assertEquals(listOf("mx-yucatan"), packMatches("merida", listOf(yucatan), ::regionCityKeys) { setOf(idName(it.id)) }.map { it.id })
+    }
+
+    @Test
+    fun aCancelledRequestStopsWhileBuildingKeys() {
+        var built = 0
+        var checks = 0
+        val stopped = runCatching {
+            namedIn("kerala", regions, { built++; keys(it) }, check = { if (++checks > 3) throw CancellationException() })
+        }
+        assertTrue(stopped.exceptionOrNull() is CancellationException)
+        assertEquals(3, built)
     }
 
     @Test
