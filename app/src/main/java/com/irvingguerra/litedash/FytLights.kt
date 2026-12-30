@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
 import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,7 +35,7 @@ internal object FytLights {
     fun read(context: Context): Boolean? {
         val state = fytLightsFrom(KEY.read(context)) ?: return null
         val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
-        if (state && !store.getBoolean(SEEN, false)) store.edit().putBoolean(SEEN, true).apply()
+        if (state && !store.getBoolean(SEEN, false)) store.edit { putBoolean(SEEN, true) }
         return trustedLights(state, store.getBoolean(SEEN, false))
     }
 
