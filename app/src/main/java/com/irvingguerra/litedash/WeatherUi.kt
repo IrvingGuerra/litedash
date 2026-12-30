@@ -152,7 +152,12 @@ fun WeatherTile(repo: WeatherRepository, days: Boolean = true, range: Boolean = 
     val enable = rememberEnableWeather(repo)
     val w = if (repo.active) rememberWeather(repo) else null
     if (w == null) {
-        return ShortcutTile(Icons.sun, stringResource(R.string.tile_weather), stringResource(if (repo.active) R.string.weather_loading else R.string.tap_to_enable), enable)
+        val hint = when {
+            !repo.active -> R.string.tap_to_enable
+            repo.offline -> R.string.weather_offline
+            else -> R.string.weather_loading
+        }
+        return ShortcutTile(Icons.sun, stringResource(R.string.tile_weather), stringResource(hint), enable)
     }
     val sky = skyOf(w.code)
     val today = w.today

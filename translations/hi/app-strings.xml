@@ -1072,6 +1072,7 @@
     <string name="service_distance_since">पिछली सर्विस के बाद चली दूरी</string>
     <string name="service_distance_due">सर्विस का समय (दूरी)</string>
     <string name="service_distance_done_question">सर्विस को हो गई मानें? अगली सर्विस तक की दूरी फिर से शुरू होगी।</string>
+    <string name="weather_offline">मौसम के लिए इंटरनेट नहीं</string>
     <string name="welcome_basics_title">ज़रूरी बातें</string>
     <string name="welcome_basics">इनसे मैप और म्यूज़िक पहले दिन से काम करते हैं। आप बाद में सेटिंग्स में भी अनुमति दे सकते हैं।</string>
     <string name="welcome_location_help">मैप, आपकी स्पीड और मौसम के लिए।</string>

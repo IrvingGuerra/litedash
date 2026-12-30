@@ -1072,6 +1072,7 @@
     <string name="service_distance_since">Megtett táv az utolsó szerviz óta</string>
     <string name="service_distance_due">Esedékes a szerviz (megtett táv)</string>
     <string name="service_distance_done_question">Késznek jelölöd a szervizt? A következőig hátralévő táv elölről indul.</string>
+    <string name="weather_offline">Nincs internet az időjáráshoz</string>
     <string name="welcome_basics_title">Az alapok</string>
     <string name="welcome_basics">Ezekkel a térkép és a zene az első naptól működik. Később is engedélyezheted őket a Beállításokban.</string>
     <string name="welcome_location_help">A térképhez, a sebességedhez és az időjáráshoz.</string>

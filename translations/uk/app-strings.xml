@@ -1090,6 +1090,7 @@
     <string name="service_distance_since">Пробіг від останнього ТО</string>
     <string name="service_distance_due">Час на ТО (пробіг)</string>
     <string name="service_distance_done_question">Позначити ТО як виконане? Пробіг до наступного почнеться спочатку.</string>
+    <string name="weather_offline">Немає інтернету для погоди</string>
     <string name="welcome_basics_title">Основне</string>
     <string name="welcome_basics">З цими дозволами карта й музика працюють із першого дня. Їх можна надати й пізніше в Налаштуваннях.</string>
     <string name="welcome_location_help">Для карти, вашої швидкості та погоди.</string>

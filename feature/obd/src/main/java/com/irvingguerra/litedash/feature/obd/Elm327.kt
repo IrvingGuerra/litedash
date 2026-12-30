@@ -188,19 +188,26 @@ class Elm327(
      * "ATSH750", y lo que pida), luego cada una de [requests] ("22C00B"). Por cada una, los datos
      * tras el inicio de la respuesta positiva; null si no contestó o dijo que no (y ya no se
      * pregunta lo demás: no es este módulo). Siempre deja el adaptador como lo espera el motor
-     * ([restore]): si no, los medidores dejarían de leer.
+     * ([restore]): si no, los medidores dejarían de leer. [onReply] recibe cada orden de [setup] y [requests] con lo que
+     * se contestó (para el reporte).
      */
-    fun module(setup: List<String>, requests: List<String>, restore: List<String>, strict: Boolean = false): List<IntArray?> = try {
+    fun module(
+        setup: List<String>,
+        requests: List<String>,
+        restore: List<String>,
+        strict: Boolean = false,
+        onReply: (String, List<String>) -> Unit = { _, _ -> },
+    ): List<IntArray?> = try {
         // [strict] (receta de otra red): si el adaptador no toma una orden de preparación ("?"), no se pregunta nada: con
         // el encabezado puesto pero sin cambiar de red, la pregunta saldría por la red del motor.
         if (strict) {
-            for (c in setup) if (command(c).any { it == "?" }) return emptyList<IntArray?>().also { log("preparar $c: ?") }
+            for (c in setup) if (command(c).also { onReply(c, it) }.any { it == "?" }) return emptyList<IntArray?>().also { log("preparar $c: ?") }
         } else {
-            for (c in setup) command(c)
+            for (c in setup) onReply(c, command(c))
         }
         val out = ArrayList<IntArray?>(requests.size)
         for (r in requests) {
-            val reply = parseModuleReply(r, command(r, MODULE_TIMEOUT_MS))
+            val reply = parseModuleReply(r, command(r, MODULE_TIMEOUT_MS).also { onReply(r, it) })
             out += reply
             if (reply == null) break
         }
@@ -296,13 +303,16 @@ internal fun parseModuleReply(request: String, lines: List<String>): IntArray? {
     val req = request.replace(" ", "").uppercase()
     if (req.length < 2) return null
     val positive = "%02X".format(req.substring(0, 2).toInt(16) + 0x40) + req.substring(2)
-    val joined = lines
-        .filterNot { MULTI_LENGTH.matches(it) }
-        .joinToString("") { it.replace(MULTI_INDEX, "") }
+    val joined = joinedReply(lines)
     val at = joined.indexOf(positive)
     if (at < 0) return null
     return hexBytes(joined.substring(at + positive.length))
 }
+
+/** Los renglones de una respuesta en uno solo, sin el largo ni el número de cada trama. */
+internal fun joinedReply(lines: List<String>): String = lines
+    .filterNot { MULTI_LENGTH.matches(it) }
+    .joinToString("") { it.replace(MULTI_INDEX, "") }
 
 /** Resincronizar: silencio que basta para dar la entrada por limpia, lo más que se espera ese silencio y el plazo del "ATI". */
 private const val QUIET_MS = 150L

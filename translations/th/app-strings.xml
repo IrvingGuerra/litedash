@@ -1063,6 +1063,7 @@
     <string name="service_distance_since">ระยะทางตั้งแต่เข้าศูนย์บริการครั้งล่าสุด</string>
     <string name="service_distance_due">ถึงเวลาเข้าศูนย์บริการ (ระยะทาง)</string>
     <string name="service_distance_done_question">ทำเครื่องหมายว่าเข้าศูนย์บริการแล้วไหม ระยะทางถึงครั้งถัดไปจะเริ่มนับใหม่</string>
+    <string name="weather_offline">ไม่มีอินเทอร์เน็ตสำหรับสภาพอากาศ</string>
     <string name="welcome_basics_title">พื้นฐาน</string>
     <string name="welcome_basics">เมื่ออนุญาตสิ่งเหล่านี้ แผนที่และเพลงจะใช้งานได้ตั้งแต่วันแรก คุณอนุญาตทีหลังในการตั้งค่าได้เช่นกัน</string>
     <string name="welcome_location_help">สำหรับแผนที่ ความเร็วของคุณ และสภาพอากาศ</string>

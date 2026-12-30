@@ -932,7 +932,7 @@ class MusicRepository(internal val context: Context) {
             mainHandler.removeCallbacks(expire)
             mainHandler.postDelayed(expire, BROADCAST_FRESH_MS)
             // Una sesión con canción manda; una vacía (Bluetooth de fábrica) no dice nada: el aviso sí.
-            if (controller?.metadata.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).isNotEmpty()) return
+            if (controller?.songTexts()?.first.orEmpty().isNotEmpty()) return
             read()
             if (song != null) starting = null
         }
@@ -948,7 +948,7 @@ class MusicRepository(internal val context: Context) {
             val views = all.filter { accepts(it.packageName) }.map { c ->
                 c to SessionView(
                     pkg = c.packageName,
-                    titled = c.metadata.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).isNotEmpty(),
+                    titled = c.songTexts().first.isNotEmpty(),
                     playing = c.playbackState?.state == PlaybackState.STATE_PLAYING,
                     busy = c.busy(),
                     ready = idlePhone(c),
@@ -1004,7 +1004,8 @@ class MusicRepository(internal val context: Context) {
             val playing = assumed ?: (state?.state == PlaybackState.STATE_PLAYING)
             val app = appLabel(c.packageName)
             val shown = notified(c.packageName)
-            val named = m.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).ifBlank { shown?.first.orEmpty() }
+            val (ownTitle, ownArtist) = c.songTexts(m)
+            val named = ownTitle.ifBlank { shown?.first.orEmpty() }
             // Sesión vacía que ni siquiera dice si suena (la abren las apps de Bluetooth y FM de fábrica
             // solo para atrapar el volante): manda lo que avisó la app o lo que LiteDash le pidió.
             if (named.isBlank() && !reported) {
@@ -1035,7 +1036,7 @@ class MusicRepository(internal val context: Context) {
             }
             song = withCover(Song(
                 title = title,
-                artist = m.text(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST).ifBlank { shown?.second ?: told?.artist.orEmpty() },
+                artist = ownArtist.ifBlank { shown?.second ?: told?.artist.orEmpty() },
                 app = app,
                 artwork = m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART)
@@ -1665,6 +1666,8 @@ class MusicRepository(internal val context: Context) {
                 appendLine("Audio sonando en Android: ${yes(musicActive())}")
                 // Los perfiles de radio de cada marca (y lo de su Bluetooth): cada uno dice si esta pantalla es suya.
                 for (kind in HeadUnit.factoryRadios) kind.describe(context, store, radioNow, profile, btRecipe)?.let(::appendLine)
+                // La radio de las pantallas TS (#81), aún sin perfil: si se deja leer. Se conecta y espera, solo aquí.
+                TsRadioReport.describe(context)?.let(::appendLine)
                 appendLine(calibration)
                 append("Últimos eventos:")
                 val events = synchronized(traceLog) { traceLog.toList() }

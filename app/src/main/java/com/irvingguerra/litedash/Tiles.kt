@@ -3,6 +3,7 @@ package com.irvingguerra.litedash
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
@@ -119,6 +120,8 @@ val NAVIGATION_PACKAGES = arrayOf(
     "net.osmand", "net.osmand.plus", "app.organicmaps", "com.mapswithme.maps.pro", "com.here.app.maps",
     "ru.yandex.yandexnavi", "com.huawei.maps.app", "cz.seznam.mapy", "com.tomtom.gplay.navapp", "com.navitel",
     "com.magicearth.app", "app.vela",
+    // Gaode (de auto y de celular) y Baidu, comunes en pantallas chinas (#152).
+    "com.autonavi.amapauto", "com.autonavi.minimap", "com.baidu.BaiduMap", "com.baidu.navi",
 )
 
 // Apps de música que se sugieren en el dock si no eligió una (Spotify primero).
@@ -589,17 +592,40 @@ fun openDialer(context: Context) {
     context.tryStart(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-/** Navegación directa a [address]: Waze o Maps si son la app elegida; si no, la que atienda "geo:". */
+/** Un intento de mandar un destino: el enlace propio de la app, "geo:" a esa app, abrir la app sin destino o "geo:" a cualquiera. */
+internal enum class DestinationStep { OWN_LINK, GEO_TO_APP, OPEN_APP, GEO_TO_ANY }
+
+/**
+ * Qué se intenta, en orden, para mandar un destino a la app [pkg] (null = ninguna elegida); [takesGeo] = esa app abre
+ * "geo:". Si la elegida no recibe destinos se abre ella misma, nunca otra en su lugar (#152).
+ */
+internal fun destinationSteps(pkg: String?, takesGeo: Boolean): List<DestinationStep> = when {
+    pkg == null -> listOf(DestinationStep.GEO_TO_ANY)
+    pkg == WAZE || pkg == GOOGLE_MAPS -> listOf(DestinationStep.OWN_LINK, DestinationStep.GEO_TO_ANY)
+    takesGeo -> listOf(DestinationStep.GEO_TO_APP, DestinationStep.OPEN_APP)
+    else -> listOf(DestinationStep.OPEN_APP)
+}
+
+private const val WAZE = "com.waze"
+private const val GOOGLE_MAPS = "com.google.android.apps.maps"
+
+/** Navegación directa a [address] con [app] o, sin app elegida, con la que atienda "geo:" (ver [destinationSteps]). */
 fun navigateTo(context: Context, app: App?, address: String) {
     val q = Uri.encode(address)
-    val intent = when (app?.pkg) {
-        "com.waze" -> Intent(Intent.ACTION_VIEW, "https://waze.com/ul?q=$q&navigate=yes".toUri()).setPackage("com.waze")
-        "com.google.android.apps.maps" -> Intent(Intent.ACTION_VIEW, "google.navigation:q=$q".toUri()).setPackage(app.pkg)
-        else -> Intent(Intent.ACTION_VIEW, "geo:0,0?q=$q".toUri()).apply { app?.let { setPackage(it.pkg) } }
-    }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    if (app != null && SplitScreen.open(context, intent, app.pkg)) return
-    // La app elegida no entendió la dirección: que la abra cualquiera que sepa de mapas.
-    if (!context.tryStart(intent)) context.tryStart(Intent(Intent.ACTION_VIEW, "geo:0,0?q=$q".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    val geo = Intent(Intent.ACTION_VIEW, "geo:0,0?q=$q".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val geoToApp = app?.let { Intent(geo).setPackage(it.pkg) }
+    val takesGeo = geoToApp != null && runCatching { context.packageManager.resolveActivity(geoToApp, PackageManager.MATCH_DEFAULT_ONLY) }.getOrNull() != null
+    for (step in destinationSteps(app?.pkg, takesGeo)) {
+        val intent = when (step) {
+            DestinationStep.OWN_LINK -> Intent(Intent.ACTION_VIEW, (if (app?.pkg == WAZE) "https://waze.com/ul?q=$q&navigate=yes" else "google.navigation:q=$q").toUri())
+                .setPackage(app?.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            DestinationStep.GEO_TO_APP -> geoToApp ?: continue
+            DestinationStep.OPEN_APP -> return (context.applicationContext as LiteDashApp).dependencies.apps.open(context, app ?: return)
+            DestinationStep.GEO_TO_ANY -> geo
+        }
+        if (app != null && step != DestinationStep.GEO_TO_ANY && SplitScreen.open(context, intent, app.pkg)) return
+        if (context.tryStart(intent)) return
+    }
 }
 
 /** Abre la navegación: la app elegida, o la que haya instalada, o lo que atienda "geo:". */

@@ -1063,6 +1063,7 @@
     <string name="service_distance_since">마지막 정비 이후 주행 거리</string>
     <string name="service_distance_due">정비 시기예요 (주행 거리)</string>
     <string name="service_distance_done_question">정비를 완료로 표시할까요? 다음 정비까지의 거리가 처음부터 다시 시작돼요.</string>
+    <string name="weather_offline">날씨: 인터넷 연결 없음</string>
     <string name="welcome_basics_title">기본 설정</string>
     <string name="welcome_basics">이것만 허용하면 지도와 음악이 첫날부터 작동해요. 나중에 설정에서 허용할 수도 있어요.</string>
     <string name="welcome_location_help">지도, 속도, 날씨에 사용해요.</string>

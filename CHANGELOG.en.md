@@ -3,6 +3,18 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.17] - 2026-12-30
+
+### Added
+- **Gaode and Baidu as navigation apps** (units from China). And if the app you chose doesn't take the destination, it opens that app, never a different one.
+
+### Fixed
+- **Frozen map and speedometer on Android 9 or older:** if GPS stops giving your position, LiteDash asks for it again by itself.
+- **USB tire sensors:** if the receiver doesn't open when plugged in or at startup, LiteDash retries by itself, with no pop-ups.
+- **Weather without internet:** the saved forecast is no longer lost and the widget says "No internet for weather".
+- **TopWay Bluetooth:** "Unavailable" or "Unknown" no longer show up as the song.
+- The report carries more data about scanner tire pressure, GPS and the radio of TS units, to fix what is still missing.
+
 ## [1.15.16] - 2026-12-30
 
 ### Added
