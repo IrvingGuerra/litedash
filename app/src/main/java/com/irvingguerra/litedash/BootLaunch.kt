@@ -46,6 +46,13 @@ class BootReceiver : BroadcastReceiver() {
         val plays = playsOnAcc(app)
         if (!opens && !plays) return
         val log = app.getSharedPreferences(BootLaunch.LOG, Context.MODE_PRIVATE)
+        // HCN también avisa los dos con la misma acción, y sin confirmar en una pantalla: siempre se anota lo que mandó.
+        if (action == HCN_ACC) {
+            val value = intent.hcnAcc()
+            val on = hcn.turnedOn(value)
+            log.edit { putString(KEY_HCN, "${hcnAccLabel(value)}, cuenta como encendido=${if (on) "sí" else "no"}").putLong(KEY_HCN_AT, System.currentTimeMillis()) }
+            if (!on) return
+        }
         val up = SystemClock.elapsedRealtime()
         val boot = bootCount(app)
         val last = Stamp(log.getLong(KEY_UPTIME, -1L), log.getInt(KEY_BOOT, NO_BOOT))
@@ -113,6 +120,9 @@ class BootReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) NO_BOOT
             else runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, NO_BOOT) }.getOrDefault(NO_BOOT)
 
+        /** Lo último que dijo una HCN (en este proceso): el aviso puede llegar por el manifiesto y en vivo. */
+        private val hcn = HcnAccOn()
+
         private const val DELAY_MS = 3_000L
         /** Antes del play: la pantalla termina de arrancar y la radio de fábrica se reanuda sola (hay que verla sonar). */
         private const val PLAY_DELAY_MS = 8_000L
@@ -126,6 +136,9 @@ class BootReceiver : BroadcastReceiver() {
         internal const val KEY_PLAYED = "played"
         /** Por qué no dio play ([AccPlay.note]); sin ella (versiones de antes), «ya sonaba». */
         internal const val KEY_PLAY_NOTE = "play_note"
+        /** El último aviso de una HCN, tal cual, y cuándo. */
+        internal const val KEY_HCN = "hcn_acc"
+        internal const val KEY_HCN_AT = "hcn_acc_at"
     }
 }
 
@@ -144,6 +157,10 @@ object BootLaunch {
         "com.qf.action.ACC_ON",                                                                // QF / TS10
         "autochips.intent.action.QB_POWERON",                                                  // Autochips/Jancar
         NWD_MCU_STATE,                                                                         // NWD (solo con 1 = prendido)
+        "com.unisound.intent.action.ACC_ON",                                                   // TopWay TS10
+        "xy.android.acc.on",                                                                   // Autochips (XY)
+        "android.intent.action.ACTION_MT_COMMAND_SLEEP_OUT",                                   // MediaTek: sale de dormir
+        HCN_ACC,                                                                               // HCN (solo de apagado a prendido, [HcnAccOn])
     )
 
     /**
@@ -244,5 +261,8 @@ object BootLaunch {
         val playedAt = log.getLong(BootReceiver.KEY_PLAYED_AT, 0L)
         val played = if (playedAt == 0L) "nunca" else "hace ${(System.currentTimeMillis() - playedAt) / 60_000} min, play=${if (log.getBoolean(BootReceiver.KEY_PLAYED, false)) "sí" else "no (${log.getString(BootReceiver.KEY_PLAY_NOTE, null) ?: "ya sonaba"})"}"
         append("Música al encender: ${if (playsOnAcc(context)) "sí" else "no"}; último=$played")
+        log.getString(BootReceiver.KEY_HCN, null)?.let {
+            append("\nAviso HCN: $it, hace ${(System.currentTimeMillis() - log.getLong(BootReceiver.KEY_HCN_AT, 0L)) / 60_000} min")
+        }
     }
 }

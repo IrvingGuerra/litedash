@@ -15,6 +15,8 @@ internal enum class Channel(val label: String) {
     OWN("reproductor propio"),
     /** El perfil de la radio de fábrica de su marca ([FactoryRadio]). */
     PROFILE("perfil"),
+    /** Los botones propios de la música de fábrica ([FactoryMusicButtons]: FYT y NWD). */
+    FACTORY("botones de fábrica"),
     /** Los controles de su sesión de medios. */
     SESSION("sesión"),
     /** La tecla multimedia a su receptor del botón, como el volante. */
@@ -244,10 +246,12 @@ private fun phoneFirst(rest: Plan) = rest.copy(route = listOf(Channel.PHONE) + r
 /**
  * Tras un play que llegó por [via] a una app que no dice qué hace, ¿se da por hecho que suena ([MusicRepository.Lens.assume])?
  * A ciegas (estaba a la vista): si la tecla llegó (receptor, sesión o sistema). Al despertarla: si contestó su receptor
- * o su sesión y es la de la pantalla ([source]: Bluetooth o FM, no avisan) o no tiene servicio que diga más.
+ * o su sesión y es la de la pantalla ([source]: Bluetooth o FM, no avisan) o no tiene servicio que diga más. Por los botones
+ * de la música de fábrica, siempre (no avisa).
  */
 internal fun assumesPlay(plan: Plan, via: Channel?, source: Boolean, hasService: Boolean): Boolean = when {
     via == null -> false
+    via == Channel.FACTORY -> true
     plan.wake -> (via == Channel.RECEIVER || via == Channel.SESSION) && (source || !hasService)
     else -> via == Channel.RECEIVER || via == Channel.SESSION_KEY || via == Channel.SYSTEM
 }

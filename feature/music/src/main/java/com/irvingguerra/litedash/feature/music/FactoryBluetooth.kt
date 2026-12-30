@@ -166,7 +166,53 @@ internal object TopWayBluetooth : FactoryBluetoothKind(
     own = listOf(Recipes.TW_SOURCE8),
 )
 
-internal object MicrontekBluetooth : FactoryBluetoothKind("microntek", HeadUnit.MICRONTEK, BrandBluetooth("com.microntek.bt", HeadUnit.MICRONTEK))
+/**
+ * Microntek/HCT: `com.microntek.bt` o, en otras ROM, `com.microntek.btmusic` / `com.microntek.bluetooth` (reportes 394FA2 y
+ * D55102, que salían como genéricas), con el servicio del MCU `android.microntek.mtcser`. Avisa la canción en un solo
+ * texto (`music_info`) y si suena en otro aviso; las órdenes van por [MicrontekBluetoothLink]. Sin probar en una pantalla
+ * nuestra.
+ */
+internal object MicrontekBluetooth : FactoryBluetoothKind(
+    "microntek", HeadUnit.MICRONTEK,
+    BrandBluetooth("com.microntek.bt", HeadUnit.MICRONTEK),
+    BrandBluetooth(MicrontekBluetooth.MUSIC_APP, HeadUnit.MICRONTEK),
+    BrandBluetooth(MicrontekBluetooth.OLD_MUSIC_APP, HeadUnit.MICRONTEK),
+    BrandBluetooth("android.microntek.mtcser", HeadUnit.MICRONTEK, music = false),
+) {
+    const val MUSIC_APP = "com.microntek.btmusic"
+    const val OLD_MUSIC_APP = "com.microntek.bluetooth"
+    const val REPORT = "com.microntek.bt.report"
+    const val STATE = "com.microntek.widget.btstatechange"
+    private const val PLAYING = 16
+    private const val PAUSED = 17
+
+    override val broadcasts = listOf(REPORT, STATE)
+
+    override fun readBroadcast(action: String, extras: Map<String, Any?>): BroadcastMeta? = when (action) {
+        REPORT -> song(extras)
+        STATE -> playing(extras)?.let { BroadcastMeta(title = null, artist = null, playing = it, pkg = null, bluetooth = true) }
+        else -> null
+    }
+
+    /** La canción de `music_info`: título, artista y álbum (que no se usa), uno por renglón; null = no trae. */
+    fun song(extras: Map<String, Any?>): BroadcastMeta? {
+        val lines = (extras["music_info"] as? String)?.split('\n').orEmpty()
+        val title = cleanText(lines.getOrNull(0))
+        val artist = cleanText(lines.getOrNull(1))
+        if (title == null && artist == null) return null
+        return BroadcastMeta(title = title, artist = artist, playing = null, pkg = null, bluetooth = true)
+    }
+
+    /** ¿Suena el celular?; null = su `state` dice otra cosa. */
+    fun playing(extras: Map<String, Any?>): Boolean? = when ((extras["state"] as? Number)?.toInt()) {
+        PLAYING -> true
+        PAUSED -> false
+        else -> null
+    }
+
+    /** ¿El celular está conectado para música? (`connect_state` es el de las llamadas); null = no lo dice. */
+    fun connected(extras: Map<String, Any?>): Boolean? = (extras["connect_avstate"] as? Number)?.let { it.toInt() >= 1 }
+}
 
 /** Clinkway: su widget multimedia avisa canción y estado de cualquier fuente; `Media_Type` 3 = Bluetooth. */
 internal object ClinkwayBluetooth : FactoryBluetoothKind("clinkway", HeadUnit.CLINKWAY, BrandBluetooth("com.clw.btmusic", HeadUnit.CLINKWAY)) {

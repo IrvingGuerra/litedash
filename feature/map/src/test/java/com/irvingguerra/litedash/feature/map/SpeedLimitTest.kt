@@ -56,6 +56,15 @@ class SpeedLimitTest {
         assertFalse(alongRoad(0f, 60f))
     }
 
+    @Test
+    fun onlySideStreetClassesAreDroppedAndOnlyAtSpeed() {
+        // residential, living_street y service; ni unclassified (5) ni los enlaces ni road (13).
+        assertEquals(listOf(6, 7, 14), (0..14).filter { besideTheRoad(it, 70f) })
+        assertFalse(besideTheRoad(6, 69.9f))
+        assertFalse(besideTheRoad(6, null))
+        assertFalse(besideTheRoad(null, 100f))
+    }
+
     /** Una avenida al este (60 km/h) y una calle al norte (30 km/h) que salen del mismo cruce. */
     private fun corner(): RoadGraph {
         val pts = listOf(intArrayOf(LAT0, LON0), intArrayOf(LAT0, LON0 + 4_000), intArrayOf(LAT0 + 4_000, LON0))

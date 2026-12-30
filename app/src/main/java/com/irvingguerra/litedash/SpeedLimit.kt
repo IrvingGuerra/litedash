@@ -37,6 +37,7 @@ import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.RoadHere
+import com.irvingguerra.litedash.feature.map.besideTheRoad
 import com.irvingguerra.litedash.feature.music.NwdRadioSource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -68,9 +69,9 @@ internal object RoadLimit {
         kmh = limit.takeIf { it > 0 }
     }
 
-    /** Lo que se halló en las calles bajadas (null = ninguna calle ahí). */
-    fun heard(road: RoadHere?) {
-        kmh = filter.next(road?.edge, road?.limitKmh)
+    /** Lo que se halló en las calles bajadas (null = ninguna calle ahí) yendo a [speedKmh] (null = no se sabe). */
+    fun heard(road: RoadHere?, speedKmh: Float?) {
+        kmh = filter.heard(road, speedKmh)
     }
 
     fun clear() {
@@ -95,6 +96,10 @@ internal class LimitFilter {
         candidate = 0
         misses = 0
     }
+
+    /** La calle de ahora yendo a [speedKmh]; una lateral ([besideTheRoad]) no cuenta: se queda el límite de antes. */
+    fun heard(road: RoadHere?, speedKmh: Float?): Int? =
+        if (besideTheRoad(road?.roadClass, speedKmh)) shown.takeIf { it > 0 } else next(road?.edge, road?.limitKmh)
 
     /** La lectura de ahora: el tramo ([road], null = ninguno) y su límite; da el límite a enseñar (null = ninguno). */
     fun next(road: Int?, limit: Int?): Int? {
@@ -145,8 +150,8 @@ internal fun SpeedLimitEngine(d: Dependencies) {
             val speed = if (p.hasSpeed()) p.speed else null
             val heading = reliableHeading(d.trip.bearing, speed, (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos) / 1_000_000)
             if (heading == null && RoadLimit.kmh != null) return@collect
-            if (packs.installed.none { it.contains(p.latitude, p.longitude) }) return@collect RoadLimit.heard(null)
-            RoadLimit.heard(withContext(Dispatchers.IO) { packs.roadAt(p.latitude, p.longitude, heading) })
+            if (packs.installed.none { it.contains(p.latitude, p.longitude) }) return@collect RoadLimit.heard(null, null)
+            RoadLimit.heard(withContext(Dispatchers.IO) { packs.roadAt(p.latitude, p.longitude, heading) }, speed?.let { it * 3.6f })
         }
     }
     SpeedBeep(d)
@@ -519,11 +524,11 @@ internal suspend fun leftWithin(capMs: Long, pollMs: Long, heard: () -> Boolean)
 private const val RADIO_LEAVE_MS = 1_500L
 private const val RADIO_POLL_MS = 100L
 
-/** Donde corre la revisión de la fuente tras el pitido (unos segundos, en otro hilo). */
-private val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+/** Donde corre la revisión de la fuente tras el pitido o la voz (unos segundos, en otro hilo). */
+internal val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-/** Cuándo revisar si el MCU le devolvió la fuente a la radio tras el pitido (uno tras otro). */
-private val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
+/** Cuándo revisar si el MCU le devolvió la fuente a la radio tras el pitido o la voz (uno tras otro). */
+internal val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
 
 /** «Probar el pitido» de Ajustes ([BeepTest]): un pitido igual al de verdad, de la forma [way]; se suelta al terminar. */
 internal suspend fun testBeep(context: Context, way: BeepWay) {

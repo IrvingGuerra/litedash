@@ -7,8 +7,8 @@ import org.junit.Test
 
 class TripAverageTest {
     /** [seconds] lecturas, una por segundo, desde [fromS]. */
-    private fun TripAverage.drive(fromS: Int, seconds: Int, kmh: Float, maf: Float? = null, fuelRate: Float? = null) {
-        for (s in fromS until fromS + seconds) add(s * 1000L, kmh, maf, fuelRate)
+    private fun TripAverage.drive(fromS: Int, seconds: Int, kmh: Float, maf: Float? = null, fuelRate: Float? = null, rpm: Float? = null) {
+        for (s in fromS until fromS + seconds) add(s * 1000L, kmh, rpm, maf, fuelRate)
     }
 
     @Test
@@ -48,11 +48,38 @@ class TripAverageTest {
         assertNotNull(t.kmPerLiter())
         // 30 min sin lecturas (auto apagado): el viaje que sigue es otro.
         val back = 600 + 30 * 60
-        t.add(back * 1000L, 60f, null, 4f)
+        t.add(back * 1000L, 60f, null, null, 4f)
         assertNull(t.kmPerLiter())
         t.drive(back + 1, 600, 60f, fuelRate = 4f)
         // Solo cuenta el viaje nuevo: 15 km/L, no un promedio con el de antes.
         assertEquals(15f, t.kmPerLiter()!!, 0.1f)
+    }
+
+    @Test
+    fun engineOffAddsNoFuel() {
+        val t = TripAverage()
+        t.drive(0, 601, 60f, fuelRate = 2f, rpm = 2000f)
+        // 10 min con el contacto puesto y el motor parado; el escáner repite el último gasto (o el último aire).
+        t.drive(601, 300, 0f, fuelRate = 2f, rpm = 0f)
+        t.drive(901, 300, 0f, maf = 5f, rpm = 0f)
+        assertEquals(30f, t.kmPerLiter()!!, 0.1f)
+    }
+
+    @Test
+    fun withoutRpmTheFlowCountsAsBefore() {
+        val t = TripAverage()
+        t.drive(0, 601, 60f, fuelRate = 2f)
+        t.drive(601, 600, 0f, fuelRate = 2f)
+        // 10 km y 2/3 L.
+        assertEquals(15f, t.kmPerLiter()!!, 0.1f)
+    }
+
+    @Test
+    fun halfAnHourWithTheEngineOffStartsOverEvenWithAStaleFlow() {
+        val t = TripAverage()
+        t.drive(0, 601, 60f, fuelRate = 2f, rpm = 2000f)
+        t.drive(601, 30 * 60, 0f, fuelRate = 2f, rpm = 0f)
+        assertNull(t.kmPerLiter())
     }
 
     @Test
