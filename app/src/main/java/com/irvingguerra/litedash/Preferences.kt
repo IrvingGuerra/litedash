@@ -126,6 +126,8 @@ internal object PrefKeys {
     const val FUEL_SHOW = "fuel_show"
     const val FUEL_ECONOMY = "fuel_economy"
     const val FUEL_TANK_L = "fuel_tank_l"
+    const val RANGE_KM = "range_km"
+    const val RANGE_LITERS = "range_liters"
     const val ENGINE_LITERS = "engine_liters"
     const val TOP_CAR_DATA = "top_car_data"
     const val ENGINE_HOURS = "engine_hours"
@@ -942,6 +944,10 @@ class Preferences(context: Context) {
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
     var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /** Lo juntado para el rendimiento de la autonomía ([com.irvingguerra.litedash.feature.obd.RangeAverage]). */
+    var rangeKm by float(PrefKeys.RANGE_KM, 0f)
+    var rangeLiters by float(PrefKeys.RANGE_LITERS, 0f)
 
     /** Cilindrada del motor en litros (0 = sin escribir): para estimar el consumo en autos sin sensor de flujo de aire. */
     var engineLiters by float(PrefKeys.ENGINE_LITERS, 0f)

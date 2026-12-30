@@ -125,7 +125,7 @@ internal class CarCounterWait(private var since: Long) {
  * apagado). Si no se le pide nada más que su contador no hay con qué saberlo: cuenta como que contesta, y la espera corre.
  */
 private fun carAnswers(bus: VehicleBus): Boolean {
-    val others = bus.wanted.filter { it != Signal.VOLTAGE && it != Signal.TRIP_CONSUMPTION && it != Signal.DISTANCE_CLEARED }
+    val others = bus.wanted.filter { it != Signal.VOLTAGE && it != Signal.TRIP_CONSUMPTION && it != Signal.RANGE && it != Signal.DISTANCE_CLEARED }
     return others.isEmpty() || others.any { bus.value(it) != null && bus.source(it) == Source.OBD }
 }
 

@@ -89,6 +89,9 @@ private const val TANK_MIN_L = 1f
 private const val TANK_MAX_L = 2000f
 
 /** Litros del tanque con que se calcula el volumen: 0 si se ve en % o aún no hay tamaño (sigue en %). */
+/** El tanque para la autonomía: vale aunque la gasolina se vea en %; 0 = no se ha puesto. */
+fun rangeTank(tankL: Float) = if (tankL in TANK_MIN_L..TANK_MAX_L) tankL else 0f
+
 fun fuelTankFor(show: FuelShow, tankL: Float) = if (show == FuelShow.VOLUME && tankL in TANK_MIN_L..TANK_MAX_L) tankL else 0f
 
 /** El % de gasolina del auto como se ve: el mismo %, o un estimado en litros (galones con [UnitChoice.miles]). */

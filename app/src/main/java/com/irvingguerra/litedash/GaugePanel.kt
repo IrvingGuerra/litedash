@@ -119,6 +119,7 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                     if (tile.type == TileTypes.SPEEDOMETER) PreciseLocationNote(d.trip)
                     // Hay tres «viaje» (widget, medidor y registro): este dice cuál es y cuándo empieza de nuevo.
                     if (tile.type == TileTypes.GAUGE && signal == Signal.TRIP_CONSUMPTION) Label(stringResource(R.string.gauge_trip_consumption_help), Typography.small, c.textMuted)
+                    if (tile.type == TileTypes.GAUGE && signal == Signal.RANGE) Label(stringResource(R.string.gauge_range_help), Typography.small, c.textMuted)
                     if (roadLook != null) {
                         // Lo del viaje (como la pieza Viaje), cada dato con su interruptor.
                         Label(stringResource(R.string.tile_trip), Typography.label, c.textMuted)

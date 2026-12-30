@@ -765,6 +765,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     if (d.prefs.welcomeSeen) {
         TripRecorderEffect(d)
         TripAverageEffect(d)
+        RangeEffect(d)
         EngineHoursEffect(d)
         ServiceDistanceEffect(d)
     }
