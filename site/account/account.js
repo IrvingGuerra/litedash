@@ -84,6 +84,39 @@ let owned = 0;
 let offered = null;
 let cut = null;
 
+/** El código aplicado se recuerda mientras dure la pestaña: ir a Mercado Pago, cancelar y volver no lo pierde. */
+const KEPT = "litedash-code";
+function keep(value) {
+  try {
+    if (value) sessionStorage.setItem(KEPT, JSON.stringify(value));
+    else sessionStorage.removeItem(KEPT);
+  } catch { /* sin almacenamiento (modo privado): solo no se recuerda */ }
+}
+function kept(user) {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(KEPT));
+    return value?.uid === user.uid && typeof value.code === "string" ? value.code : null;
+  } catch {
+    return null;
+  }
+}
+/** Al cargar: el código recordado se vuelve a preguntar al servidor; si ya no baja nada, se olvida sin avisar. */
+async function restore(user) {
+  const code = kept(user);
+  if (!code || cut || !offered) return;
+  try {
+    const response = await post(user, "/v1/redeem", { code });
+    if (!response?.ok) return;
+    const answer = await response.json();
+    if (gone(user) || cut || !offered) return;
+    if (answer.result !== "discount") return keep(null);
+    cut = { uid: user.uid, code, amount: answer.amount };
+    showOffer();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 const price = (amount) => `$${amount} ${offered.currency}`;
 function showOffer() {
   $("offer-title").textContent = t.offer(owned, price(cut?.amount ?? offered.amount));
@@ -118,6 +151,7 @@ async function load(user, done = "", isError = false) {
     fill(user, account);
     say(done, isError);
     show("signed-in");
+    restore(user);
   } catch (error) {
     if (gone(user)) return;
     console.error(error);
@@ -182,6 +216,7 @@ async function buy(user) {
   // El código se acabó o venció entre que lo escribió y pagó: no se cobra nada; que decida si compra sin él.
   if (!answer.url) {
     cut = null;
+    keep(null);
     showOffer();
     return say(t.codeGone, true);
   }
@@ -224,6 +259,7 @@ async function redeem(user, code) {
     if (!offered) await load(user);
     if (gone(user) || !offered) return; // sin oferta, `load` ya dijo qué falló
     cut = { uid: user.uid, code, amount: answer.amount };
+    keep({ uid: user.uid, code });
     codeForm.reset();
     showOffer();
     return say(t.discount(answer.off, price(answer.amount)));
