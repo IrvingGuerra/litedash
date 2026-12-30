@@ -330,7 +330,7 @@ private val tripAverage = TripAverage()
 /**
  * El medidor "Consumo del viaje": mientras haya uno en cualquier página o en la barra de arriba (no solo en la que se ve: si no, el viaje
  * dejaría de contar en otra página o en Ajustes) y el OBD esté conectado, sin depender de "Registrar viajes". Pide
- * la velocidad y el gasto (o el MAF), junta una lectura por segundo y publica el promedio; con el auto apagado no
+ * la velocidad, las rpm y el gasto (o el MAF), junta una lectura por segundo y publica el promedio; con el auto apagado no
  * junta nada (el reinicio tras 30 min lo decide [TripAverage]).
  */
 @Composable
@@ -347,19 +347,20 @@ fun TripAverageEffect(d: Dependencies) {
     val fuel = if (obd.canRead(Signal.FUEL_RATE)) Signal.FUEL_RATE else Signal.MAF
     // Se sigue pidiendo con el auto apagado: soltar y volver a pedir haría que el lector dudara si está apagado.
     DisposableEffect(fuel) {
-        d.bus.want(Signal.SPEED)
-        d.bus.want(fuel)
-        onDispose {
-            d.bus.unwant(Signal.SPEED)
-            d.bus.unwant(fuel)
-        }
+        // Las rpm se piden aquí: si las dejó otro medidor, el bus se queda con la última y un 0 viejo no sumaría nada.
+        val signals = listOf(Signal.SPEED, Signal.RPM, fuel)
+        for (s in signals) d.bus.want(s)
+        onDispose { for (s in signals) d.bus.unwant(s) }
     }
     LaunchedEffect(obd) {
         d.bus.publish(Signal.TRIP_CONSUMPTION, tripAverage.kmPerLiter(), Source.OBD)
         while (true) {
             delay(1_000)
             if (!obd.carSilent) {
-                tripAverage.add(SystemClock.elapsedRealtime(), d.bus.value(Signal.SPEED), d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE))
+                tripAverage.add(
+                    SystemClock.elapsedRealtime(),
+                    d.bus.value(Signal.SPEED), d.bus.value(Signal.RPM), d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE),
+                )
             }
             d.bus.publish(Signal.TRIP_CONSUMPTION, tripAverage.kmPerLiter(), Source.OBD)
         }

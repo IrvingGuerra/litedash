@@ -24,6 +24,20 @@ class TripLogTest {
     }
 
     @Test
+    fun engineOffAddsNoFuelToTheSavedTrip() {
+        fun liters(rpmStopped: Float?): Float {
+            val r = TripRecorder(start = 0)
+            for (s in 1..600) r.add(s * 1000L, 60f, 2000f, null, maf = null, fuelRate = 2f)
+            for (s in 601..1200) r.add(s * 1000L, 0f, rpmStopped, null, maf = 5f, fuelRate = 2f)
+            return r.summary()!!.liters!!
+        }
+        assertEquals(0.333f, liters(rpmStopped = 0f), 0.01f)
+        // En ralentí o sin rpm, el flujo sí suma.
+        assertEquals(0.667f, liters(rpmStopped = 800f), 0.01f)
+        assertEquals(0.667f, liters(rpmStopped = null), 0.01f)
+    }
+
+    @Test
     fun loParadoNoBajaElPromedioYLosHuecosNoCuentan() {
         val r = TripRecorder(start = 0)
         for (s in 1..300) r.add(s * 1000L, 0f, 800f, null, maf = 3f, fuelRate = null)

@@ -56,6 +56,16 @@ private const val MIN_LITERS = 0.05f
 private const val MOVING_KMH = 3f
 
 /**
+ * Lo que gasta el motor ahora (L/h); null si el auto no lo dice. Mejor el gasto de gasolina (5E) si el auto lo da; si no,
+ * con el aire que entra. Con el motor parado ([rpm] en 0) no gasta, diga lo que diga el flujo (hay escáneres que repiten
+ * el último); sin rpm (null) se le cree al flujo.
+ */
+private fun litersPerHour(rpm: Float?, maf: Float?, fuelRate: Float?): Float? {
+    val flow = fuelRate?.takeIf { it >= 0f } ?: maf?.takeIf { it >= 0f }?.let { it * 3600f * LITERS_PER_GRAM_AIR }
+    return if (flow != null && rpm != null && rpm <= 0f) 0f else flow
+}
+
+/**
  * Junta las lecturas de un viaje (una por segundo, más o menos) y saca el resumen. La
  * distancia y la gasolina se integran con el tiempo entre lecturas.
  */
@@ -83,8 +93,7 @@ class TripRecorder(private val start: Long) {
         }
         rpm?.let { maxRpm = max(maxRpm, it) }
         coolant?.let { c -> maxCoolant = maxCoolant?.let { max(it, c) } ?: c }
-        // Mejor el gasto de gasolina (5E) si el auto lo da; si no, con el aire que entra.
-        val litersPerHour = fuelRate?.takeIf { it >= 0f } ?: maf?.takeIf { it >= 0f }?.let { it * 3600f * LITERS_PER_GRAM_AIR }
+        val litersPerHour = litersPerHour(rpm, maf, fuelRate)
         if (litersPerHour != null) {
             liters += litersPerHour * h
             hasFuel = true
@@ -121,8 +130,8 @@ class TripAverage {
     private var km = 0f
     private var liters = 0f
 
-    fun add(nowMs: Long, speedKmh: Float?, maf: Float?, fuelRate: Float?) {
-        val litersPerHour = fuelRate?.takeIf { it >= 0f } ?: maf?.takeIf { it >= 0f }?.let { it * 3600f * LITERS_PER_GRAM_AIR }
+    fun add(nowMs: Long, speedKmh: Float?, rpm: Float?, maf: Float?, fuelRate: Float?) {
+        val litersPerHour = litersPerHour(rpm, maf, fuelRate)
         if (lastRunning >= 0 && nowMs - lastRunning >= TRIP_RESET_MS) {
             km = 0f
             liters = 0f
