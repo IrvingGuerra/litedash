@@ -754,8 +754,7 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
 
     private var usb: UsbSession? = null
     private var usbReceiver: BroadcastReceiver? = null
-    /** Deja de esperar la respuesta del permiso USB pedido (null = no hay pedido en curso). */
-    private var cancelPermission: (() -> Unit)? = null
+    private val permission = PendingPermission()
     /** IDs que dio el receptor por llanta (si no, el sensor se llama "usb-fl"…). */
     private val usbIds = mutableMapOf<Wheel, String>()
 
@@ -774,12 +773,13 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
      * se lo quitaría) ni sea el que ya contestó como ELM327; si hay varios, los del mismo modelo que el cable elegido
      * para el OBD van al final.
      */
-    private fun findUsbDevice(manager: UsbManager): UsbDevice? {
+    private fun findUsbDevice(manager: UsbManager, wanted: (UsbDevice) -> Boolean = { true }): UsbDevice? {
         val obd = ObdRepository.usbTargetIds(context)
         val obdCable = ObdRepository.usbDeviceName(context)
         return manager.deviceList.values
             .filter { d ->
-                USB_IDS.any { it.first == d.vendorId && it.second == d.productId } && !UsbLink.inUse(d) && d.deviceName != obdCable
+                USB_IDS.any { it.first == d.vendorId && it.second == d.productId } && !UsbLink.inUse(d) && d.deviceName != obdCable &&
+                    wanted(d)
             }
             .sortedBy { d -> obd != null && d.vendorId == obd.first && d.productId == obd.second }
             .firstOrNull()
@@ -803,22 +803,62 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
             error = TpmsError.USB_DENIED
             return
         }
-        if (cancelPermission != null) return
-        cancelPermission = requestUsbPermission(context, manager, device, ACTION_USB_PERMISSION, USB_REQUEST) { granted ->
-            cancelPermission = null
-            if (!granted) usbDenied = true
+        if (permission.waiting) return
+        val cancel = requestUsbPermission(context, manager, device, ACTION_USB_PERMISSION, USB_REQUEST) { granted ->
+            permission.answered()
+            val denied = permissionDenied(granted, stillPlugged = device.deviceName in manager.deviceList)
+            if (denied) usbDenied = true
             if (running != TpmsSource.USB) return@requestUsbPermission
-            if (granted) openUsb(manager, device)
-            else {
-                status = TpmsStatus.NO_PERMISSION
-                error = TpmsError.USB_DENIED
+            when {
+                granted -> openUsb(manager, device)
+                denied -> {
+                    status = TpmsStatus.NO_PERMISSION
+                    error = TpmsError.USB_DENIED
+                }
+                else -> permissionUnplugged()
             }
+        }
+        permission.ask(device.deviceName, cancel)
+    }
+
+    /** Desenchufaron el receptor con el diálogo del permiso abierto. */
+    private fun permissionUnplugged() {
+        status = TpmsStatus.NO_DEVICE
+        error = TpmsError.USB_UNPLUGGED
+    }
+
+    // Reintentos solos (reporte 3A24D4): ver [UsbRetry].
+
+    private val usbRetry = UsbRetry()
+    private var usbRetryJob: Job? = null
+    /** El receptor que falló o se cayó: el único que se vuelve a abrir solo. */
+    private var lostCable: UsbCable? = null
+
+    private fun UsbDevice.cable() = UsbCable(deviceName, vendorId, productId)
+
+    private fun retryUsbLater() {
+        usbRetryJob?.cancel()
+        val wait = usbRetry.next() ?: return
+        usbRetryJob = scope.launch {
+            delay(wait)
+            retryUsbAlone()
         }
     }
 
-    private fun unwatchPermission() {
-        cancelPermission?.invoke()
-        cancelPermission = null
+    /** Un intento que nadie pidió: si el receptor no está o falta el permiso, no toca nada y espera el siguiente turno. */
+    private fun retryUsbAlone() {
+        if (running != TpmsSource.USB || usb != null) return
+        val manager = context.getSystemService(UsbManager::class.java) ?: return
+        val obd = ObdRepository.usbTargetIds(context)
+        val device = findUsbDevice(manager) { canReopenAlone(it.cable(), lostCable, obd, manager.hasPermission(it)) }
+            ?: return retryUsbLater()
+        usbRetry.opening()
+        openUsb(manager, device)
+    }
+
+    private fun resetUsbRetry() {
+        usbRetryJob?.cancel(); usbRetryJob = null
+        usbRetry.reset()
     }
 
     private var opening: Job? = null
@@ -833,10 +873,13 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                 if (running == TpmsSource.USB) {
                     status = TpmsStatus.NO_DEVICE
                     error = TpmsError.USB_OPEN_FAILED
+                    lostCable = device.cable()
+                    retryUsbLater()
                 }
                 return@launch
             }
             if (running != TpmsSource.USB || usb != null) return@launch run { runCatching { l.close() } }
+            usbRetryJob?.cancel(); usbRetryJob = null
             val session = UsbSession(l, device)
             usb = session
             status = TpmsStatus.CONNECTED
@@ -851,8 +894,9 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
     private var unwatchRelease: (() -> Unit)? = null
 
     /**
-     * Conectar y desconectar el receptor mientras se usa (sin reintentar en bucle). También, si el receptor estaba
-     * apartado por el OBD (lo probaba como ELM327) y por eso faltaba, se intenta otra vez cuando lo suelta.
+     * Conectar y desconectar el receptor mientras se usa (sin reintentar en bucle: solo los pocos intentos de
+     * [UsbRetry]). También, si el receptor estaba apartado por el OBD (lo probaba como ELM327) y por eso faltaba, se
+     * intenta otra vez cuando lo suelta.
      */
     private fun watchUsb() {
         if (unwatchRelease == null) unwatchRelease = UsbLink.onRelease {
@@ -864,8 +908,10 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                 val d = IntentCompat.getParcelableExtra(i, UsbManager.EXTRA_DEVICE, UsbDevice::class.java) ?: return
                 if (USB_IDS.none { it.first == d.vendorId && it.second == d.productId } || running != TpmsSource.USB) return
                 if (i.action == UsbManager.ACTION_USB_DEVICE_DETACHED) {
-                    if (usb?.device?.deviceName == d.deviceName) usbLost(TpmsError.USB_UNPLUGGED)
+                    if (permission.detached(d.deviceName)) permissionUnplugged()
+                    if (usb?.device?.deviceName == d.deviceName) usbLost(TpmsError.USB_UNPLUGGED, "desenchufado")
                 } else if (usb == null) {
+                    resetUsbRetry()
                     startUsb()
                 }
             }
@@ -876,13 +922,19 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
         usbReceiver = r
     }
 
-    private fun usbLost(why: TpmsError) {
+    private fun usbLost(why: TpmsError, reason: String) {
+        noteFailure("usb lost", reason)
+        usb?.let {
+            lostCable = it.device.cable()
+            usbRetry.lost(SystemClock.elapsedRealtime() - it.openedAt)
+        }
         closeUsb()
         _assignment.clear()
         clearReadings()
         refresh()
         status = TpmsStatus.NO_DEVICE
         error = why
+        retryUsbLater()
     }
 
     private fun closeUsb() {
@@ -898,7 +950,8 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
 
     private fun stopUsb() {
         closeUsb()
-        unwatchPermission()
+        resetUsbRetry()
+        permission.drop()
         usbReceiver?.let { runCatching { context.unregisterReceiver(it) } }
         usbReceiver = null
         unwatchRelease?.invoke()
@@ -1052,6 +1105,7 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
     /** El cable abierto: un hilo lee y arma tramas; lo demás pasa en el hilo principal. */
     private inner class UsbSession(private val link: UsbLink, val device: UsbDevice) {
         val reader = UsbTpmsProtocol.FrameReader()
+        val openedAt = SystemClock.elapsedRealtime()
         @Volatile private var open = true
         /** Lo que falta mandar: lo escribe una sola corrutina, en orden (si el cable se atora, gana lo nuevo). */
         private val outbox = Channel<ByteArray>(OUTBOX_SIZE, BufferOverflow.DROP_OLDEST)
@@ -1114,7 +1168,7 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
                     }
                 }
             } catch (e: IOException) {
-                scope.launch { if (usb === this@UsbSession) usbLost(TpmsError.USB_LOST) }
+                scope.launch { if (usb === this@UsbSession) usbLost(TpmsError.USB_LOST, failureText(e)) }
             }
         }
 
@@ -1153,21 +1207,26 @@ class TpmsRepository(context: Context, private val bus: VehicleBus) {
         val leaks = activeHistory()?.let { h ->
             Wheel.entries.filter { slowLeaks[it] == true }.mapNotNull { w -> h.slowLeakDetail(w, now)?.let { "${w.key.uppercase()} $it" } }
         }.orEmpty()
+        val retries = if (source == TpmsSource.USB) ", ${describeRetries(usbRetry)}" else ""
         val raw = if (source == TpmsSource.USB && _usbLog.isNotEmpty()) ", usb=[${_usbLog.takeLast(6).joinToString(" | ")}]" else ""
         return "Llantas: fuente=${source?.key ?: "-"}, estado=${status.name.lowercase()}, error=${error?.name ?: bleIssue?.name ?: "-"}, " +
             "detalle=${(if (source == TpmsSource.OBD) obdProfile else detail) ?: "-"}, unidad=${unit.key}, " +
             "recomendada=${recommendedFrontKpa.roundToInt()}/${recommendedRearKpa.roundToInt()} kPa, umbral=$lowPercent%, " +
             "alertas=${if (alertsEnabled) "sí" else "no"}, sensores oídos=$sensorCount, llantas=${wheels.joinToString(" ").ifEmpty { "-" }}, " +
             "activas=${active.ifEmpty { "-" }}, fuga lenta (en frío, sin calibrar)=${leaks.joinToString("; ").ifEmpty { "-" }}, " +
-            "último fallo=${lastFailure ?: "-"}$raw"
+            "último fallo=${lastFailure?.describe(SystemClock.elapsedRealtime()) ?: "-"}$retries$raw"
     }
 
-    /** El último error de disco o del cable (para el reporte): "dónde: Clase: mensaje". */
-    @Volatile private var lastFailure: String? = null
+    /** El último error de disco o del cable (para el reporte); se queda aunque después se haya recuperado. */
+    @Volatile private var lastFailure: TpmsFailure? = null
 
-    private fun noteFailure(where: String, e: Throwable) {
-        lastFailure = "$where: ${e.javaClass.simpleName}: ${e.message.orEmpty().take(80)}"
+    private fun noteFailure(where: String, e: Throwable) = noteFailure(where, failureText(e))
+
+    private fun noteFailure(where: String, reason: String) {
+        lastFailure = TpmsFailure("$where: $reason", SystemClock.elapsedRealtime())
     }
+
+    private fun failureText(e: Throwable) = "${e.javaClass.simpleName}: ${e.message.orEmpty().take(80)}"
 
     // ---- Preferencias como estado de Compose ----
 
