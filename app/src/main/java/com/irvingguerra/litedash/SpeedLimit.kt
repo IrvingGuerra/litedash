@@ -519,11 +519,11 @@ internal suspend fun leftWithin(capMs: Long, pollMs: Long, heard: () -> Boolean)
 private const val RADIO_LEAVE_MS = 1_500L
 private const val RADIO_POLL_MS = 100L
 
-/** Donde corre la revisión de la fuente tras el pitido (unos segundos, en otro hilo). */
-private val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+/** Donde corre la revisión de la fuente tras el pitido o la voz (unos segundos, en otro hilo). */
+internal val radioGuard = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-/** Cuándo revisar si el MCU le devolvió la fuente a la radio tras el pitido (uno tras otro). */
-private val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
+/** Cuándo revisar si el MCU le devolvió la fuente a la radio tras el pitido o la voz (uno tras otro). */
+internal val RADIO_CHECKS_MS = longArrayOf(1_000, 1_500)
 
 /** «Probar el pitido» de Ajustes ([BeepTest]): un pitido igual al de verdad, de la forma [way]; se suelta al terminar. */
 internal suspend fun testBeep(context: Context, way: BeepWay) {

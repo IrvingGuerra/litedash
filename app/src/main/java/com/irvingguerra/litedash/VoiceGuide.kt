@@ -306,7 +306,7 @@ internal fun voiceEngines(context: Context): List<String> = runCatching {
 /** Para el reporte técnico: si la guía por voz está prendida, con qué motores cuenta y qué pasó con la última frase. */
 internal fun voiceInfo(context: Context, on: Boolean): String =
     "Voz: guía=${if (on) "sí" else "no"}, motores=${voiceEngines(context).ifEmpty { listOf("ninguno") }.joinToString()}, " +
-        "última frase=${LastLine.state.label}"
+        "última frase=${LastLine.state.label}" + NwdVoiceReturn.describe()?.let { "\n$it" }.orEmpty()
 
 /** Qué pasó con la última frase dicha (guía o «Probar la voz»), para el reporte: solo en memoria. */
 internal sealed class LastLine(val label: String) {
@@ -371,6 +371,10 @@ private class Voice(private val appContext: Context, private val locale: Locale)
     private var startedAt = SystemClock.elapsedRealtime()
     private var tts: TextToSpeech = start()
 
+    init {
+        NwdVoiceReturn.prepare(appContext)
+    }
+
     /** Prende un motor; si no arranca (sin motor instalado o activo) queda [failed] y [say] lo vuelve a intentar. */
     private fun start(): TextToSpeech {
         val mine = ++generation
@@ -419,6 +423,7 @@ private class Voice(private val appContext: Context, private val locale: Locale)
             }
             return
         }
+        NwdVoiceReturn.before()
         focus.grab()
         // Si la voz se cae a media frase no avisa que terminó: la música regresa sola de todos modos.
         main.removeCallbacks(giveBack)
@@ -436,6 +441,7 @@ private class Voice(private val appContext: Context, private val locale: Locale)
     private fun release() {
         main.removeCallbacks(giveBack)
         focus.release()
+        NwdVoiceReturn.after()
     }
 
     fun close() {
