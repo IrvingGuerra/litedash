@@ -270,6 +270,9 @@
     <string name="language">Language</string>
     <string name="units_title">Units</string>
     <string name="units_speed">Speed and distance</string>
+    <string name="speed_correction">Speedometer correction</string>
+    <string name="speed_correction_help">Only changes the number you see, so it matches your dashboard.</string>
+    <string name="speed_correction_value">%1$s%%</string>
     <string name="units_temp">Temperature</string>
     <string name="units_auto">Automatic</string>
     <string name="units_metric">km/h and km</string>

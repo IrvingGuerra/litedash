@@ -86,6 +86,7 @@ internal object PrefKeys {
     const val GUIDE_CAR_VIEW = "guide_car_view"
     const val SPEED_LIMIT = "speed_limit"
     const val SPEED_ALERT = "speed_alert"
+    const val SPEED_CORRECTION = "speed_correction"
     const val SPEED_BEEP = "speed_beep"
     const val SPEED_BEEP_PATH = "speed_beep_path"
     const val SPEED_BEEP_QUIET = "speed_beep_quiet"
@@ -713,6 +714,9 @@ class Preferences(context: Context) {
 
     /** Navegando en un mapa grande (widget o en grande): la vista Auto (tu auto de espaldas) en vez de la Flecha. */
     var guideCarView by bool(PrefKeys.GUIDE_CAR_VIEW, false)
+
+    /** Por ciento que se suma (o resta) a la velocidad que se enseña, para que coincida con el tablero; 0 = sin corrección. */
+    var speedCorrection by int(PrefKeys.SPEED_CORRECTION, 0)
 
     /** El letrero del límite de velocidad de la calle (de tus mapas bajados) en la guía y el mapa. */
     var speedLimit by bool(PrefKeys.SPEED_LIMIT, true)
