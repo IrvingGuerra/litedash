@@ -89,6 +89,8 @@ object Icons {
     val search = icon("M4 10a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M20 20l-5.5 -5.5")
     /** Lista (biblioteca de música): tres renglones con su punto. */
     val list = icon("M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01")
+    /** Letra de la canción: renglones de texto, el del centro más largo. */
+    val lyrics = icon("M7 6h10 M4 12h16 M8 18h8")
     /** Carpeta de la memoria. */
     val folder = icon("M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z")
     /** Memoria USB: el conector y el cuerpo. */

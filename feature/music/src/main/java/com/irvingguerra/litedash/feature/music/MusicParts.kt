@@ -441,9 +441,14 @@ internal fun ColumnScope.NowPlaying(
     /** Deslizar sobre la carátula: siguiente y anterior ([horizontalSwipe]: siguiente a la izquierda; null = no se desliza). */
     onNext: (() -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
+    /** La letra en el lugar de la carátula, donde la carátula va grande; null = la carátula. */
+    lyrics: Lyrics? = null,
     controls: @Composable ColumnScope.(ControlsFit) -> Unit,
 ) {
     val artModifier = Modifier.horizontalSwipe(onNext, onPrevious)
+    val cover: @Composable (Modifier) -> Unit = { m ->
+        if (lyrics != null && song != null) LyricsPanel(lyrics, song, m, Radius.card) else Artwork(song, m, Radius.card, icon)
+    }
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val width = maxWidth
         val height = maxHeight
@@ -464,7 +469,7 @@ internal fun ColumnScope.NowPlaying(
             }
             // Con lugar (como un reproductor de escritorio): carátula grande y, al lado, todo centrado y con aire.
             wide -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Artwork(song, Modifier.size(minOf(height, width * 0.45f)).then(artModifier), Radius.card, icon)
+                cover(Modifier.size(minOf(height, width * 0.45f)).then(artModifier))
                 Spacer(Modifier.width(32.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     CompositionLocalProvider(LocalWide provides (fit == ControlsFit.FULL)) {
@@ -474,7 +479,7 @@ internal fun ColumnScope.NowPlaying(
                 }
             }
             above >= ARTWORK_ABOVE_MIN -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Artwork(song, Modifier.size(above).then(artModifier), Radius.card, icon)
+                cover(Modifier.size(above).then(artModifier))
                 Spacer(Modifier.height(16.dp))
                 title(Modifier.fillMaxWidth(), false)
                 controls(ControlsFit.FULL)
