@@ -329,6 +329,7 @@
     <string name="tile_weather">Clima</string>
     <string name="tap_to_enable">Toca para activarlo</string>
     <string name="weather_loading">Buscando el clima…</string>
+    <string name="weather_offline">Sin internet para el clima</string>
     <string name="tile_weather_help">Hoy y los próximos días · pide tu ubicación aproximada al activarlo</string>
     <string name="weather_clear">Despejado</string>
     <string name="weather_partly">Parcialmente nublado</string>
