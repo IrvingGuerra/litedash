@@ -196,6 +196,10 @@
                 <action android:name="com.qf.action.ACC_ON" />
                 <action android:name="autochips.intent.action.QB_POWERON" />
                 <action android:name="com.nwd.action.ACTION_MCU_STATE_CHANGE" />
+                <action android:name="com.unisound.intent.action.ACC_ON" />
+                <action android:name="xy.android.acc.on" />
+                <action android:name="android.intent.action.ACTION_MT_COMMAND_SLEEP_OUT" />
+                <action android:name="android.mcu.device.action.ACC" />
             </intent-filter>
         </receiver>
 

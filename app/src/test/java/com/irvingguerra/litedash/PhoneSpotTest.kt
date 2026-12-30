@@ -241,4 +241,39 @@ class PhoneSpotTest {
         step(start + 81_000, 0f, meters = 30.0)
         assertNull(step(start + 84_000, 0f, meters = 30.0))
     }
+
+    @Test
+    fun ignitionOffSavesThePendingStopAtOnceAndOnlyOnce() {
+        step(start - 1_000, 40f)
+        assertNull(step(start, 0f))
+        assertEquals(fix(start), rule.ignitionOff(start + 500, fix(start)))
+        assertNull(rule.ignitionOff(start + 600, fix(start + 600)))
+        for (s in 1L..60L) assertNull(step(start + s * 1_000, 0f))
+    }
+
+    @Test
+    fun ignitionOffWithNothingPendingKeepsTheSavedSpot() {
+        assertNull(rule.ignitionOff(start, fix(start)))
+        park()
+        assertNull(rule.ignitionOff(start + 90_000, fix(start + 90_000, meters = 25.0)))
+    }
+
+    @Test
+    fun ignitionOffNeedsAGoodPoint() {
+        step(start, 40f)
+        assertNull(rule.ignitionOff(start + 1_000, null))
+        assertNull(rule.ignitionOff(start + 1_000, fix(start, accuracy = 80f)))
+        // Sigue pendiente: el primer punto bueno al parar todavía se guarda.
+        step(start + 2_000, 0f)
+        assertNotNull(step(start + 5_000, 0f))
+    }
+
+    @Test
+    fun aFalseIgnitionOffIsCorrectedByTheNextStop() {
+        step(start, 40f)
+        assertNotNull(rule.ignitionOff(start + 1_000, fix(start)))
+        step(start + 2_000, 40f, meters = 300.0)
+        step(start + 3_000, 0f, meters = 310.0)
+        assertEquals(fix(start + 6_000, 310.0), step(start + 6_000, 0f, meters = 310.0))
+    }
 }
