@@ -17,6 +17,7 @@
     <string name="library_artists">Artistas</string>
     <string name="library_albums">Álbumes</string>
     <string name="library_all">Todas</string>
+    <string name="library_no_favorites">Toca la estrella de una canción para tenerla aquí.</string>
     <string name="library_play_all">Tocar todo</string>
     <plurals name="library_songs">
         <item quantity="one">%1$d canción</item>
