@@ -151,6 +151,48 @@ class TripAverage {
     fun kmPerLiter(): Float? = if (liters >= MIN_LITERS && km >= MIN_KM) km / liters else null
 }
 
+/** Lo que pesa en el rendimiento de la autonomía: más o menos los últimos km manejados. */
+const val RANGE_WINDOW_KM = 200f
+
+/** Antes de esto el rendimiento todavía baila (motor frío, un semáforo largo): no se dice la autonomía. */
+private const val RANGE_MIN_KM = 5f
+
+/**
+ * El rendimiento de largo plazo, para la autonomía: integra km y litros como [TripAverage] pero no empieza de cero en
+ * cada viaje; pasados [RANGE_WINDOW_KM] lo viejo va pesando menos. [km] y [liters] se guardan entre arranques.
+ */
+class RangeAverage(km: Float = 0f, liters: Float = 0f) {
+    var km = km.takeIf { it.isFinite() && it in 0f..RANGE_WINDOW_KM } ?: 0f
+        private set
+    var liters = liters.takeIf { it.isFinite() && it >= 0f && this.km > 0f } ?: 0f
+        private set
+    private var lastSample = -1L
+
+    fun add(nowMs: Long, speedKmh: Float?, rpm: Float?, maf: Float?, fuelRate: Float?) {
+        val litersPerHour = litersPerHour(rpm, maf, fuelRate)
+        val dt = if (lastSample >= 0) nowMs - lastSample else -1L
+        lastSample = nowMs
+        if (dt !in 0..MAX_GAP_MS) return
+        val h = dt / 3_600_000f
+        speedKmh?.takeIf { it >= 0f }?.let { km += it * h }
+        litersPerHour?.let { liters += it * h }
+        if (km > RANGE_WINDOW_KM) {
+            val keep = RANGE_WINDOW_KM / km
+            km *= keep
+            liters *= keep
+        }
+    }
+
+    /** km/L de lo manejado últimamente; null mientras sea poco. */
+    fun kmPerLiter(): Float? = if (liters >= MIN_LITERS && km >= RANGE_MIN_KM) km / liters else null
+}
+
+/** Los km que alcanza lo que queda: [fuelPercent] del tanque de [tankLiters] al rendimiento [kmPerLiter]; null = falta algo. */
+fun rangeKm(fuelPercent: Float?, tankLiters: Float, kmPerLiter: Float?): Float? {
+    if (fuelPercent == null || kmPerLiter == null || tankLiters <= 0f) return null
+    return fuelPercent.coerceIn(0f, 100f) / 100f * tankLiters * kmPerLiter
+}
+
 /**
  * Los viajes guardados, en un CSV chico dentro de la app (los últimos [KEEP]). Todo pasa
  * en [Dispatchers.IO]: leer y escribir el archivo no debe trabar la pantalla.

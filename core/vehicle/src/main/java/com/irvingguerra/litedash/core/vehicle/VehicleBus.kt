@@ -33,6 +33,7 @@ object Signal {
     // Calculadas de las de arriba (no las da el auto tal cual).
     const val CONSUMPTION = "consumption"   // km/l
     const val TRIP_CONSUMPTION = "trip_consumption"   // km/l, promedio del viaje
+    const val RANGE = "range"   // km que alcanza la gasolina que queda
     const val BOOST = "boost"           // kPa sobre la presión del aire (negativo = vacío)
 }
 

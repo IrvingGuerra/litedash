@@ -206,6 +206,12 @@ val GaugeSpecs = listOf(
         shown = ::economyShown, unit = ::economyUnit, decimals = 1,
         min = 0f, max = 30f, scale = ::economyScale,
     ),
+    // Lo que alcanza la gasolina que queda: 0–800 km de 100 en 100 (0–500 mi).
+    GaugeSpec(
+        Signal.RANGE, R.string.gauge_range, R.string.gauge_range_tag, Icons.fuel, ticks = 8,
+        shown = { v, u -> v.toMiles(u.miles) }, unit = { if (it.miles) R.string.unit_mi else R.string.unit_km }, decimals = 0,
+        min = 0f, max = 800f, warning = { it <= RANGE_LOW_KM }, imperial = ImperialScale(500f * KM_PER_MILE, 5),
+    ),
     GaugeSpec(
         Signal.BOOST, R.string.gauge_boost, R.string.gauge_boost_tag, Icons.turbo, ticks = 8,
         // El turbo se habla en psi (también en México): −15…25 psi para que la escala vaya de 5 en 5.
@@ -233,7 +239,15 @@ val GaugeSpecs = listOf(
 fun gaugeOf(signal: String) = GaugeSpecs.firstOrNull { it.signal == signal }
 
 /** ¿Este auto da lo que hace falta para el medidor? El consumo del viaje sale de lo mismo que el instantáneo. */
-fun ObdRepository.canShow(signal: String) = canRead(if (signal == Signal.TRIP_CONSUMPTION) Signal.CONSUMPTION else signal)
+fun ObdRepository.canShow(signal: String) = when (signal) {
+    Signal.TRIP_CONSUMPTION -> canRead(Signal.CONSUMPTION)
+    // La autonomía sale del nivel del tanque y del consumo: sin alguno de los dos no hay con qué.
+    Signal.RANGE -> canRead(Signal.FUEL) && canRead(Signal.CONSUMPTION)
+    else -> canRead(signal)
+}
+
+/** Con esto o menos de autonomía, el medidor avisa (como la gasolina al 12 %). */
+private const val RANGE_LOW_KM = 50f
 
 /**
  * Pieza "Medidor": un dato del auto por OBD (el que guarda [signal]). Vacía invita a
@@ -257,6 +271,10 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
         return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onWorkshop, note = note)
     }
     if (!obd.canShow(spec.signal)) return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onPick, note = stringResource(R.string.gauge_no_data))
+    // La autonomía sin el tamaño del tanque: se dice qué falta, no un «—» mudo.
+    if (spec.signal == Signal.RANGE && rangeTank(d.prefs.fuelTankL) <= 0f) {
+        return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onWorkshop, note = stringResource(R.string.gauge_range_no_tank))
+    }
     val value = d.bus.watch(spec.signal)
     // Un toque cambia qué dato muestra.
     SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
@@ -290,7 +308,7 @@ fun SpecGaugeCard(spec: GaugeSpec, value: Float?, units: UnitChoice, look: Gauge
 }
 
 /** Medidores que siempre dicen su etiqueta, aunque sea junto a la unidad. */
-internal val TAGGED_BESIDE = setOf(Signal.CONSUMPTION, Signal.TRIP_CONSUMPTION)
+internal val TAGGED_BESIDE = setOf(Signal.CONSUMPTION, Signal.TRIP_CONSUMPTION, Signal.RANGE)
 
 /** El número como se lee en la tarjeta (sin unidad). */
 fun gaugeText(spec: GaugeSpec, value: Float, units: UnitChoice, locale: Locale): String =

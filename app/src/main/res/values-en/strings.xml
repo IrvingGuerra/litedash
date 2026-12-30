@@ -670,6 +670,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Oil temp</string>
     <string name="gauge_oil_tag">OIL</string>
+    <string name="gauge_range">Range</string>
+    <string name="gauge_range_tag">RANGE</string>
+    <string name="gauge_range_help">How far the fuel you have left will take you, at your economy over the last 125 miles. It takes a few miles to show the first number. Needs your tank size: Workshop → Adapter → Fuel, in liters or gallons.</string>
+    <string name="gauge_range_no_tank">Tank size missing</string>
     <string name="gauge_fuel_rate">Fuel rate</string>
     <string name="gauge_fuel_rate_tag">NOW</string>
     <string name="sensor_fuel_trim_short">Fuel trim (short term)</string>

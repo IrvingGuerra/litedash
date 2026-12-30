@@ -694,6 +694,10 @@
     <string name="gauge_throttle_tag">PEDAL</string>
     <string name="gauge_oil">Temp. del aceite</string>
     <string name="gauge_oil_tag">ACEITE</string>
+    <string name="gauge_range">Autonomía</string>
+    <string name="gauge_range_tag">ALCANZA</string>
+    <string name="gauge_range_help">Lo que te alcanza la gasolina con tu rendimiento de los últimos 200 km. Tarda unos kilómetros en dar el primer número. Necesita el tamaño del tanque: Taller → Adaptador → Gasolina, en litros o galones.</string>
+    <string name="gauge_range_no_tank">Falta el tanque</string>
     <string name="gauge_fuel_rate">Gasto de gasolina</string>
     <string name="gauge_fuel_rate_tag">AHORA</string>
     <string name="sensor_fuel_trim_short">Ajuste de mezcla (corto)</string>
