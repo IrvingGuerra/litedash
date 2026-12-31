@@ -82,8 +82,19 @@ function sayError(error) {
   say(t[ERRORS[error?.code]] || (navigator.onLine === false ? t.network : t.generic), true);
 }
 
+let acting = false;
+/** Un botón que sigue deshabilitado aunque termine lo demás ([hold]); null = ninguno. */
+let held = null;
+
 function busy(on) {
-  document.querySelectorAll("#account button, #account input").forEach((el) => { el.disabled = on; });
+  acting = on;
+  document.querySelectorAll("#account button, #account input").forEach((el) => { el.disabled = on || el === held; });
+}
+
+/** Deshabilita [button] mientras se espera algo aparte de lo que se tocó ([attempt]); con [on] = false lo suelta. */
+export function hold(button, on) {
+  held = on ? button : null;
+  button.disabled = on || acting;
 }
 
 export async function attempt(action) {

@@ -1,6 +1,6 @@
 // Tu cuenta en la web: plan, compra de Pro, autos vinculados y códigos promocionales. Lo usan /account/ (es) y /en/account/ (en).
 import { onAuthStateChanged, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-import { $, attempt, auth, lang, say, show } from "/js/account.js";
+import { $, attempt, auth, hold, lang, say, show } from "/js/account.js";
 
 const SERVER = "https://litedash-server.fly.dev";
 // El servidor se suspende si nadie lo usa: despierta en menos de un segundo, pero un arranque en frío toma varios.
@@ -27,6 +27,7 @@ const TEXT = {
     used: "Esta cuenta ya había usado ese código.",
     discount: (off, price) => `Código aplicado: ${off} % menos. Pagas ${price}.`,
     codeGone: "Ese código ya no se puede usar. Puedes comprar sin él.",
+    codeOff: "No pudimos volver a aplicar tu código: el precio que ves es sin descuento. Para usarlo, escríbelo otra vez más tarde.",
     tooMany: "Demasiados intentos. Prueba otra vez en una hora.",
     verifySent: (email) => `Te mandamos un enlace a ${email}. Ábrelo y luego toca Canjear otra vez. Si no lo ves, revisa el correo no deseado.`,
     notSent: "No pudimos canjearlo. Revisa tu internet e inténtalo de nuevo.",
@@ -58,6 +59,7 @@ const TEXT = {
     used: "This account already used that code.",
     discount: (off, price) => `Code applied: ${off}% off. You pay ${price}.`,
     codeGone: "That code can no longer be used. You can buy without it.",
+    codeOff: "We couldn't apply your code again: the price you see is without the discount. To use it, enter it again later.",
     tooMany: "Too many attempts. Try again in an hour.",
     verifySent: (email) => `We sent a link to ${email}. Open it, then tap Redeem again. If you don't see it, check your spam folder.`,
     notSent: "We couldn't redeem it. Check your internet and try again.",
@@ -100,13 +102,22 @@ function kept(user) {
     return null;
   }
 }
-/** Al cargar: el código recordado se vuelve a preguntar al servidor; si ya no baja nada, se olvida sin avisar. */
+/** Cuántas veces se ha revisado el código recordado: solo la última suelta el botón de comprar. */
+let checks = 0;
+
+/**
+ * Al cargar: el código recordado se vuelve a preguntar al servidor; si ya no baja nada, se olvida sin avisar. Mientras
+ * contesta no se puede comprar (se pagaría completo); si no se pudo preguntar, se avisa.
+ */
 async function restore(user) {
+  const check = ++checks;
   const code = kept(user);
-  if (!code || cut || !offered) return;
+  if (!code || cut || !offered) return hold($("buy"), false);
+  hold($("buy"), true);
   try {
     const response = await post(user, "/v1/redeem", { code });
-    if (!response?.ok) return;
+    if (!response) return;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const answer = await response.json();
     if (gone(user) || cut || !offered) return;
     if (answer.result !== "discount") return keep(null);
@@ -114,6 +125,10 @@ async function restore(user) {
     showOffer();
   } catch (error) {
     console.error(error);
+    // Junto a lo que ya se decía (cómo quedó el pago), sin taparlo.
+    if (check === checks && !gone(user) && !cut && offered) say([$("message").textContent, t.codeOff].filter(Boolean).join(" "), true);
+  } finally {
+    if (check === checks) hold($("buy"), false);
   }
 }
 
@@ -140,6 +155,7 @@ async function call(user, path, options = {}) {
 /** Salió (o entró otra cuenta) mientras el servidor contestaba. */
 const gone = (user) => auth.currentUser?.uid !== user.uid;
 
+/** Lee la cuenta y la enseña con el mensaje [done]; true = se pudo (si no, ya se dijo qué falló). */
 async function load(user, done = "", isError = false) {
   show("loading");
   try {
@@ -152,6 +168,7 @@ async function load(user, done = "", isError = false) {
     say(done, isError);
     show("signed-in");
     restore(user);
+    return true;
   } catch (error) {
     if (gone(user)) return;
     console.error(error);
@@ -191,6 +208,8 @@ async function confirm(user, { state, order }) {
     console.error(error);
   }
   if (gone(user)) return;
+  // El código se gastó con esa compra: ya no hay nada que volver a aplicar.
+  if (result === "ok") keep(null);
   // Nadie ha pagado esa orden: se arrepintió, o Mercado Pago todavía no la pone al día.
   if (result === "open" && state === "failure") result = "unpaid";
   const text = { ok: t.bought, pending: t.pending, unpaid: t.unpaid, unknown: t.noPayment }[result] ?? t.notConfirmed;
@@ -217,6 +236,13 @@ async function buy(user) {
   if (!answer.url) {
     cut = null;
     keep(null);
+    // Ya se había pagado con él (en otra pestaña, o el aviso del pago apenas llegó): primero se ve si ya tiene ese Pro.
+    if (answer.result === "used") {
+      const before = owned;
+      if (!await load(user)) return;
+      if (owned > before) return say(t.bought);
+      return say(owned ? t.used : t.codeGone, true);
+    }
     showOffer();
     return say(t.codeGone, true);
   }
