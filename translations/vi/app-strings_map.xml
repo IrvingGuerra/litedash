@@ -62,6 +62,14 @@
     <string name="map_tab_style">Giao diện bản đồ</string>
     <string name="map_look_help">Đổi mọi tiện ích Bản đồ và bản đồ toàn màn hình (kể cả những cái bạn đã đổi riêng).</string>
     <string name="map_pack_help">Cả tỉnh của bạn không cần internet, chỉ một lần tải. Cập nhật vài lần mỗi năm.</string>
+    <string name="map_place">Lưu bản đồ vào</string>
+    <string name="map_place_internal">Bộ nhớ trong</string>
+    <string name="map_place_card">Bộ nhớ ngoài</string>
+    <string name="map_place_free">%1$s · còn trống %2$s</string>
+    <string name="map_place_moving">Đang chuyển bản đồ của bạn… %1$d%%</string>
+    <string name="map_place_no_room">Bản đồ của bạn không vừa bộ nhớ đó.</string>
+    <string name="map_place_failed">Không chuyển được. Bản đồ của bạn vẫn ở chỗ cũ.</string>
+    <string name="map_place_missing">Bộ nhớ chứa bản đồ của bạn chưa được kết nối. Hãy kết nối, hoặc chạm vào bộ nhớ trong để tải bản đồ về đó.</string>
     <string name="map_pack_no_index">Kết nối internet để xem các bản đồ có sẵn.</string>
     <string name="map_list_loading">Đang tải danh sách bản đồ…</string>
     <string name="map_list_failed">Không tải được danh sách bản đồ. Hãy kiểm tra internet.</string>

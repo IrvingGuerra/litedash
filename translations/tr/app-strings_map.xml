@@ -63,6 +63,14 @@
     <string name="map_tab_style">Harita görünümü</string>
     <string name="map_look_help">Tüm Harita widget’larınızı ve tam ekran haritayı değiştirir (ayrı değiştirdikleriniz dahil).</string>
     <string name="map_pack_help">Tüm iliniz internetsiz, tek indirmede. Yılda birkaç kez güncellenir.</string>
+    <string name="map_place">Haritaların kaydedileceği yer</string>
+    <string name="map_place_internal">Dahili depolama</string>
+    <string name="map_place_card">Harici depolama</string>
+    <string name="map_place_free">%1$s · %2$s boş</string>
+    <string name="map_place_moving">Haritalarınız taşınıyor… %1$d%%</string>
+    <string name="map_place_no_room">Haritalarınız bu depolama alanına sığmıyor.</string>
+    <string name="map_place_failed">Taşınamadı. Haritalarınız hâlâ eski yerinde.</string>
+    <string name="map_place_missing">Haritalarınızın bulunduğu depolama bağlı değil. Bağlayın veya oraya indirmek için dahili depolamaya dokunun.</string>
     <string name="map_pack_no_index">Mevcut haritaları görmek için internete bağlanın.</string>
     <string name="map_list_loading">Harita listesi indiriliyor…</string>
     <string name="map_list_failed">Harita listesi indirilemedi. İnternet bağlantınızı kontrol edin.</string>

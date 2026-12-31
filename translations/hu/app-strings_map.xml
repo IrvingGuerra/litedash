@@ -63,6 +63,14 @@
     <string name="map_tab_style">Térkép megjelenése</string>
     <string name="map_look_help">Módosítja az összes Térkép widgetedet és a teljes képernyős térképet (a külön módosítottakat is).</string>
     <string name="map_pack_help">Az egész megyéd internet nélkül, egyetlen letöltéssel. Évente néhányszor frissül.</string>
+    <string name="map_place">Térképek mentési helye</string>
+    <string name="map_place_internal">Belső tárhely</string>
+    <string name="map_place_card">Külső tárhely</string>
+    <string name="map_place_free">%1$s · %2$s szabad</string>
+    <string name="map_place_moving">Térképek áthelyezése… %1$d%%</string>
+    <string name="map_place_no_room">A térképeid nem férnek el ezen a tárhelyen.</string>
+    <string name="map_place_failed">Nem sikerült áthelyezni. A térképeid továbbra is ott vannak, ahol voltak.</string>
+    <string name="map_place_missing">A térképeidet tartalmazó tárhely nincs csatlakoztatva. Csatlakoztasd, vagy koppints a belsőre, hogy oda töltsd le őket.</string>
     <string name="map_pack_no_index">Csatlakozz az internethez az elérhető térképek megtekintéséhez.</string>
     <string name="map_list_loading">Térképlista letöltése…</string>
     <string name="map_list_failed">Nem sikerült letölteni a térképlistát. Nézd meg az internetet.</string>

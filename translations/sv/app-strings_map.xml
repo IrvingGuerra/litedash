@@ -63,6 +63,14 @@
     <string name="map_tab_style">Kartans utseende</string>
     <string name="map_look_help">Ändrar alla dina Karta-widgetar och kartan i helskärm (även dem du ändrat separat).</string>
     <string name="map_pack_help">Hela ditt län utan internet, i en enda nedladdning. Uppdateras några gånger om året.</string>
+    <string name="map_place">Spara kartor i</string>
+    <string name="map_place_internal">Intern lagring</string>
+    <string name="map_place_card">Extern lagring</string>
+    <string name="map_place_free">%1$s · %2$s ledigt</string>
+    <string name="map_place_moving">Flyttar dina kartor… %1$d %%</string>
+    <string name="map_place_no_room">Dina kartor får inte plats på den lagringen.</string>
+    <string name="map_place_failed">Kunde inte flytta dem. Dina kartor finns kvar där de var.</string>
+    <string name="map_place_missing">Lagringen med dina kartor är inte ansluten. Anslut den, eller tryck på intern för att ladda ner dem dit.</string>
     <string name="map_pack_no_index">Anslut till internet för att se tillgängliga kartor.</string>
     <string name="map_list_loading">Laddar ner kartlistan…</string>
     <string name="map_list_failed">Kunde inte ladda ner kartlistan. Kolla internet.</string>

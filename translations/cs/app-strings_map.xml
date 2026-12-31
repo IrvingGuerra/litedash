@@ -65,6 +65,14 @@
     <string name="map_tab_style">Vzhled mapy</string>
     <string name="map_look_help">Změní všechny tvé widgety Mapa a mapu na celou obrazovku (i ty, které jsi změnil zvlášť).</string>
     <string name="map_pack_help">Celý tvůj kraj bez internetu, jedním stažením. Aktualizuje se několikrát ročně.</string>
+    <string name="map_place">Ukládat mapy do</string>
+    <string name="map_place_internal">Interní úložiště</string>
+    <string name="map_place_card">Externí úložiště</string>
+    <string name="map_place_free">%1$s · volno %2$s</string>
+    <string name="map_place_moving">Přesouvání map… %1$d %%</string>
+    <string name="map_place_no_room">Tvoje mapy se do tohoto úložiště nevejdou.</string>
+    <string name="map_place_failed">Přesun se nezdařil. Tvoje mapy jsou pořád tam, kde byly.</string>
+    <string name="map_place_missing">Úložiště s tvými mapami není připojené. Připoj ho, nebo klepni na interní a stáhni je tam.</string>
     <string name="map_pack_no_index">Připoj se k internetu a uvidíš dostupné mapy.</string>
     <string name="map_list_loading">Stahování seznamu map…</string>
     <string name="map_list_failed">Seznam map se nepodařilo stáhnout. Zkontroluj internet.</string>

@@ -62,6 +62,14 @@
     <string name="map_tab_style">รูปแบบแผนที่</string>
     <string name="map_look_help">เปลี่ยนวิดเจ็ตแผนที่ทั้งหมดและแผนที่เต็มจอ (รวมถึงที่คุณเปลี่ยนแยกไว้)</string>
     <string name="map_pack_help">ทั้งจังหวัดแบบไม่ใช้อินเทอร์เน็ต ดาวน์โหลดครั้งเดียว อัปเดตปีละไม่กี่ครั้ง</string>
+    <string name="map_place">บันทึกแผนที่ไว้ที่</string>
+    <string name="map_place_internal">หน่วยความจำภายใน</string>
+    <string name="map_place_card">หน่วยความจำภายนอก</string>
+    <string name="map_place_free">%1$s · ว่าง %2$s</string>
+    <string name="map_place_moving">กำลังย้ายแผนที่ของคุณ… %1$d%%</string>
+    <string name="map_place_no_room">แผนที่ของคุณมีขนาดเกินพื้นที่ในหน่วยความจำนั้น</string>
+    <string name="map_place_failed">ย้ายไม่สำเร็จ แผนที่ของคุณยังอยู่ที่เดิม</string>
+    <string name="map_place_missing">ไม่ได้เชื่อมต่อหน่วยความจำที่เก็บแผนที่ของคุณ เชื่อมต่อ หรือแตะหน่วยความจำภายในเพื่อดาวน์โหลดไว้ที่นั่น</string>
     <string name="map_pack_no_index">เชื่อมต่ออินเทอร์เน็ตเพื่อดูแผนที่ที่มี</string>
     <string name="map_list_loading">กำลังดาวน์โหลดรายการแผนที่…</string>
     <string name="map_list_failed">ดาวน์โหลดรายการแผนที่ไม่ได้ ตรวจอินเทอร์เน็ต</string>

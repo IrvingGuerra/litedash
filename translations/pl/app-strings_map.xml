@@ -65,6 +65,14 @@
     <string name="map_tab_style">Wygląd mapy</string>
     <string name="map_look_help">Zmienia wszystkie Twoje widżety Mapa i mapę na pełnym ekranie (także te zmienione osobno).</string>
     <string name="map_pack_help">Całe twoje województwo bez internetu, jednym pobraniem. Aktualizowana kilka razy w roku.</string>
+    <string name="map_place">Zapisuj mapy w</string>
+    <string name="map_place_internal">Pamięć wewnętrzna</string>
+    <string name="map_place_card">Pamięć zewnętrzna</string>
+    <string name="map_place_free">%1$s · wolne %2$s</string>
+    <string name="map_place_moving">Przenoszenie map… %1$d%%</string>
+    <string name="map_place_no_room">Twoje mapy nie mieszczą się w tej pamięci.</string>
+    <string name="map_place_failed">Nie udało się przenieść map. Nadal są tam, gdzie były.</string>
+    <string name="map_place_missing">Pamięć z twoimi mapami nie jest podłączona. Podłącz ją albo dotknij wewnętrznej, aby pobrać je tam.</string>
     <string name="map_pack_no_index">Połącz się z internetem, aby zobaczyć dostępne mapy.</string>
     <string name="map_list_loading">Pobieranie listy map…</string>
     <string name="map_list_failed">Nie udało się pobrać listy map. Sprawdź internet.</string>

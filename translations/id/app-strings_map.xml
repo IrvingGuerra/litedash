@@ -62,6 +62,14 @@
     <string name="map_tab_style">Tampilan peta</string>
     <string name="map_look_help">Mengubah semua widget Peta Anda dan peta layar penuh (termasuk yang Anda ubah terpisah).</string>
     <string name="map_pack_help">Seluruh provinsi Anda tanpa internet, dalam satu unduhan. Diperbarui beberapa kali setahun.</string>
+    <string name="map_place">Simpan peta ke</string>
+    <string name="map_place_internal">Penyimpanan internal</string>
+    <string name="map_place_card">Penyimpanan eksternal</string>
+    <string name="map_place_free">%1$s · %2$s kosong</string>
+    <string name="map_place_moving">Memindahkan peta Anda… %1$d%%</string>
+    <string name="map_place_no_room">Peta Anda tidak muat di penyimpanan itu.</string>
+    <string name="map_place_failed">Gagal memindahkan. Peta Anda masih di tempat semula.</string>
+    <string name="map_place_missing">Penyimpanan berisi peta Anda tidak terhubung. Hubungkan, atau ketuk internal untuk mengunduhnya di sana.</string>
     <string name="map_pack_no_index">Sambungkan ke internet untuk melihat peta yang tersedia.</string>
     <string name="map_list_loading">Mengunduh daftar peta…</string>
     <string name="map_list_failed">Gagal mengunduh daftar peta. Periksa internet Anda.</string>

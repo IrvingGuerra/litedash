@@ -65,6 +65,14 @@
     <string name="map_tab_style">Вид карты</string>
     <string name="map_look_help">Меняет все твои виджеты «Карта» и полноэкранную карту (даже те, что ты менял отдельно).</string>
     <string name="map_pack_help">Весь регион без интернета, одной загрузкой. Обновляется несколько раз в год.</string>
+    <string name="map_place">Сохранять карты в</string>
+    <string name="map_place_internal">Внутренняя память</string>
+    <string name="map_place_card">Внешняя память</string>
+    <string name="map_place_free">%1$s · свободно %2$s</string>
+    <string name="map_place_moving">Перенос карт… %1$d%%</string>
+    <string name="map_place_no_room">Твои карты не помещаются в эту память.</string>
+    <string name="map_place_failed">Не удалось перенести. Твои карты остались там, где были.</string>
+    <string name="map_place_missing">Память с твоими картами не подключена. Подключи её или нажми на внутреннюю, чтобы скачать их туда.</string>
     <string name="map_pack_no_index">Подключись к интернету, чтобы увидеть доступные карты.</string>
     <string name="map_list_loading">Загрузка списка карт…</string>
     <string name="map_list_failed">Не удалось загрузить список карт. Проверь интернет.</string>

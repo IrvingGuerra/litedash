@@ -66,6 +66,14 @@
     <string name="map_tab_style">Aspect de la carte</string>
     <string name="map_look_help">Change tous vos widgets Carte et la carte plein écran (y compris ceux modifiés à part).</string>
     <string name="map_pack_help">Toute votre région sans internet, en un seul téléchargement. Mise à jour quelques fois par an.</string>
+    <string name="map_place">Enregistrer les cartes dans</string>
+    <string name="map_place_internal">Mémoire interne</string>
+    <string name="map_place_card">Mémoire externe</string>
+    <string name="map_place_free">%1$s · %2$s libres</string>
+    <string name="map_place_moving">Déplacement de vos cartes… %1$d %%</string>
+    <string name="map_place_no_room">Vos cartes ne tiennent pas dans cette mémoire.</string>
+    <string name="map_place_failed">Échec du déplacement. Vos cartes sont toujours là où elles étaient.</string>
+    <string name="map_place_missing">La mémoire contenant vos cartes n\'est pas connectée. Connectez-la, ou touchez la mémoire interne pour les y télécharger.</string>
     <string name="map_pack_no_index">Connectez-vous à internet pour voir les cartes disponibles.</string>
     <string name="map_list_loading">Téléchargement de la liste des cartes…</string>
     <string name="map_list_failed">Impossible de télécharger la liste des cartes. Vérifiez votre connexion.</string>

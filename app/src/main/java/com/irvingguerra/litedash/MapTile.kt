@@ -96,6 +96,9 @@ import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapOrientation
 import com.irvingguerra.litedash.feature.map.MapPalettes
 import com.irvingguerra.litedash.feature.map.MapPacks
+import com.irvingguerra.litedash.feature.map.mapPlaces
+import com.irvingguerra.litedash.feature.map.PlaceError
+import com.irvingguerra.litedash.feature.map.MapPlace
 import com.irvingguerra.litedash.feature.map.MapRegion
 import com.irvingguerra.litedash.feature.map.MapStyle
 import com.irvingguerra.litedash.feature.map.MapZoom
@@ -1158,6 +1161,7 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
     val locale = currentLocale()
     val language = locale.language
     Label(stringResource(R.string.map_pack_help), Typography.small, c.textMuted)
+    MapPlaceRow(packs)
     if (packs.catalog.isEmpty()) {
         when (packs.indexState) {
             IndexState.LOADING -> Label(stringResource(R.string.map_list_loading), Typography.small, c.textMuted)
@@ -1174,7 +1178,9 @@ private fun StatePackSection(d: Dependencies, packs: MapPacks) {
         return
     }
     // Lo libre (para no empezar una descarga que no cabe); se vuelve a leer al bajar o borrar un estado.
-    val free by produceState<Long?>(null, packs.installed) { value = withContext(Dispatchers.IO) { freeBytes(context) } }
+    val free by produceState<Long?>(null, packs.installed, packs.placeRoot, packs.placeMissing) {
+        value = withContext(Dispatchers.IO) { if (packs.placeRoot == null) freeBytes(context) else packs.placeFree() }
+    }
     // Con la posición redondeada (~1 km): no se prueban contornos con cada lectura del GPS.
     val spot = position?.let { Math.round(it.latitude * 100) / 100.0 to Math.round(it.longitude * 100) / 100.0 }
     val here = remember(packs.regions, spot) { spot?.let { packs.regionAt(it.first, it.second) } }
@@ -1503,7 +1509,9 @@ internal fun MapRequestFound(note: String, openMaps: (String) -> Unit) {
     }
     if (states.isEmpty() && countries.isEmpty()) return
     LaunchedEffect(states) { states.map { it.country }.distinct().forEach { packs.need(it, retry = false) } }
-    val free by produceState<Long?>(null, packs.installed) { value = withContext(Dispatchers.IO) { freeBytes(context) } }
+    val free by produceState<Long?>(null, packs.installed, packs.placeRoot, packs.placeMissing) {
+        value = withContext(Dispatchers.IO) { if (packs.placeRoot == null) freeBytes(context) else packs.placeFree() }
+    }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.inner)).background(c.surfaceHigh).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1710,6 +1718,41 @@ private val OFFLINE_PREVIEW_HEIGHT = 240.dp
 private const val FREE_MARGIN_BYTES = 200_000_000L
 
 /** Lo libre para la app (desde Android 8 cuenta también la caché que el sistema puede soltar). */
+/**
+ * Dónde se guardan los mapas (D#139): solo sale si Android ofrece otra memoria (tarjeta SD, USB) o si ya se eligió una.
+ * Tocar otra pasa ahí los mapas ya bajados; con la elegida fuera, lo dice y deja volver a la interna.
+ */
+@Composable
+private fun MapPlaceRow(packs: MapPacks) {
+    val context = LocalContext.current
+    val c = LocalColors.current
+    val root = packs.placeRoot
+    val moving = packs.move
+    // Se vuelven a leer al cambiar de memoria, al terminar la mudanza (ya se borró lo de la anterior), al entrar o salir
+    // la tarjeta y al bajar o borrar (lo libre).
+    val places by produceState(emptyList<MapPlace>(), root, moving == null, packs.placeMissing, packs.installed) {
+        value = withContext(Dispatchers.IO) { mapPlaces(context) }
+    }
+    if (root == null && places.size < 2) return
+    Label(stringResource(R.string.map_place), Typography.small, c.textMuted)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in places) key(p.root?.path) {
+            val name = if (p.root == null) stringResource(R.string.map_place_internal) else p.label ?: stringResource(R.string.map_place_card)
+            Button(
+                stringResource(R.string.map_place_free, name, Formatter.formatShortFileSize(context, p.free)),
+                { packs.moveTo(p.root) }, primary = p.root?.path == root?.path && !packs.placeMissing,
+                enabled = moving?.error != null || !packs.busy || packs.placeMissing,
+            )
+        }
+    }
+    when {
+        moving?.error == PlaceError.SPACE -> Label(stringResource(R.string.map_place_no_room), Typography.small, c.warning)
+        moving?.error == PlaceError.FAILED -> Label(stringResource(R.string.map_place_failed), Typography.small, c.warning)
+        moving != null -> Label(stringResource(R.string.map_place_moving, (moving.progress * 100).toInt()), Typography.small, c.textMuted)
+        packs.placeMissing -> Label(stringResource(R.string.map_place_missing), Typography.small, c.warning)
+    }
+}
+
 private fun freeBytes(context: Context): Long {
     val dir = context.filesDir
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

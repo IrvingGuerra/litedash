@@ -63,6 +63,14 @@
     <string name="map_tab_style">Kartenstil</string>
     <string name="map_look_help">Ändert alle deine Karten-Widgets und die Vollbildkarte (auch die, die du einzeln geändert hast).</string>
     <string name="map_pack_help">Dein ganzes Bundesland ohne Internet, in einem Download. Wird ein paar Mal im Jahr aktualisiert.</string>
+    <string name="map_place">Karten speichern in</string>
+    <string name="map_place_internal">Interner Speicher</string>
+    <string name="map_place_card">Externer Speicher</string>
+    <string name="map_place_free">%1$s · %2$s frei</string>
+    <string name="map_place_moving">Deine Karten werden verschoben… %1$d %%</string>
+    <string name="map_place_no_room">Deine Karten passen nicht auf diesen Speicher.</string>
+    <string name="map_place_failed">Verschieben fehlgeschlagen. Deine Karten sind noch da, wo sie waren.</string>
+    <string name="map_place_missing">Der Speicher mit deinen Karten ist nicht verbunden. Verbinde ihn oder tippe auf den internen, um sie dort zu laden.</string>
     <string name="map_pack_no_index">Verbinde dich mit dem Internet, um die verfügbaren Karten zu sehen.</string>
     <string name="map_list_loading">Kartenliste wird geladen…</string>
     <string name="map_list_failed">Die Kartenliste konnte nicht geladen werden. Prüfe deine Internetverbindung.</string>

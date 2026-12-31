@@ -63,6 +63,14 @@
     <string name="map_tab_style">Εμφάνιση χάρτη</string>
     <string name="map_look_help">Αλλάζει όλα τα widget Χάρτη σας και τον χάρτη σε πλήρη οθόνη (και όσα αλλάξατε χωριστά).</string>
     <string name="map_pack_help">Όλη η περιφέρειά σας χωρίς internet, με μία λήψη. Ενημερώνεται μερικές φορές τον χρόνο.</string>
+    <string name="map_place">Αποθήκευση χαρτών σε</string>
+    <string name="map_place_internal">Εσωτερική μνήμη</string>
+    <string name="map_place_card">Εξωτερική μνήμη</string>
+    <string name="map_place_free">%1$s · %2$s ελεύθερα</string>
+    <string name="map_place_moving">Μεταφορά των χαρτών σας… %1$d%%</string>
+    <string name="map_place_no_room">Οι χάρτες σας δεν χωρούν σε αυτή τη μνήμη.</string>
+    <string name="map_place_failed">Η μεταφορά απέτυχε. Οι χάρτες σας είναι ακόμα εκεί που ήταν.</string>
+    <string name="map_place_missing">Η μνήμη με τους χάρτες σας δεν είναι συνδεδεμένη. Συνδέστε την ή πατήστε την εσωτερική για να τους κατεβάσετε εκεί.</string>
     <string name="map_pack_no_index">Συνδεθείτε στο internet για να δείτε τους διαθέσιμους χάρτες.</string>
     <string name="map_list_loading">Λήψη λίστας χαρτών…</string>
     <string name="map_list_failed">Η λήψη της λίστας χαρτών απέτυχε. Ελέγξτε το internet.</string>
