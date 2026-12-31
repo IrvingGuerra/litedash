@@ -177,7 +177,8 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
         favorites = if (t.key in favorites) favorites - t.key else favorites + t.key
         store.setSongFavorites(favorites)
     }
-    val groups = remember(tracks, group, favorites) {
+    // Las estrellas solo cambian el grupo de favoritas: en los demás, marcar una no vuelve a agrupar toda la música.
+    val groups = remember(tracks, group, favorites.takeIf { group == Group.FAVORITES }) {
         when (group) {
             Group.FOLDERS -> Library.groups(tracks) { it.folder }
             Group.ARTISTS -> Library.groups(tracks) { it.artist }
@@ -223,7 +224,7 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
                             selected = t.key == playing,
                             trailing = {
                                 val fav = t.key in favorites
-                                IconButton(if (fav) Icons.starFilled else Icons.star, { toggleFavorite(t) }, size = 44.dp, color = if (fav) c.accent else c.textMuted)
+                                IconButton(if (fav) Icons.starFilled else Icons.star, { toggleFavorite(t) }, size = 44.dp, color = if (fav) c.accent else c.textMuted, label = stringResource(R.string.radio_favorites))
                             },
                         ) { Player.play(PlayerSource.USB, list, list.indexOf(t)); onPicked() }
                     }
@@ -352,7 +353,7 @@ private fun RadioBrowser(onPicked: () -> Unit, modifier: Modifier, distance: @Co
                 val detail = listOfNotNull(s.subtitle.ifBlank { null }, km?.let { distance(it) }).joinToString(" · ")
                 BrowserRow(Icons.radio, s.name, detail, selected = s.key == playing, trailing = {
                     val fav = favorites.any { it.id == s.id }
-                    IconButton(if (fav) Icons.starFilled else Icons.star, { toggleFavorite(s) }, size = 44.dp, color = if (fav) c.accent else c.textMuted)
+                    IconButton(if (fav) Icons.starFilled else Icons.star, { toggleFavorite(s) }, size = 44.dp, color = if (fav) c.accent else c.textMuted, label = stringResource(R.string.radio_favorites))
                 }) { play(list, s) }
             }
         }
