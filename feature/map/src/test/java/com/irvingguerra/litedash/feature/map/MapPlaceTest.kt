@@ -27,9 +27,23 @@ class MapPlaceTest {
 
     @Test
     fun onlyFinishedFilesTravel() {
-        for (name in listOf("mx-nay.pmtiles", "mx-nay.srch", "mx-nay.ldm", "installed.json", "roads.json", "countries.json", "index.json"))
+        for (name in listOf("mx-nay.pmtiles", "mx-nay.srch", "mx-nay.ldm", "installed.json", "roads.json"))
             assertTrue(name, travels(name))
-        for (name in listOf("place", "pending.json", "mx-nay.pmtiles.part", "mx-nay.ldm.gz.dl.part", "installed.json.tmp", "mx-nay.pmtiles.moving"))
+        // La lista de mapas se queda en la interna: se lee aunque la tarjeta no esté.
+        for (name in listOf("place", "place.tmp", "countries.json", "countries.json.tmp", "index.json", "pending.json", "mx-nay.pmtiles.part", "mx-nay.ldm.gz.dl.part", "installed.json.tmp", "mx-nay.pmtiles.moving"))
             assertFalse(name, travels(name))
+    }
+
+    /** Visto en el emulador: elegir una tarjeta que ya traía mapas les quitaba la búsqueda y las calles. */
+    @Test
+    fun mapsAlreadyOnTheCardKeepTheirSearchAndStreets() {
+        fun pack(id: String, search: String) = InstalledPack(id, "sha-$id", 1, 1, DoubleArray(4), emptyList(), searchSha = search, routesSha = search)
+        val there = listOf(pack("mx-pue", "old"), pack("mx-nay", "kept"))
+        // Nada llega (la interna estaba vacía): la lista de la tarjeta queda como estaba.
+        assertEquals(there, mergedPacks(emptyList(), there))
+        // Llega Puebla: vale el que llega; Nayarit, que solo estaba allá, se conserva con lo suyo.
+        val merged = mergedPacks(listOf(pack("mx-pue", "new")), there)
+        assertEquals(listOf("mx-pue", "mx-nay"), merged.map { it.id })
+        assertEquals(listOf("new", "kept"), merged.map { it.searchSha })
     }
 }

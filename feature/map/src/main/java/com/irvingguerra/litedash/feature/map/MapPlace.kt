@@ -44,13 +44,28 @@ internal fun chosenPlace(noted: String?, offered: List<String>): String? = noted
 
 /**
  * Lo que se mueve con los mapas: todo lo terminado de la carpeta. Lo que está a medias (`.part`, `.tmp`, una mudanza
- * que se cortó) y la nota de dónde viven los mapas no viajan.
+ * que se cortó) y lo que siempre vive en la interna ([staysHome]) no viajan.
  */
 internal fun travels(name: String): Boolean =
-    name != PLACE_NOTE && name != "pending.json" && !name.endsWith(".part") && !name.endsWith(".tmp") && !name.endsWith(MOVING)
+    !staysHome(name) && name != "pending.json" && !name.endsWith(".part") && !name.endsWith(".tmp") && !name.endsWith(MOVING)
+
+/**
+ * Lo que siempre vive en la carpeta interna, estén donde estén los mapas: la nota de dónde viven y la lista de mapas
+ * (el índice y su copia vieja). Así la lista se lee aunque la tarjeta no esté, y al mudar no se borra.
+ */
+internal fun staysHome(name: String): Boolean = HOME_FILES.any { name == it || name.startsWith("$it.") }
+
+private val HOME_FILES = listOf(PLACE_NOTE, "countries.json", "index.json")
 
 /** Dónde viven los mapas, anotado en la carpeta interna (no en las preferencias: no viaja en los respaldos). */
 internal const val PLACE_NOTE = "place"
 
 /** Un archivo que se está copiando a la otra memoria. */
 internal const val MOVING = ".moving"
+
+/**
+ * La lista de mapas de la memoria a la que se mudan: los que llegan ([arriving]) y, de los que allá ya había ([there]),
+ * los que no llegan también (si un mapa está en las dos, vale el que llega: su archivo es el que queda).
+ */
+internal fun mergedPacks(arriving: List<InstalledPack>, there: List<InstalledPack>): List<InstalledPack> =
+    arriving + there.filter { t -> arriving.none { it.id == t.id } }

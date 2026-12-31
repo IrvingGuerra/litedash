@@ -183,7 +183,7 @@ class PackJob(val id: String, val progress: Float, val error: PackError? = null)
  * puede bajar ni leer, se usa `regions.json` como en la 1.5.2–1.5.15 (todas las regiones de una vez).
  */
 class MapPacks private constructor(private val app: Context) {
-    /** La carpeta interna de siempre: ahí está también la nota de dónde viven los mapas ([PLACE_NOTE]). */
+    /** La carpeta interna de siempre: ahí se quedan la lista de mapas (el índice) y la nota de dónde viven ([staysHome]). */
     private val home = File(app.filesDir, FOLDER)
     /** La memoria anotada (carpeta de la app en una tarjeta o USB); null = la interna. Se use o no: puede no estar puesta. */
     var placeRoot by mutableStateOf(runCatching { File(home, PLACE_NOTE).readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }?.let(::File))
@@ -302,11 +302,14 @@ class MapPacks private constructor(private val app: Context) {
         scope.launch {
             checkPlace()
             // Lo que quedó a medias si la app se cerró bajando; el mapa que se puede seguir se queda (uno, unos días).
-            val pending = resumable()
-            val keep = pending?.let { p -> partFiles(p.id).map { it.name } }.orEmpty()
-            if (pending == null) File(dir, PENDING).delete()
-            synchronized(stateLock) { if (running == null) paused = pending?.let { pausedOf(it) } }
-            dir.listFiles { f -> f.name.endsWith(PART) && f.name !in keep }?.forEach { it.delete() }
+            // Con la tarjeta fuera (o saliendo) su carpeta no se toca.
+            if (!placeMissing) {
+                val pending = resumable()
+                val keep = pending?.let { p -> partFiles(p.id).map { it.name } }.orEmpty()
+                if (pending == null) File(dir, PENDING).delete()
+                synchronized(stateLock) { if (running == null) paused = pending?.let { pausedOf(it) } }
+                dir.listFiles { f -> f.name.endsWith(PART) && f.name !in keep }?.forEach { it.delete() }
+            }
             readInstalled()
             readRoads()
             // El índice de la caché: los nombres para la lista y el contorno de los adoptados (si no se lee, se volverá
@@ -388,7 +391,7 @@ class MapPacks private constructor(private val app: Context) {
      */
     private fun loadCountry(c: PackCountry, network: Boolean): Boolean {
         if (synchronized(countryLock) { loadedSha[c.code] == c.sha256 }) return true
-        val cached = File(dir, c.file)
+        val cached = File(home, c.file)
         val bytes = cached.takeIf { it.isFile }?.readBytes()?.takeIf { sha256Of(it).equals(c.sha256, ignoreCase = true) }
             ?: if (!network) return false else {
                 setCountryState(c.code, IndexState.LOADING)
@@ -456,7 +459,7 @@ class MapPacks private constructor(private val app: Context) {
     private fun loadIndex(force: Boolean, maxAgeMs: Long) {
         // Primero el índice por país; si no existe o no se puede (y no hay uno guardado), `regions.json` como antes.
         if (loadCountryIndex(force, maxAgeMs)) return
-        val cached = File(dir, INDEX)
+        val cached = File(home, INDEX)
         // Una caché que no se pudo leer (dañada o sin memoria) no cuenta como al día: se vuelve a pedir.
         val readable = synchronized(indexLock) { regions.isNotEmpty() || readCachedIndex() }
         // Al día y de esta versión de la app (tras actualizarla se vuelve a pedir).
@@ -471,7 +474,7 @@ class MapPacks private constructor(private val app: Context) {
             val index = readIndex(text) // dañado o de otra versión: no se guarda
             if (index.regions.isEmpty()) throw IOException("index")
             dir.mkdirs()
-            File(dir, "$INDEX.tmp").apply { writeText(text) }.renameTo(cached)
+            File(home, "$INDEX.tmp").apply { writeText(text) }.renameTo(cached)
             useIndex(index)
             IndexState.IDLE
         } catch (e: CancellationException) {
@@ -487,7 +490,7 @@ class MapPacks private constructor(private val app: Context) {
      * guardado ni en la red): que se use `regions.json`.
      */
     private fun loadCountryIndex(force: Boolean, maxAgeMs: Long): Boolean {
-        val cached = File(dir, COUNTRIES)
+        val cached = File(home, COUNTRIES)
         val readable = synchronized(indexLock) { countries != null || readCachedCountries() }
         val updated = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
         if (!force && readable && indexFresh(cached.isFile, cached.lastModified(), updated, System.currentTimeMillis(), maxAgeMs)) {
@@ -508,7 +511,7 @@ class MapPacks private constructor(private val app: Context) {
             val index = readCountries(text) // dañado o de otra versión: no se guarda
             if (index.countries.isEmpty()) throw IOException("countries")
             dir.mkdirs()
-            File(dir, "$COUNTRIES.tmp").apply { writeText(text) }.renameTo(cached)
+            File(home, "$COUNTRIES.tmp").apply { writeText(text) }.renameTo(cached)
             useCountries(index, network = true)
             indexState = IndexState.IDLE
             true
@@ -527,7 +530,7 @@ class MapPacks private constructor(private val app: Context) {
 
     /** Lee el índice por país guardado (y los países de la caché que hagan falta); false si no hay o no se pudo leer. */
     private fun readCachedCountries(): Boolean {
-        val f = File(dir, COUNTRIES)
+        val f = File(home, COUNTRIES)
         if (!f.isFile) return false
         val index = try {
             readCountries(f.readText())
@@ -557,7 +560,7 @@ class MapPacks private constructor(private val app: Context) {
         catalog = index.countries.flatMap { it.regions }
         // Con el índice por país, la copia del índice completo (`regions.json`, ~1.5 MB) sobra; si algún día falta el
         // índice por país, se vuelve a bajar como respaldo.
-        File(dir, INDEX).delete()
+        File(home, INDEX).delete()
         fetchCountries(wantedCountries(index.countries), network)
         publishCountries()
     }
@@ -584,7 +587,7 @@ class MapPacks private constructor(private val app: Context) {
 
     /** Lee la lista guardada (una vez); false si no hay o no se pudo leer (dañada, de otra versión o sin memoria). */
     private fun readCachedIndex(): Boolean {
-        val f = File(dir, INDEX)
+        val f = File(home, INDEX)
         if (!f.isFile) return false
         val index = try {
             readIndex(f.readText())
@@ -1057,7 +1060,12 @@ class MapPacks private constructor(private val app: Context) {
         scope.launch {
             val from = dir
             val to = root?.let { File(it, FOLDER) } ?: home
-            val files = if (placeMissing) emptyList() else from.listFiles { f -> f.isFile && f.length() > 0 && travels(f.name) }.orEmpty().toList()
+            // Las dos listas (mapas y carreteras) no se copian como archivos: pisarían las de la memoria nueva y sus mapas
+            // perderían búsqueda y calles. Se escriben al final, juntando lo que llega con lo que allá ya había.
+            val mine = if (placeMissing) emptyList() else installed
+            val myRoads = if (placeMissing) emptyMap() else savedRoads
+            val files = if (placeMissing) emptyList() else
+                from.listFiles { f -> f.isFile && f.length() > 0 && travels(f.name) && f.name != INSTALLED && f.name != ROADS }.orEmpty().toList()
             val total = files.sumOf { it.length() }
             val error = try {
                 if (!to.isDirectory && !to.mkdirs()) throw IOException("mkdirs")
@@ -1083,6 +1091,22 @@ class MapPacks private constructor(private val app: Context) {
                         }
                         if (temp.length() != f.length() || !temp.renameTo(File(to, f.name))) throw IOException("copy ${f.name}")
                     }
+                    if (mine.isNotEmpty()) {
+                        val there = runCatching {
+                            val a = JSONArray(File(to, INSTALLED).readText())
+                            List(a.length()) { i -> packFromJson(a.getJSONObject(i)) }
+                        }.getOrDefault(emptyList())
+                        val all = JSONArray()
+                        mergedPacks(mine, there).forEach { all.put(packToJson(it)) }
+                        writeWhole(File(to, INSTALLED), all.toString())
+                    }
+                    if (myRoads.isNotEmpty()) {
+                        val there = runCatching {
+                            val o = JSONObject(File(to, ROADS).readText())
+                            o.keys().asSequence().associateWith { o.getString(it) }
+                        }.getOrDefault(emptyMap())
+                        writeWhole(File(to, ROADS), JSONObject(there + myRoads).toString())
+                    }
                     null
                 }
             } catch (_: IOException) {
@@ -1103,10 +1127,20 @@ class MapPacks private constructor(private val app: Context) {
             val gone = placeMissing
             reopen(root)
             // Ya nadie los lee: se quita todo de la memoria anterior, también lo que quedó a medias (allá ya no sirve).
-            // Solo la nota de dónde viven se queda. Con la anterior fuera no se toca nada: sus mapas siguen en ella.
-            if (!gone) from.listFiles { f -> f.isFile && f.name != PLACE_NOTE && !f.name.startsWith("$PLACE_NOTE.") }?.forEach { it.delete() }
+            // Solo se quedan la nota de dónde viven y la lista de mapas ([staysHome]). Con la anterior fuera no se toca nada: sus mapas siguen en ella.
+            if (!gone) from.listFiles { f -> f.isFile && !staysHome(f.name) }?.forEach { it.delete() }
             move = null
         }
+    }
+
+    /** Escribe [text] entero en [file] (a un temporal y se cambia el nombre): o queda completo o queda el de antes. */
+    private fun writeWhole(file: File, text: String) {
+        val temp = File(file.parentFile, file.name + ".tmp")
+        FileOutputStream(temp).use {
+            it.write(text.toByteArray())
+            it.fd.sync()
+        }
+        if (!temp.renameTo(file)) throw IOException("write ${file.name}")
     }
 
     private fun notePlace(root: File?): Boolean = runCatching {
@@ -1145,9 +1179,14 @@ class MapPacks private constructor(private val app: Context) {
         placeRoot = root
         dir = root?.let { File(it, FOLDER) } ?: home
         checkPlace()
-        synchronized(stateLock) { if (running == null) paused = resumable()?.let { pausedOf(it) } }
+        synchronized(stateLock) { if (running == null) paused = if (placeMissing) null else resumable()?.let { pausedOf(it) } }
+        // Las carreteras de la memoria anterior no valen en esta: se leen de nuevo.
+        synchronized(routeLock) { savedRoads = emptyMap() }
         readInstalled()
         readRoads()
+        // Los nombres y contornos de los mapas que volvieron salen de la lista de su país: se pide si no está cargada.
+        val ids = installed.map { it.id }.toSet()
+        countries?.filter { c -> c.regions.any { it.id in ids } }?.forEach { need(it.code, retry = false) }
         System.gc()
         changed(null)
     }
@@ -1568,6 +1607,7 @@ class MapPacks private constructor(private val app: Context) {
 
     /** Las carreteras guardadas (las que dice [ROADS] y sí están en la carpeta). */
     private fun readRoads() {
+        if (placeMissing) return
         val saved = runCatching {
             val o = JSONObject(File(dir, ROADS).readText())
             o.keys().asSequence().associateWith { o.getString(it) }
@@ -1931,6 +1971,15 @@ class MapPacks private constructor(private val app: Context) {
 
     /** La lista guardada; los mapas que estén en la carpeta sin anotar (se cortó al guardarla) se adoptan con su caja. */
     private fun readInstalled() {
+        // Con la tarjeta fuera no hay mapas, y mientras Android la expulsa su carpeta aún se puede leer: abrir algo ahí
+        // haría que el sistema cerrara LiteDash una y otra vez. No se lee ni se escribe nada en ella.
+        if (placeMissing) {
+            synchronized(stateLock) {
+                installed = emptyList()
+                packs = emptyList()
+            }
+            return
+        }
         // Un corte de corriente puede dejar un archivo de 0 bytes con su nombre: el mapa no cuenta y una búsqueda o unas
         // calles así faltan (se vuelven a bajar).
         fun present(name: String) = File(dir, name).length() > 0
@@ -2058,7 +2107,7 @@ class MapPacks private constructor(private val app: Context) {
         fun describe(): String = instance?.let { p ->
             val place = p.placeRoot?.let { "\nMapas en: ${it.path}${if (p.placeMissing) " (no está puesta)" else ""}" }.orEmpty()
             val split = p.countries
-            val cache = File(p.dir, if (split != null) COUNTRIES else INDEX)
+            val cache = File(p.home, if (split != null) COUNTRIES else INDEX)
             val state = when (p.indexState) {
                 IndexState.LOADING -> " (bajando)"
                 IndexState.FAILED -> " (falló)"

@@ -1728,8 +1728,9 @@ private fun MapPlaceRow(packs: MapPacks) {
     val c = LocalColors.current
     val root = packs.placeRoot
     val moving = packs.move
-    // Se vuelven a leer al cambiar de memoria, al entrar o salir la tarjeta y al bajar o borrar (lo libre).
-    val places by produceState(emptyList<MapPlace>(), root, packs.placeMissing, packs.installed) {
+    // Se vuelven a leer al cambiar de memoria, al terminar la mudanza (ya se borró lo de la anterior), al entrar o salir
+    // la tarjeta y al bajar o borrar (lo libre).
+    val places by produceState(emptyList<MapPlace>(), root, moving == null, packs.placeMissing, packs.installed) {
         value = withContext(Dispatchers.IO) { mapPlaces(context) }
     }
     if (root == null && places.size < 2) return
