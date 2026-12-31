@@ -32,11 +32,10 @@ internal fun MusicRepository.radioChanged() {
  */
 internal fun MusicRepository.startRadio() {
     startFactory()
-    // Cada una se marca sola al terminar, y solo si Android contestó ([guessed]).
-    if (!store.getBoolean(KEY_SOURCES_GUESSED, false)) Thread(::guessSources, "music-sources").start()
-    if (!store.getBoolean(KEY_RADIO_SCREEN_GUESSED, false)) Thread(::guessRadioScreen, "radio-screen").start()
-    if (!store.getBoolean(KEY_TOPWAY_RADIO_GUESSED, false)) Thread(::guessTopWayRadio, "radio-topway").start()
-    if (FamilyRadio.pending(store).isNotEmpty()) Thread(::guessFamilyRadios, "radio-family").start()
+    // Una tras otra en el mismo hilo: se queda la primera que halle algo. Cada una se marca sola al terminar, y solo si
+    // Android contestó ([guessed]).
+    val guesses = RadioGuess.pending(store)
+    if (guesses.isNotEmpty()) Thread({ guesses.forEach { it.search(this) } }, "radio-guess").start()
 }
 
 /** La última pieza de sonido salió: su perfil se cierra (se queda, con la última estación, para el reporte). */

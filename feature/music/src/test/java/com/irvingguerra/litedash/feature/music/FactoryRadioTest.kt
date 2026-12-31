@@ -78,6 +78,19 @@ class FactoryRadioTest {
     }
 
     @Test
+    fun audit01A6_theBrandRadioIsSearchedBeforeGuessingByName() {
+        val store = MemoryPrefs()
+        assertEquals(listOf(RadioGuess.FAMILY, RadioGuess.TOPWAY, RadioGuess.SCREEN, RadioGuess.NAME), RadioGuess.pending(store))
+        // Las que ya se hicieron no se repiten y el orden de las demás no cambia.
+        store.edit().putBoolean(KEY_TOPWAY_RADIO_GUESSED, true).apply()
+        assertEquals(listOf(RadioGuess.FAMILY, RadioGuess.SCREEN, RadioGuess.NAME), RadioGuess.pending(store))
+        for (family in FamilyRadio.entries) store.edit().putBoolean(family.key, true).apply()
+        assertEquals(listOf(RadioGuess.SCREEN, RadioGuess.NAME), RadioGuess.pending(store))
+        for (key in listOf(KEY_RADIO_SCREEN_GUESSED, KEY_SOURCES_GUESSED)) store.edit().putBoolean(key, true).apply()
+        assertEquals(emptyList<RadioGuess>(), RadioGuess.pending(store))
+    }
+
+    @Test
     fun report71B2B2_aLinkedRadioIsNeverReplaced() {
         assertEquals("com.nwd.radio", radioToLink("com.nwd.radio", linked = false))
         assertNull(radioToLink("com.nwd.radio", linked = true))

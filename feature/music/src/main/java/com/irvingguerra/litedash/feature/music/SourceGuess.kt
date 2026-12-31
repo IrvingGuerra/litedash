@@ -5,6 +5,23 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 
+/**
+ * Las búsquedas de la radio de la pantalla, en el orden en que se hacen: primero las de la marca, al final la que adivina por
+ * el nombre. Con dos apps que sirven se queda siempre la de la marca.
+ */
+internal enum class RadioGuess(val search: (MusicRepository) -> Unit, private val isPending: (SharedPreferences) -> Boolean) {
+    FAMILY(MusicRepository::guessFamilyRadios, { FamilyRadio.pending(it).isNotEmpty() }),
+    TOPWAY(MusicRepository::guessTopWayRadio, { !it.getBoolean(KEY_TOPWAY_RADIO_GUESSED, false) }),
+    SCREEN(MusicRepository::guessRadioScreen, { !it.getBoolean(KEY_RADIO_SCREEN_GUESSED, false) }),
+    NAME(MusicRepository::guessSources, { !it.getBoolean(KEY_SOURCES_GUESSED, false) }),
+    ;
+
+    companion object {
+        /** Las que aún no se hacen en esta pantalla. */
+        fun pending(store: SharedPreferences): List<RadioGuess> = entries.filter { it.isPending(store) }
+    }
+}
+
 /** Palabras con las que se reconoce la app de radio de la pantalla (en el paquete o en el nombre). */
 private val RADIO_WORDS = listOf("radio", "fm")
 
@@ -13,7 +30,7 @@ private val RADIO_WORDS = listOf("radio", "fm")
  * play y se pueden abrir, la que lleva "radio" o "fm" en el paquete o en el nombre. Solo si hay una
  * sola candidata (si hay dudas, mejor nada: se elige en Ajustes → Apps → Radio). El Bluetooth no se
  * adivina: [bluetoothApp] ya usa la app de marca instalada (adivinar por nombre enlazó ZLink en una
- * TopWay). Corre en un hilo aparte (son varias consultas al sistema); el resultado se guarda en el principal ([guessed]).
+ * TopWay). Corre fuera del hilo principal (son varias consultas al sistema; [RadioGuess]); el resultado se guarda en el principal ([guessed]).
  */
 internal fun MusicRepository.guessSources() {
     val launchable = runCatching {
@@ -51,8 +68,8 @@ internal fun radioToLink(found: String?, linked: Boolean): String? = found.takeU
  * Adivina, una vez, la radio que vive dentro de otra app de fábrica ([radioScreenOf]: `com.ts.MainUI` de las 8227L/AC8257,
  * issues #58 y #81). Su nombre es el del Bluetooth, así que [guessSources] no la ve y la pieza Radio se quedaba sin app
  * (la gente instalaba atajos de otra tienda para abrir su radio). Solo si su pantalla de radio existe y se puede abrir
- * desde fuera, y solo si aún no hay radio enlazada (no pisa lo que el usuario eligió). Corre aparte de [guessSources]
- * con su propia marca para que también llegue a quien ya pasó por la adivinanza normal.
+ * desde fuera, y solo si aún no hay radio enlazada (no pisa lo que el usuario eligió). Va con su
+ * propia marca para que también llegue a quien ya pasó por la adivinanza normal.
  */
 internal fun MusicRepository.guessRadioScreen() {
     val pm = context.packageManager
