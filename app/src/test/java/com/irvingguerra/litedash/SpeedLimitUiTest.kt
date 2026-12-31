@@ -320,10 +320,12 @@ class SpeedLimitUiTest {
 
     @Test
     fun audit07A2_noBeepWithoutARecentFix() {
-        assertFalse("sin ningún punto", recentFix(0L, 5_000))
-        assertTrue(recentFix(100_000, 100_000))
-        assertTrue(recentFix(100_000, 115_000))
-        assertFalse(recentFix(100_000, 115_001))
+        for (fromGps in listOf(true, false)) {
+            assertFalse("sin ningún punto", placedToBeep(fromGps, 0L, 0L, 5_000))
+            assertTrue(placedToBeep(fromGps, 100_000, 100_000, 100_000))
+            assertTrue(placedToBeep(fromGps, 100_000, 100_000, 115_000))
+            assertFalse(placedToBeep(fromGps, 100_000, 100_000, 115_001))
+        }
     }
 
     private companion object {

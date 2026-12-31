@@ -251,8 +251,6 @@ fun ServiceDistanceEffect(d: Dependencies) {
         var carSeen = false
         var last = start
         var unsaved = 0.0
-        var fix = d.trip.position
-        var fixAt = start
         while (true) {
             delay(1_000)
             val now = SystemClock.elapsedRealtime()
@@ -275,10 +273,10 @@ fun ServiceDistanceEffect(d: Dependencies) {
                 // Este auto da su contador y el escáner aún no conecta: al conectar llega todo junto; con la velocidad se contaría doble.
                 scanner && !connected && store.carKm != null -> Unit
                 else -> {
-                    // La velocidad del GPS solo vale con puntos recientes: sin señal se queda con la última.
+                    // La velocidad del GPS solo vale con puntos recientes del GPS: sin señal se queda con la última, aunque la red
+                    // siga dando puntos.
                     val gps = d.bus.source(Signal.SPEED) == Source.GPS
-                    d.trip.position.let { p -> if (p !== fix) { fix = p; fixAt = now } }
-                    val stale = gps && now - fixAt > MAX_SPEED_STEP_MS
+                    val stale = gps && !recentFix(d.trip.lastGpsAt, now, MAX_SPEED_STEP_MS)
                     val silent = connected && obd?.carSilent == true
                     val step = if (stale || silent) 0.0 else speedStepM(dt, d.bus.value(Signal.SPEED))
                     store.add(step)

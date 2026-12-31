@@ -93,7 +93,7 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
     val stopListening = listenAccOff(context) { off, label ->
         if (off == false) return@listenAccOff
         val now = SystemClock.elapsedRealtime()
-        val fix = if (off == true) rule.ignitionOff(now, trip.spotFix()) else null
+        val fix = if (off == true) rule.ignitionOff(now, d.placeToKeep(now, trip.spotFix())) else null
         fix?.let { save(it, now) }
         SpotStore.noteOff(context, label, saved = fix != null, understood = off != null)
     }
@@ -111,12 +111,13 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
                 val now = SystemClock.elapsedRealtime()
                 val fix = trip.spotFix(position)
                 // Un escáner en demostración (o uno que se quedó en 0) no debe tapar que el GPS dice que el auto va andando.
-                val fresh = now - trip.lastFixAt <= SpotRule.FIX_FRESH_MS
-                val gpsKmh = position?.takeIf { it.hasSpeed() && fresh }?.let { it.speed * 3.6f }
+                // Solo cuentan los puntos del GPS: los de red siguen llegando bajo techo y no dicen a qué velocidad va.
+                val fresh = recentFix(trip.lastGpsAt, now, SpotRule.FIX_FRESH_MS)
+                val gpsKmh = trip.lastGps?.takeIf { it.hasSpeed() && fresh }?.let { it.speed * 3.6f }
                 // Sin señal, el bus se queda con la última velocidad del GPS: esa ya no dice nada (la del escáner sí).
                 val busKmh = kmh.takeUnless { !fresh && d.bus.source(Signal.SPEED) == Source.GPS }
                 val speed = spotSpeed(busKmh, gpsKmh)
-                val parked = rule.step(now, speed, fix)
+                val parked = rule.step(now, speed, d.placeToKeep(now, fix))
                 val before = spot
                 if (parked != null) {
                     // Sin velocidad no se le vio parar: se fue la señal andando y pudo seguir (otra app al frente).
@@ -142,6 +143,20 @@ private suspend fun followSpot(link: PhoneLink, context: Context, d: Dependencie
 /** El punto [position] para la regla. Por el reloj de llegada (el del punto viene mal en algunas pantallas); 0 = es la última conocida, no una nueva. */
 private fun TripRepository.spotFix(position: Location? = this.position): SpotFix? = position?.takeIf { lastFixAt != 0L }
     ?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, lastFixAt) }
+
+/** El punto que se guardaría ahora: [fix] (el último de cualquiera) o el último del GPS, según [spotToKeep]. */
+private fun Dependencies.placeToKeep(now: Long, fix: SpotFix?): SpotFix? {
+    val scanner = bus.value(Signal.SPEED) != null && bus.source(Signal.SPEED) != Source.GPS
+    val gps = trip.lastGps?.let { SpotFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, trip.lastGpsAt) }
+    return spotToKeep(scanner, gps, fix, now)
+}
+
+/**
+ * Sin escáner, al perderse la señal el punto bueno es el último del GPS ([gps]), no uno de red de después. Con [scanner] se
+ * sabe cuándo para de verdad y vale el más nuevo ([any]); también si el del GPS ya pasó de [SpotRule.GPS_KEEP_MS].
+ */
+internal fun spotToKeep(scanner: Boolean, gps: SpotFix?, any: SpotFix?, now: Long): SpotFix? =
+    gps?.takeIf { !scanner && recentFix(it.at, now, SpotRule.GPS_KEEP_MS) } ?: any
 
 /** La velocidad para la regla: la mayor entre la del bus (el escáner gana ahí) y la del GPS; null = nadie la sabe. */
 internal fun spotSpeed(bus: Float?, gps: Float?): Float? = if (bus == null || gps == null) bus ?: gps else maxOf(bus, gps)
@@ -239,6 +254,7 @@ internal class SpotRule {
         const val STILL_MS = 3_000L
         const val ACCURACY_MAX_M = 50f
         const val FIX_FRESH_MS = 10_000L
+        const val GPS_KEEP_MS = 60_000L
         const val MANEUVER_MS = 60_000L
         const val MANEUVER_M = 10.0
         const val AWAY_M = 50.0

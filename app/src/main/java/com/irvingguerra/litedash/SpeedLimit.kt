@@ -34,6 +34,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.vehicle.Signal
+import com.irvingguerra.litedash.core.vehicle.Source
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.map.MapPacks
 import com.irvingguerra.litedash.feature.map.RoadHere
@@ -211,8 +212,12 @@ internal class OverBeep {
     }
 }
 
-/** ¿El último punto del GPS (que llegó a las [fixAt], 0 = ninguno) es de hace no más de [FIX_RECENT_MS]? */
-internal fun recentFix(fixAt: Long, now: Long): Boolean = fixAt != 0L && now - fixAt <= FIX_RECENT_MS
+/**
+ * ¿Hay un punto reciente para pitar? Si la velocidad viene del GPS ([fromGps]) cuenta solo el último del GPS ([gpsAt]): con
+ * puntos de red esa velocidad ya está congelada. Con el escáner basta el de cualquiera ([fixAt]), que ubica la calle.
+ */
+internal fun placedToBeep(fromGps: Boolean, gpsAt: Long, fixAt: Long, now: Long): Boolean =
+    recentFix(if (fromGps) gpsAt else fixAt, now, FIX_RECENT_MS)
 
 /** Sin ubicación por más de esto, el límite puede ser el de otra calle: no se pita. */
 internal const val FIX_RECENT_MS = 15_000L
@@ -271,7 +276,9 @@ private fun SpeedBeep(d: Dependencies) {
                         // Con otra app encima el letrero ya no se pone al día: no se pita con una lectura vieja.
                         val awake = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || ScreenOffActivity.holdingGps
                         // Ni contra el límite de una calle que quizá ya dejaste (el GPS se apagó y la velocidad sigue por el OBD).
-                        val placed = recentFix(d.trip.lastFixAt, SystemClock.elapsedRealtime())
+                        val placed = placedToBeep(
+                            d.bus.source(Signal.SPEED) == Source.GPS, d.trip.lastGpsAt, d.trip.lastFixAt, SystemClock.elapsedRealtime(),
+                        )
                         val quiet = BeepQuiet.of(d.prefs.speedBeepQuiet).ms
                         if (awake && placed && beeper.next(over, wayOver, SystemClock.elapsedRealtime(), quiet)) {
                             tone.value?.beepKeepingRadio(context, d.prefs.speedBeepMargin.toLong()) ?: BeepTrace.missing(path)

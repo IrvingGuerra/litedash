@@ -233,6 +233,27 @@ class PhoneSpotTest {
     }
 
     @Test
+    fun audit02A1_networkPointsDoNotReplaceTheLastGpsPlace() {
+        // Entra a 15 km/h, el GPS calla y la red sigue dando puntos a 40 m: la velocidad deja de saberse.
+        step(start, 15f)
+        val entrance = fix(start)
+        val network = fix(start + 9_000, meters = 40.0, accuracy = 40f)
+        fun keep(now: Long) = rule.step(now, null, spotToKeep(scanner = false, entrance, network, now))
+        assertNull(keep(start + 10_000))
+        assertEquals(entrance, keep(start + 11_000))
+    }
+
+    @Test
+    fun audit02A1_theNewestPlaceCountsWithAScannerOrAnOldGps() {
+        val gps = fix(start)
+        val network = fix(start + 50_000, meters = 900.0, accuracy = 30f)
+        assertEquals(network, spotToKeep(scanner = true, gps, network, start + 51_000))
+        assertEquals(gps, spotToKeep(scanner = false, gps, network, start + 60_000))
+        assertEquals(network, spotToKeep(scanner = false, gps, network, start + 60_001))
+        assertEquals(network, spotToKeep(scanner = false, null, network, start + 51_000))
+    }
+
+    @Test
     fun withAScannerTheStopInTheBasementUsesTheLastPlaceWithSignal() {
         step(start, 15f)
         val entrance = fix(start)

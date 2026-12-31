@@ -385,13 +385,16 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
 
     /** De dónde llegó el último punto que se usó (gps, network, fused…) y su reloj de arranque (0 = ninguno). */
     private var lastFixProvider: String? = null
-    internal var lastFixAt = 0L
-        private set
-    /** Reloj de arranque del último punto que no es de GPS (red, fused) que se aceptó. */
-    private var lastOtherAt = 0L
+    internal val lastFixAt get() = clocks.at
+    private val clocks = FixClocks()
 
-    /** Reloj de arranque del último punto del GPS: mientras llega, la red (menos precisa) no lo pisa. */
-    private var lastGpsAt = 0L
+    /**
+     * El último punto del GPS (nunca de red) y su reloj de arranque (0 = ninguno). Si la velocidad viene del GPS, con este
+     * reloj se sabe si es reciente: los puntos de red mueven [lastFixAt], pero no traen velocidad.
+     */
+    internal var lastGps: Location? = null
+        private set
+    internal val lastGpsAt get() = clocks.gpsAt
     private val main = Handler(Looper.getMainLooper())
 
     /** El GPS lleva [SPEED_SILENT_MS] sin dar puntos: su última velocidad ya no se enseña (reporte 6D31DC). */
@@ -464,19 +467,17 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         // Un punto del pasivo dice de dónde viene de verdad (gps, network, fused): pasa por el mismo filtro.
         val gps = l.provider == LocationManager.GPS_PROVIDER
         // Por nuestro reloj de llegada (el del punto viene mal en algunas pantallas).
-        val use = fixUse(gps, isRepeatFix(now - if (gps) lastGpsAt else lastOtherAt), now - lastGpsAt)
+        val use = clocks.take(gps, now)
         if (use == FixUse.SKIP) return
-        if (!gps) lastOtherAt = now
         lastFixProvider = l.provider
-        lastFixAt = now
-        if (watch.fix(now) || !checking) scheduleCheck()
+        if (watch.fix(now, gps) || !checking) scheduleCheck()
         if (use == FixUse.MAP) {
             // La red solo mueve el punto del mapa: no trae velocidad ni rumbo y no cuenta para el viaje
             // (sin GPS, el velocímetro se queda con lo último en vez de apagarse en un túnel).
             position = l
             return
         }
-        lastGpsAt = now
+        lastGps = l
         speedSilent = false
         if (!silenceWatched) {
             silenceWatched = true
@@ -809,6 +810,9 @@ internal class GpsWatch(private val api: Int) {
     private var registeredAt = 0L
     private var fixAt = 0L
 
+    /** Ya llegó un punto de GPS desde que se pidió: los de red dejan de contar (seguirían llegando con el GPS congelado). */
+    private var gpsSeen = false
+
     /** Intentos desde el último punto. */
     private var attempts = 0
 
@@ -823,8 +827,9 @@ internal class GpsWatch(private val api: Int) {
         if (startedAt == 0L) startedAt = now
     }
 
-    /** Llegó un punto; true = había intentos y la espera vuelve a la primera. */
-    fun fix(now: Long): Boolean {
+    /** Llegó un punto ([gps] = del GPS, no de red); true = había intentos y la espera vuelve a la primera. */
+    fun fix(now: Long, gps: Boolean): Boolean {
+        if (gps) gpsSeen = true else if (gpsSeen) return false
         fixAt = now
         return (attempts > 0).also { attempts = 0 }
     }
@@ -850,6 +855,7 @@ internal class GpsWatch(private val api: Int) {
         listening = false
         startedAt = 0L
         attempts = 0
+        gpsSeen = false
     }
 }
 
@@ -886,6 +892,28 @@ internal fun fixUse(gps: Boolean, repeat: Boolean, sinceGpsMs: Long): FixUse = w
     sinceGpsMs >= GPS_FRESH_MS -> FixUse.MAP
     else -> FixUse.SKIP
 }
+
+/** Los relojes de llegada (de arranque; 0 = nunca) de los puntos que se aceptan, por separado los del GPS. */
+internal class FixClocks {
+    /** El último de cualquier tipo, el último del GPS y el último de otro (red, fused). */
+    var at = 0L
+        private set
+    var gpsAt = 0L
+        private set
+    private var otherAt = 0L
+
+    /** Llega un punto a las [now]: qué se hace con él ([fixUse]); si no se salta, queda anotado. */
+    fun take(gps: Boolean, now: Long): FixUse {
+        val use = fixUse(gps, isRepeatFix(now - if (gps) gpsAt else otherAt), now - gpsAt)
+        if (use == FixUse.SKIP) return use
+        at = now
+        if (gps) gpsAt = now else otherAt = now
+        return use
+    }
+}
+
+/** ¿El último punto (que llegó a las [fixAt], 0 = ninguno) es de hace no más de [within]? */
+internal fun recentFix(fixAt: Long, now: Long, within: Long): Boolean = fixAt != 0L && now - fixAt <= within
 
 /** Sin escuchar más que esto, el último rumbo se olvida. */
 private const val BEARING_STALE_MS = 5 * 60_000L

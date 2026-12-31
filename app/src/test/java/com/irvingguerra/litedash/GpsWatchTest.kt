@@ -12,7 +12,7 @@ class GpsWatchTest {
 
     @Test fun report6D31DC_gpsThatStopsDeliveringIsRegisteredAgain() {
         val gps = listening()
-        gps.fix(10_000L)
+        gps.fix(10_000L, gps = true)
         assertEquals(45_000L, gps.retryIn(10_000L, users = 1))
         assertEquals(1L, gps.retryIn(54_999L, users = 1))
         // La espera crece: 45, 90, 180 y luego siempre 300 s.
@@ -26,19 +26,19 @@ class GpsWatchTest {
         }
         assertEquals(5, gps.repeats)
         // Un punto la regresa a la primera.
-        assertTrue(gps.fix(now))
+        assertTrue(gps.fix(now, gps = true))
         assertEquals(45_000L, gps.retryIn(now, users = 1))
-        assertFalse(gps.fix(now + 1_000L))
+        assertFalse(gps.fix(now + 1_000L, gps = true))
     }
 
     @Test fun report6D31DC_newerAndroidIsLeftAlone() {
         for (api in listOf(29, 34, 37)) {
             val gps = listening(api)
-            gps.fix(10_000L)
+            gps.fix(10_000L, gps = true)
             assertNull(gps.retryIn(3_600_000L, users = 1))
         }
         val last = listening(28)
-        last.fix(10_000L)
+        last.fix(10_000L, gps = true)
         assertEquals(0L, last.retryIn(3_600_000L, users = 1))
     }
 
@@ -53,12 +53,39 @@ class GpsWatchTest {
     @Test fun report6D31DC_nothingIsWatchedWithoutUsersOrBeforeTheFirstFix() {
         val gps = listening()
         assertNull(gps.retryIn(3_600_000L, users = 1)) // aún buscando satélites
-        gps.fix(10_000L)
+        gps.fix(10_000L, gps = true)
         assertNull(gps.retryIn(3_600_000L, users = 0))
         // Se apagó y se volvió a pedir: el punto de antes no cuenta.
         gps.stopped()
         assertFalse(gps.listening)
         gps.registered(4_000_000L, any = true)
         assertNull(gps.retryIn(8_000_000L, users = 1))
+    }
+
+    @Test fun report6D31DC_networkPointsDoNotHideAFrozenGps() {
+        val gps = listening()
+        gps.fix(10_000L, gps = true)
+        // El GPS calla y la red sigue cada 10 s: a los 45 s del último de GPS se vuelve a pedir.
+        for (t in 20_000L..50_000L step 10_000L) assertFalse(gps.fix(t, gps = false))
+        assertEquals(0L, gps.retryIn(55_000L, users = 1))
+        gps.retried()
+        gps.registered(55_000L, any = true)
+        // La red tampoco regresa la espera a la primera.
+        assertFalse(gps.fix(60_000L, gps = false))
+        assertEquals(90_000L, gps.retryIn(55_000L, users = 1))
+        assertTrue(gps.fix(70_000L, gps = true))
+        assertEquals(45_000L, gps.retryIn(70_000L, users = 1))
+    }
+
+    @Test fun report6D31DC_aScreenWithOnlyNetworkIsStillWatched() {
+        val network = listening()
+        network.fix(10_000L, gps = false)
+        assertEquals(45_000L, network.retryIn(10_000L, users = 1))
+        // Tras apagarse se empieza otra vez: la red cuenta hasta que el GPS dé el primero.
+        network.fix(20_000L, gps = true)
+        network.stopped()
+        network.registered(100_000L, any = true)
+        network.fix(110_000L, gps = false)
+        assertEquals(45_000L, network.retryIn(110_000L, users = 1))
     }
 }
