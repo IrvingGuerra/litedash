@@ -284,6 +284,35 @@ class Elm327Test {
         assertEquals(listOf("010D"), link.sent)
     }
 
+    private val gearbox = OwnPid("Transmisión", "22F40D", "A-40", "°C")
+
+    @Test fun audit03A3_anUnansweredOwnQuestionIsTheCarsSilence() {
+        val link = Scripted { cmd -> if (cmd == "ATI") "ELM327 v1.5\r>" else null }
+        val result = link.elm().own(gearbox, "22F40D", 5_000)
+        assertTrue(result is OwnResult.Silent)
+        assertEquals(listOf("22F40D", "ATI"), link.sent)
+        // Si el adaptador tampoco contesta, sí es la conexión.
+        assertTrue(Scripted { null }.elm().own(gearbox, "22F40D", 5_000) is OwnResult.Unavailable)
+    }
+
+    @Test fun audit03A8_anOwnQuestionRepeatsThePendingRestoreFirst() {
+        var takes = false
+        val link = Scripted { cmd ->
+            when (cmd) {
+                "ATSP7" -> if (takes) "OK\r>" else "?\r>"
+                "22F40D" -> "62F40D5A\r>"
+                "ATI" -> "ELM327 v1.5\r>"
+                else -> "OK\r>"
+            }
+        }
+        val elm = link.elm()
+        elm.module(listOf("ATSH750"), emptyList(), listOf("ATSP7"), strict = true)
+        takes = true
+        link.sent.clear()
+        assertEquals(50f, (elm.own(gearbox, "22F40D", 5_000) as OwnResult.Value).value)
+        assertEquals(listOf("ATSP7", "22F40D"), link.sent)
+    }
+
     @Test fun voltaje_del_adaptador_perdido_no_se_traga() {
         // Antes un runCatching lo volvía null y la caída nunca se notaba.
         try {

@@ -46,6 +46,21 @@ class RangeAverageTest {
     }
 
     @Test
+    fun audit03B1_kmWithoutFuelDataAreNotCounted() {
+        val a = RangeAverage()
+        val end = a.drive(0, 600, 60f, 6f) // 10 km a 10 km/L
+        val km = a.km
+        // Diez minutos con velocidad pero sin MAF ni 5E ("NO DATA"): ni km ni litros.
+        for (s in 0..600) a.add(end + s * 1000L, 60f, 2000f, null, null)
+        assertEquals(km, a.km, 0f)
+        assertEquals(10f, a.kmPerLiter()!!, 0.05f)
+        // Vuelve el dato: se sigue contando.
+        a.drive(end + 601_000, 600, 60f, 6f)
+        assertEquals(20f, a.km, 0.1f)
+        assertEquals(10f, a.kmPerLiter()!!, 0.05f)
+    }
+
+    @Test
     fun rangeFromTankLevelAndEconomy() {
         assertEquals(250f, rangeKm(50f, 50f, 10f)!!, 0.001f)
         assertEquals(500f, rangeKm(130f, 50f, 10f)!!, 0.001f)

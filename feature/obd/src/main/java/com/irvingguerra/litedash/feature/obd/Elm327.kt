@@ -143,6 +143,22 @@ class Elm327(
         return null
     }
 
+    /**
+     * La pregunta de un dato propio ([OwnPid]), ya revisada ([command] = [ownCommand]). Si nadie contesta en [timeoutMs] se
+     * resincroniza: con el adaptador vivo, el que calló es el auto; si tampoco él contesta, no se pudo preguntar.
+     */
+    fun own(p: OwnPid, command: String, timeoutMs: Long): OwnResult {
+        retryRestore()
+        val lines = try {
+            command(command, timeoutMs)
+        } catch (x: ObdException) {
+            if (x.kind != ObdError.ADAPTER_SILENT) throw x
+            log("dato propio $command: ${x.message}")
+            return if (resync()) OwnResult.Silent("") else OwnResult.Unavailable
+        }
+        return ownResult(p, lines)
+    }
+
     /** Resincronizaciones de esta conexión (para el reporte). */
     @Volatile var resyncs = 0
         private set
@@ -223,7 +239,7 @@ class Elm327(
         if (strict) pendingRestore = failed.takeIf { it.isNotEmpty() }
     }
 
-    /** Órdenes de [module] (receta de otra red) que no quedaron al regresar al motor: [pid] las repite una vez. */
+    /** Órdenes de [module] (receta de otra red) que no quedaron al regresar al motor: la siguiente pregunta al motor las repite una vez. */
     private var pendingRestore: List<String>? = null
 
     /**

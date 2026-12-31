@@ -32,9 +32,12 @@ fun ownCommand(text: String): String? {
 fun ownProblem(p: OwnPid): OwnProblem? = when {
     p.name.isBlank() || p.name.length > OWN_NAME_MAX || p.unit.length > OWN_UNIT_MAX || SEPARATORS.any { it in p.name + p.unit } -> OwnProblem.NAME
     ownCommand(p.command) == null -> OwnProblem.COMMAND
-    Formula.parse(p.formula) == null -> OwnProblem.FORMULA
+    !ownFormulaOk(p.formula) -> OwnProblem.FORMULA
     else -> null
 }
+
+/** ¿Se entiende la fórmula [text] y se puede guardar? (sin los separadores del guardado: partirían el dato). */
+fun ownFormulaOk(text: String): Boolean = SEPARATORS.none { it in text } && Formula.parse(text) != null
 
 private const val FIELD = '\u001F'
 private const val RECORD = '\n'
@@ -127,10 +130,10 @@ private class Parser(private val s: String) {
             val a = left
             val b = expression(depth, level + 1)
             left = when (op) {
-                "|" -> { d -> (a(d).toLong() or b(d).toLong()).toDouble() }
-                "&" -> { d -> (a(d).toLong() and b(d).toLong()).toDouble() }
-                "<<" -> { d -> (a(d).toLong() shl b(d).toInt().coerceIn(0, 32)).toDouble() }
-                ">>" -> { d -> (a(d).toLong() shr b(d).toInt().coerceIn(0, 32)).toDouble() }
+                "|" -> { d -> bits(a(d), b(d)) { x, y -> x or y } }
+                "&" -> { d -> bits(a(d), b(d)) { x, y -> x and y } }
+                "<<" -> { d -> bits(a(d), b(d)) { x, y -> x shl y.coerceIn(0, 32).toInt() } }
+                ">>" -> { d -> bits(a(d), b(d)) { x, y -> x shr y.coerceIn(0, 32).toInt() } }
                 "+" -> { d -> a(d) + b(d) }
                 "-" -> { d -> a(d) - b(d) }
                 "*" -> { d -> a(d) * b(d) }
@@ -169,7 +172,7 @@ private class Parser(private val s: String) {
             val x = expression(depth + 1)
             if (!eat(")")) fail()
             return when (name) {
-                "SIGNED" -> { d -> x(d).toLong().toByte().toDouble() }
+                "SIGNED" -> { d -> bits(x(d), 0.0) { v, _ -> v.toByte().toLong() } }
                 "ABS" -> { d -> kotlin.math.abs(x(d)) }
                 else -> fail()
             }
@@ -191,6 +194,10 @@ private class Parser(private val s: String) {
         else -> fail()
     }.also { if (it >= BYTES_MAX) fail() }
 }
+
+/** Una operación de bits; NaN si algún lado no es un número (p. ej. entre cero): al pasarlo a entero parecería uno. */
+private inline fun bits(a: Double, b: Double, op: (Long, Long) -> Long): Double =
+    if (a.isFinite() && b.isFinite()) op(a.toLong(), b.toLong()).toDouble() else Double.NaN
 
 private val LEVELS = listOf(listOf("|"), listOf("&"), listOf("<<", ">>"), listOf("+", "-"), listOf("*", "/"))
 

@@ -159,7 +159,8 @@ private const val RANGE_MIN_KM = 5f
 
 /**
  * El rendimiento de largo plazo, para la autonomía: integra km y litros como [TripAverage] pero no empieza de cero en
- * cada viaje; pasados [RANGE_WINDOW_KM] lo viejo va pesando menos. [km] y [liters] se guardan entre arranques.
+ * cada viaje; pasados [RANGE_WINDOW_KM] lo viejo va pesando menos. Un tramo sin dato de consumo no cuenta, ni sus km: se
+ * prometería de más. [km] y [liters] se guardan entre arranques.
  */
 class RangeAverage(km: Float = 0f, liters: Float = 0f) {
     var km = km.takeIf { it.isFinite() && it in 0f..RANGE_WINDOW_KM } ?: 0f
@@ -174,8 +175,9 @@ class RangeAverage(km: Float = 0f, liters: Float = 0f) {
         lastSample = nowMs
         if (dt !in 0..MAX_GAP_MS) return
         val h = dt / 3_600_000f
+        if (litersPerHour == null) return
         speedKmh?.takeIf { it >= 0f }?.let { km += it * h }
-        litersPerHour?.let { liters += it * h }
+        liters += litersPerHour * h
         if (km > RANGE_WINDOW_KM) {
             val keep = RANGE_WINDOW_KM / km
             km *= keep

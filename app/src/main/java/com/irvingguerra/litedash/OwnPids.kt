@@ -26,9 +26,10 @@ import com.irvingguerra.litedash.feature.obd.OWN_PIDS_MAX
 import com.irvingguerra.litedash.feature.obd.OWN_UNIT_MAX
 import com.irvingguerra.litedash.feature.obd.ObdRepository
 import com.irvingguerra.litedash.feature.obd.OwnPid
-import com.irvingguerra.litedash.feature.obd.OwnProblem
 import com.irvingguerra.litedash.feature.obd.OwnResult
 import com.irvingguerra.litedash.feature.obd.ownBytesText
+import com.irvingguerra.litedash.feature.obd.ownCommand
+import com.irvingguerra.litedash.feature.obd.ownFormulaOk
 import com.irvingguerra.litedash.feature.obd.ownProblem
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -81,11 +82,9 @@ internal fun OwnPidsCard(obd: ObdRepository) {
                 TextInput(formula, { formula = it.take(OWN_FORMULA_MAX) }, stringResource(R.string.own_formula), field)
                 TextInput(unit, { unit = it.take(OWN_UNIT_MAX) }, stringResource(R.string.own_unit), field)
             }
-            // Lo que falta se dice en cuanto hay algo escrito en ese campo, no antes.
-            when {
-                problem == OwnProblem.COMMAND && command.isNotBlank() -> Label(stringResource(R.string.own_bad_command), Typography.small, c.danger)
-                problem == OwnProblem.FORMULA && formula.isNotBlank() -> Label(stringResource(R.string.own_bad_formula), Typography.small, c.danger)
-            }
+            // Lo que falta se dice en cuanto hay algo escrito en ese campo, no antes; cada campo por su lado (con el nombre vacío también).
+            if (command.isNotBlank() && ownCommand(draft.command) == null) Label(stringResource(R.string.own_bad_command), Typography.small, c.danger)
+            if (formula.isNotBlank() && !ownFormulaOk(draft.formula)) Label(stringResource(R.string.own_bad_formula), Typography.small, c.danger)
             if (draft in results) OwnResultLine(results[draft], draft.unit, locale)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(stringResource(R.string.own_test), { test(draft) }, enabled = problem == null)
@@ -111,7 +110,7 @@ private fun OwnResultLine(result: OwnResult?, unit: String, locale: Locale) {
         )
         is OwnResult.NoValue -> Label(stringResource(R.string.own_no_value, ownBytesText(result.bytes)), Typography.small, c.warning)
         is OwnResult.Rejected -> Label(stringResource(R.string.own_rejected, result.raw), Typography.small, c.warning)
-        is OwnResult.Silent -> Label(stringResource(R.string.own_silent, result.raw), Typography.small, c.warning)
+        is OwnResult.Silent -> Label(stringResource(R.string.own_silent, result.raw.ifEmpty { NO_SPEED }), Typography.small, c.warning)
         OwnResult.Unavailable -> Label(stringResource(R.string.own_unavailable), Typography.small, c.warning)
     }
 }

@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.obd
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,6 +49,26 @@ class OwnPidTest {
     fun missingBytesOrNotANumberGiveNoValue() {
         assertNull(value("A+B", 1))
         assertNull(value("A/B", 1, 0))
+    }
+
+    @Test
+    fun audit03A7_bitsOfSomethingThatIsNotANumberGiveNoValue() {
+        for (bad in listOf("(A/0)&255", "255&(A/0)", "(A/0)|1", "1|(0/0)", "(A/0)<<1", "1<<(A/0)", "(A/0)>>1", "1>>(0/0)", "SIGNED(A/0)", "SIGNED(0/0)")) {
+            assertNull(bad, value(bad, 5))
+        }
+        // Lo demás sigue igual.
+        assertEquals(5f, value("A&255", 5))
+        assertEquals(20f, value("A<<2", 5))
+        assertEquals(-128f, value("SIGNED(A)", 0x80))
+    }
+
+    @Test
+    fun audit03A6_aFormulaWithTheSavingSeparatorsIsRejected() {
+        for (bad in listOf("A\n-40", "A\u001F-40")) {
+            assertEquals(OwnProblem.FORMULA, ownProblem(OwnPid("x", "015C", bad, "")))
+            assertFalse(ownFormulaOk(bad))
+        }
+        assertTrue(ownFormulaOk("A - 40"))
     }
 
     @Test

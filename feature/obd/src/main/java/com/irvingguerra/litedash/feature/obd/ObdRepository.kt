@@ -676,7 +676,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     suspend fun testOwn(p: OwnPid): OwnResult {
         val command = ownCommand(p.command)
         if (command == null || ownProblem(p) != null) return OwnResult.Unavailable
-        return withElm("dato propio $command") { e -> ownResult(p, e.command(command, OWN_TIMEOUT_MS)) } ?: OwnResult.Unavailable
+        return withElm("dato propio $command") { e -> e.own(p, command, OWN_TIMEOUT_MS) } ?: OwnResult.Unavailable
     }
 
     /** El último reporte del motor que se leyó (la pieza Taller y Salud lo muestran sin volver a leer). */
