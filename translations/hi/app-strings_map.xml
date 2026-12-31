@@ -63,6 +63,14 @@
     <string name="map_tab_style">मैप का रूप</string>
     <string name="map_look_help">आपके सभी मैप विजेट और फ़ुल-स्क्रीन मैप बदलता है (अलग से बदले गए भी)।</string>
     <string name="map_pack_help">पूरा राज्य बिना इंटरनेट के, एक ही डाउनलोड में। साल में कुछ बार अपडेट होता है।</string>
+    <string name="map_place">मैप यहाँ सेव करें</string>
+    <string name="map_place_internal">इंटरनल स्टोरेज</string>
+    <string name="map_place_card">एक्सटर्नल स्टोरेज</string>
+    <string name="map_place_free">%1$s · %2$s खाली</string>
+    <string name="map_place_moving">आपके मैप ले जाए जा रहे हैं… %1$d%%</string>
+    <string name="map_place_no_room">उस स्टोरेज में आपके मैप के लिए जगह नहीं है।</string>
+    <string name="map_place_failed">मैप ले जाए नहीं जा सके। वे अब भी वहीं हैं जहाँ थे।</string>
+    <string name="map_place_missing">आपके मैप वाला स्टोरेज जुड़ा नहीं है। उसे जोड़ें, या मैप इंटरनल में डाउनलोड करने के लिए उस पर टैप करें।</string>
     <string name="map_pack_no_index">उपलब्ध नक्शे देखने के लिए इंटरनेट से जुड़ें।</string>
     <string name="map_list_loading">नक्शों की सूची डाउनलोड हो रही है…</string>
     <string name="map_list_failed">नक्शों की सूची डाउनलोड नहीं हुई। इंटरनेट देखें।</string>

@@ -65,6 +65,14 @@
     <string name="map_tab_style">Вигляд карти</string>
     <string name="map_look_help">Змінює всі ваші віджети «Карта» та повноекранну карту (включно з тими, які ви налаштовували окремо).</string>
     <string name="map_pack_help">Уся область без інтернету в одному завантаженні. Оновлюється кілька разів на рік.</string>
+    <string name="map_place">Зберігати карти в</string>
+    <string name="map_place_internal">Внутрішня пам’ять</string>
+    <string name="map_place_card">Зовнішня пам’ять</string>
+    <string name="map_place_free">%1$s · вільно %2$s</string>
+    <string name="map_place_moving">Перенесення карт… %1$d%%</string>
+    <string name="map_place_no_room">Ваші карти не вміщуються в цю пам’ять.</string>
+    <string name="map_place_failed">Не вдалося перенести. Ваші карти залишилися там, де були.</string>
+    <string name="map_place_missing">Пам’ять із вашими картами не під’єднано. Під’єднайте її або торкніться внутрішньої, щоб завантажити їх туди.</string>
     <string name="map_pack_no_index">Під’єднайтеся до інтернету, щоб переглянути доступні карти.</string>
     <string name="map_list_loading">Завантаження списку карт…</string>
     <string name="map_list_failed">Не вдалося завантажити список карт. Перевірте з’єднання з інтернетом.</string>

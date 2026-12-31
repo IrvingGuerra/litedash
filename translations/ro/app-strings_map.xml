@@ -64,6 +64,14 @@
     <string name="map_tab_style">Aspectul hărții</string>
     <string name="map_look_help">Schimbă toate widgeturile Hartă și harta pe tot ecranul (inclusiv pe cele schimbate separat).</string>
     <string name="map_pack_help">Tot județul tău fără internet, dintr-o singură descărcare. Se actualizează de câteva ori pe an.</string>
+    <string name="map_place">Salvează hărțile în</string>
+    <string name="map_place_internal">Memorie internă</string>
+    <string name="map_place_card">Memorie externă</string>
+    <string name="map_place_free">%1$s · %2$s liber</string>
+    <string name="map_place_moving">Se mută hărțile… %1$d%%</string>
+    <string name="map_place_no_room">Hărțile tale nu încap în memoria aceea.</string>
+    <string name="map_place_failed">Mutarea a eșuat. Hărțile tale sunt tot unde erau.</string>
+    <string name="map_place_missing">Memoria cu hărțile tale nu e conectată. Conecteaz-o sau atinge memoria internă ca să le descarci acolo.</string>
     <string name="map_pack_no_index">Conectează-te la internet ca să vezi hărțile disponibile.</string>
     <string name="map_list_loading">Se descarcă lista de hărți…</string>
     <string name="map_list_failed">Lista de hărți nu a putut fi descărcată. Verifică internetul.</string>

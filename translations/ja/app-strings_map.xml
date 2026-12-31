@@ -62,6 +62,14 @@
     <string name="map_tab_style">地図の見た目</string>
     <string name="map_look_help">すべての地図ウィジェットと全画面の地図を変更します（個別に変更したものも含む）。</string>
     <string name="map_pack_help">都道府県全体をオフラインで。1回のダウンロードで完了。年に数回更新されます。</string>
+    <string name="map_place">地図の保存先</string>
+    <string name="map_place_internal">内部ストレージ</string>
+    <string name="map_place_card">外部ストレージ</string>
+    <string name="map_place_free">%1$s · 空き %2$s</string>
+    <string name="map_place_moving">地図を移動中… %1$d%%</string>
+    <string name="map_place_no_room">そのストレージには地図が入りきりません。</string>
+    <string name="map_place_failed">移動できませんでした。地図は元の場所に残っています。</string>
+    <string name="map_place_missing">地図を保存したストレージが接続されていません。接続するか、内部ストレージをタップしてそこにダウンロードしてください。</string>
     <string name="map_pack_no_index">利用できる地図を見るにはインターネットに接続してください。</string>
     <string name="map_list_loading">地図リストをダウンロード中…</string>
     <string name="map_list_failed">地図リストをダウンロードできませんでした。インターネット接続を確認してください。</string>

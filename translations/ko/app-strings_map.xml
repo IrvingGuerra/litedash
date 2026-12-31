@@ -62,6 +62,14 @@
     <string name="map_tab_style">지도 모양</string>
     <string name="map_look_help">모든 지도 위젯과 전체 화면 지도를 바꿔요(따로 바꾼 것도 포함).</string>
     <string name="map_pack_help">지역 전체를 인터넷 없이, 한 번에 다운로드해요. 1년에 몇 번 업데이트돼요.</string>
+    <string name="map_place">지도 저장 위치</string>
+    <string name="map_place_internal">내부 저장소</string>
+    <string name="map_place_card">외부 저장소</string>
+    <string name="map_place_free">%1$s · %2$s 남음</string>
+    <string name="map_place_moving">지도를 옮기는 중… %1$d%%</string>
+    <string name="map_place_no_room">그 저장소에는 지도가 다 들어가지 않아요.</string>
+    <string name="map_place_failed">옮기지 못했어요. 지도는 원래 있던 곳에 그대로 있어요.</string>
+    <string name="map_place_missing">지도가 있는 저장소가 연결되어 있지 않아요. 연결하거나, 내부 저장소를 탭해 그곳에 다운로드하세요.</string>
     <string name="map_pack_no_index">사용 가능한 지도를 보려면 인터넷에 연결하세요.</string>
     <string name="map_list_loading">지도 목록 다운로드 중…</string>
     <string name="map_list_failed">지도 목록을 다운로드하지 못했어요. 인터넷을 확인하세요.</string>

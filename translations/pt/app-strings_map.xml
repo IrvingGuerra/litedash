@@ -66,6 +66,14 @@
     <string name="map_tab_style">Aparência do mapa</string>
     <string name="map_look_help">Muda todos os seus widgets Mapa e o mapa em tela cheia (inclusive os que você mudou à parte).</string>
     <string name="map_pack_help">Todo o seu estado sem internet, em um único download. Atualizado algumas vezes por ano.</string>
+    <string name="map_place">Salvar os mapas em</string>
+    <string name="map_place_internal">Memória interna</string>
+    <string name="map_place_card">Memória externa</string>
+    <string name="map_place_free">%1$s · livres %2$s</string>
+    <string name="map_place_moving">Movendo seus mapas… %1$d%%</string>
+    <string name="map_place_no_room">Seus mapas não cabem nessa memória.</string>
+    <string name="map_place_failed">Não foi possível movê-los. Seus mapas continuam onde estavam.</string>
+    <string name="map_place_missing">A memória com seus mapas não está conectada. Conecte-a ou toque na interna para baixá-los nela.</string>
     <string name="map_pack_no_index">Conecte-se à internet para ver os mapas disponíveis.</string>
     <string name="map_list_loading">Baixando a lista de mapas…</string>
     <string name="map_list_failed">Não foi possível baixar a lista de mapas. Confira sua internet.</string>

@@ -62,6 +62,14 @@
     <string name="map_tab_style">地图外观</string>
     <string name="map_look_help">更改你所有的地图小组件和全屏地图（包括单独更改过的）。</string>
     <string name="map_pack_help">整个省份离线可用，一次下载即可。每年更新几次。</string>
+    <string name="map_place">地图保存位置</string>
+    <string name="map_place_internal">内部存储</string>
+    <string name="map_place_card">外部存储</string>
+    <string name="map_place_free">%1$s · 可用 %2$s</string>
+    <string name="map_place_moving">正在移动地图… %1$d%%</string>
+    <string name="map_place_no_room">该存储空间放不下你的地图。</string>
+    <string name="map_place_failed">移动失败。你的地图仍在原来的位置。</string>
+    <string name="map_place_missing">存放地图的存储设备未连接。请连接它，或点按内部存储，将地图下载到那里。</string>
     <string name="map_pack_no_index">连接互联网以查看可用地图。</string>
     <string name="map_list_loading">正在下载地图列表…</string>
     <string name="map_list_failed">无法下载地图列表，请检查网络。</string>
