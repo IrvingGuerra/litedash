@@ -234,9 +234,10 @@ private class VolumeLevel(context: Context) {
     var nwd by mutableStateOf(SystemVolume.nwdNow())
     private var mcu by mutableStateOf<McuVolume?>(null)
 
-    /** Lo que se enseña: el del MCU si se sabe, si no el de Android. */
-    val shown: Int get() = mcu?.level ?: level
-    val shownMax: Int get() = mcu?.max ?: max
+    /** Lo que se enseña: el del MCU si se sabe (TopWay por su enlace, NWD por sus ajustes), si no el de Android. */
+    private val chip: McuVolume? get() = TopWayVolume.chip ?: mcu
+    val shown: Int get() = chip?.level ?: level
+    val shownMax: Int get() = chip?.max ?: max
     /** Por tecla porque el usuario lo eligió y Android sí lleva un nivel: se enseña (solo se ve) ([showsAndroidLevel]). */
     var androidLevel by mutableStateOf(false)
         private set
@@ -254,7 +255,7 @@ private class VolumeLevel(context: Context) {
         refresh()
     }
     /** Hay un nivel que enseñar (por tecla solo si el MCU lo dice o si el de Android sigue a la tecla). */
-    val known: Boolean get() = !fixed || mcu != null || androidLevel
+    val known: Boolean get() = !fixed || chip != null || androidLevel
 
     private val main = Handler(Looper.getMainLooper())
     private val reread = Runnable { refresh() }
@@ -265,12 +266,22 @@ private class VolumeLevel(context: Context) {
     }
 
     fun adjust(direction: Int) {
+        // TopWay: + y − van a su chip, que es el que se oye; si no lo confirma, el toque va por Android como antes.
+        val step = when (direction) {
+            AudioManager.ADJUST_RAISE -> 1
+            AudioManager.ADJUST_LOWER -> -1
+            else -> 0
+        }
+        val topWay = TopWayVolume.chip
+        if (step != 0 && topWay != null && TopWayVolume.set(topWay.level + step) { SystemVolume.adjust(app, direction) }) return
         SystemVolume.adjust(app, direction)
         // La tecla va en otro hilo y el MCU tarda en anotar el nivel: se vuelve a leer.
         if (nwd) for (ms in MCU_REREAD_MS) main.postDelayed(reread, ms)
     }
 
     fun set(fraction: Float) {
+        val topWay = TopWayVolume.chip
+        if (topWay != null && TopWayVolume.set((fraction * topWay.max + 0.5f).toInt())) return
         val target = (fraction * max + 0.5f).toInt().coerceIn(0, max)
         if (target == level) return
         SystemVolume.set(app, target)
@@ -286,7 +297,7 @@ private fun rememberVolumeLevel(): VolumeLevel {
     LifecycleStartEffect(volume, covered, volume.nwd) {
         if (covered) return@LifecycleStartEffect onStopOrDispose {}
         volume.refresh()
-        // TopWay: su chip solo avisa el volumen al mover la perilla; se anota para el reporte mientras esto se vea.
+        // TopWay: el volumen que se oye es el de su chip; se sigue (y se anota para el reporte) mientras esto se vea.
         TopWayVolume.acquire(context)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = volume.refresh()
