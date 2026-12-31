@@ -105,11 +105,11 @@ internal fun withFactoryButtons(plan: Plan): Plan {
 
 /**
  * ¿La música de fábrica ya suena, y un play (que alterna) la pausaría? Lo dice su sesión ([session]) o que Android tenga
- * audio ([audio]) sin que sea de otra app ([others]); esto último solo si se pueden leer las sesiones ([readable]): si no,
- * no se sabe de quién es.
+ * audio ([audio]) sin que sea de otra app ([others]) ni del celular ([phone]: el Bluetooth de FYT pasa por Android y no
+ * tiene sesión); esto último solo si se pueden leer las sesiones ([readable]): si no, no se sabe de quién es.
  */
-internal fun factoryMusicSounds(session: Boolean, audio: Boolean, others: Boolean, readable: Boolean): Boolean =
-    session || readable && audio && !others
+internal fun factoryMusicSounds(session: Boolean, audio: Boolean, others: Boolean, readable: Boolean, phone: Boolean): Boolean =
+    session || readable && audio && !others && !phone
 
 /**
  * ¿Se manda la pausa por los botones de fábrica? Alternan, así que solo si consta que suena.

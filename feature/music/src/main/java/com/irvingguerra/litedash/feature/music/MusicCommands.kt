@@ -248,7 +248,11 @@ private fun Plan.withButtons(repo: MusicRepository, pkg: String?, lens: Lens, ac
 
 /** Una orden a la música de fábrica [pkg] por sus botones. El play alterna: si ya suena no se manda (la pausaría). */
 private fun MusicRepository.throughButtons(pkg: String, lens: Lens, command: Command): Boolean {
-    if (command == Command.PLAY && factoryMusicSounds(sessionOf(pkg, lens)?.busy() == true, musicActive(), othersPlaying(listOf(pkg)), hasPermission())) {
+    // Con el método App los avisos del Bluetooth no llegan a la pieza ([musicHears]): se le pregunta también a su módulo.
+    fun phone() = phonePlaying() || fytReady && fytBluetooth?.sounding == true
+    if (command == Command.PLAY &&
+        factoryMusicSounds(sessionOf(pkg, lens)?.busy() == true, musicActive(), othersPlaying(listOf(pkg)), hasPermission(), phone())
+    ) {
         trace("botones de $pkg: ya suena, no se manda play")
         return true
     }

@@ -38,6 +38,8 @@ internal class FytBluetoothLink private constructor(
     private var refused = false
     /** El último estado que avisó (null = aún no se sabe): play/pausa alterna, así que solo se manda lo que cambia algo. */
     @Volatile private var playing: Boolean? = null
+    /** El módulo está conectado y lo último que avisó es que el celular suena. */
+    val sounding: Boolean get() = module != null && playing == true
     @Volatile private var heard = 0
     /** Título y artista llegan en avisos aparte: se mandan siempre juntos ([FytSong]). */
     private val song = FytSong()

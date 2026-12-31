@@ -68,14 +68,17 @@ class FactoryMusicButtonsTest {
 
     @Test
     fun report68EAD2_playIsNotSentIfItAlreadySounds() {
-        fun sounds(session: Boolean = false, audio: Boolean = false, others: Boolean = false, readable: Boolean = true) =
-            factoryMusicSounds(session, audio, others, readable)
+        fun sounds(session: Boolean = false, audio: Boolean = false, others: Boolean = false, readable: Boolean = true, phone: Boolean = false) =
+            factoryMusicSounds(session, audio, others, readable, phone)
         assertFalse(sounds())
         assertTrue(sounds(session = true))
         assertTrue(sounds(audio = true))
         // El audio es de otra app, o no se puede saber de quién.
         assertFalse(sounds(audio = true, others = true))
         assertFalse(sounds(audio = true, readable = false))
+        // El audio es del celular por Bluetooth: el play sí se manda. Si su propia sesión dice que suena, no.
+        assertFalse(sounds(audio = true, phone = true))
+        assertTrue(sounds(session = true, audio = true, phone = true))
     }
 
     @Test
