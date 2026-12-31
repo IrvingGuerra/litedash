@@ -1093,4 +1093,11 @@
     <string name="own_silent">Mobil tidak menjawab (%1$s)</string>
     <string name="own_unavailable">Tidak bisa bertanya: periksa apakah pemindai masih terhubung.</string>
     <string name="own_remove_question">Hapus “%1$s”?</string>
+    <string name="cameras">Kamera</string>
+    <string name="camera_help">Lihat langsung kamera di layar Anda. Tidak ada yang direkam atau disimpan.</string>
+    <string name="camera_allow">Izinkan kamera</string>
+    <string name="camera_none">Layar ini tidak membuka akses kamera untuk aplikasi.</string>
+    <string name="camera_n">Kamera %1$d</string>
+    <string name="camera_turn">Putar</string>
+    <string name="camera_failed">Tidak bisa dibuka. Aplikasi lain sedang memakainya atau tidak ada sinyal.</string>
 </resources>

@@ -1093,4 +1093,11 @@
     <string name="own_silent">Xe không trả lời (%1$s)</string>
     <string name="own_unavailable">Không hỏi được: hãy kiểm tra máy quét còn kết nối không.</string>
     <string name="own_remove_question">Xóa “%1$s”?</string>
+    <string name="cameras">Camera</string>
+    <string name="camera_help">Xem trực tiếp các camera của đầu máy. Không ghi hình hay lưu lại gì.</string>
+    <string name="camera_allow">Cho phép camera</string>
+    <string name="camera_none">Đầu máy này không cho ứng dụng dùng camera.</string>
+    <string name="camera_n">Camera %1$d</string>
+    <string name="camera_turn">Xoay</string>
+    <string name="camera_failed">Không mở được. Ứng dụng khác đang dùng hoặc camera không có tín hiệu.</string>
 </resources>

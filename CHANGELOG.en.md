@@ -3,6 +3,20 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.20] - 2026-12-30
+
+### Added
+- **Cameras (first step of the DVR):** a new module, off by default. In Settings → Modules → Cameras you can watch live the cameras your head unit has connected (reverse, DVR), pick one and rotate the picture. It doesn’t record yet.
+
+### Changed
+- **Problem report on TopWay units:** any report notes the last volume the radio announced, without opening "Day and night / headlights".
+
+### Fixed
+- **Map widget without location permission:** the "Allow location" button no longer overlaps Home and Work.
+- **Custom scanner readings:** they are kept when you switch adapters, and you’re told if the name, the code or the formula is missing.
+- **Music buttons on FYT and NWD units:** pause no longer starts the music when it was stopped.
+- Minor fixes from the weekly review.
+
 ## [1.15.19] - 2026-12-30
 
 ### Changed

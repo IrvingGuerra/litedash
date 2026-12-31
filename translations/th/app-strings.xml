@@ -1093,4 +1093,11 @@
     <string name="own_silent">รถไม่ตอบ (%1$s)</string>
     <string name="own_unavailable">ถามรถไม่ได้: ตรวจสอบว่าสแกนเนอร์ยังเชื่อมต่ออยู่</string>
     <string name="own_remove_question">ลบ “%1$s” ไหม</string>
+    <string name="cameras">กล้อง</string>
+    <string name="camera_help">ดูภาพสดจากกล้องของเครื่องเสียง ไม่มีการบันทึกหรือเก็บภาพใดๆ</string>
+    <string name="camera_allow">อนุญาตกล้อง</string>
+    <string name="camera_none">เครื่องเสียงนี้ไม่เปิดให้แอปใช้กล้อง</string>
+    <string name="camera_n">กล้อง %1$d</string>
+    <string name="camera_turn">หมุน</string>
+    <string name="camera_failed">เปิดกล้องไม่ได้ แอปอื่นกำลังใช้อยู่หรือไม่มีสัญญาณ</string>
 </resources>

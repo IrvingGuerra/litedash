@@ -1102,4 +1102,11 @@
     <string name="own_silent">Bilen svarade inte (%1$s)</string>
     <string name="own_unavailable">Det gick inte att fråga: kontrollera att läsaren fortfarande är ansluten.</string>
     <string name="own_remove_question">Ta bort ”%1$s”?</string>
+    <string name="cameras">Kameror</string>
+    <string name="camera_help">Se bilstereons kameror live. Inget spelas in eller sparas.</string>
+    <string name="camera_allow">Tillåt kamera</string>
+    <string name="camera_none">Den här bilstereon ger inte appar tillgång till kameror.</string>
+    <string name="camera_n">Kamera %1$d</string>
+    <string name="camera_turn">Rotera</string>
+    <string name="camera_failed">Det gick inte att öppna. En annan app använder kameran eller så saknas signal.</string>
 </resources>

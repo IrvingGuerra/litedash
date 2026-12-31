@@ -1120,4 +1120,11 @@
     <string name="own_silent">Авто не відповіло (%1$s)</string>
     <string name="own_unavailable">Не вдалося запитати: перевірте, чи сканер досі під’єднано.</string>
     <string name="own_remove_question">Видалити «%1$s»?</string>
+    <string name="cameras">Камери</string>
+    <string name="camera_help">Дивіться камери магнітоли наживо. Нічого не записується й не зберігається.</string>
+    <string name="camera_allow">Дозволити камеру</string>
+    <string name="camera_none">Ця магнітола не надає застосункам доступу до камер.</string>
+    <string name="camera_n">Камера %1$d</string>
+    <string name="camera_turn">Повернути</string>
+    <string name="camera_failed">Не вдалося відкрити. Камеру використовує інший застосунок, або немає сигналу.</string>
 </resources>

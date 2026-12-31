@@ -1102,4 +1102,11 @@
     <string name="own_silent">De auto antwoordde niet (%1$s)</string>
     <string name="own_unavailable">Opvragen mislukt: controleer of de scanner nog verbonden is.</string>
     <string name="own_remove_question">“%1$s” verwijderen?</string>
+    <string name="cameras">Camera\'s</string>
+    <string name="camera_help">Bekijk de camera\'s van je autoradio live. Er wordt niets opgenomen of bewaard.</string>
+    <string name="camera_allow">Camera toestaan</string>
+    <string name="camera_none">Deze autoradio geeft apps geen toegang tot camera\'s.</string>
+    <string name="camera_n">Camera %1$d</string>
+    <string name="camera_turn">Draaien</string>
+    <string name="camera_failed">Openen lukt niet. Een andere app gebruikt de camera of er is geen signaal.</string>
 </resources>

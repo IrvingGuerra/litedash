@@ -1093,4 +1093,11 @@
     <string name="own_silent">车辆没有应答（%1$s）</string>
     <string name="own_unavailable">无法询问：请检查 OBD 诊断是否仍已连接。</string>
     <string name="own_remove_question">删除“%1$s”？</string>
+    <string name="cameras">摄像头</string>
+    <string name="camera_help">实时查看车机的摄像头。不会录制或保存任何内容。</string>
+    <string name="camera_allow">允许摄像头</string>
+    <string name="camera_none">此车机不向应用开放摄像头。</string>
+    <string name="camera_n">摄像头 %1$d</string>
+    <string name="camera_turn">旋转</string>
+    <string name="camera_failed">无法打开。其他应用正在使用，或没有信号。</string>
 </resources>

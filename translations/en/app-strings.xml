@@ -868,6 +868,13 @@
         <item quantity="other">%1$d of %2$d monitors ready</item>
     </plurals>
     <string name="health_mil">Check engine light is on</string>
+    <string name="cameras">Cameras</string>
+    <string name="camera_help">Watch your head unit\'s cameras live. Nothing is recorded or saved.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_none">This head unit doesn\'t expose cameras to apps.</string>
+    <string name="camera_n">Camera %1$d</string>
+    <string name="camera_turn">Rotate</string>
+    <string name="camera_failed">Couldn\'t open it. Another app is using it or it has no signal.</string>
     <string name="tires">Tires</string>
     <string name="tile_tires">Tires</string>
     <string name="tile_tires_help">Pressure of your four tires; a tap shows them big</string>

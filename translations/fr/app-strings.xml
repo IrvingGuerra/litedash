@@ -1104,4 +1104,11 @@
     <string name="own_silent">La voiture n\'a pas répondu (%1$s)</string>
     <string name="own_unavailable">Impossible d\'interroger la voiture : vérifiez que le scanner est toujours connecté.</string>
     <string name="own_remove_question">Supprimer « %1$s » ?</string>
+    <string name="cameras">Caméras</string>
+    <string name="camera_help">Regardez en direct les caméras de votre écran. Rien n\'est filmé ni enregistré.</string>
+    <string name="camera_allow">Autoriser la caméra</string>
+    <string name="camera_none">Cet écran ne donne pas accès aux caméras aux applis.</string>
+    <string name="camera_n">Caméra %1$d</string>
+    <string name="camera_turn">Pivoter</string>
+    <string name="camera_failed">Impossible de l\'ouvrir. Une autre appli l\'utilise ou elle n\'a pas de signal.</string>
 </resources>

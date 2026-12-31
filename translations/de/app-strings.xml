@@ -1102,4 +1102,11 @@
     <string name="own_silent">Das Auto hat nicht geantwortet (%1$s)</string>
     <string name="own_unavailable">Abfrage nicht möglich: Prüfe, ob der Scanner noch verbunden ist.</string>
     <string name="own_remove_question">„%1$s“ entfernen?</string>
+    <string name="cameras">Kameras</string>
+    <string name="camera_help">Sieh die Kameras deines Displays live. Nichts wird aufgenommen oder gespeichert.</string>
+    <string name="camera_allow">Kamera erlauben</string>
+    <string name="camera_none">Dieses Display gibt Kameras nicht für Apps frei.</string>
+    <string name="camera_n">Kamera %1$d</string>
+    <string name="camera_turn">Drehen</string>
+    <string name="camera_failed">Konnte nicht geöffnet werden. Eine andere App nutzt sie oder sie hat kein Signal.</string>
 </resources>

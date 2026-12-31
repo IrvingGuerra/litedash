@@ -1102,4 +1102,11 @@
     <string name="own_silent">L\'auto non ha risposto (%1$s)</string>
     <string name="own_unavailable">Impossibile interrogare l\'auto: controlla che lo scanner sia ancora connesso.</string>
     <string name="own_remove_question">Rimuovere “%1$s”?</string>
+    <string name="cameras">Telecamere</string>
+    <string name="camera_help">Guarda dal vivo le telecamere del tuo schermo. Niente viene registrato o salvato.</string>
+    <string name="camera_allow">Consenti telecamera</string>
+    <string name="camera_none">Questo schermo non rende disponibili le telecamere alle app.</string>
+    <string name="camera_n">Telecamera %1$d</string>
+    <string name="camera_turn">Ruota</string>
+    <string name="camera_failed">Impossibile aprirla. Un\'altra app la sta usando o non c\'è segnale.</string>
 </resources>

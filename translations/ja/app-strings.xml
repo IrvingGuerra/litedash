@@ -1093,4 +1093,11 @@
     <string name="own_silent">車が応答しませんでした（%1$s）</string>
     <string name="own_unavailable">問い合わせできませんでした。スキャナーがまだ接続されているか確認してください。</string>
     <string name="own_remove_question">「%1$s」を削除しますか？</string>
+    <string name="cameras">カメラ</string>
+    <string name="camera_help">ヘッドユニットのカメラをライブで見られます。録画も保存もしません。</string>
+    <string name="camera_allow">カメラを許可</string>
+    <string name="camera_none">このヘッドユニットでは、アプリからカメラを使えません。</string>
+    <string name="camera_n">カメラ %1$d</string>
+    <string name="camera_turn">回転</string>
+    <string name="camera_failed">開けませんでした。他のアプリが使用中か、信号がありません。</string>
 </resources>

@@ -1102,4 +1102,11 @@
     <string name="own_silent">Το αυτοκίνητο δεν απάντησε (%1$s)</string>
     <string name="own_unavailable">Η ερώτηση δεν στάλθηκε: ελέγξτε ότι ο σαρωτής είναι ακόμα συνδεδεμένος.</string>
     <string name="own_remove_question">Κατάργηση του «%1$s»;</string>
+    <string name="cameras">Κάμερες</string>
+    <string name="camera_help">Δείτε ζωντανά τις κάμερες της οθόνης σας. Τίποτα δεν εγγράφεται ούτε αποθηκεύεται.</string>
+    <string name="camera_allow">Αποδοχή κάμερας</string>
+    <string name="camera_none">Αυτή η οθόνη δεν δίνει στις εφαρμογές πρόσβαση σε κάμερες.</string>
+    <string name="camera_n">Κάμερα %1$d</string>
+    <string name="camera_turn">Περιστροφή</string>
+    <string name="camera_failed">Δεν άνοιξε. Τη χρησιμοποιεί άλλη εφαρμογή ή δεν έχει σήμα.</string>
 </resources>

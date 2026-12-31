@@ -1111,4 +1111,11 @@
     <string name="own_silent">Mașina nu a răspuns (%1$s)</string>
     <string name="own_unavailable">Nu s-a putut întreba: verifică dacă scanerul mai este conectat.</string>
     <string name="own_remove_question">Elimini „%1$s”?</string>
+    <string name="cameras">Camere</string>
+    <string name="camera_help">Vezi în direct camerele unității tale. Nimic nu se înregistrează și nu se salvează.</string>
+    <string name="camera_allow">Permite camera</string>
+    <string name="camera_none">Această unitate nu oferă aplicațiilor acces la camere.</string>
+    <string name="camera_n">Camera %1$d</string>
+    <string name="camera_turn">Rotește</string>
+    <string name="camera_failed">Nu s-a putut deschide. O folosește altă aplicație sau nu are semnal.</string>
 </resources>

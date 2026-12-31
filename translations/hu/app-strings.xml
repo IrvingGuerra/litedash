@@ -1102,4 +1102,11 @@
     <string name="own_silent">Az autó nem válaszolt (%1$s)</string>
     <string name="own_unavailable">Nem sikerült lekérdezni: ellenőrizd, hogy a szkenner még csatlakozik-e.</string>
     <string name="own_remove_question">Eltávolítod ezt: „%1$s”?</string>
+    <string name="cameras">Kamerák</string>
+    <string name="camera_help">Nézd élőben a fejegységed kameráit. Semmit nem rögzít és nem ment.</string>
+    <string name="camera_allow">Kamera engedélyezése</string>
+    <string name="camera_none">Ez a fejegység nem teszi elérhetővé a kamerákat az alkalmazásoknak.</string>
+    <string name="camera_n">%1$d. kamera</string>
+    <string name="camera_turn">Forgatás</string>
+    <string name="camera_failed">Nem sikerült megnyitni. Egy másik alkalmazás használja, vagy nincs jel.</string>
 </resources>

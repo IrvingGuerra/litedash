@@ -1102,4 +1102,11 @@
     <string name="own_silent">Araba yanıt vermedi (%1$s)</string>
     <string name="own_unavailable">Sorulamadı: tarayıcının hâlâ bağlı olduğunu kontrol edin.</string>
     <string name="own_remove_question">“%1$s” kaldırılsın mı?</string>
+    <string name="cameras">Kameralar</string>
+    <string name="camera_help">Ünitenizin kameralarını canlı izleyin. Hiçbir şey kaydedilmez veya saklanmaz.</string>
+    <string name="camera_allow">Kameraya izin ver</string>
+    <string name="camera_none">Bu ünite kameraları uygulamalara açmıyor.</string>
+    <string name="camera_n">Kamera %1$d</string>
+    <string name="camera_turn">Döndür</string>
+    <string name="camera_failed">Açılamadı. Başka bir uygulama kullanıyor veya sinyal yok.</string>
 </resources>

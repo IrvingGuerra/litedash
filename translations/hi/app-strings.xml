@@ -1102,4 +1102,11 @@
     <string name="own_silent">कार ने जवाब नहीं दिया (%1$s)</string>
     <string name="own_unavailable">पूछा नहीं जा सका: देखें कि स्कैनर अब भी जुड़ा है या नहीं।</string>
     <string name="own_remove_question">“%1$s” हटाएँ?</string>
+    <string name="cameras">कैमरे</string>
+    <string name="camera_help">अपनी स्क्रीन के कैमरे लाइव देखें। कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
+    <string name="camera_allow">कैमरे की अनुमति दें</string>
+    <string name="camera_none">यह स्क्रीन ऐप्स को कैमरे इस्तेमाल नहीं करने देती।</string>
+    <string name="camera_n">कैमरा %1$d</string>
+    <string name="camera_turn">घुमाएँ</string>
+    <string name="camera_failed">कैमरा नहीं खुला। कोई दूसरा ऐप इसे इस्तेमाल कर रहा है या इसमें सिग्नल नहीं है।</string>
 </resources>

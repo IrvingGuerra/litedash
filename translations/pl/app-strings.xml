@@ -1120,4 +1120,11 @@
     <string name="own_silent">Auto nie odpowiedziało (%1$s)</string>
     <string name="own_unavailable">Nie udało się zapytać: sprawdź, czy skaner jest nadal połączony.</string>
     <string name="own_remove_question">Usunąć „%1$s”?</string>
+    <string name="cameras">Kamery</string>
+    <string name="camera_help">Oglądaj na żywo obraz z kamer swojego radia. Nic nie jest nagrywane ani zapisywane.</string>
+    <string name="camera_allow">Zezwól na kamerę</string>
+    <string name="camera_none">To radio nie udostępnia kamer aplikacjom.</string>
+    <string name="camera_n">Kamera %1$d</string>
+    <string name="camera_turn">Obróć</string>
+    <string name="camera_failed">Nie udało się otworzyć. Kamery używa inna aplikacja albo nie ma sygnału.</string>
 </resources>

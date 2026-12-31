@@ -4,6 +4,20 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.20] - 2026-12-30
+
+### Agregado
+- **Cámaras (primer paso del DVR):** módulo nuevo, apagado de fábrica. En Ajustes → Módulos → Cámaras puedes ver en vivo las cámaras que tu pantalla tiene conectadas (reversa, DVR), elegir cuál y girar la imagen. Todavía no graba.
+
+### Cambiado
+- **Reporte de problemas en pantallas TopWay:** cualquier reporte anota el último volumen que avisó la radio, sin entrar a «Día y noche / faros».
+
+### Corregido
+- **Widget Mapa sin permiso de ubicación:** el botón «Permitir ubicación» ya no se encima con Casa y Trabajo.
+- **Datos propios del escáner:** se conservan al cambiar de adaptador y avisa si falta el nombre, el código o la fórmula.
+- **Botones de música en pantallas FYT y NWD:** la pausa ya no arranca la música cuando estaba detenida.
+- Arreglos menores de la revisión semanal.
+
 ## [1.15.19] - 2026-12-30
 
 ### Cambiado

@@ -1093,4 +1093,11 @@
     <string name="own_silent">차가 응답하지 않았어요(%1$s)</string>
     <string name="own_unavailable">물어보지 못했어요. 스캐너가 아직 연결되어 있는지 확인하세요.</string>
     <string name="own_remove_question">“%1$s” 항목을 삭제할까요?</string>
+    <string name="cameras">카메라</string>
+    <string name="camera_help">헤드 유닛의 카메라를 실시간으로 볼 수 있어요. 아무것도 녹화하거나 저장하지 않아요.</string>
+    <string name="camera_allow">카메라 허용</string>
+    <string name="camera_none">이 헤드 유닛은 앱에서 카메라를 사용할 수 없어요.</string>
+    <string name="camera_n">카메라 %1$d</string>
+    <string name="camera_turn">회전</string>
+    <string name="camera_failed">열 수 없어요. 다른 앱이 사용 중이거나 신호가 없어요.</string>
 </resources>

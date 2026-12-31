@@ -1120,4 +1120,11 @@
     <string name="own_silent">Машина не ответила (%1$s)</string>
     <string name="own_unavailable">Не удалось спросить: проверь, подключён ли ещё сканер.</string>
     <string name="own_remove_question">Удалить «%1$s»?</string>
+    <string name="cameras">Камеры</string>
+    <string name="camera_help">Смотри камеры магнитолы в прямом эфире. Ничего не записывается и не сохраняется.</string>
+    <string name="camera_allow">Разрешить камеру</string>
+    <string name="camera_none">Эта магнитола не даёт приложениям доступ к камерам.</string>
+    <string name="camera_n">Камера %1$d</string>
+    <string name="camera_turn">Повернуть</string>
+    <string name="camera_failed">Не удалось открыть. Камеру использует другое приложение, или нет сигнала.</string>
 </resources>
