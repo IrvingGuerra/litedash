@@ -63,6 +63,9 @@ private const val LIVE_AROUND = 230f
 /** Lo menos que mide de alto la imagen, en dp. */
 private const val LIVE_MIN_HEIGHT = 160f
 
+/** Lo que se espera el primer cuadro antes de decir que la cámara no manda imagen. */
+private const val LIVE_BLANK_MS = 4_000L
+
 /** Si la cámara no dice sus tamaños. */
 private val LIVE_DEFAULT = Size(1280, 720)
 
@@ -124,8 +127,17 @@ private class LiveCamera(context: Context, private val id: String, private val o
     var frames = 0
         private set
 
+    /** Abrió y lleva [LIVE_BLANK_MS] sin un solo cuadro: en pantallas de auto es una entrada sin nada conectado. */
+    @Volatile
+    private var blank: Size? = null
+
     fun frame() {
         frames++
+        // Llegó imagen tarde (se puso la reversa): se quita el aviso.
+        blank?.let {
+            blank = null
+            onState(LiveState.On(it))
+        }
     }
 
     @SuppressLint("MissingPermission") // Solo se crea con el permiso dado.
@@ -169,6 +181,13 @@ private class LiveCamera(context: Context, private val id: String, private val o
                     .onSuccess {
                         CameraLiveLog.note(id, "abierta ${size.width}x${size.height}")
                         onState(LiveState.On(size))
+                        handler.postDelayed({
+                            if (!closed && frames == 0) {
+                                blank = size
+                                CameraLiveLog.note(id, "abierta ${size.width}x${size.height}, sin imagen")
+                                onState(LiveState.Failed("sin imagen"))
+                            }
+                        }, LIVE_BLANK_MS)
                     }
                     .onFailure { failed(it.javaClass.simpleName) }
             }
@@ -188,7 +207,7 @@ private class LiveCamera(context: Context, private val id: String, private val o
         closed = true
         val seen = frames
         handler.post {
-            if (device != null) CameraLiveLog.note(id, "abierta, $seen cuadros")
+            if (device != null) CameraLiveLog.note(id, if (seen == 0) "abierta, sin imagen" else "abierta, $seen cuadros")
             runCatching { session?.close() }
             runCatching { device?.close() }
         }

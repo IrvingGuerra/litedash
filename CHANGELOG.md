@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.23] - 2026-12-31
+
+### Cambiado
+- **Cámaras:** si una cámara abre pero no manda imagen, ahora lo dice en vez de quedarse en negro. Si la imagen llega después (por ejemplo, al poner reversa), se muestra sola.
+- El reporte describe los aparatos USB conectados y las apps de DVR instaladas, para dar soporte a las cámaras DVR por USB.
+
 ## [1.15.22] - 2026-12-31
 
 ### Agregado
