@@ -1,8 +1,6 @@
 package com.irvingguerra.litedash.feature.music
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -11,15 +9,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Typography
 import java.nio.ByteBuffer
+import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
+import java.util.Locale
 
 /**
  * La letra de una canción con la hora de cada renglón, leída de un archivo `.lrc` que el usuario puso junto a la canción.
@@ -47,14 +51,40 @@ private val STAMP = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
 private val OFFSET = Regex("""\[offset:\s*([+-]?\d{1,7})\s*]""", RegexOption.IGNORE_CASE)
 private val WORD_STAMP = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
 
-/** El texto de un `.lrc` en UTF-8 (con o sin marca), UTF-16 con marca o, si no es ninguno, Latin-1 (los archivos viejos). */
-fun lrcText(bytes: ByteArray): String {
+/**
+ * El texto de un `.lrc` en UTF-8 (con o sin marca), UTF-16 con marca o, si no es ninguno (los archivos viejos), en la
+ * codificación de [locale], el idioma de la app ([oldCharset]), y si no, Latin-1.
+ */
+fun lrcText(bytes: ByteArray, locale: Locale): String {
     fun b(i: Int) = bytes[i].toInt() and 0xFF
     if (bytes.size >= 2 && (b(0) == 0xFF && b(1) == 0xFE || b(0) == 0xFE && b(1) == 0xFF)) return String(bytes, Charsets.UTF_16)
-    return runCatching {
-        Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
-            .decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
-    }.getOrElse { String(bytes, Charsets.ISO_8859_1) }
+    return decoded(bytes, Charsets.UTF_8)?.removePrefix("\uFEFF")
+        ?: oldCharset(locale)?.let { decoded(bytes, it) }
+        ?: String(bytes, Charsets.ISO_8859_1)
+}
+
+/** [bytes] en [charset]; null si algo no es de esa codificación. */
+private fun decoded(bytes: ByteArray, charset: Charset): String? = runCatching {
+    charset.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(bytes)).toString()
+}.getOrNull()
+
+/** Con qué se escribían los archivos viejos en [locale]; null = Latin-1, o esta pantalla no trae esa codificación. */
+internal fun oldCharset(locale: Locale): Charset? {
+    val name = when (locale.language) {
+        "zh" -> if (locale.script == "Hant" || locale.script != "Hans" && locale.country in setOf("TW", "HK", "MO")) "Big5" else "GBK"
+        "ja" -> "Shift_JIS"
+        "ko" -> "EUC-KR"
+        "ru", "uk", "bg" -> "windows-1251"
+        "el" -> "windows-1253"
+        "tr" -> "windows-1254"
+        // Java le dice "iw" al hebreo en versiones viejas.
+        "he", "iw" -> "windows-1255"
+        "ar" -> "windows-1256"
+        "th" -> "windows-874"
+        else -> return null
+    }
+    return runCatching { if (Charset.isSupported(name)) Charset.forName(name) else null }.getOrNull()
 }
 
 /**
@@ -95,23 +125,53 @@ internal fun lyricsWindow(count: Int, at: Int, around: Int): IntRange {
     return first..(at.coerceAtLeast(0) + around).coerceAtMost(count - 1)
 }
 
-/** La letra en el lugar de la carátula: el renglón que va, resaltado, entre los de antes y los que siguen. Sin animación. */
+/** Renglones que se enseñan antes y después del que se canta, si caben. */
+private const val LYRICS_AROUND = 2
+
+/**
+ * Cuántos renglones caben alrededor del que va ([at], como en [lyricsWindow]) en [room] de alto, con [gap] entre ellos y
+ * [height] = lo que mide cada uno. De [LYRICS_AROUND] a 0: el que se canta siempre tiene lugar.
+ */
+internal fun lyricsAround(count: Int, at: Int, room: Int, gap: Int, height: (Int) -> Int): Int =
+    (LYRICS_AROUND downTo 1).firstOrNull { around ->
+        val rows = lyricsWindow(count, at, around)
+        rows.sumOf(height) + gap * (rows.count() - 1) <= room
+    } ?: 0
+
+/**
+ * La letra en el lugar de la carátula: el renglón que va, resaltado, entre los de antes y los que siguen (en una carátula
+ * chica, los que quepan). Sin animación.
+ */
 @Composable
 internal fun LyricsPanel(lyrics: Lyrics, song: Song, modifier: Modifier, radius: Dp) {
     val c = LocalColors.current
     val position by rememberPosition(song)
     val at = lyrics.indexAt(position)
-    Column(
-        modifier.clip(RoundedCornerShape(radius)).background(c.surfaceHigh).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        for (i in lyricsWindow(lyrics.lines.size, at, 2)) {
+    val count = lyrics.lines.size
+    val window = lyricsWindow(count, at, LYRICS_AROUND)
+    Layout({
+        for (i in window) {
             val now = i == at
             val style = if (now) Typography.title.copy(fontSize = 26.sp, lineHeight = 32.sp, textAlign = TextAlign.Center)
             else Typography.subtitle.copy(fontSize = 18.sp, textAlign = TextAlign.Center)
             // Un renglón vacío es una pausa de la canción.
             Label(lyrics.lines[i].ifEmpty { "♪" }, style, if (now) c.accent else c.textMuted, maxLines = 2)
+        }
+    }, modifier.clip(RoundedCornerShape(radius)).background(c.surfaceHigh).padding(horizontal = 20.dp, vertical = 12.dp)) { rows, constraints ->
+        val gap = 10.dp.roundToPx()
+        val room = constraints.maxHeight
+        val measured = rows.map { it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = room)) }
+        val shown = lyricsWindow(count, at, lyricsAround(count, at, room, gap) { measured[it - window.first].height })
+            .map { measured[it - window.first] }
+        val total = shown.sumOf { it.height } + gap * (shown.size - 1)
+        val width = constraints.constrainWidth(shown.maxOf { it.width })
+        val height = constraints.constrainHeight(total)
+        layout(width, height) {
+            var y = Alignment.CenterVertically.align(total, height)
+            for (row in shown) {
+                row.place(Alignment.CenterHorizontally.align(row.width, width, layoutDirection), y)
+                y += row.height + gap
+            }
         }
     }
 }

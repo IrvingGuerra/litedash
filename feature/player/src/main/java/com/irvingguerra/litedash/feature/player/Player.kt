@@ -23,9 +23,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.os.ConfigurationCompat
 import com.irvingguerra.litedash.feature.music.Drives
 import com.irvingguerra.litedash.feature.music.Lyrics
 import com.irvingguerra.litedash.feature.music.OwnShuffle
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /** Una canción de la memoria USB o una estación de radio: lo que el reproductor sabe tocar. */
@@ -115,6 +117,8 @@ object Player {
     /** La letra de lo que suena, si hay un `.lrc` junto a la canción ([lyricsOf]); null = no hay. */
     var lyrics by mutableStateOf<Lyrics?>(null)
         private set
+    /** La canción de la que ya se buscó la letra, la haya o no ([Track.key]); null = aún se busca. */
+    private var lyricsRead: String? = null
 
     /**
      * Ya se llamó [init]. Android puede arrancar el proceso solo para [PlaybackService] (un botón del aviso que quedó
@@ -274,20 +278,29 @@ object Player {
         main.postDelayed(loadTimeout, LOAD_TIMEOUT_MS)
         if (item is Station && item.isAac) startAac(item, myLoad) else startMediaPlayer(item, myLoad)
         // La carátula aparte (ver [art]): la carga del audio no espera a un logo lento.
-        if (known != null) return
+        if (known != null && (item !is Track || lyricsRead == item.key)) return
         lyrics = null
+        lyricsRead = null
         art.execute {
             if (myLoad != load) return@execute
-            // Las canciones de una carpeta o USB solo traen el nombre del archivo: título, artista y álbum de sus etiquetas.
-            val tags = (item as? Track)?.let(::tagsOf)
-            val art = artworkOf(item)
-            val words = (item as? Track)?.let { lyricsOf(app, it) }
+            if (known == null) {
+                // Las canciones de una carpeta o USB solo traen el nombre del archivo: título, artista y álbum de sus etiquetas.
+                val tags = (item as? Track)?.let(::tagsOf)
+                val art = artworkOf(item)
+                main.post {
+                    if (myLoad != load) return@post
+                    publishMetadata(item, art, tags)
+                    // El aviso también con las etiquetas y la carátula (en Android 6–10 pinta su propio título).
+                    PlaybackService.update(app)
+                }
+            }
+            // La letra al final: buscarla en una memoria lenta no retrasa el título ni la carátula.
+            if (item !is Track || myLoad != load) return@execute
+            val words = lyricsOf(app, item, ConfigurationCompat.getLocales(app.resources.configuration)[0] ?: Locale.getDefault())
             main.post {
                 if (myLoad != load) return@post
                 lyrics = words
-                publishMetadata(item, art, tags)
-                // El aviso también con las etiquetas y la carátula (en Android 6–10 pinta su propio título).
-                PlaybackService.update(app)
+                lyricsRead = item.key
             }
         }
     }

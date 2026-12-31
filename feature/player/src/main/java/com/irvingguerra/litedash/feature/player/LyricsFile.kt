@@ -10,6 +10,7 @@ import com.irvingguerra.litedash.feature.music.lrcText
 import com.irvingguerra.litedash.feature.music.parseLrc
 import java.io.File
 import java.io.InputStream
+import java.util.Locale
 
 /** «Rock/Tema.mp3» → «Rock/Tema.lrc»: el archivo de letra va junto a la canción, con su mismo nombre. */
 internal fun lrcName(file: String): String = file.substringBeforeLast('.', file) + ".lrc"
@@ -17,9 +18,9 @@ internal fun lrcName(file: String): String = file.substringBeforeLast('.', file)
 /**
  * La letra de [track] si hay un `.lrc` junto a ella; null = no hay o no se puede leer. Abre archivos: fuera del hilo
  * principal. Con una carpeta elegida o una ruta se lee directo; con el índice de Android, por su ruta (en Android 11+
- * el sistema no deja leer ahí archivos que no son música: sin letra).
+ * el sistema no deja leer ahí archivos que no son música: sin letra). [locale]: el idioma de la app ([lrcText]).
  */
-internal fun lyricsOf(context: Context, track: Track): Lyrics? = runCatching {
+internal fun lyricsOf(context: Context, track: Track, locale: Locale): Lyrics? = runCatching {
     val uri = track.uri
     val stream: InputStream? = when {
         uri.scheme == "file" -> File(lrcName(uri.path ?: return null)).takeIf { it.isFile }?.inputStream()
@@ -29,7 +30,7 @@ internal fun lyricsOf(context: Context, track: Track): Lyrics? = runCatching {
     }
     stream?.use { input ->
         val bytes = input.readBytesUpTo(LRC_MAX_BYTES + 1)
-        if (bytes.size > LRC_MAX_BYTES) null else parseLrc(lrcText(bytes))
+        if (bytes.size > LRC_MAX_BYTES) null else parseLrc(lrcText(bytes, locale))
     }
 }.getOrNull()
 
