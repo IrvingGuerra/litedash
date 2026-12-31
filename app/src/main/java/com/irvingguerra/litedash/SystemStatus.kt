@@ -286,6 +286,8 @@ private fun rememberVolumeLevel(): VolumeLevel {
     LifecycleStartEffect(volume, covered, volume.nwd) {
         if (covered) return@LifecycleStartEffect onStopOrDispose {}
         volume.refresh()
+        // TopWay: su chip solo avisa el volumen al mover la perilla; se anota para el reporte mientras esto se vea.
+        TopWayVolume.acquire(context)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = volume.refresh()
         }
@@ -305,6 +307,7 @@ private fun rememberVolumeLevel(): VolumeLevel {
             )
         }
         onStopOrDispose {
+            TopWayVolume.release()
             context.unregisterReceiver(receiver)
             if (observer != null) context.contentResolver.unregisterContentObserver(observer)
         }

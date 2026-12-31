@@ -43,7 +43,7 @@ class TWUtil(type: Int) {
     }.getOrNull()?.toIntOrNull() ?: 0
 
     fun open(codes: ShortArray): Int {
-        listensToLights = 0x204.toShort() in codes
+        listensToLights = 0x204.toShort() in codes || 0x203.toShort() in codes
         return 0
     }
 
