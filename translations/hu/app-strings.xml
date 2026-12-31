@@ -607,7 +607,7 @@
     <string name="intro_no_image">Kép nélkül a LiteDash logó épül fel.</string>
     <string name="unit_kml">km/l</string>
     <string name="tile_gauge">Műszer</string>
-    <string name="tile_gauge_help">Egy autóadat OBD-n keresztül: fordulatszám, motorhőmérséklet, üzemanyag, akkumulátor, fogyasztás, turbónyomás, gázpedál, olaj vagy üzemanyag-áram</string>
+    <string name="tile_gauge_help">OBD-n: fordulat, hőfok, üzemanyag, hatótáv, feszültség, fogyasztás stb.</string>
     <string name="gauge_pick">Koppints, és válaszd ki, mit mutasson</string>
     <string name="gauge_unsupported">Az autód ezt nem jelenti</string>
     <string name="speed_title">Sebesség</string>

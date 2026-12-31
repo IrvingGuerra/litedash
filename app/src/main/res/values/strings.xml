@@ -666,7 +666,7 @@
     <string name="unit_l" translatable="false">L</string>
     <string name="unit_gal" translatable="false">gal</string>
     <string name="tile_gauge">Medidor</string>
-    <string name="tile_gauge_help">Un dato del auto por OBD: revoluciones, temperatura, gasolina, batería, consumo, turbo, acelerador, aceite o gasto de gasolina</string>
+    <string name="tile_gauge_help">Por OBD: rpm, temperatura, gasolina, autonomía, voltaje, consumo, turbo y más</string>
     <string name="gauge_pick">Toca para elegir qué mostrar</string>
     <string name="gauge_unsupported">Tu auto no da este dato</string>
     <string name="speed_title">Velocidad</string>

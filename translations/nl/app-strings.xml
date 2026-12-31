@@ -607,7 +607,7 @@
     <string name="intro_no_image">Zonder afbeelding bouwt het LiteDash-logo zich op.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Meter</string>
-    <string name="tile_gauge_help">Een meting van de auto via OBD: toerental, motortemperatuur, brandstof, accu, verbruik, turbodruk, gaspedaal, olie of brandstofverbruik</string>
+    <string name="tile_gauge_help">Via OBD: toerental, temperatuur, brandstof, bereik, spanning, verbruik e.d.</string>
     <string name="gauge_pick">Tik om te kiezen wat je wilt zien</string>
     <string name="gauge_unsupported">Je auto meldt dit niet</string>
     <string name="speed_title">Snelheid</string>

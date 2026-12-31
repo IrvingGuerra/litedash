@@ -612,7 +612,7 @@
     <string name="intro_no_image">Fără imagine, sigla LiteDash se construiește singură.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Indicator</string>
-    <string name="tile_gauge_help">O citire a mașinii prin OBD: turații, temperatura motorului, combustibil, baterie, consum, presiune turbo, accelerație, ulei sau debit de combustibil</string>
+    <string name="tile_gauge_help">Prin OBD: turații, temperatură, combustibil, autonomie, tensiune, consum etc.</string>
     <string name="gauge_pick">Atinge ca să alegi ce arată</string>
     <string name="gauge_unsupported">Mașina ta nu raportează asta</string>
     <string name="speed_title">Viteză</string>

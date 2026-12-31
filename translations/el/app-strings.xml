@@ -607,7 +607,7 @@
     <string name="intro_no_image">Χωρίς εικόνα, σχηματίζεται το λογότυπο LiteDash.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Όργανο</string>
-    <string name="tile_gauge_help">Μια μέτρηση του αυτοκινήτου μέσω OBD: στροφές, θερμοκρασία κινητήρα, καύσιμο, μπαταρία, κατανάλωση, υπερπλήρωση, γκάζι, λάδι ή ροή καυσίμου</string>
+    <string name="tile_gauge_help">Μέσω OBD: στροφές, θερμοκρασία, καύσιμο, αυτονομία, τάση, κατανάλωση κ.ά.</string>
     <string name="gauge_pick">Πατήστε για να επιλέξετε τι θα φαίνεται</string>
     <string name="gauge_unsupported">Το αυτοκίνητό σας δεν το αναφέρει</string>
     <string name="speed_title">Ταχύτητα</string>

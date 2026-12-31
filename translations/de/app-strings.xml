@@ -607,7 +607,7 @@
     <string name="intro_no_image">Ohne Bild baut sich das LiteDash-Logo auf.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Anzeige</string>
-    <string name="tile_gauge_help">Ein Fahrzeugwert per OBD: Drehzahl, Motortemperatur, Kraftstoff, Batterie, Verbrauch, Ladedruck, Gaspedal, Öl oder Kraftstoffdurchsatz</string>
+    <string name="tile_gauge_help">Per OBD: Drehzahl, Temperatur, Tank, Reichweite, Spannung, Verbrauch u. a.</string>
     <string name="gauge_pick">Tippe, um zu wählen, was angezeigt wird</string>
     <string name="gauge_unsupported">Dein Auto meldet das nicht</string>
     <string name="speed_title">Tempo</string>

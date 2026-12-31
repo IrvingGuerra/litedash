@@ -291,11 +291,14 @@ data class RoadLook(
     val gauge: GaugeLook = GaugeLook(),
     val trip: Set<RoadTrip> = DEFAULT_TRIP,
     val tires: Boolean? = null,
+    /** Con la tarjeta de los demás widgets detrás ([WidgetFlags.CARD], como el auto 3D; D#119). De fábrica, sin ella. */
+    val card: Boolean = false,
 ) {
     fun encode(): String = (
         listOf(gauge.encode()) + listOfNotNull(
             speed.takeIf { it != RoadSpeed.TEXT }?.let { "$SPEED=${it.stored}" },
             tires?.let { TileTires.encode(it) },
+            "${WidgetFlags.CARD}=${WidgetFlags.CARD_ON}".takeIf { card },
             // Vacío ("trip=") = sin datos del viaje.
             trip.takeIf { it != DEFAULT_TRIP }?.let { t -> "$TRIP=" + RoadTrip.entries.filter { it in t }.joinToString(",") { it.stored } },
         )
@@ -316,6 +319,7 @@ data class RoadLook(
                     ?.mapNotNull { s -> RoadTrip.entries.firstOrNull { it.stored == s } }?.toSet()
                     ?: DEFAULT_TRIP,
                 tires = TileTires.parse(data),
+                card = WidgetFlags.carCard(data),
             )
         }
     }

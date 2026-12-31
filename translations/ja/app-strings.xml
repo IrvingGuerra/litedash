@@ -602,7 +602,7 @@
     <string name="intro_no_image">画像がない場合は、LiteDash のロゴが組み上がります。</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">メーター</string>
-    <string name="tile_gauge_help">OBD で読み取る車の値：回転数、エンジン温度、燃料、バッテリー、燃費、ブースト、スロットル、オイル、燃料消費率</string>
+    <string name="tile_gauge_help">OBD：回転数、温度、燃料、航続可能距離、電圧、燃費、ブーストなど</string>
     <string name="gauge_pick">タップして表示する値を選択</string>
     <string name="gauge_unsupported">この車は対応していません</string>
     <string name="speed_title">速度</string>

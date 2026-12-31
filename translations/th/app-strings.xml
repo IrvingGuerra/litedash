@@ -599,7 +599,7 @@
     <string name="intro_no_image">ถ้าไม่มีรูป โลโก้ LiteDash จะประกอบตัวเอง</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">มาตรวัด</string>
-    <string name="tile_gauge_help">ค่าจากรถผ่าน OBD: รอบ อุณหภูมิเครื่องยนต์ น้ำมัน แบตเตอรี่ อัตราสิ้นเปลือง บูสต์ คันเร่ง น้ำมันเครื่อง หรืออัตราการใช้น้ำมัน</string>
+    <string name="tile_gauge_help">ผ่าน OBD: รอบ อุณหภูมิ น้ำมัน ระยะที่วิ่งได้ แรงดันไฟ อัตราสิ้นเปลือง ฯลฯ</string>
     <string name="gauge_pick">แตะเพื่อเลือกสิ่งที่จะแสดง</string>
     <string name="gauge_unsupported">รถของคุณไม่รายงานค่านี้</string>
     <string name="speed_title">ความเร็ว</string>

@@ -617,7 +617,7 @@
     <string name="intro_no_image">Без изображения собирается логотип LiteDash.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Прибор</string>
-    <string name="tile_gauge_help">Показатель машины по OBD: обороты, температура двигателя, топливо, аккумулятор, расход, наддув, дроссель, масло или расход топлива в час</string>
+    <string name="tile_gauge_help">По OBD: обороты, температура, топливо, запас хода, напряжение, расход и др.</string>
     <string name="gauge_pick">Нажми, чтобы выбрать, что показывать</string>
     <string name="gauge_unsupported">Твоя машина этого не сообщает</string>
     <string name="speed_title">Скорость</string>

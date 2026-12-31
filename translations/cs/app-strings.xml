@@ -617,7 +617,7 @@
     <string name="intro_no_image">Bez obrázku se poskládá logo LiteDash.</string>
     <string name="unit_kml">km/l</string>
     <string name="tile_gauge">Budík</string>
-    <string name="tile_gauge_help">Hodnota z auta přes OBD: otáčky, teplota motoru, palivo, baterie, spotřeba, plnicí tlak, plyn, olej nebo průtok paliva</string>
+    <string name="tile_gauge_help">Přes OBD: otáčky, teplota, palivo, dojezd, napětí, spotřeba, turbo a další</string>
     <string name="gauge_pick">Klepni a vyber, co zobrazit</string>
     <string name="gauge_unsupported">Tvoje auto tohle nehlásí</string>
     <string name="speed_title">Rychlost</string>

@@ -607,7 +607,7 @@
     <string name="intro_no_image">Görsel yoksa LiteDash logosu kendiliğinden oluşur.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Gösterge</string>
-    <string name="tile_gauge_help">OBD üzerinden bir araba değeri: devir, motor sıcaklığı, yakıt, akü, tüketim, turbo, gaz, yağ veya yakıt debisi</string>
+    <string name="tile_gauge_help">OBD ile: devir, sıcaklık, yakıt, menzil, voltaj, tüketim, turbo ve fazlası</string>
     <string name="gauge_pick">Ne gösterileceğini seçmek için dokunun</string>
     <string name="gauge_unsupported">Arabanız bunu bildirmiyor</string>
     <string name="speed_title">Hız</string>

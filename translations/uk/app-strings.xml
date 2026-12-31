@@ -617,7 +617,7 @@
     <string name="intro_no_image">Без зображення анімується логотип LiteDash.</string>
     <string name="unit_kml">км/л</string>
     <string name="tile_gauge">Прилад</string>
-    <string name="tile_gauge_help">Показник авто через OBD: оберти, температура двигуна, пальне, акумулятор, витрата, наддув, дросель, мастило або годинна витрата пального</string>
+    <string name="tile_gauge_help">Через OBD: оберти, температура, пальне, запас ходу, напруга, витрата тощо</string>
     <string name="gauge_pick">Натисніть, щоб вибрати показник</string>
     <string name="gauge_unsupported">Ваше авто не передає цей показник</string>
     <string name="speed_title">Швидкість</string>

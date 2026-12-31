@@ -602,7 +602,7 @@
     <string name="intro_no_image">Không có ảnh, logo LiteDash sẽ tự dựng lên.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Đồng hồ đo</string>
-    <string name="tile_gauge_help">Thông số xe qua OBD: vòng tua, nhiệt độ động cơ, nhiên liệu, ắc quy, mức tiêu hao, áp suất turbo, bướm ga, dầu hoặc lưu lượng nhiên liệu</string>
+    <string name="tile_gauge_help">Qua OBD: vòng tua, nhiệt độ, nhiên liệu, quãng đường còn lại, điện áp, v.v.</string>
     <string name="gauge_pick">Nhấn để chọn thông số hiển thị</string>
     <string name="gauge_unsupported">Xe của bạn không báo thông số này</string>
     <string name="speed_title">Tốc độ</string>

@@ -607,7 +607,7 @@
     <string name="intro_no_image">Utan bild byggs LiteDash-loggan upp.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Mätare</string>
-    <string name="tile_gauge_help">Ett mätvärde från bilen via OBD: varvtal, motortemperatur, bränsle, batteri, förbrukning, laddtryck, gaspedal, olja eller bränsleflöde</string>
+    <string name="tile_gauge_help">Via OBD: varvtal, temperatur, bränsle, räckvidd, spänning, förbrukning m.m.</string>
     <string name="gauge_pick">Tryck för att välja vad som visas</string>
     <string name="gauge_unsupported">Din bil rapporterar inte det här</string>
     <string name="speed_title">Hastighet</string>
