@@ -502,6 +502,7 @@ private fun systemInfo(context: Context, pro: String, layout: String, lights: St
         appendLine(CameraProbe.describe(context))
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
+        TopWayVolume.describe()?.let(::appendLine)
         volumeSettings(context)?.let(::appendLine)
         BeepTrace.describe()?.let(::appendLine)
         appendLine(pro)
