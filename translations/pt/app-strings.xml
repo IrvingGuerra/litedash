@@ -609,7 +609,7 @@
     <string name="intro_no_image">Sem imagem, o logo do LiteDash se monta.</string>
     <string name="unit_kml">km/l</string>
     <string name="tile_gauge">Medidor</string>
-    <string name="tile_gauge_help">Um dado do carro pelo OBD: rotação, temperatura, combustível, bateria, consumo, turbo, acelerador, óleo ou gasto de combustível</string>
+    <string name="tile_gauge_help">Pelo OBD: rpm, temperatura, combustível, autonomia, tensão, consumo e mais</string>
     <string name="gauge_pick">Toque para escolher o que mostrar</string>
     <string name="gauge_unsupported">Seu carro não fornece este dado</string>
     <string name="speed_title">Velocidade</string>

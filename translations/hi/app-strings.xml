@@ -604,7 +604,7 @@
     <string name="intro_no_image">इमेज न हो तो LiteDash लोगो खुद बनता है।</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">गेज</string>
-    <string name="tile_gauge_help">OBD से कार की कोई रीडिंग: rpm, इंजन तापमान, फ़्यूल, बैटरी, माइलेज, बूस्ट, थ्रॉटल, ऑयल या फ़्यूल खपत</string>
+    <string name="tile_gauge_help">OBD से: rpm, तापमान, फ़्यूल, रेंज, वोल्टेज, माइलेज, बूस्ट और बहुत कुछ</string>
     <string name="gauge_pick">क्या दिखाना है चुनने के लिए टैप करें</string>
     <string name="gauge_unsupported">आपकी कार यह नहीं बताती</string>
     <string name="speed_title">स्पीड</string>

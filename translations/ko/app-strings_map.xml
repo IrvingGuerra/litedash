@@ -8,6 +8,7 @@
     </plurals>
     <string name="map_location_off">Android 위치가 꺼져 있어요. 지도가 위치를 찾을 수 있게 켜 주세요.</string>
     <string name="map_precise_missing">정확한 위치가 없어요. 대략적인 위치로는 지도가 위치를 못 찾을 수 있어요.</string>
+    <string name="map_no_signal">GPS 신호가 없어요. 안테나를 확인하거나 하늘이 트인 곳으로 이동하세요.</string>
     <string name="map_customize">지도 맞춤 설정</string>
     <string name="map_orientation">방향</string>
     <string name="map_north">자동</string>

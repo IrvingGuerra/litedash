@@ -355,9 +355,9 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
                     }
                 } else Box(hero) { content(null) }
             }
-            // El auto 3D con la tarjeta de los demás widgets detrás, si así se eligió (sobre el mapa de fondo no se
-            // confunde con tu posición, D#119). La tarjeta se queda en su lugar mientras el auto crece.
-            if (p.type == TileTypes.CAR && WidgetFlags.carCard(p.data)) {
+            // El auto 3D o la carretera con la tarjeta de los demás widgets detrás, si así se eligió (sobre el mapa de
+            // fondo no se confunde con tu posición, D#119). La tarjeta se queda en su lugar mientras el auto crece.
+            if (p.type != TileTypes.IMAGE && WidgetFlags.carCard(p.data)) {
                 CompositionLocalProvider(LocalPlainCard provides false) { Card(Modifier.fillMaxSize()) { piece() } }
             } else piece()
         }

@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Android location is off: turn it on so the map can find you.</string>
     <string name="map_precise_missing">Precise location is missing: with approximate location the map may not find you.</string>
+    <string name="map_no_signal">No GPS signal: check the antenna or move to open sky.</string>
     <string name="map_customize">Customize map</string>
     <string name="map_customize_help">The look and the offline maps are the same for all your maps: change them in Settings → Navigation.</string>
     <string name="map_orientation">Orientation</string>

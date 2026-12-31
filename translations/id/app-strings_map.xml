@@ -8,6 +8,7 @@
     </plurals>
     <string name="map_location_off">Lokasi Android mati: nyalakan agar peta bisa menemukan Anda.</string>
     <string name="map_precise_missing">Lokasi akurat tidak ada: dengan perkiraan lokasi, peta mungkin tidak bisa menemukan Anda.</string>
+    <string name="map_no_signal">Tidak ada sinyal GPS: periksa antena atau pindah ke tempat terbuka.</string>
     <string name="map_customize">Sesuaikan peta</string>
     <string name="map_orientation">Orientasi</string>
     <string name="map_north">Otomatis</string>

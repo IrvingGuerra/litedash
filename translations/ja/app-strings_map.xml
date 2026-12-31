@@ -8,6 +8,7 @@
     </plurals>
     <string name="map_location_off">Android の位置情報がオフです。地図が現在地を見つけられるようにオンにしてください。</string>
     <string name="map_precise_missing">正確な位置情報がありません。おおよその位置情報では、地図が現在地を見つけられないことがあります。</string>
+    <string name="map_no_signal">GPS 信号がありません。アンテナを確認するか、空の開けた場所に移動してください。</string>
     <string name="map_customize">地図をカスタマイズ</string>
     <string name="map_orientation">向き</string>
     <string name="map_north">自動</string>

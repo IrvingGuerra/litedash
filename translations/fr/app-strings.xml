@@ -603,7 +603,7 @@
     <string name="intro_no_image">Sans image, le logo LiteDash se construit.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Jauge</string>
-    <string name="tile_gauge_help">Une mesure de la voiture par OBD : tr/min, température moteur, carburant, batterie, consommation, turbo, accélérateur, huile ou débit de carburant</string>
+    <string name="tile_gauge_help">Par OBD : tr/min, température, carburant, autonomie, tension, turbo, etc.</string>
     <string name="gauge_pick">Touchez pour choisir quoi afficher</string>
     <string name="gauge_unsupported">Votre voiture ne communique pas cette donnée</string>
     <string name="speed_title">Vitesse</string>

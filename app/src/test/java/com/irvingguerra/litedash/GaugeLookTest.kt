@@ -119,5 +119,9 @@ class GaugeLookTest {
         assertEquals(trip, RoadLook.parse(trip.encode()))
         assertEquals(emptySet<RoadTrip>(), RoadLook.parse(RoadLook(trip = emptySet()).encode()).trip)
         assertEquals(setOf(RoadTrip.DISTANCE), RoadLook.parse("speed=gauge").trip)
+        // D#119: la tarjeta de fondo de la carretera se guarda y no estorba a lo demás.
+        val carded = RoadLook(RoadSpeed.GAUGE, card = true)
+        assertEquals(carded, RoadLook.parse(carded.encode()))
+        assertEquals(false, RoadLook.parse("speed=gauge").card)
     }
 }

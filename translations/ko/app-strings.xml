@@ -602,7 +602,7 @@
     <string name="intro_no_image">이미지가 없으면 LiteDash 로고가 만들어져요.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">게이지</string>
-    <string name="tile_gauge_help">OBD로 읽는 차량 값: rpm, 엔진 온도, 연료, 배터리, 연비, 부스트, 스로틀, 오일, 연료 소비율</string>
+    <string name="tile_gauge_help">OBD: rpm, 온도, 연료, 주행 가능 거리, 전압, 연비, 부스트 등</string>
     <string name="gauge_pick">탭해서 표시할 값을 고르세요</string>
     <string name="gauge_unsupported">이 차는 이 값을 보고하지 않아요</string>
     <string name="speed_title">속도</string>

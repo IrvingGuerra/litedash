@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Androids plats är avstängd: slå på den så att kartan hittar dig.</string>
     <string name="map_precise_missing">Exakt plats saknas: med ungefärlig plats kanske kartan inte hittar dig.</string>
+    <string name="map_no_signal">Ingen GPS-signal: kontrollera antennen eller ta dig ut under öppen himmel.</string>
     <string name="map_customize">Anpassa kartan</string>
     <string name="map_orientation">Orientering</string>
     <string name="map_north">Automatiskt</string>

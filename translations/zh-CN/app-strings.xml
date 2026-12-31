@@ -602,7 +602,7 @@
     <string name="intro_no_image">没有图片时，LiteDash 标志会自行拼出。</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">仪表</string>
-    <string name="tile_gauge_help">通过 OBD 读取的车辆数据：转速、发动机温度、燃油、电瓶、油耗、增压、节气门、机油或燃油流量</string>
+    <string name="tile_gauge_help">通过 OBD：转速、温度、燃油、续航里程、电压、油耗、增压等</string>
     <string name="gauge_pick">点按选择要显示的内容</string>
     <string name="gauge_unsupported">你的车不报告此项</string>
     <string name="speed_title">车速</string>

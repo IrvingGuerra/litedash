@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Der Android-Standort ist aus: Schalte ihn ein, damit die Karte dich findet.</string>
     <string name="map_precise_missing">Genauer Standort fehlt: Mit dem ungefähren findet dich die Karte vielleicht nicht.</string>
+    <string name="map_no_signal">Kein GPS-Signal: Prüfe die Antenne oder fahr unter freien Himmel.</string>
     <string name="map_customize">Karte anpassen</string>
     <string name="map_orientation">Ausrichtung</string>
     <string name="map_north">Automatisch</string>

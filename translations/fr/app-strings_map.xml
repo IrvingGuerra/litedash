@@ -12,6 +12,7 @@
     </plurals>
     <string name="map_location_off">La localisation d\'Android est désactivée : activez-la pour que la carte vous trouve.</string>
     <string name="map_precise_missing">Position précise manquante : avec la position approximative, la carte risque de ne pas vous trouver.</string>
+    <string name="map_no_signal">Pas de signal GPS : vérifiez l\'antenne ou allez à ciel ouvert.</string>
     <string name="map_customize">Personnaliser la carte</string>
     <string name="map_orientation">Orientation</string>
     <string name="map_north">Automatique</string>

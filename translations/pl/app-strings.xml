@@ -617,7 +617,7 @@
     <string name="intro_no_image">Bez obrazu składa się logo LiteDash.</string>
     <string name="unit_kml">km/l</string>
     <string name="tile_gauge">Wskaźnik</string>
-    <string name="tile_gauge_help">Odczyt z auta przez OBD: obroty, temperatura silnika, paliwo, akumulator, spalanie, doładowanie, przepustnica, olej lub zużycie paliwa</string>
+    <string name="tile_gauge_help">Przez OBD: obroty, temperatura, paliwo, zasięg, napięcie, spalanie itd.</string>
     <string name="gauge_pick">Dotknij, aby wybrać, co pokazać</string>
     <string name="gauge_unsupported">Twoje auto tego nie zgłasza</string>
     <string name="speed_title">Prędkość</string>

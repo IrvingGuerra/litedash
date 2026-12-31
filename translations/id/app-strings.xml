@@ -602,7 +602,7 @@
     <string name="intro_no_image">Tanpa gambar, logo LiteDash tersusun sendiri.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Gauge</string>
-    <string name="tile_gauge_help">Pembacaan mobil lewat OBD: rpm, suhu mesin, bahan bakar, aki, konsumsi, boost, throttle, oli, atau laju bahan bakar</string>
+    <string name="tile_gauge_help">Lewat OBD: rpm, suhu, bahan bakar, jarak tempuh, tegangan, konsumsi, dll.</string>
     <string name="gauge_pick">Ketuk untuk memilih yang ditampilkan</string>
     <string name="gauge_unsupported">Mobil Anda tidak melaporkan ini</string>
     <string name="speed_title">Kecepatan</string>

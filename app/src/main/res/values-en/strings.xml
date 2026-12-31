@@ -642,7 +642,7 @@
     <string name="intro_no_image">Without an image, the LiteDash logo builds itself.</string>
     <string name="unit_kml">km/L</string>
     <string name="tile_gauge">Gauge</string>
-    <string name="tile_gauge_help">A car reading over OBD: rpm, engine temperature, fuel, battery, economy, boost, throttle, oil or fuel rate</string>
+    <string name="tile_gauge_help">By OBD: rpm, temperature, fuel, range, battery voltage, economy, boost and more</string>
     <string name="gauge_pick">Tap to choose what to show</string>
     <string name="gauge_unsupported">Your car doesn\'t report this</string>
     <string name="speed_title">Speed</string>
