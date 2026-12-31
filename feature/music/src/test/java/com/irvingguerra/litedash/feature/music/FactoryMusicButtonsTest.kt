@@ -56,6 +56,17 @@ class FactoryMusicButtonsTest {
     }
 
     @Test
+    fun report68EAD2_pauseIsNotSentIfItWouldStartTheMusic() {
+        // FYT: sin audio en Android, o si el audio es de otra app, ya está en pausa.
+        assertTrue(pauseByButtons(ButtonPath.SERVICE, audio = true, others = false, automatic = false))
+        assertFalse(pauseByButtons(ButtonPath.SERVICE, audio = false, others = false, automatic = false))
+        assertFalse(pauseByButtons(ButtonPath.SERVICE, audio = true, others = true, automatic = true))
+        // NWD: Android no ve su audio; la del botón sí, la de cambiar de método no.
+        assertTrue(pauseByButtons(ButtonPath.RECEIVER, audio = false, others = false, automatic = false))
+        assertFalse(pauseByButtons(ButtonPath.RECEIVER, audio = true, others = false, automatic = true))
+    }
+
+    @Test
     fun report68EAD2_playIsNotSentIfItAlreadySounds() {
         fun sounds(session: Boolean = false, audio: Boolean = false, others: Boolean = false, readable: Boolean = true) =
             factoryMusicSounds(session, audio, others, readable)

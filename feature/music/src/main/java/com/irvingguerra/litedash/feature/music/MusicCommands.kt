@@ -132,8 +132,11 @@ internal fun MusicRepository.play(lens: Lens, onIdle: () -> Unit = {}) {
     if (plan.wake && via != Channel.PROFILE && via != Channel.OPEN) armWake(lens, pkg, opensAfterWake(plan, via, sourceOf(pkg)))
 }
 
-/** Pausa en [lens] ([pausePlan]). Sin a quién, nada (nunca despierta otra cosa). */
-internal fun MusicRepository.pause(lens: Lens) {
+/**
+ * Pausa en [lens] ([pausePlan]). Sin a quién, nada (nunca despierta otra cosa). [automatic]: no la pidió la persona
+ * (se cambió de método).
+ */
+internal fun MusicRepository.pause(lens: Lens, automatic: Boolean = false) {
     val radioLens = lens === radio
     val s = lens.song
     if (radioLens) {
@@ -159,6 +162,13 @@ internal fun MusicRepository.pause(lens: Lens) {
             silent = silentFor(pkg, lens),
         ),
     ).withButtons(this, pkg, lens, PLAY_ACTIONS)
+    // Sus botones alternan: una pausa a lo que ya está en pausa lo prendería.
+    val path = factoryButtons.pathOf(pkg).takeIf { Channel.FACTORY in plan.route }
+    if (pkg != null && path != null && !pauseByButtons(path, musicActive(), hasPermission() && othersPlaying(listOf(pkg)), automatic)) {
+        trace("botones de $pkg: no consta que suene, no se manda pausa")
+        lens.assume(pkg, false)
+        return
+    }
     if (!radioLens && pkg in BluetoothAvrcp.ANDROID_PACKAGES) heardWithoutInput = btApplied == null && musicActive()
     val via = deliver(pkg, lens, Command.PAUSE, plan.route)
     if (pkg != null && !isOwn(pkg) && (via == Channel.FACTORY || via == Channel.RECEIVER || via == Channel.SESSION_KEY || via == Channel.SYSTEM)) lens.assume(pkg, false)

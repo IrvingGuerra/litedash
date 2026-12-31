@@ -110,3 +110,14 @@ internal fun withFactoryButtons(plan: Plan): Plan {
  */
 internal fun factoryMusicSounds(session: Boolean, audio: Boolean, others: Boolean, readable: Boolean): Boolean =
     session || readable && audio && !others
+
+/**
+ * ¿Se manda la pausa por los botones de fábrica? Alternan, así que solo si consta que suena.
+ * - FYT ([ButtonPath.SERVICE]): su audio pasa por Android; se manda si hay [audio] y no es de otra app ([others]).
+ * - NWD ([ButtonPath.RECEIVER]): su audio puede ir por el chip y Android no lo ve; se manda la que pide la persona y no
+ *   la [automatic] (al cambiar de método arrancaría la música encima de la fuente nueva).
+ */
+internal fun pauseByButtons(path: ButtonPath, audio: Boolean, others: Boolean, automatic: Boolean): Boolean = when (path) {
+    ButtonPath.SERVICE -> audio && !others
+    ButtonPath.RECEIVER -> !automatic
+}
