@@ -71,6 +71,14 @@
     <string name="map_tab_style">Map look</string>
     <string name="map_look_help">Changes all your Map widgets and the full-screen map (including the ones you changed separately).</string>
     <string name="map_pack_help">Your whole state without internet, in a single download. Updated a few times a year.</string>
+    <string name="map_place">Save maps to</string>
+    <string name="map_place_internal">Internal storage</string>
+    <string name="map_place_card">External storage</string>
+    <string name="map_place_free">%1$s · %2$s free</string>
+    <string name="map_place_moving">Moving your maps… %1$d%%</string>
+    <string name="map_place_no_room">Your maps don\'t fit on that storage.</string>
+    <string name="map_place_failed">Couldn\'t move them. Your maps are still where they were.</string>
+    <string name="map_place_missing">The storage with your maps isn\'t connected. Connect it, or tap internal to download them there.</string>
     <string name="map_pack_no_index">Connect to the internet to see the available maps.</string>
     <string name="map_list_loading">Downloading the map list…</string>
     <string name="map_list_failed">Couldn\'t download the map list. Check your internet.</string>
