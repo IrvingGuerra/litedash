@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.22] - 2026-12-31
+
+### Added
+- **Offline maps on your SD card or USB drive:** if your screen has another storage, Settings → Navigation → Offline shows "Save maps to". Tap the card and your maps move to it; from then on they are used and downloaded there. If they don't fit or something fails, they stay where they were. If you take the card out, LiteDash tells you and the maps come back on their own when you put it in again. The option only shows on screens that let apps save to their card or USB drive.
+
 ## [1.15.21] - 2026-12-31
 
 ### Added
