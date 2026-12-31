@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.23] - 2026-12-31
+
+### Changed
+- **Cameras:** if a camera opens but sends no picture, it now says so instead of staying black. If the picture arrives later (for example, when you shift into reverse), it shows on its own.
+- The report describes the connected USB devices and the installed DVR apps, to support USB DVR cameras.
+
 ## [1.15.22] - 2026-12-31
 
 ### Added

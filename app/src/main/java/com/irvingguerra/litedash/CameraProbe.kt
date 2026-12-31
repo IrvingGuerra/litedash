@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
 import android.hardware.Sensor
@@ -76,7 +77,7 @@ object CameraProbe {
         val apps = candidates(FactoryAudio.systemLaunchable(context)).joinToString().ifEmpty { "ninguna" }
         val answer = within { read(context) }
         val (devices, details) = answer.value ?: ("Cámaras: ${answer.problem}" to "")
-        "$devices\nApps de cámara de fábrica: $apps$details"
+        "$devices\nApps de cámara de fábrica: $apps\nApps de DVR instaladas: ${installedDvr(context)}$details"
     }.getOrElse { "Cámaras: no se pudo leer (${it.javaClass.simpleName})" }
 
     /** El primer renglón y, aparte, el detalle de cada cámara y USB (en el reporte van después de las apps). */
@@ -88,6 +89,7 @@ object CameraProbe {
             if (Build.VERSION.SDK_INT >= DETAILS_MIN_SDK) ids?.forEach { append("\n  cámara ").append(details(context, it)) }
             else if (!ids.isNullOrEmpty()) append("\n  cámaras ").append(ids.joinToString()).append(" (sin detalle en este Android)")
             usb?.forEach { append("\n  USB de video ").append(it) }
+            usbAll(context)?.forEach { append("\n  USB ").append(it) }
         }
     }
 
@@ -155,6 +157,68 @@ object CameraProbe {
         ).joinToString("+").ifEmpty { "sin flujo" }
         return "%04x:%04x, %s".format(device.vendorId, device.productId, how)
     }
+
+    /**
+     * Todos los aparatos USB conectados, con sus interfaces: una DVR USB puede no ser de video estándar (clase 255, del
+     * fabricante) y aparecer además como memoria; solo así se sabe cómo habla. No pide permiso de USB.
+     */
+    private fun usbAll(context: Context): List<String>? = runCatching {
+        context.getSystemService(UsbManager::class.java)?.deviceList?.values?.map { device ->
+            val interfaces = (0 until device.interfaceCount).map(device::getInterface).map { i ->
+                UsbFace(i.interfaceClass, i.interfaceSubclass, i.interfaceProtocol, (0 until i.endpointCount).map { e ->
+                    val end = i.getEndpoint(e)
+                    UsbEnd(end.type, end.direction == UsbConstants.USB_DIR_IN, end.maxPacketSize)
+                })
+            }
+            val name = listOfNotNull(runCatching { device.manufacturerName }.getOrNull(), runCatching { device.productName }.getOrNull())
+            usbLine(device.vendorId, device.productId, name.joinToString(" "), device.deviceClass, interfaces)
+        }
+    }.getOrNull()
+
+    internal class UsbEnd(val type: Int, val incoming: Boolean, val packet: Int)
+
+    internal class UsbFace(val kind: Int, val sub: Int, val protocol: Int, val ends: List<UsbEnd>)
+
+    /** «1b3f:2002 «Generalplus USB DVR» clase 239: 14/1/0; 14/2/0 [iso‑e 3072]; 8/6/80 [bulk‑e 512, bulk‑s 512]». */
+    internal fun usbLine(vendor: Int, product: Int, name: String, kind: Int, faces: List<UsbFace>): String {
+        val each = faces.joinToString("; ") { f ->
+            val ends = f.ends.joinToString { "${endType(it.type)}‑${if (it.incoming) "e" else "s"} ${it.packet}" }
+            "${f.kind}/${f.sub}/${f.protocol}" + if (ends.isEmpty()) "" else " [$ends]"
+        }
+        return "%04x:%04x «%s» clase %d: %s".format(vendor, product, name.take(USB_NAME_MAX), kind, each.ifEmpty { "sin interfaces" })
+    }
+
+    private fun endType(type: Int) = when (type) {
+        UsbConstants.USB_ENDPOINT_XFER_ISOC -> "iso"
+        UsbConstants.USB_ENDPOINT_XFER_BULK -> "bulk"
+        UsbConstants.USB_ENDPOINT_XFER_INT -> "int"
+        else -> "ctrl"
+    }
+
+    private const val USB_NAME_MAX = 48
+
+    /**
+     * Las apps de DVR que no son de fábrica (las que el dueño instaló para su cámara USB), con su nombre a la vista:
+     * dicen qué aparato es y qué app se quiere sustituir. Solo las que parecen de DVR.
+     */
+    private fun installedDvr(context: Context): String = runCatching {
+        val pm = context.packageManager
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.applicationInfo }
+            .filter { it.packageName != context.packageName }
+            .map { it.packageName to pm.getApplicationLabel(it).toString() }
+            .filter { (pkg, label) -> looksLikeDvr(pkg, label) }
+            .distinct().sortedBy { it.first }.take(DVR_APPS_MAX)
+            .joinToString { (pkg, label) -> "$pkg «${label.take(USB_NAME_MAX)}»" }.ifEmpty { "ninguna" }
+    }.getOrElse { "sin leer (${it.javaClass.simpleName})" }
+
+    /** Por el nombre técnico o por el nombre a la vista («HD DVR», «Dash Cam»). */
+    internal fun looksLikeDvr(pkg: String, label: String): Boolean {
+        val shown = label.lowercase()
+        return matches(pkg, DVR_WORDS) || DVR_WORDS.any { it in shown } || "dash cam" in shown
+    }
+
+    private const val DVR_APPS_MAX = 8
 
     private fun accelerometer(context: Context): Boolean? = runCatching {
         context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
