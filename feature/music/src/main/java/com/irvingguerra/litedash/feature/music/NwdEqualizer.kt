@@ -75,9 +75,9 @@ class NwdEqualizer internal constructor(context: Context, trace: (String) -> Uni
 
     companion object {
         const val PACKAGE = "com.nwd.setting.service"
-        private const val ACTION = "com.nwd.setting.service.ACTION_SETTING_SERVICE"
-        private const val DESCRIPTOR = "com.nwd.setting.service.SettingFeature"
-        private const val CODE_SET = 6
+        internal const val ACTION = "com.nwd.setting.service.ACTION_SETTING_SERVICE"
+        internal const val DESCRIPTOR = "com.nwd.setting.service.SettingFeature"
+        internal const val CODE_SET = 6
         private const val CODE_GET = 7
         /** Graves, medios, agudos, balance y fader: 0–14 con el centro en [CENTER]. */
         private val TONE = 0..14
