@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.25] - 2026-12-31
+
+### Cambiado
+- **Volumen en pantallas NWD:** la barra, + y − ahora le piden el nivel al chip del radio, que es el que se oye, y comprueban que sí cambió. Cuando tu radio responde, también puedes arrastrar la barra. Si no responde, todo queda como antes.
+
 ## [1.15.24] - 2026-12-31
 
 ### Cambiado

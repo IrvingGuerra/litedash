@@ -3,6 +3,11 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.25] - 2026-12-31
+
+### Changed
+- **Volume on NWD screens:** the bar, + and − now ask the radio's chip for the level, which is the one you hear, and check that it really changed. Once your radio responds, you can also drag the bar. If it does not respond, everything stays as before.
+
 ## [1.15.24] - 2026-12-31
 
 ### Changed
