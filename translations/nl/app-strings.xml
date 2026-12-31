@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Banden worden ook gelezen als ze niet in beeld zijn, zodat je op tijd gewaarschuwd wordt</string>
     <string name="tires_on_home">Op het startscherm</string>
     <string name="tires_tile_hint">De Banden-widget kun je ook toevoegen in Instellingen → Start &amp; uiterlijk → Start of tijdens het indelen van je startscherm</string>
-    <string name="tires_car_tap">Tikken op de auto</string>
-    <string name="tires_car_tap_big">Groot tonen</string>
-    <string name="tires_car_tap_tires">Banden tonen</string>
     <string name="tires_on_car">Op de auto</string>
     <string name="tires_on_car_wheels">Op de wielen</string>
     <string name="tires_on_car_corners">In de hoeken</string>

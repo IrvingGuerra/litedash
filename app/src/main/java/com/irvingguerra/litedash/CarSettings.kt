@@ -15,6 +15,7 @@ import java.io.IOException
 import org.json.JSONException
 import androidx.compose.foundation.Image
 import com.irvingguerra.litedash.core.ui.Card
+import com.irvingguerra.litedash.core.ui.blockTouches
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
@@ -193,19 +194,36 @@ private fun CarPicture(prefs: Preferences, cars: CarRepository, pkg: CarPackage?
     }
 }
 
-/** Nombre, color, acabado, giro y plataforma del auto (lo que se edita viéndolo). */
+/**
+ * La apariencia del auto junto al auto en grande (tocar el auto del inicio → «Personalizar»): lo mismo de Ajustes → Tu
+ * auto. El catálogo no se pide aquí: se usa el que ya se haya leído (sin él, el acabado sale si el auto ya lo trae).
+ */
 @Composable
-private fun ColumnScope.CarLook(prefs: Preferences, cars: CarRepository, pkg: CarPackage?, entry: CatalogEntry?) {
+internal fun CarLookPanel(d: Dependencies, pkg: CarPackage?, modifier: Modifier) {
+    Card(modifier.blockTouches()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) { CarLook(d.prefs, d.cars, pkg, pkg?.let { d.cars.knownEntry(it.id) }, brief = true) }
+    }
+}
+
+/**
+ * Nombre, color, acabado, giro y plataforma del auto (lo que se edita viéndolo). [brief] (junto al auto en grande): sin
+ * el nombre ni las puertas, que no son de verlo y piden teclado o una revisión de la pantalla.
+ */
+@Composable
+private fun ColumnScope.CarLook(prefs: Preferences, cars: CarRepository, pkg: CarPackage?, entry: CatalogEntry?, brief: Boolean = false) {
     val c = LocalColors.current
-    Label(stringResource(R.string.name), Typography.label, c.textMuted)
-    CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
+    if (!brief) Label(stringResource(R.string.name), Typography.label, c.textMuted)
+    if (!brief) CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
     Label(stringResource(R.string.color), Typography.label, c.textMuted)
     CarColorPicker(prefs)
     if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
     if (pkg != null) SwitchRow(stringResource(R.string.car_spin), prefs.carSpin, { prefs.carSpin = it }, stringResource(R.string.car_spin_help))
     if (pkg != null) SwitchRow(stringResource(R.string.car_stage), prefs.carStage, { prefs.carStage = it }, stringResource(R.string.car_stage_help))
     if (pkg != null && prefs.carStage) StageOptions(prefs)
-    DoorSettings(prefs)
+    if (!brief) DoorSettings(prefs)
     // Lo que agrega el módulo opcional del auto (no viene en este repo; sin él no hay nada).
     CarExtras.module?.Settings(pkg)
 }

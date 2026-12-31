@@ -948,9 +948,6 @@
     <string name="tires_alerts_help">Os pneus são lidos mesmo fora da tela, para avisar você a tempo</string>
     <string name="tires_on_home">Na tela inicial</string>
     <string name="tires_tile_hint">O widget Pneus também pode ser adicionado em Configurações → Tela inicial e aparência → Início ou ao organizar sua tela inicial</string>
-    <string name="tires_car_tap">Ao tocar no carro</string>
-    <string name="tires_car_tap_big">Ver em tela cheia</string>
-    <string name="tires_car_tap_tires">Ver os pneus</string>
     <string name="tires_on_car">Sobre o carro</string>
     <string name="tires_on_car_wheels">Nas rodas</string>
     <string name="tires_on_car_corners">Nos cantos</string>

@@ -943,9 +943,6 @@
     <string name="tires_alerts_help">टायर स्क्रीन पर न होने पर भी पढ़े जाते हैं, ताकि आपको समय पर चेतावनी मिले</string>
     <string name="tires_on_home">होम स्क्रीन पर</string>
     <string name="tires_tile_hint">टायर विजेट सेटिंग्स → होम और लुक → होम में या होम सजाते समय भी जोड़ सकते हैं</string>
-    <string name="tires_car_tap">कार पर टैप करने पर</string>
-    <string name="tires_car_tap_big">बड़ी दिखाएँ</string>
-    <string name="tires_car_tap_tires">उसके टायर दिखाएँ</string>
     <string name="tires_on_car">कार पर</string>
     <string name="tires_on_car_wheels">पहियों पर</string>
     <string name="tires_on_car_corners">कोनों में</string>

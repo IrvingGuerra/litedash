@@ -935,9 +935,6 @@
     <string name="tires_alerts_help">อ่านค่ายางแม้ไม่แสดงบนจอ เพื่อเตือนคุณได้ทันเวลา</string>
     <string name="tires_on_home">บนหน้าหลัก</string>
     <string name="tires_tile_hint">เพิ่มวิดเจ็ตยางได้ใน การตั้งค่า → หน้าหลักและหน้าตา → หน้าหลัก หรือขณะจัดหน้าหลัก</string>
-    <string name="tires_car_tap">เมื่อแตะรถ</string>
-    <string name="tires_car_tap_big">แสดงขนาดใหญ่</string>
-    <string name="tires_car_tap_tires">แสดงยาง</string>
     <string name="tires_on_car">บนรถ</string>
     <string name="tires_on_car_wheels">ที่ล้อ</string>
     <string name="tires_on_car_corners">ที่มุม</string>

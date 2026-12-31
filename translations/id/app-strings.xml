@@ -938,9 +938,6 @@
     <string name="tires_alerts_help">Ban tetap dibaca meski tidak tampil di layar, agar Anda diperingatkan tepat waktu</string>
     <string name="tires_on_home">Di beranda</string>
     <string name="tires_tile_hint">Widget Ban juga bisa ditambahkan di Setelan → Beranda &amp; tampilan → Beranda atau saat mengatur beranda</string>
-    <string name="tires_car_tap">Saat mobil diketuk</string>
-    <string name="tires_car_tap_big">Tampilkan besar</string>
-    <string name="tires_car_tap_tires">Tampilkan bannya</string>
     <string name="tires_on_car">Di mobil</string>
     <string name="tires_on_car_wheels">Di roda</string>
     <string name="tires_on_car_corners">Di sudut</string>

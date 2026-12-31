@@ -72,6 +72,7 @@ import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.OnSolid
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Typography
@@ -485,10 +486,11 @@ private const val TIRES_START_SCALE = 0.96f
 /**
  * Las llantas a pantalla completa, sobre el inicio: aparecen con [progress] (0 a 1, se lee solo
  * al dibujar): el fondo se funde y lo de adentro crece un poco desde [TIRES_START_SCALE]. Tocar una
- * tarjeta muestra su gráfica de 24 h al lado; tocar fuera cierra.
+ * tarjeta muestra su gráfica de 24 h al lado; tocar fuera cierra. Con [onCar] (se abrieron desde el auto 3D), arriba va
+ * el mismo «3D | Llantas» del auto en grande para regresar a él.
  */
 @Composable
-fun TiresFull(d: Dependencies, progress: () -> Float, onClose: () -> Unit, onSettings: () -> Unit, onReady: () -> Unit) {
+fun TiresFull(d: Dependencies, progress: () -> Float, onClose: () -> Unit, onSettings: () -> Unit, onReady: () -> Unit, onCar: (() -> Unit)? = null) {
     val c = LocalColors.current
     var chart by remember { mutableStateOf<Wheel?>(null) }
     // La transparencia a cada cosa al dibujarla (sin capa aparte de toda la pantalla en cada cuadro del fundido).
@@ -521,6 +523,11 @@ fun TiresFull(d: Dependencies, progress: () -> Float, onClose: () -> Unit, onSet
                 else Spacer(Modifier.weight(1f))
                 // Con la guía, su pastilla (lleva al mapa).
                 LocalGuidePill.current?.let { pill -> Box(Modifier.weight(1f, fill = false)) { pill() } }
+                if (onCar != null) Segmented(
+                    listOf(CarTap.BIG to stringResource(R.string.car_view_3d), CarTap.TIRES to stringResource(R.string.tires)),
+                    CarTap.TIRES,
+                    { if (it == CarTap.BIG) onCar() },
+                )
                 IconButton(Icons.settings, onSettings, background = c.surfaceHigh)
                 IconButton(Icons.close, onClose, background = c.surfaceHigh)
             }

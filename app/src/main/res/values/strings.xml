@@ -1012,9 +1012,6 @@
     <string name="tires_alerts_help">Las llantas se leen aunque no estén en pantalla, para avisarte a tiempo</string>
     <string name="tires_on_home">En el inicio</string>
     <string name="tires_tile_hint">El widget Llantas también se agrega en Ajustes → Inicio y apariencia → Inicio o al acomodar tu inicio</string>
-    <string name="tires_car_tap">Al tocar el auto</string>
-    <string name="tires_car_tap_big">Verlo en grande</string>
-    <string name="tires_car_tap_tires">Ver sus llantas</string>
     <string name="tires_on_car">Sobre el auto</string>
     <string name="tires_on_car_help">Cambia todos tus widgets con el auto, también los que cambiaste aparte</string>
     <string name="tires_on_car_wheels">En las ruedas</string>

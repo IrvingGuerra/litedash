@@ -938,9 +938,6 @@
     <string name="tires_alerts_help">화면에 보이지 않을 때도 타이어를 읽어 제때 알려 줘요</string>
     <string name="tires_on_home">홈 화면에서</string>
     <string name="tires_tile_hint">타이어 위젯은 설정 → 홈 &amp; 모양 → 홈이나 홈 정리 중에도 추가할 수 있어요</string>
-    <string name="tires_car_tap">차를 탭하면</string>
-    <string name="tires_car_tap_big">크게 보기</string>
-    <string name="tires_car_tap_tires">타이어 보기</string>
     <string name="tires_on_car">차 위에</string>
     <string name="tires_on_car_wheels">바퀴 위에</string>
     <string name="tires_on_car_corners">모서리에</string>

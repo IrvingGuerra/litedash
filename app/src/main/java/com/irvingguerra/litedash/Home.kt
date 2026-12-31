@@ -95,11 +95,13 @@ import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.CardLook
 import com.irvingguerra.litedash.core.ui.CardStyle
+import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LiteDashTheme
 import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Typography
@@ -567,6 +569,40 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     val carLayer = rememberOverlay(CAR_WAIT_MS, CAR_GROW_MS, CAR_SHRINK_MS)
     // Las llantas a pantalla completa: aparecen cuando el auto de arriba ya está pintado (la primera vez tarda en leerse).
     val tiresLayer = rememberOverlay(TIRES_WAIT_MS, TIRES_FADE_MS, TIRES_FADE_MS)
+    // El auto en grande con sus opciones al lado («Personalizar») y, si las llantas se abrieron desde el auto 3D, esa
+    // pieza: así las dos vistas se cambian entre sí arriba («3D | Llantas») y la siguiente vez abre la última.
+    var carStudio by remember { mutableStateOf(false) }
+    var tiresOfCar by remember { mutableStateOf<Tile?>(null) }
+    fun openTires(from: Tile? = null) {
+        tiresOfCar = from
+        tiresLayer.open = true
+    }
+    LaunchedEffect(carLayer.open) { if (!carLayer.open) carStudio = false }
+    // Cambio directo entre las dos vistas en grande, sin animación propia: la que llega tapa a la otra (las llantas
+    // se funden encima del auto; el auto aparece de golpe debajo de las llantas, que se van) y la tapada se quita.
+    var carSwap by remember { mutableStateOf<CarTap?>(null) }
+    LaunchedEffect(carSwap) {
+        when (carSwap) {
+            CarTap.TIRES -> {
+                tiresLayer.open = true
+                snapshotFlow { tiresLayer.covers || !tiresLayer.open }.first { it }
+                if (tiresLayer.open && carLayer.open) {
+                    carLayer.instant = true
+                    carLayer.open = false
+                }
+            }
+            CarTap.BIG -> {
+                if (!carLayer.open) {
+                    carLayer.instant = true
+                    carLayer.open = true
+                }
+                snapshotFlow { carLayer.covers || !carLayer.open }.first { it }
+                tiresLayer.open = false
+            }
+            null -> return@LaunchedEffect
+        }
+        carSwap = null
+    }
     // Lo que esté encima del tablero se quita para ver [what] en grande, creciendo desde el widget [from] (si ya
     // se está encogiendo otra cosa, sigue el origen de esa: no salta a medio camino).
     fun expand(what: Expanded, from: Tile?) {
@@ -774,6 +810,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         when {
             panel != null -> panel = backOf(panel)
             tiresLayer.open -> tiresLayer.open = false
+            carLayer.open && carStudio -> carStudio = false
             carLayer.open -> carLayer.open = false
             expanded != null -> expanded = null
             else -> editing = false
@@ -800,8 +837,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             onPanel = { panel = it },
             onNavigate = { app -> openNavigation(context, d.apps, app) },
             onCarOnly = {
-                // Con Llantas activo, tocar el auto 3D abre las llantas; si no, lo agranda.
-                if (it.type == TileTypes.CAR && d.hasTpmsSource && d.prefs.carTap == CarTap.TIRES) tiresLayer.open = true
+                // Con Llantas activo, tocar el auto 3D abre la vista que se dejó la última vez (el auto o sus llantas).
+                if (it.type == TileTypes.CAR && d.hasTpmsSource && d.prefs.carTap == CarTap.TIRES) openTires(from = it)
                 else {
                     bigTile = it
                     carLayer.open = true
@@ -809,7 +846,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             },
             onCarBounds = { id, rect -> if (tileBounds[id] != rect) tileBounds[id] = rect },
             carHidden = { id -> carLayer.shown && bigTile?.id == id && carLayer.progress.value > 0f },
-            onTires = { tiresLayer.open = true },
+            onTires = { openTires() },
             editing = { editing },
             onMedia = { openMedia(it) },
             onExpand = { what, tile ->
@@ -1208,7 +1245,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             Panel.Language, Panel.Appearance -> SettingsSection.APPEARANCE
                             else -> SettingsSection.CAR
                         },
-                        onTires = { panel = null; tiresLayer.open = true },
+                        onTires = { panel = null; openTires() },
                         onSection = { settingsSection = it },
                     )
                     Panel.Templates -> TemplatesPanel(d.dashboard, close = { panel = null }, onDesigns = { panel = Panel.Designs })
@@ -1265,12 +1302,39 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
 
         val big = bigTile
         if (carLayer.shown && panel == null && big != null) {
+            // El auto 3D lleva arriba sus botones (la carretera y la imagen, no) y, con «Personalizar», sus opciones al lado.
+            val isCar = big.type == TileTypes.CAR
             CarOnly(
                 d, car, big, tileBounds[big.id] ?: Rect.Zero, { carLayer.progress.value }, backdrop,
-                onTap = { carLayer.open = false }, onReady = { carLayer.ready = true },
+                // Con las opciones abiertas, el primer toque las cierra.
+                onTap = { if (carStudio) carStudio = false else carLayer.open = false }, onReady = { carLayer.ready = true },
+                top = if (isCar && carStudio) CAR_BAR_HEIGHT else 0.dp,
+                side = if (isCar && carStudio) { m -> CarLookPanel(d, car, m) } else null,
             )
             // Con la guía, su pastilla arriba (como en la música en grande); el resto de la pantalla sigue cerrando el auto.
-            if (guidePill != null) Box(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 12.dp, start = 16.dp, end = 16.dp)) { guidePill() }
+            if (!isCar && guidePill != null) Box(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 12.dp, start = 16.dp, end = 16.dp)) { guidePill() }
+            if (isCar) Row(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().safeDrawingPadding().padding(top = 12.dp, start = 16.dp, end = 16.dp)
+                    .graphicsLayer { alpha = carLayer.progress.value },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { guidePill?.invoke() }
+                // Con el módulo Llantas: cambiar a verlas, y así se queda para la siguiente vez.
+                if (d.hasTpmsSource) Segmented(
+                    listOf(CarTap.BIG to stringResource(R.string.car_view_3d), CarTap.TIRES to stringResource(R.string.tires)),
+                    CarTap.BIG,
+                    {
+                        if (it == CarTap.TIRES) {
+                            d.prefs.carTap = CarTap.TIRES
+                            tiresOfCar = big
+                            carSwap = CarTap.TIRES
+                        }
+                    },
+                )
+                Button(stringResource(R.string.design_customize), { carStudio = !carStudio }, primary = carStudio)
+                IconButton(Icons.close, { carLayer.open = false }, background = LocalColors.current.surfaceHigh)
+            }
         }
 
         if (tiresLayer.shown && panel == null) FitShort {
@@ -1281,6 +1345,14 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                     onClose = { tiresLayer.open = false },
                     onSettings = { tiresLayer.open = false; panel = Panel.TiresSettings },
                     onReady = { tiresLayer.ready = true },
+                    // Abiertas desde el auto 3D: de regreso al auto, y así se queda para la siguiente vez.
+                    onCar = tiresOfCar?.let { tile ->
+                        {
+                            d.prefs.carTap = CarTap.BIG
+                            bigTile = tile
+                            carSwap = CarTap.BIG
+                        }
+                    },
                 )
             }
         }
@@ -1319,6 +1391,9 @@ private class Overlay {
     var ready by mutableStateOf(false)
     val progress = Animatable(0f)
 
+    /** El siguiente cambio de [open] va de golpe, sin animación (lo tapa la otra capa: no se vería). */
+    var instant = false
+
     /** Ya completa: tapa todo el inicio. */
     val covers get() = shown && progress.value >= 1f
 }
@@ -1331,9 +1406,11 @@ private fun rememberOverlay(waitMs: Long, inMs: Int, outMs: Int): Overlay {
         if (layer.open) {
             layer.shown = true
             withTimeoutOrNull(waitMs) { snapshotFlow { layer.ready }.first { it } }
-            layer.progress.animateTo(1f, tween(inMs, easing = FastOutSlowInEasing))
+            if (layer.instant) layer.progress.snapTo(1f) else layer.progress.animateTo(1f, tween(inMs, easing = FastOutSlowInEasing))
+            layer.instant = false
         } else if (layer.shown) {
-            layer.progress.animateTo(0f, tween(outMs, easing = FastOutSlowInEasing))
+            if (layer.instant) layer.progress.snapTo(0f) else layer.progress.animateTo(0f, tween(outMs, easing = FastOutSlowInEasing))
+            layer.instant = false
             layer.shown = false
             layer.ready = false
         }
@@ -1569,6 +1646,8 @@ private val PILLS_MIN_WIDTH = 220.dp
 private val PILLS_MIN_HEIGHT = 160.dp
 
 /** Lo más que el auto en grande espera a estar pintado antes de crecer, lo que tarda en crecer y en regresar. */
+/** El lugar de los botones del auto en grande, arriba: con sus opciones abiertas, el auto y ellas empiezan debajo (solo, el auto no los toca). */
+private val CAR_BAR_HEIGHT = 56.dp
 private const val CAR_WAIT_MS = 600L
 private const val CAR_GROW_MS = 480
 private const val CAR_SHRINK_MS = 520

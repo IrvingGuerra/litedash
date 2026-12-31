@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Τα ελαστικά διαβάζονται ακόμα κι όταν δεν φαίνονται, ώστε να ειδοποιηθείτε έγκαιρα</string>
     <string name="tires_on_home">Στην αρχική οθόνη</string>
     <string name="tires_tile_hint">Το widget Ελαστικά μπορεί επίσης να προστεθεί στις Ρυθμίσεις → Αρχική και εμφάνιση → Αρχική ή κατά την οργάνωση της αρχικής</string>
-    <string name="tires_car_tap">Πάτημα στο αυτοκίνητο</string>
-    <string name="tires_car_tap_big">Μεγάλη προβολή</string>
-    <string name="tires_car_tap_tires">Τα ελαστικά του</string>
     <string name="tires_on_car">Πάνω στο αυτοκίνητο</string>
     <string name="tires_on_car_wheels">Στους τροχούς</string>
     <string name="tires_on_car_corners">Στις γωνίες</string>

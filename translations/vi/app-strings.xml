@@ -938,9 +938,6 @@
     <string name="tires_alerts_help">Lốp được đọc cả khi không hiện trên màn hình, để bạn được cảnh báo kịp thời</string>
     <string name="tires_on_home">Trên màn hình chính</string>
     <string name="tires_tile_hint">Tiện ích Lốp cũng có thể thêm trong Cài đặt → Màn hình chính &amp; giao diện → Màn hình chính hoặc khi sắp xếp màn hình chính</string>
-    <string name="tires_car_tap">Khi nhấn vào xe</string>
-    <string name="tires_car_tap_big">Hiện xe cỡ lớn</string>
-    <string name="tires_car_tap_tires">Hiện lốp xe</string>
     <string name="tires_on_car">Trên xe</string>
     <string name="tires_on_car_wheels">Trên bánh xe</string>
     <string name="tires_on_car_corners">Ở các góc</string>

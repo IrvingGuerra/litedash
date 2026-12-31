@@ -962,9 +962,6 @@
     <string name="tires_alerts_help">Шины читаются, даже когда их нет на экране, чтобы предупредить вовремя</string>
     <string name="tires_on_home">На главном экране</string>
     <string name="tires_tile_hint">Виджет «Шины» можно также добавить в «Настройки → Главный экран и вид → Главный экран» или при настройке главного экрана</string>
-    <string name="tires_car_tap">Нажатие на машину</string>
-    <string name="tires_car_tap_big">Показать крупно</string>
-    <string name="tires_car_tap_tires">Показать шины</string>
     <string name="tires_on_car">На машине</string>
     <string name="tires_on_car_wheels">На колёсах</string>
     <string name="tires_on_car_corners">По углам</string>

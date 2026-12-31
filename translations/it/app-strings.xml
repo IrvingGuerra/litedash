@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Le gomme si leggono anche quando non sono a schermo, così vieni avvisato in tempo</string>
     <string name="tires_on_home">Nella Home</string>
     <string name="tires_tile_hint">Il widget Gomme si può aggiungere anche da Impostazioni → Home e aspetto → Home o mentre sistemi la Home</string>
-    <string name="tires_car_tap">Toccando l\'auto</string>
-    <string name="tires_car_tap_big">Mostrala in grande</string>
-    <string name="tires_car_tap_tires">Mostra le gomme</string>
     <string name="tires_on_car">Sull\'auto</string>
     <string name="tires_on_car_wheels">Sulle ruote</string>
     <string name="tires_on_car_corners">Negli angoli</string>

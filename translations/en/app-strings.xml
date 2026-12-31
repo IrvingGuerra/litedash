@@ -978,9 +978,6 @@
     <string name="tires_alerts_help">Tires are read even when not on screen, so you are warned in time</string>
     <string name="tires_on_home">On the home screen</string>
     <string name="tires_tile_hint">The Tires widget can also be added in Settings → Home &amp; look → Home or while arranging your home</string>
-    <string name="tires_car_tap">Tapping the car</string>
-    <string name="tires_car_tap_big">Show it big</string>
-    <string name="tires_car_tap_tires">Show its tires</string>
     <string name="tires_on_car">On the car</string>
     <string name="tires_on_car_help">Changes all your widgets with the car, including ones you changed separately</string>
     <string name="tires_on_car_wheels">On the wheels</string>

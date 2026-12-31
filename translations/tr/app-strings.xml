@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Lastikler ekranda değilken bile okunur, böylece zamanında uyarılırsınız</string>
     <string name="tires_on_home">Ana ekranda</string>
     <string name="tires_tile_hint">Lastikler widget’ı Ayarlar → Ana ekran ve görünüm → Ana ekran’dan veya ana ekranı düzenlerken de eklenebilir</string>
-    <string name="tires_car_tap">Arabaya dokununca</string>
-    <string name="tires_car_tap_big">Büyük göster</string>
-    <string name="tires_car_tap_tires">Lastiklerini göster</string>
     <string name="tires_on_car">Arabada</string>
     <string name="tires_on_car_wheels">Tekerleklerde</string>
     <string name="tires_on_car_corners">Köşelerde</string>

@@ -938,9 +938,6 @@
     <string name="tires_alerts_help">即使不在屏幕上也会读取轮胎数据，确保及时提醒</string>
     <string name="tires_on_home">在主屏幕上</string>
     <string name="tires_tile_hint">也可以在“设置 → 主屏幕和外观 → 主屏幕”或布置主屏幕时添加轮胎小组件</string>
-    <string name="tires_car_tap">点按车辆时</string>
-    <string name="tires_car_tap_big">放大显示</string>
-    <string name="tires_car_tap_tires">显示轮胎</string>
     <string name="tires_on_car">在车辆上</string>
     <string name="tires_on_car_wheels">在车轮上</string>
     <string name="tires_on_car_corners">在角落</string>

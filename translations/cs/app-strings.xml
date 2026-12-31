@@ -962,9 +962,6 @@
     <string name="tires_alerts_help">Pneumatiky se čtou, i když nejsou na obrazovce, abys byl varován včas</string>
     <string name="tires_on_home">Na ploše</string>
     <string name="tires_tile_hint">Widget Pneumatiky přidáš také v Nastavení → Plocha a vzhled → Plocha nebo při uspořádání plochy</string>
-    <string name="tires_car_tap">Klepnutí na auto</string>
-    <string name="tires_car_tap_big">Zobrazit ho ve velkém</string>
-    <string name="tires_car_tap_tires">Zobrazit jeho pneumatiky</string>
     <string name="tires_on_car">Na autě</string>
     <string name="tires_on_car_wheels">Na kolech</string>
     <string name="tires_on_car_corners">V rozích</string>

@@ -591,15 +591,6 @@ private fun HomeTiresCard(d: Dependencies) {
         if (d.prefs.tiresOnCar == TiresOnCar.WHEELS && car != null && car.wheels == null && car.id !in d.cars.withoutWheels) {
             Label(stringResource(R.string.tires_on_car_waiting), Typography.small, c.textMuted)
         }
-        // Tocar el auto 3D: la cámara sube a ver las llantas, o solo crece como siempre.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Label(stringResource(R.string.tires_car_tap), Typography.body, modifier = Modifier.weight(1f).padding(end = 12.dp))
-            Segmented(
-                listOf(CarTap.BIG to stringResource(R.string.tires_car_tap_big), CarTap.TIRES to stringResource(R.string.tires_car_tap_tires)),
-                d.prefs.carTap,
-                { d.prefs.carTap = it },
-            )
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 16.dp)) {
                 Label(stringResource(R.string.tires_tile), Typography.body)

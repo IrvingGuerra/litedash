@@ -191,7 +191,7 @@ enum class TiresOnCar(val stored: String) {
     }
 }
 
-/** Qué hace tocar el auto 3D con Llantas activo: verlo en grande o subir a ver sus llantas. */
+/** Qué abre tocar el auto 3D con Llantas activo: el auto en grande o sus llantas. Se cambia arriba de las dos vistas («3D | Llantas») y se queda la última. */
 enum class CarTap(val stored: String) {
     BIG("big"), TIRES("tires");
 

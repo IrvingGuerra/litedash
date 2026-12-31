@@ -962,9 +962,6 @@
     <string name="tires_alerts_help">Тиск у шинах контролюється навіть коли віджет не на екрані, щоб попередити вас вчасно</string>
     <string name="tires_on_home">На головному екрані</string>
     <string name="tires_tile_hint">Віджет «Шини» також можна додати в «Налаштування → Головний екран і вигляд → Головний екран» або під час налаштування головного екрана</string>
-    <string name="tires_car_tap">Натискання на авто</string>
-    <string name="tires_car_tap_big">Показати великим</string>
-    <string name="tires_car_tap_tires">Показати шини</string>
     <string name="tires_on_car">На авто</string>
     <string name="tires_on_car_wheels">На колесах</string>
     <string name="tires_on_car_corners">У кутах</string>

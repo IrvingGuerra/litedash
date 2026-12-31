@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -176,7 +177,9 @@ private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, 
  * Solo el auto (o la carretera o la imagen de [tile]): crece desde su pieza ([from], en coordenadas de la pantalla)
  * hasta casi toda la pantalla mientras el fondo tapa el inicio. [progress] va de
  * 0 (en su pieza) a 1 (completo) y se lee solo al dibujar: la animación no
- * vuelve a armar nada. El auto se pinta una vez al tamaño final y la GPU lo escala.
+ * vuelve a armar nada. El auto se pinta una vez al tamaño final y la GPU lo escala. [top] deja lugar arriba para
+ * botones. Con [side] (las opciones del auto), el auto se queda con la mitad de la pantalla y ellas con la otra (al lado
+ * acostada, abajo de pie): se ve el cambio mientras se edita.
  */
 @Composable
 fun CarOnly(
@@ -188,12 +191,21 @@ fun CarOnly(
     backdrop: Brush,
     onTap: () -> Unit,
     onReady: () -> Unit,
+    top: Dp = 0.dp,
+    side: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val insets = WindowInsets.safeDrawing
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val to = with(density) { bigBox(maxWidth.toPx(), maxHeight.toPx(), insets, direction) }
+        val full = with(density) { bigBox(maxWidth.toPx(), maxHeight.toPx(), insets, direction, top.toPx()) }
+        val wide = maxWidth > maxHeight
+        val gap = with(density) { SIDE_GAP.toPx() }
+        val to = when {
+            side == null -> full
+            wide -> full.copy(right = full.center.x - gap / 2)
+            else -> full.copy(bottom = full.top + full.height * TALL_CAR_SHARE)
+        }
         // La escala va del auto dibujado en su pieza al auto dibujado en grande (no de caja a
         // caja): así crece desde el tamaño que se ve y al regresar termina justo en su lugar.
         // La carretera y la imagen llenan su caja a lo alto (el auto de la carretera es una
@@ -232,8 +244,22 @@ fun CarOnly(
         ) {
             HeroTile(d, tile, pkg, onClick = onTap, onReady = onReady)
         }
+        if (side != null) {
+            val box = if (wide) full.copy(left = full.center.x + gap / 2) else full.copy(top = to.bottom + gap)
+            side(
+                Modifier
+                    .offset { IntOffset(box.left.toInt(), box.top.toInt()) }
+                    .size(with(density) { box.width.toDp() }, with(density) { box.height.toDp() })
+                    .graphicsLayer { alpha = progress() },
+            )
+        }
     }
 }
+
+/** Entre el auto en grande y sus opciones. */
+private val SIDE_GAP = 12.dp
+/** De pie, cuánto del alto se queda el auto en grande con sus opciones abiertas (lo demás es de ellas). */
+private const val TALL_CAR_SHARE = 0.4f
 
 /**
  * Ancho con que [CarTile] dibuja el auto en una caja: lo limita el alto (proporción
@@ -246,12 +272,12 @@ private fun carWidth(box: Rect, density: Density) =
 internal fun topCarHeight(width: Float, height: Float, lights: Boolean, air: Float): Float =
     minOf(height * (if (lights) LIT_CAR_SHARE else 1f) - air * 2, width / CAR_TOP_ASPECT).coerceAtLeast(1f)
 
-/** Dónde queda la pieza en grande en una pantalla de [width] × [height] px: sin las barras y con 24 dp de aire. */
-private fun Density.bigBox(width: Float, height: Float, insets: WindowInsets, direction: LayoutDirection): Rect {
+/** Dónde queda la pieza en grande en una pantalla de [width] × [height] px: sin las barras, con 24 dp de aire y [top] px libres arriba. */
+private fun Density.bigBox(width: Float, height: Float, insets: WindowInsets, direction: LayoutDirection, top: Float): Rect {
     val pad = 24.dp.toPx()
     return Rect(
         insets.getLeft(this, direction) + pad,
-        insets.getTop(this) + pad,
+        insets.getTop(this) + pad + top,
         width - insets.getRight(this, direction) - pad,
         height - insets.getBottom(this) - pad,
     )

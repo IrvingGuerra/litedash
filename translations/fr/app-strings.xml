@@ -942,9 +942,6 @@
     <string name="tires_alerts_help">Les pneus sont lus même hors de l\'écran, pour vous prévenir à temps</string>
     <string name="tires_on_home">Sur l\'accueil</string>
     <string name="tires_tile_hint">Le widget Pneus peut aussi être ajouté dans Paramètres → Accueil et apparence → Accueil ou en organisant votre accueil</string>
-    <string name="tires_car_tap">Un appui sur la voiture</string>
-    <string name="tires_car_tap_big">L\'affiche en grand</string>
-    <string name="tires_car_tap_tires">Affiche ses pneus</string>
     <string name="tires_on_car">Sur la voiture</string>
     <string name="tires_on_car_wheels">Sur les roues</string>
     <string name="tires_on_car_corners">Dans les coins</string>

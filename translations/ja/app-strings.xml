@@ -938,9 +938,6 @@
     <string name="tires_alerts_help">画面に表示していなくてもタイヤを読み取るため、早めに警告できます</string>
     <string name="tires_on_home">ホーム画面</string>
     <string name="tires_tile_hint">タイヤウィジェットは、設定 → ホームと外観 → ホーム、またはホームの編集中にも追加できます</string>
-    <string name="tires_car_tap">車をタップしたとき</string>
-    <string name="tires_car_tap_big">大きく表示</string>
-    <string name="tires_car_tap_tires">タイヤを表示</string>
     <string name="tires_on_car">車の上</string>
     <string name="tires_on_car_wheels">ホイールの位置</string>
     <string name="tires_on_car_corners">四隅</string>

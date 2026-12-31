@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Däcken läses även när de inte syns, så att du varnas i tid</string>
     <string name="tires_on_home">På startskärmen</string>
     <string name="tires_tile_hint">Däck-widgeten kan också läggas till i Inställningar → Start &amp; utseende → Start eller när du ordnar startskärmen</string>
-    <string name="tires_car_tap">Tryck på bilen</string>
-    <string name="tires_car_tap_big">Visa den stort</string>
-    <string name="tires_car_tap_tires">Visa dess däck</string>
     <string name="tires_on_car">På bilen</string>
     <string name="tires_on_car_wheels">På hjulen</string>
     <string name="tires_on_car_corners">I hörnen</string>

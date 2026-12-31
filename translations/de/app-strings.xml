@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">Reifen werden auch gelesen, wenn sie nicht zu sehen sind, damit du rechtzeitig gewarnt wirst</string>
     <string name="tires_on_home">Auf dem Startbildschirm</string>
     <string name="tires_tile_hint">Das Reifen-Widget kannst du auch unter Einstellungen → Start &amp; Aussehen → Start oder beim Anordnen hinzufügen</string>
-    <string name="tires_car_tap">Antippen des Autos</string>
-    <string name="tires_car_tap_big">Groß zeigen</string>
-    <string name="tires_car_tap_tires">Reifen zeigen</string>
     <string name="tires_on_car">Am Auto</string>
     <string name="tires_on_car_wheels">An den Rädern</string>
     <string name="tires_on_car_corners">In den Ecken</string>

@@ -946,9 +946,6 @@
     <string name="tires_alerts_help">A gumikat akkor is olvassa, ha nincsenek a képernyőn, így időben szól</string>
     <string name="tires_on_home">A kezdőképernyőn</string>
     <string name="tires_tile_hint">A Gumik widgetet a Beállítások → Kezdőképernyő és megjelenés → Kezdőképernyő menüben vagy elrendezés közben is hozzáadhatod</string>
-    <string name="tires_car_tap">Koppintás az autóra</string>
-    <string name="tires_car_tap_big">Nagyban mutatja</string>
-    <string name="tires_car_tap_tires">A gumikat mutatja</string>
     <string name="tires_on_car">Az autón</string>
     <string name="tires_on_car_wheels">A kerekeken</string>
     <string name="tires_on_car_corners">A sarkokban</string>

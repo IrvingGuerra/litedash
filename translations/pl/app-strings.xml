@@ -962,9 +962,6 @@
     <string name="tires_alerts_help">Opony są odczytywane, nawet gdy nie są na ekranie, by ostrzec Cię na czas</string>
     <string name="tires_on_home">Na ekranie głównym</string>
     <string name="tires_tile_hint">Widżet Opony możesz też dodać w Ustawienia → Ekran i wygląd → Ekran główny lub przy urządzaniu ekranu</string>
-    <string name="tires_car_tap">Dotknięcie auta</string>
-    <string name="tires_car_tap_big">Pokazuje je w dużym widoku</string>
-    <string name="tires_car_tap_tires">Pokazuje jego opony</string>
     <string name="tires_on_car">Na aucie</string>
     <string name="tires_on_car_wheels">Na kołach</string>
     <string name="tires_on_car_corners">W rogach</string>

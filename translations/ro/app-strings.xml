@@ -954,9 +954,6 @@
     <string name="tires_alerts_help">Anvelopele se citesc și când nu sunt pe ecran, ca să fii avertizat la timp</string>
     <string name="tires_on_home">Pe ecranul principal</string>
     <string name="tires_tile_hint">Widgetul Anvelope se poate adăuga și din Setări → Acasă și aspect → Acasă sau când aranjezi ecranul principal</string>
-    <string name="tires_car_tap">Atingerea mașinii</string>
-    <string name="tires_car_tap_big">O arată mare</string>
-    <string name="tires_car_tap_tires">Îi arată anvelopele</string>
     <string name="tires_on_car">Pe mașină</string>
     <string name="tires_on_car_wheels">Pe roți</string>
     <string name="tires_on_car_corners">În colțuri</string>
