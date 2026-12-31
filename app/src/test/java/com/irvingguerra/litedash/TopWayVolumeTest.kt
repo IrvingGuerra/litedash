@@ -32,4 +32,14 @@ class TopWayVolumeTest {
         assertFalse(speaksOfVolume("system/notification_sound"))
         assertFalse(speaksOfVolume("secure/android_id"))
     }
+
+    @Test
+    fun report701CE5_serialNumbersAndIdsAreLeftOut() {
+        for (name in listOf("mcu_serial", "mcuSerialNumber", "mcu_uuid", "mcu_sn", "sn_mcu", "mcu_sn_code", "mcu_id", "id_mcu", "mcuId", "McuSN")) {
+            assertFalse(name, speaksOfVolume("system/$name"))
+        }
+        for (name in listOf("mcu_volume", "mcu_volume_idle", "android_volume", "mcu_version", "volume_side", "mcu_volume_snap")) {
+            assertTrue(name, speaksOfVolume("system/$name"))
+        }
+    }
 }

@@ -458,13 +458,23 @@ private const val VOLUME_VALUE_MAX = 16
 
 /**
  * ¿El nombre de un ajuste ("tabla/nombre") habla del volumen o del chip? Los de Android no (sus `volume_music_speaker`…
- * repiten lo que ya dice el renglón de arriba), ni los tonos (`notification_sound`) ni las llamadas por datos (`volte_…`).
+ * repiten lo que ya dice el renglón de arriba), ni los tonos (`notification_sound`) ni las llamadas por datos (`volte_…`), ni lo que
+ * parezca un número de serie o un identificador (`mcu_serial`, `mcu_sn`, `mcuId`): el reporte no lo necesita.
  */
 internal fun speaksOfVolume(key: String): Boolean {
     val name = key.substringAfter('/').lowercase()
     if ("volte" in name || ANDROID_VOLUMES.any(name::startsWith)) return false
-    return "vol" in name || "mcu" in name || "mute" in name
+    return ("vol" in name || "mcu" in name || "mute" in name) && !identifies(key.substringAfter('/'))
 }
+
+/** ¿El nombre de un ajuste suena a número de serie o identificador? Por palabras: `mcu_volume_idle` no lo es. */
+private fun identifies(name: String): Boolean {
+    val lower = name.lowercase()
+    return "serial" in lower || "uuid" in lower || name.split(NAME_WORDS).any { it.lowercase() == "sn" || it.lowercase() == "id" }
+}
+
+/** Dónde se parte un nombre en palabras: los signos y cada mayúscula tras una minúscula o un número (`mcuId`). */
+private val NAME_WORDS = Regex("[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])")
 
 private val ANDROID_VOLUMES = listOf(
     "volume_music", "volume_ring", "volume_system", "volume_voice", "volume_alarm", "volume_notification", "volume_bluetooth_sco",

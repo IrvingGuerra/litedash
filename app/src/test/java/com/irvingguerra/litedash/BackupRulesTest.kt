@@ -9,10 +9,6 @@ import org.junit.Test
 class BackupRulesTest {
     @Test
     fun audit16A14_downloadedCarFilesStayOutOfAndroidsBackup() {
-        fun excluded(file: String, path: String, domain: String = "file"): Int {
-            val xml = listOf("src/main/res/xml/$file", "app/src/main/res/xml/$file").map(::File).first { it.isFile }.readText()
-            return Regex("""<exclude domain="$domain" path="$path" />""").findAll(xml).count()
-        }
         for (path in listOf("cars/", "pro-car/")) {
             assertEquals(path, 1, excluded("backup_rules.xml", path))
             // En la nube y al pasar a otro equipo.
@@ -22,5 +18,18 @@ class BackupRulesTest {
         assertEquals(1, excluded("backup_rules.xml", "spot.xml", "sharedpref"))
         assertEquals(2, excluded("data_extraction_rules.xml", "spot.xml", "sharedpref"))
         assertFalse("spot" in Backup.STORES)
+    }
+
+    /** «Ya se vieron prendidos» es del cable de esta pantalla: en otra sin cable sería de día toda la noche. */
+    @Test
+    fun audit02B4_whatIsKnownOfTheLightsCableStaysInThisScreen() {
+        assertEquals(1, excluded("backup_rules.xml", "car_bus.xml", "sharedpref"))
+        assertEquals(2, excluded("data_extraction_rules.xml", "car_bus.xml", "sharedpref"))
+        assertFalse("car_bus" in Backup.STORES)
+    }
+
+    private fun excluded(file: String, path: String, domain: String = "file"): Int {
+        val xml = listOf("src/main/res/xml/$file", "app/src/main/res/xml/$file").map(::File).first { it.isFile }.readText()
+        return Regex("""<exclude domain="$domain" path="$path" />""").findAll(xml).count()
     }
 }
