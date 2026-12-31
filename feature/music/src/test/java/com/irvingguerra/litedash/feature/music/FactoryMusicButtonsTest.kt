@@ -47,6 +47,15 @@ class FactoryMusicButtonsTest {
     }
 
     @Test
+    fun report68EAD2_buttonsOnlyWhenThereIsNoOtherWay() {
+        // El reporte: «receptor=no sesión=no».
+        assertTrue(needsFactoryButtons(session = false, receiver = false))
+        // Lo que ya servía sigue por donde iba.
+        assertFalse(needsFactoryButtons(session = true, receiver = false))
+        assertFalse(needsFactoryButtons(session = false, receiver = true))
+    }
+
+    @Test
     fun report68EAD2_playIsNotSentIfItAlreadySounds() {
         fun sounds(session: Boolean = false, audio: Boolean = false, others: Boolean = false, readable: Boolean = true) =
             factoryMusicSounds(session, audio, others, readable)

@@ -6,7 +6,8 @@ import android.content.Intent
 
 /**
  * Los botones propios de la música de fábrica de dos familias, que no atiende la tecla de play ni tiene sesión (reporte
- * 68EAD2, NWD: «receptor=no sesión=no» en cada orden): se intentan primero ([withFactoryButtons]) y solo con esas apps.
+ * 68EAD2, NWD: «receptor=no sesión=no» en cada orden): se intentan primero ([withFactoryButtons]), solo con esas apps y solo
+ * si no hay otra vía ([needsFactoryButtons]).
  * - FYT, `com.syu.music`: una acción a su servicio.
  * - NWD, `com.nwd.android.music.ui`: el aviso de los botones de su widget, si su receptor existe y está abierto. Sin
  *   confirmar en ninguna pantalla.
@@ -88,6 +89,13 @@ internal fun buttonPath(pkg: String?, receiverOpen: () -> Boolean): ButtonPath? 
     FactoryMusicButtons.NWD_MUSIC -> ButtonPath.RECEIVER.takeIf { receiverOpen() }
     else -> null
 }
+
+/**
+ * ¿Hacen falta los botones de fábrica? Solo si la app no tiene otra vía: ni sesión que anuncie la orden ([session]) ni
+ * receptor de teclas ([receiver]). Mandarlos casi siempre «funciona» aunque la app los ignore, así que no deben tapar a
+ * lo que ya servía (68EAD2 no tenía ninguna de las dos).
+ */
+internal fun needsFactoryButtons(session: Boolean, receiver: Boolean): Boolean = !session && !receiver
 
 /** [plan] con los botones de fábrica por delante (detrás del celular, si la orden es para él); lo demás queda de respaldo. */
 internal fun withFactoryButtons(plan: Plan): Plan {
