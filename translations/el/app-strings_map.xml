@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Η τοποθεσία του Android είναι απενεργοποιημένη: ενεργοποιήστε την για να σας βρει ο χάρτης.</string>
     <string name="map_precise_missing">Λείπει η ακριβής τοποθεσία: με την κατά προσέγγιση ο χάρτης μπορεί να μη σας βρει.</string>
+    <string name="map_no_signal">Δεν υπάρχει σήμα GPS: ελέγξτε την κεραία ή βγείτε σε ανοιχτό χώρο.</string>
     <string name="map_customize">Προσαρμογή χάρτη</string>
     <string name="map_orientation">Προσανατολισμός</string>
     <string name="map_north">Αυτόματα</string>

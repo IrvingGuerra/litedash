@@ -8,6 +8,7 @@
     </plurals>
     <string name="map_location_off">ตำแหน่งของ Android ปิดอยู่: เปิดเพื่อให้แผนที่หาคุณเจอ</string>
     <string name="map_precise_missing">ไม่มีตำแหน่งที่แม่นยำ: ด้วยตำแหน่งโดยประมาณ แผนที่อาจหาคุณไม่เจอ</string>
+    <string name="map_no_signal">ไม่มีสัญญาณ GPS: ตรวจสอบเสาอากาศหรือย้ายไปที่โล่งแจ้ง</string>
     <string name="map_customize">ปรับแต่งแผนที่</string>
     <string name="map_orientation">การหมุน</string>
     <string name="map_north">อัตโนมัติ</string>

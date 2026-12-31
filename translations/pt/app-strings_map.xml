@@ -12,6 +12,7 @@
     </plurals>
     <string name="map_location_off">A localização do Android está desligada: ative-a para o mapa encontrar você.</string>
     <string name="map_precise_missing">Falta a localização precisa: com a aproximada, o mapa pode não encontrar você.</string>
+    <string name="map_no_signal">Sem sinal de GPS: verifique a antena ou vá para um local a céu aberto.</string>
     <string name="map_customize">Personalizar mapa</string>
     <string name="map_orientation">Orientação</string>
     <string name="map_north">Automático</string>

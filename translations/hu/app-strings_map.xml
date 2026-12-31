@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Az Android helymeghatározása ki van kapcsolva: kapcsold be, hogy a térkép megtaláljon.</string>
     <string name="map_precise_missing">Nincs pontos helyzet: hozzávetőleges helyzettel a térkép lehet, hogy nem talál meg.</string>
+    <string name="map_no_signal">Nincs GPS-jel: ellenőrizd az antennát, vagy menj szabad ég alá.</string>
     <string name="map_customize">Térkép testreszabása</string>
     <string name="map_orientation">Tájolás</string>
     <string name="map_north">Automatikus</string>

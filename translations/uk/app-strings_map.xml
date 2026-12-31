@@ -11,6 +11,7 @@
     </plurals>
     <string name="map_location_off">Місцезнаходження Android вимкнено: увімкніть його, щоб карта могла вас знайти.</string>
     <string name="map_precise_missing">Відсутнє точне місцезнаходження: з приблизним карта може вас не знайти.</string>
+    <string name="map_no_signal">Немає сигналу GPS: перевірте антену або виїдьте під відкрите небо.</string>
     <string name="map_customize">Налаштувати карту</string>
     <string name="map_orientation">Орієнтація</string>
     <string name="map_north">Автоматично</string>

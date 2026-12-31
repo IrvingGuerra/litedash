@@ -11,6 +11,7 @@
     </plurals>
     <string name="map_location_off">Poloha v Androidu je vypnutá: zapni ji, aby tě mapa našla.</string>
     <string name="map_precise_missing">Chybí přesná poloha: s přibližnou tě mapa nemusí najít.</string>
+    <string name="map_no_signal">Žádný signál GPS: zkontroluj anténu nebo vyjeď pod otevřené nebe.</string>
     <string name="map_customize">Upravit mapu</string>
     <string name="map_orientation">Orientace</string>
     <string name="map_north">Automaticky</string>

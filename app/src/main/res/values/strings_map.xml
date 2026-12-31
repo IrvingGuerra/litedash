@@ -10,6 +10,7 @@
     </plurals>
     <string name="map_location_off">La ubicación de Android está apagada: préndela para que el mapa te encuentre.</string>
     <string name="map_precise_missing">Falta la ubicación precisa: con la aproximada el mapa puede no encontrarte.</string>
+    <string name="map_no_signal">Sin señal de GPS: revisa la antena o sal a cielo abierto.</string>
     <string name="map_customize">Personalizar mapa</string>
     <string name="map_customize_help">El aspecto y los mapas sin conexión son los mismos para todos tus mapas: se cambian en Ajustes → Navegación.</string>
     <string name="map_orientation">Orientación</string>

@@ -11,6 +11,7 @@
     </plurals>
     <string name="map_location_off">Геолокация Android выключена: включи её, чтобы карта нашла тебя.</string>
     <string name="map_precise_missing">Нет точного местоположения: с приблизительным карта может тебя не найти.</string>
+    <string name="map_no_signal">Нет сигнала GPS: проверь антенну или выезжай под открытое небо.</string>
     <string name="map_customize">Настроить карту</string>
     <string name="map_orientation">Ориентация</string>
     <string name="map_north">Авто</string>

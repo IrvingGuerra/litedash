@@ -10,6 +10,7 @@
     </plurals>
     <string name="map_location_off">Locația Android este oprită: pornește-o ca harta să te găsească.</string>
     <string name="map_precise_missing">Lipsește locația precisă: cu cea aproximativă, harta s-ar putea să nu te găsească.</string>
+    <string name="map_no_signal">Fără semnal GPS: verifică antena sau mergi sub cerul liber.</string>
     <string name="map_customize">Personalizează harta</string>
     <string name="map_orientation">Orientare</string>
     <string name="map_north">Automat</string>

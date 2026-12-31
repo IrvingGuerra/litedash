@@ -10,6 +10,7 @@
     </plurals>
     <string name="map_location_off">La posizione di Android è disattivata: attivala perché la mappa ti trovi.</string>
     <string name="map_precise_missing">Manca la posizione precisa: con quella approssimativa la mappa potrebbe non trovarti.</string>
+    <string name="map_no_signal">Nessun segnale GPS: controlla l\'antenna o spostati a cielo aperto.</string>
     <string name="map_customize">Personalizza mappa</string>
     <string name="map_orientation">Orientamento</string>
     <string name="map_north">Automatico</string>

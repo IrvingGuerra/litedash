@@ -9,6 +9,7 @@
     </plurals>
     <string name="map_location_off">Android की लोकेशन बंद है: इसे चालू करें ताकि मैप आपको ढूँढ सके।</string>
     <string name="map_precise_missing">सटीक लोकेशन नहीं है: अनुमानित लोकेशन से मैप शायद आपको न ढूँढ पाए।</string>
+    <string name="map_no_signal">GPS सिग्नल नहीं है: एंटीना जाँचें या खुले आसमान के नीचे जाएँ।</string>
     <string name="map_customize">मैप बदलें</string>
     <string name="map_orientation">दिशा</string>
     <string name="map_north">स्वचालित</string>

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.compose.runtime.LaunchedEffect
 import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationManager
@@ -703,13 +704,20 @@ internal fun MapWaiting(trip: TripRepository, modifier: Modifier) {
             val seen = trip.satellites
             val waiting = if (seen != null) pluralStringResource(R.plurals.map_waiting_satellites, seen, seen) else stringResource(R.string.map_waiting)
             Label(waiting, Typography.body, c.textMuted, maxLines = 2)
-            when {
-                !room -> Unit
-                trip.permitted && !locationOn -> {
+            // Con todo en orden y minutos sin un solo punto, lo que queda es la antena o un lugar techado (71B2B2).
+            var stale by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                delay(MAP_NO_SIGNAL_MS)
+                stale = true
+            }
+            if (room) when (mapWaitingNote(trip.permitted, locationOn, trip.precise, stale)) {
+                MapWaitingNote.LOCATION_OFF -> {
                     Label(stringResource(R.string.map_location_off), Typography.small, c.warning, maxLines = 2)
                     Button(stringResource(R.string.sys_location), { openSystemScreen(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }, primary = true)
                 }
-                trip.permitted && !trip.precise -> PreciseLocationNote(trip, R.string.map_precise_missing)
+                MapWaitingNote.NOT_PRECISE -> PreciseLocationNote(trip, R.string.map_precise_missing)
+                MapWaitingNote.NO_SIGNAL -> Label(stringResource(R.string.map_no_signal), Typography.small, c.warning, maxLines = 3)
+                null -> Unit
             }
         }
     }
@@ -717,6 +725,24 @@ internal fun MapWaiting(trip: TripRepository, modifier: Modifier) {
 
 /** Desde este alto caben el aviso y su botón bajo «Buscando tu ubicación…». */
 private val MAP_WAITING_BUTTONS = 150.dp
+/** Cuánto se espera un primer punto, con todo en orden, antes de sugerir revisar la antena. */
+private const val MAP_NO_SIGNAL_MS = 3 * 60_000L
+
+/** Lo que se dice bajo «Buscando tu ubicación…» cuando no llega ningún punto. */
+internal enum class MapWaitingNote { LOCATION_OFF, NOT_PRECISE, NO_SIGNAL }
+
+/**
+ * Qué avisar mientras el mapa espera su primer punto: primero lo que se arregla con un botón (la ubicación de Android
+ * apagada, solo la aproximada) y, con todo en orden y ya [stale] (minutos sin un punto), la antena o el cielo abierto
+ * (71B2B2: GPS prendido, permiso preciso y más de una hora sin puntos ni satélites). Sin permiso, nada: eso lo pide el mapa.
+ */
+internal fun mapWaitingNote(permitted: Boolean, locationOn: Boolean, precise: Boolean, stale: Boolean): MapWaitingNote? = when {
+    !permitted -> null
+    !locationOn -> MapWaitingNote.LOCATION_OFF
+    !precise -> MapWaitingNote.NOT_PRECISE
+    stale -> MapWaitingNote.NO_SIGNAL
+    else -> null
+}
 
 /** «Reiniciar» el viaje (en el widget ancho y en las opciones de Viaje y Carretera): no se deshace, se confirma. */
 @Composable
