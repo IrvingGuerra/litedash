@@ -205,6 +205,11 @@ internal fun Modules(d: Dependencies, revision: Int, open: (SettingsSection) -> 
             if (!on) tpms.source = null
             else tpms.lastSource?.let { tpms.source = it } ?: open(SettingsSection.TIRES)
         }) { open(SettingsSection.TIRES) }
+        // Cámaras: prenderlo solo enseña su sección; el permiso se pide allá, al tocar.
+        ModuleRow(Icons.camera, stringResource(R.string.cameras), d.prefs.cameraModule, { on ->
+            d.prefs.cameraModule = on
+            if (on) open(SettingsSection.CAMERAS)
+        }) { open(SettingsSection.CAMERAS) }
         // Clima: al prenderlo pide la ubicación, precisa y aproximada como el mapa (y lo trae al momento); apagado no usa ni red ni ubicación.
         val enableWeather = rememberEnableWeather(d.weather)
         ModuleRow(Icons.sun, stringResource(R.string.weather_switch), d.weather.enabled, { on -> if (on) enableWeather() else d.weather.disable() })

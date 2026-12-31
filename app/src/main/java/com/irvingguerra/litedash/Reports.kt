@@ -500,6 +500,7 @@ private fun systemInfo(context: Context, pro: String, layout: String, lights: St
         appendLine(FreeformSupport.describe(context))
         AppWindow.describe()?.let(::appendLine)
         appendLine(CameraProbe.describe(context))
+        CameraLiveLog.describe()?.let(::appendLine)
         appendLine(volumeInfo(context))
         appendLine(SystemVolume.describe())
         TopWayVolume.describe()?.let(::appendLine)

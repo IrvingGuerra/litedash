@@ -900,6 +900,14 @@
         <item quantity="other">%1$d de %2$d monitores listos</item>
     </plurals>
     <string name="health_mil">Luz de falla encendida</string>
+    <!-- Cámaras -->
+    <string name="cameras">Cámaras</string>
+    <string name="camera_help">Mira en vivo las cámaras de tu pantalla. Nada se graba ni se guarda.</string>
+    <string name="camera_allow">Permitir cámara</string>
+    <string name="camera_none">Esta pantalla no enseña cámaras a las apps.</string>
+    <string name="camera_n">Cámara %1$d</string>
+    <string name="camera_turn">Girar</string>
+    <string name="camera_failed">No se pudo abrir. Otra app la está usando o no tiene señal.</string>
     <!-- Llantas (TPMS) -->
     <string name="tires">Llantas</string>
     <string name="tile_tires">Llantas</string>
