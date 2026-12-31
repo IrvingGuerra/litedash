@@ -166,13 +166,15 @@ fun MapTile(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (!granted || maxHeight < COMPACT_HEIGHT) {
             // Un toque, igual que al mapa en vivo: tu app de mapas o el mapa en grande.
-            // Sin permiso, un botón lo pide: con su nombre si cabe (un ícono solo no decía qué faltaba) y, en un widget
-            // chico, el ícono de siempre. Al acomodar se esconde (estorba al botón de tamaño).
-            val named = maxHeight >= COMPACT_HEIGHT && maxWidth >= ALLOW_WIDTH
+            // Sin permiso, un botón lo pide ([allowSpot]). Al acomodar se esconde (estorba al botón de tamaño).
+            val spot = allowSpot(maxWidth, maxHeight, places = d.prefs.homeAddress != null || d.prefs.workAddress != null)
             Box(Modifier.fillMaxSize()) {
-                NavigationTile(d.navigation, app, d.prefs.homeAddress, d.prefs.workAddress, onPlace, onTap, endInset = if (!editing && !granted && !named) 46.dp else 0.dp)
+                NavigationTile(d.navigation, app, d.prefs.homeAddress, d.prefs.workAddress, onPlace, onTap, endInset = if (!editing && !granted && spot == AllowSpot.ICON) 46.dp else 0.dp)
                 if (!editing && !granted) {
-                    if (named) Button(stringResource(R.string.map_allow_location), ask, Modifier.align(Alignment.BottomEnd).padding(10.dp), primary = true)
+                    if (spot != AllowSpot.ICON) Button(
+                        stringResource(R.string.map_allow_location), ask,
+                        Modifier.align(if (spot == AllowSpot.TOP) Alignment.TopEnd else Alignment.BottomEnd).padding(10.dp), primary = true,
+                    )
                     else IconButton(Icons.map, ask, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 40.dp, background = c.surfaceHigh, color = c.accent)
                 }
             }
@@ -464,6 +466,23 @@ private val COMPACT_HEIGHT = 120.dp
 
 /** Desde este ancho, sin permiso de ubicación el botón que lo pide lleva su nombre. */
 private val ALLOW_WIDTH = 300.dp
+
+/** Con Casa o Trabajo guardados, desde este alto el botón con nombre cabe arriba de ellos. */
+private val ALLOW_ABOVE_PLACES = 180.dp
+
+/** Dónde va el botón que pide la ubicación en el widget Mapa: solo el ícono (arriba a la derecha) o con su nombre. */
+internal enum class AllowSpot { ICON, TOP, BOTTOM }
+
+/**
+ * Con su nombre si cabe (un ícono solo no decía qué faltaba). Casa y Trabajo ([places]) van abajo o a media altura, a la
+ * derecha: con ellos el botón sube y, si ni así cabe sin taparlos, se queda en el ícono, que tiene su lugar aparte.
+ */
+internal fun allowSpot(width: Dp, height: Dp, places: Boolean): AllowSpot = when {
+    width < ALLOW_WIDTH || height < COMPACT_HEIGHT -> AllowSpot.ICON
+    !places -> AllowSpot.BOTTOM
+    height >= ALLOW_ABOVE_PLACES -> AllowSpot.TOP
+    else -> AllowSpot.ICON
+}
 
 /** Más bajo, Casa y Trabajo se encimarían con la vuelta: se quedan solo en el modo de una fila. */
 private val PLACES_HEIGHT = 170.dp
