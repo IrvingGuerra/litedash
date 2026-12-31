@@ -4,6 +4,11 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.24] - 2026-12-31
+
+### Cambiado
+- **Volumen en pantallas TopWay:** en estas pantallas el volumen que se oye lo lleva el radio, no Android, y por eso el control de LiteDash no lo subía. Ahora la barra, + y − mueven el volumen del radio y el número usa su misma escala (por ejemplo, de 0 a 30). Si tu radio no responde, todo queda como antes.
+
 ## [1.15.23] - 2026-12-31
 
 ### Cambiado
