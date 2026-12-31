@@ -4,6 +4,18 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.21] - 2026-12-31
+
+### Agregado
+- **El auto en grande se personaliza ahí mismo:** al tocar tu auto 3D, arriba sale «Personalizar». Abre al lado (abajo, con la pantalla de pie) el color, el acabado, el giro y la plataforma, los mismos de Ajustes → Tu auto, y ves el cambio al momento.
+- **3D o Llantas desde el auto:** con el módulo Llantas, el auto en grande y la vista de llantas llevan arriba «3D | Llantas» para pasar de una a otra. La que dejes es la que abre la próxima vez.
+- **Fondo de tarjeta en el widget Carretera:** igual que en el auto 3D. En modo acomodar, toca la Carretera → engrane → «Fondo de tarjeta». Apagado de fábrica.
+- **Aviso de GPS sin señal:** si el mapa lleva varios minutos buscándote con todo en orden, sugiere revisar la antena o salir a cielo abierto.
+
+### Cambiado
+- La opción «Al tocar el auto» de Ajustes → Llantas se fue: ahora se elige arriba del auto en grande. Tu elección se conserva.
+- La descripción del widget Medidor nombra la autonomía y el voltaje.
+
 ## [1.15.20] - 2026-12-30
 
 ### Agregado

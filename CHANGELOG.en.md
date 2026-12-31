@@ -3,6 +3,18 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.21] - 2026-12-31
+
+### Added
+- **Customize your car right on the big view:** tap your 3D car and "Customize" shows at the top. It opens the color, finish, spin and platform next to the car (below it on portrait screens), the same options as Settings → Your car, and you see the change right away.
+- **3D or Tires from the car:** with the Tires module, the big car and the tires view have "3D | Tires" at the top to switch between them. The one you leave is the one that opens next time.
+- **Card background on the Road widget:** like the 3D car. In arrange mode, tap the Road → gear → "Card background". Off by default.
+- **No GPS signal notice:** if the map has been looking for you for several minutes with everything in order, it suggests checking the antenna or moving to open sky.
+
+### Changed
+- The "Tapping the car" option in Settings → Tires is gone: you now pick it at the top of the big car. Your choice is kept.
+- The Gauge widget description mentions range and voltage.
+
 ## [1.15.20] - 2026-12-30
 
 ### Added
