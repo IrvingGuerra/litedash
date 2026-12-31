@@ -88,6 +88,11 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- Cámaras (módulo apagado de fábrica): ver en vivo las que enseña la pantalla. Se pide solo al tocar «Permitir cámara». -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Sin esto, el permiso de arriba hace «requerida» la cámara y Play no ofrece LiteDash a pantallas sin ella. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- Escáner OBD por cable USB (opcional: también va por Bluetooth o Wi-Fi). -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <!-- «Hacer visible esta pantalla» (Vincular celular) en Android 12+: abre la ventana de Android de 5 minutos.
