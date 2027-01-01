@@ -37,6 +37,8 @@ parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
 parser.add_argument("--sin-maf", action="store_true", help="sin flujo de aire (10) ni gasto de gasolina (5E)")
 parser.add_argument("--dos-computadoras", action="store_true",
                     help="la caja contesta las páginas de PIDs antes que el motor (solo rpm, velocidad y temperatura)")
+parser.add_argument("--mixed-codes", action="store_true",
+                    help="motor (4 códigos) y caja (4 códigos) contestan a la vez y sus tramas llegan revueltas")
 parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8" y el largo (ignora ATH0)')
 parser.add_argument("--drop-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas sin ">"')
 parser.add_argument("--late-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas con el ">" 3.5 s tarde')
@@ -67,6 +69,7 @@ class Session:
     def reset(self):
         self.header = ENGINE_HEADER
         self.proto = "0"
+        self.headers = False
 
 
 def multi(data):
@@ -77,6 +80,13 @@ def multi(data):
         lines.append("%X:" % (n % 16) + rest[:14])
         rest, n = rest[14:], n + 1
     return "\r".join(lines)
+
+
+def mixed_codes(headers):
+    """Motor P0133 P0420 P0171 P0300 y caja P0700 P0715 P0720 P0730, con sus tramas intercaladas."""
+    if headers:
+        return "7E8100A430401330420\r7E9100A430407000715\r7E92107200730AAAAAA\r7E82101710300AAAAAA"
+    return "00A\r0:430401330420\r00A\r0:430407000715\r1:07200730AAAAAA\r1:01710300AAAAAA"
 
 
 def tpms(module_header, request):
@@ -206,6 +216,9 @@ def reply(cmd, session):
         session.proto = cmd[4:].lstrip("A") or "0"
         return "OK"
     header, proto = session.header, session.proto
+    if cmd in ("ATH0", "ATH1"):
+        session.headers = cmd == "ATH1"
+        return "OK"
     if cmd == "ATDPN":
         return "AB" if proto == "B" else "A" + ENGINE_PROTO
     # Por la red B solo contesta el RFHUB; un 29 bits fuera de ella, nadie.
@@ -228,6 +241,8 @@ def reply(cmd, session):
         return "OK"
     if cmd in ("03", "07", "0A"):
         cs = codes[cmd]
+        if ARGS.mixed_codes and cmd == "03" and cs:
+            return mixed_codes(session.headers)
         if not cs:
             return "%02X00" % (int(cmd, 16) + 0x40)
         return "%02X%02X%s" % (int(cmd, 16) + 0x40, len(cs), "".join(code_bytes(c) for c in cs))
