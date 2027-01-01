@@ -67,6 +67,11 @@ class NavigationRepository(private val context: Context, private val listens: (S
         val text = (e.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: e.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
         if (title.isBlank() && text.isBlank()) return
         val detail = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty()
+        if (onlyRunning(n.category, title, text, detail) { appName(notification.packageName) }) {
+            // Dejó de guiar y el mismo aviso pasó a decir solo que está abierta: la vuelta de antes ya no vale.
+            removed(notification)
+            return
+        }
         // Waze y Maps repiten el aviso a cada rato con lo mismo: si no cambió, ni se carga
         // la flecha (es un bitmap) ni se avisa a la pantalla.
         if (local?.says(notification.key, title, text, detail) == true) return
@@ -82,6 +87,10 @@ class NavigationRepository(private val context: Context, private val listens: (S
     fun removed(notification: StatusBarNotification) {
         if (local?.key == notification.key) local = null
     }
+
+    private fun appName(pkg: String): String = runCatching {
+        context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() }
+    }.getOrDefault("")
 
     private fun arrow(n: Notification): Bitmap? = runCatching {
         val d = n.getLargeIcon()?.loadDrawable(context) ?: return null
@@ -108,6 +117,15 @@ class NavigationRepository(private val context: Context, private val listens: (S
 internal fun navigates(pkg: String, flags: Int, category: String?): Boolean =
     flags and Notification.FLAG_ONGOING_EVENT != 0 || category == Notification.CATEGORY_NAVIGATION ||
         pkg == NavigationRepository.TEST_PACKAGE
+
+/**
+ * ¿Solo dice que la app está abierta («Waze · En ejecución»)? Va titulado con el nombre de la app y sin un solo número; una
+ * vuelta trae distancia u hora de llegada, o la maniobra en el título. Con la categoría de navegación siempre cuenta.
+ */
+@SuppressLint("InlinedApi")
+internal fun onlyRunning(category: String?, title: String, text: String, detail: String, appName: () -> String): Boolean =
+    category != Notification.CATEGORY_NAVIGATION && (title + text + detail).none(Char::isDigit) &&
+        title.trim().let { it.isNotEmpty() && it.equals(appName().trim(), ignoreCase = true) }
 
 /** ¿Dice lo mismo que el aviso [key] con estos textos? (Waze y Maps lo repiten a cada rato sin cambios.) */
 internal fun TurnInstruction.says(key: String, title: String, text: String, detail: String) =

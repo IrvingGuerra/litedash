@@ -18,6 +18,23 @@ class NavigationTest {
         assertTrue(navigates(NavigationRepository.TEST_PACKAGE, 0, null))
     }
 
+    /** El aviso fijo de Waze que solo dice que está abierta no es una vuelta. */
+    @Test
+    fun runningNoticeIsNotATurn() {
+        fun running(title: String, text: String, detail: String = "", category: String? = null) =
+            onlyRunning(category, title, text, detail) { "Waze" }
+        assertTrue(running("Waze", "En ejecución"))
+        assertTrue(running("Waze", "En cours d'exécution"))
+        assertTrue(running("Waze", ""))
+        // Con distancia, hora o maniobra en el título, sí es una vuelta; también en los números de otros idiomas.
+        assertFalse(running("Waze", "300 m · Gira a la derecha"))
+        assertFalse(running("Waze", "Gira a la derecha", detail = "12:40"))
+        assertFalse(running("Waze", "٣٠٠ م"))
+        assertFalse(running("Gira a la derecha", "Reforma"))
+        assertFalse(running("", "Gira a la derecha"))
+        assertFalse(running("Waze", "Gira a la derecha", category = Notification.CATEGORY_NAVIGATION))
+    }
+
     @Test
     fun sameTextIsNotNews() {
         val turn = TurnInstruction("k", "300 m", "Gira a la derecha", "12:40", null)
