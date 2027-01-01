@@ -518,6 +518,7 @@
     <string name="code_pending">Pending</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">No trouble codes</string>
+    <string name="obd_codes_silent">Your car didn\'t respond</string>
     <string name="obd_clear">Clear codes</string>
     <string name="obd_clear_warning">Clearing turns the light off but fixes nothing, and resets the monitors: you won\'t pass an inspection until you drive for a few days.</string>
     <string name="obd_clear_question">Clear the codes?</string>
