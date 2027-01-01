@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.28] - 2027-01-01
+
+### Agregado
+- **¿Seguir con tu ruta?:** si la pantalla se apaga a medio camino, al volver te pregunta si quieres seguir. «Seguir» calcula la ruta desde donde estás y «Terminar» la olvida.
+
+### Cambiado
+- **Radio por internet:** si se va la señal, insiste unos 5 minutos antes de rendirse.
+- **Códigos del motor:** si tu auto no contesta, ahora dice «Tu auto no dio respuesta» en vez de «Sin códigos de falla».
+- **Aviso de batería:** cuando el voltaje lo mide el escáner y no el auto, se enseña pero ya no avisa, porque algunos escáneres miden mal.
+
 ## [1.15.27] - 2027-01-01
 
 ### Agregado

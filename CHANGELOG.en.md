@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.28] - 2027-01-01
+
+### Added
+- **Continue your route?:** if the screen turns off halfway, it asks whether you want to continue when it comes back. “Continue” finds the route from where you are and “End” forgets it.
+
+### Changed
+- **Internet radio:** if the signal drops, it keeps trying for about 5 minutes before giving up.
+- **Trouble codes:** if your car doesn't answer, it now says “Your car didn't respond” instead of saying there are no codes.
+- **Battery alert:** when the scanner measures the voltage instead of the car, it is shown but no longer triggers an alert, because some scanners measure it wrong.
+
 ## [1.15.27] - 2027-01-01
 
 ### Added
