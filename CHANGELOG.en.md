@@ -3,6 +3,16 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.26] - 2026-12-31
+
+### Fixed
+- **Linking your phone:** if you accepted in LiteDash Connect after leaving Settings → Phone, the screen never connected. It now remembers you are linking it and connects on its own, even if the Wi-Fi dropped or LiteDash was closed.
+- **Trouble codes:** in cars where two computers answer, some codes could be missing or a wrong one could show. Now they are complete and correct.
+- **Internet radio:** if a station drops for a moment, it comes back on its own.
+- **Damaged song:** LiteDash skips it and goes on with the list instead of stopping.
+- **Scanner trips:** they are no longer lost if the screen loses power, or split if the scanner disconnects for a moment. A stop under 10 minutes counts as the same trip.
+- **Speed limit and speed cameras:** they now work on screens whose GPS does not send the speed. Before, the limit stayed fixed and cameras gave no alert without a route.
+
 ## [1.15.25] - 2026-12-31
 
 ### Changed

@@ -4,6 +4,16 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.26] - 2026-12-31
+
+### Corregido
+- **Vincular tu celular:** si aceptabas en LiteDash Connect después de salir de Ajustes → Celular, la pantalla ya no se conectaba. Ahora recuerda que la estás vinculando y se conecta sola, también si se cortó el Wi-Fi o se cerró LiteDash.
+- **Códigos del motor:** en autos donde contestan dos computadoras podían faltar códigos o salir uno que no era. Ahora salen completos y cada uno es el correcto.
+- **Radio por internet:** si una estación se corta un momento, vuelve sola.
+- **Canción dañada:** LiteDash la salta y sigue con la lista, en vez de detenerse.
+- **Viajes del escáner:** ya no se pierden si la pantalla se queda sin corriente ni se parten si el escáner se desconecta un momento. Una parada de menos de 10 minutos cuenta como el mismo viaje.
+- **Límite de velocidad y radares:** ya funcionan en pantallas cuyo GPS no manda la velocidad. Antes el límite se quedaba fijo y los radares no avisaban sin ruta.
+
 ## [1.15.25] - 2026-12-31
 
 ### Cambiado
