@@ -83,6 +83,7 @@ internal fun MusicRepository.start() {
     // primera vez el módulo se arma y se conecta en [MusicRepository.warmUp] (consulta al instalador); ya armado, aquí.
     if (fytReady) fytBluetooth?.open()
     askMicrontek()
+    askTopWay()
     FytLauncherService.sink = ::hear
     NotificationService.media = notifications
     loadSourceNotes()
@@ -115,6 +116,7 @@ internal fun MusicRepository.stop() {
     runCatching { context.unregisterReceiver(broadcasts) }
     if (fytReady) fytBluetooth?.close()
     if (microntekReady) microntekBluetooth?.close()
+    if (topWayReady) topWaySong?.close()
     FytLauncherService.sink = null
     if (NotificationService.media === notifications) NotificationService.media = null
     if (listening) runCatching { sessionManager.removeOnActiveSessionsChangedListener(onSessionsChanged) }

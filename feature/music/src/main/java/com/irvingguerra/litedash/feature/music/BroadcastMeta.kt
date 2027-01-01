@@ -60,6 +60,7 @@ data class BroadcastMeta(
             "com.nwd.action.ACTION_BT_MUSIC_ID3",
             AutochipsBluetooth.MEDIA, AutochipsBluetooth.PLAYBACK, ClinkwayBluetooth.INFO, ClinkwayBluetooth.STATE,
             NwdBluetooth.ID3, NwdBluetooth.PLAY, NwdBluetooth.PAUSE, QfBluetooth.INFO,
+            TopWayBluetooth.SONG, TopWayBluetooth.PHONE_HERE,
         )
 
         /** Lee un aviso; null si no dice nada útil (ni canción ni estado). */

@@ -164,7 +164,27 @@ internal object TopWayBluetooth : FactoryBluetoothKind(
     BrandBluetooth("com.tw.service", HeadUnit.TOPWAY, music = false),
     BrandBluetooth("com.ts.bt", HeadUnit.TOPWAY, music = false),
     own = listOf(Recipes.TW_SOURCE8),
-)
+) {
+    /** La canción del celular, si se le pide ([TopWaySongLink], #154). */
+    const val SONG = "com.unisound.intent.action.SEND_ID3_INFO"
+    /** Se conectó un celular: su app ya puede tener canción. */
+    const val PHONE_HERE = "com.android.bt.connected"
+    const val TITLE = "musicTitle"
+    const val ARTIST = "musicArtist"
+    const val PROGRESS = "musicProgress"
+
+    override val broadcasts = listOf(SONG)
+
+    /** Solo la canción: el aviso no dice si suena ([TopWaySong] lo saca del avance). */
+    override fun readBroadcast(action: String, extras: Map<String, Any?>): BroadcastMeta? {
+        if (action != SONG) return null
+        val (title, artist) = songTexts(HeadUnit.TOPWAY_BLUETOOTH, extras.text(TITLE).orEmpty(), extras.text(ARTIST).orEmpty())
+        return BroadcastMeta(
+            title = title.ifEmpty { null }, artist = artist.ifEmpty { null }, playing = null,
+            pkg = HeadUnit.TOPWAY_BLUETOOTH, bluetooth = true,
+        )
+    }
+}
 
 /**
  * Microntek/HCT: `com.microntek.bt` o, en otras ROM, `com.microntek.btmusic` / `com.microntek.bluetooth` (reportes 394FA2 y
