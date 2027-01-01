@@ -1,7 +1,9 @@
 package com.irvingguerra.litedash
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrivingHeadingTest {
@@ -36,5 +38,16 @@ class DrivingHeadingTest {
         val now = 100_000L
         assertEquals(90f, headingNow(90f, 8f, 500, null, now)!!, 0f)
         assertNull(headingNow(90f, 0f, 500, Advance(8f, now), now))
+    }
+
+    @Test
+    fun theNetworkOnlyTakesYouOffTheRouteWithoutGps() {
+        assertTrue(decidesRoute(gps = true, gpsAt = 1_000L, now = 1_000L))
+        // En el túnel: hace 6 s o 2 min del último del GPS.
+        assertFalse(decidesRoute(gps = false, gpsAt = 1_000L, now = 7_000L))
+        assertFalse(decidesRoute(gps = false, gpsAt = 1_000L, now = 121_000L))
+        // Sin GPS nunca, o ya callado de verdad (antena suelta): la red es lo único que hay.
+        assertTrue(decidesRoute(gps = false, gpsAt = 0L, now = 7_000L))
+        assertTrue(decidesRoute(gps = false, gpsAt = 1_000L, now = 200_000L))
     }
 }
