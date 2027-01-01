@@ -23,6 +23,7 @@ internal fun MusicRepository.switchMode(v: MusicMode, silence: Boolean = true) {
     music.clear()
     if (users > 0) choose(sessions())
     askMicrontek()
+    askTopWay()
 }
 
 /**

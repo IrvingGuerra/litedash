@@ -848,6 +848,40 @@ com.qf.action.BT.MUSIC.INFO | nwd-id3 | null
 com.qf.action.BT.MUSIC.INFO | qf-info | BroadcastMeta(title=Qf, artist=QfA, playing=true, pkg=null, bluetooth=true)
 com.qf.action.BT.MUSIC.INFO | microntek-info | null
 com.qf.action.BT.MUSIC.INFO | microntek-state | null
+com.unisound.intent.action.SEND_ID3_INFO | vacío | null
+com.unisound.intent.action.SEND_ID3_INFO | genérico | null
+com.unisound.intent.action.SEND_ID3_INFO | genérico-2 | null
+com.unisound.intent.action.SEND_ID3_INFO | sin-dato | null
+com.unisound.intent.action.SEND_ID3_INFO | id3 | null
+com.unisound.intent.action.SEND_ID3_INFO | solo-pausa | null
+com.unisound.intent.action.SEND_ID3_INFO | autochips-media | null
+com.unisound.intent.action.SEND_ID3_INFO | autochips-estado | null
+com.unisound.intent.action.SEND_ID3_INFO | autochips-pausa | null
+com.unisound.intent.action.SEND_ID3_INFO | clw-bt | null
+com.unisound.intent.action.SEND_ID3_INFO | clw-usb | null
+com.unisound.intent.action.SEND_ID3_INFO | track-event | null
+com.unisound.intent.action.SEND_ID3_INFO | track-event-pausa | null
+com.unisound.intent.action.SEND_ID3_INFO | nwd-id3 | null
+com.unisound.intent.action.SEND_ID3_INFO | qf-info | null
+com.unisound.intent.action.SEND_ID3_INFO | microntek-info | null
+com.unisound.intent.action.SEND_ID3_INFO | microntek-state | null
+com.android.bt.connected | vacío | null
+com.android.bt.connected | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=true)
+com.android.bt.connected | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=true)
+com.android.bt.connected | sin-dato | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
+com.android.bt.connected | id3 | BroadcastMeta(title=Id3, artist=Id3A, playing=true, pkg=null, bluetooth=true)
+com.android.bt.connected | solo-pausa | BroadcastMeta(title=null, artist=null, playing=true, pkg=null, bluetooth=true)
+com.android.bt.connected | autochips-media | null
+com.android.bt.connected | autochips-estado | null
+com.android.bt.connected | autochips-pausa | null
+com.android.bt.connected | clw-bt | null
+com.android.bt.connected | clw-usb | null
+com.android.bt.connected | track-event | null
+com.android.bt.connected | track-event-pausa | null
+com.android.bt.connected | nwd-id3 | null
+com.android.bt.connected | qf-info | null
+com.android.bt.connected | microntek-info | null
+com.android.bt.connected | microntek-state | null
 com.x.unknown.metachanged | vacío | null
 com.x.unknown.metachanged | genérico | BroadcastMeta(title=Canción, artist=Artista, playing=true, pkg=com.x.player, bluetooth=false)
 com.x.unknown.metachanged | genérico-2 | BroadcastMeta(title=T2, artist=S2, playing=false, pkg=null, bluetooth=false)

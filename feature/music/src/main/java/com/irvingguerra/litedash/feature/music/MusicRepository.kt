@@ -323,6 +323,17 @@ class MusicRepository(internal val context: Context) {
         microntekBluetooth?.takeIf { modeApp == it.pkg }?.ask()
     }
 
+    /** TopWay: la canción que `com.tw.bt` solo cuenta si se le pide ([TopWaySongLink]); se arma en [warmUp], como la de Microntek. */
+    private val topWayLazy = lazy { TopWaySongLink.of(context, headUnit, mainHandler, ::hear, ::trace) }
+    internal val topWaySong: TopWaySongLink? by topWayLazy
+    internal val topWayReady get() = topWayLazy.isInitialized()
+
+    /** TopWay: se le pide la canción si la música del celular es la fuente (o cualquiera) y hay una pieza a la vista. */
+    internal fun askTopWay() {
+        if (!topWayReady || users == 0) return
+        topWaySong?.takeIf { modeApp == null || modeApp == HeadUnit.TOPWAY_BLUETOOTH }?.ask()
+    }
+
     /**
      * FYT: el módulo Bluetooth de `com.syu.ms` para leer y mandar la música del celular ([FytBluetoothLink]); null en otras
      * familias. Consulta al instalador: se arma en [warmUp]; [fytReady] dice si ya se armó sin forzarlo.
@@ -405,6 +416,7 @@ class MusicRepository(internal val context: Context) {
             nwdBluetooth
             qfBluetooth
             microntekBluetooth
+            topWaySong
             // FYT: el servicio del launcher se prende (o se apaga si ya no es FYT) aquí, porque consulta al instalador;
             // el módulo se conecta al volver.
             val fyt = fytBluetooth
@@ -423,6 +435,7 @@ class MusicRepository(internal val context: Context) {
                     startAvrcp()
                     fyt?.open()
                     askMicrontek()
+                    askTopWay()
                 }
             }
         }
@@ -666,6 +679,12 @@ class MusicRepository(internal val context: Context) {
             lastBroadcastLine = line
             // Z-Link / NowaLink: solo para el reporte.
             if (action != null && projection) return ProjectionClues.cast(action, extras)
+            // TopWay: lo que suena lo dice su avance, no cada aviso ([TopWaySongLink]). En otra familia no es de su Bluetooth.
+            if (action == TopWayBluetooth.PHONE_HERE) return askTopWay()
+            if (action == TopWayBluetooth.SONG) {
+                if (topWayReady && topWaySong?.noticed(extras) == true && music.heardBluetooth) music.clear()
+                return
+            }
             // Microntek: su aviso no dice de qué app es.
             val microntek = if (microntekReady && action in MicrontekBluetooth.broadcasts) microntekBluetooth else null
             if (microntek?.noticed(action.orEmpty(), extras) == true && (music.heardBluetooth || music.assumedPkg == microntek.pkg)) music.clear()
@@ -1293,6 +1312,7 @@ class MusicRepository(internal val context: Context) {
         store.edit().putString(KEY_PREFERRED, pkg).apply()
         if (users > 0) choose(sessions())
         askMicrontek()
+        askTopWay()
     }
 
     /** Play de la pieza Radio: sigue la radio que suena; si no, despierta la FM de la pantalla o la radio por internet ([play]). */

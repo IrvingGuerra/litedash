@@ -40,6 +40,7 @@ internal fun MusicRepository.describeBluetooth(usable: Set<String>, applied: Str
     qfBluetooth?.let { appendLine(it.describe()) }
     microntekBluetooth?.let { appendLine(it.describe()) }
     if (context.hasPackage(HeadUnit.TOPWAY_BLUETOOTH)) appendLine(topWayKeys.describe())
+    topWaySong?.let { appendLine(it.describe()) }
 }
 
 /** Los perfiles del lado de la pantalla (los números son los de BluetoothProfile; A2DP_SINK y HEADSET_CLIENT están ocultos). */

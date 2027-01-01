@@ -90,7 +90,7 @@ class FactoryBluetoothTest {
         val topway = mapOf("com.tw.bt" to true, "com.ts.bt" to false)
         assertEquals(
             listOf(
-                "Perfil Bluetooth topway (en uso): familia=topway apps=com.tw.bt,com.ts.bt (instalada) (servicio) lee avisos=no " +
+                "Perfil Bluetooth topway (en uso): familia=topway apps=com.tw.bt,com.ts.bt (instalada) (servicio) lee avisos=sí (1) " +
                     "recetas=tw.source8(no),plain,open.factory aplicada=-",
             ),
             FactoryBluetoothKind.reportLines(TopWayBluetooth, topway, setOf(Recipes.PLAIN, Recipes.OPEN_FACTORY), null),
