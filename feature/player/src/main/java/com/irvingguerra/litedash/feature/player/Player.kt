@@ -73,6 +73,13 @@ private const val RADIO_RETRY_MS = 2_000L
 /** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta de reintentos empieza otra vez. */
 private const val RADIO_STEADY_MS = 30_000L
 
+/** Canciones seguidas que no se pueden tocar antes de parar y avisar (una memoria que falla no recorre toda la lista). */
+private const val BROKEN_SONGS = 5
+/** Antes de saltar una canción: si lo que pasó es que sacaron la memoria, da tiempo a que Android avise ([Player.stop]). */
+private const val BROKEN_SKIP_MS = 500L
+/** Si la canción sonó al menos esto, su falla no cuenta como seguida de la anterior. */
+private const val SONG_STEADY_MS = 10_000L
+
 /** El volumen mientras otra app habla (la navegación) con el foco "bajar volumen". */
 private const val DUCK_VOLUME = 0.2f
 
@@ -141,6 +148,8 @@ object Player {
     fun play(source: PlayerSource, queue: List<Playable>, index: Int) {
         val item = queue.getOrNull(index) ?: return
         requests++
+        brokenSongs = 0
+        direction = 1
         if (state.current?.key == item.key && (state.queue == queue || ordered == queue)) return resume()
         onPlay?.invoke(source)
         val shuffled = source == PlayerSource.USB && OwnShuffle.on
@@ -156,6 +165,7 @@ object Player {
         val item = state.current ?: return
         // Ya suena o va cargando (arrancará solo al estar listo): otro play no la corta ni la reinicia.
         if (state.playing || state.buffering) return
+        brokenSongs = 0
         state.source?.let { onPlay?.invoke(it) }
         // La radio en pausa se desconecta: play la vuelve a abrir (igual si se canceló la carga o falló).
         val p = player ?: run {
@@ -227,15 +237,42 @@ object Player {
     fun next() = skip(1)
     fun previous() = skip(-1)
 
+    /** Canciones seguidas que no se pudieron tocar; cero al pedir algo o al acabar una bien. */
+    private var brokenSongs = 0
+    /** Hacia dónde iba la lista (1 o −1): con «anterior», una dañada no regresa a la que ya sonaba. */
+    private var direction = 1
+
     private fun skip(by: Int) {
         val s = state
         if (s.queue.isEmpty()) return
+        brokenSongs = 0
+        direction = by
         val i = (s.index + by).mod(s.queue.size)
         // Pasar de canción en pausa también la pone a sonar: como play, calla la radio de fábrica.
         if (!s.playing) s.source?.let { onPlay?.invoke(it) }
         state = s.copy(index = i, playing = false, buffering = true, error = null)
         PlayerStore(app).rememberLast(s.source!!, s.queue[i])
         start(s.queue[i])
+    }
+
+    /**
+     * La canción no se pudo abrir o tronó: se pasa a la que sigue, y tras varias seguidas ([skipsBroken]) se para y avisa.
+     * La que se recuerda no cambia hasta que otra suene: si era la memoria, al volver sigue donde iba.
+     */
+    private fun songBroken(myLoad: Int, soundedMs: Long?) {
+        if (soundedMs != null && soundedMs >= SONG_STEADY_MS) brokenSongs = 0
+        brokenSongs++
+        // En pausa no se pone a sonar otra.
+        val goesOn = state.playing || state.buffering
+        if (!goesOn || !skipsBroken(brokenSongs, state.queue.size)) return fail(app.getString(R.string.player_cannot_open_track))
+        releaseAudio()
+        update(playing = false, buffering = true)
+        main.postDelayed({
+            if (myLoad != load) return@postDelayed
+            val i = (state.index + direction).mod(state.queue.size)
+            state = state.copy(index = i)
+            start(state.queue[i])
+        }, BROKEN_SKIP_MS)
     }
 
     fun seekTo(ms: Long) {
@@ -366,10 +403,11 @@ object Player {
         fun lost(why: String) {
             if (item is Station) return stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), why)
             Log.w("LiteDash", "MediaPlayer: $why ${item.uri}")
-            fail(app.getString(R.string.player_cannot_open_track))
+            songBroken(myLoad, sounded.ms(SystemClock.elapsedRealtime()))
         }
         fun tooLate() {
-            if (item !is Station) return fail(app.getString(R.string.player_timeout))
+            // Una memoria que no contesta tampoco daría la siguiente.
+            if (item !is Station) return fail(app.getString(R.string.player_cannot_open_track))
             stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), "no contesta", R.string.player_timeout)
         }
         val p = MediaPlayer().apply {
@@ -383,6 +421,8 @@ object Player {
                 }
                 stopTimeout()
                 sounded.started(SystemClock.elapsedRealtime())
+                // Se llegó saltando una dañada: ahora sí es la que se recuerda.
+                if (brokenSongs > 0) state.source?.let { s -> PlayerStore(app).rememberLast(s, item) }
                 if (requestFocus()) {
                     it.start()
                     update(playing = true, buffering = false)
@@ -682,6 +722,9 @@ internal fun retryAfterCut(retry: Int, soundedMs: Long?): Int? {
     val used = if (soundedMs != null && soundedMs >= RADIO_STEADY_MS) 0 else retry
     return if (used < RADIO_RETRIES) used + 1 else null
 }
+
+/** ¿Se pasa a la siguiente tras [broken] canciones seguidas que no se pudieron tocar, en una lista de [songs]? */
+internal fun skipsBroken(broken: Int, songs: Int): Boolean = broken < minOf(BROKEN_SONGS, songs)
 
 /** Tras una llamada o un aviso sigue sola: lo que sonaba y la radio que iba conectando; lo que estaba en pausa, no. */
 internal fun resumesAfterFocus(state: PlayerState): Boolean =
