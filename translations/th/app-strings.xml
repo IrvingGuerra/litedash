@@ -32,6 +32,7 @@
     <string name="template_apply_title">ใช้ “%1$s” ในหน้านี้ไหม</string>
     <string name="template_apply_message">สิ่งที่คุณจัดไว้ในหน้านี้จะถูกนำออก</string>
     <string name="template_apply_confirm">ใช้</string>
+    <string name="template_applied">ใช้เลย์เอาต์แล้ว: %1$s</string>
     <string name="template_center">รถอยู่ตรงกลาง</string>
     <string name="template_side">รถอยู่ด้านข้าง</string>
     <string name="template_vertical">แนวตั้ง</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">ยังไม่มีการเดินทางที่บันทึก</string>
     <string name="trips_export">ส่งออกเป็น CSV</string>
     <string name="trips_export_failed">บันทึกไฟล์ไม่ได้</string>
+    <string name="fuel_price">ราคาน้ำมัน</string>
+    <string name="fuel_price_hint">ราคา</string>
+    <string name="fuel_price_per_liter">ต่อลิตร</string>
+    <string name="fuel_price_per_gallon">ต่อแกลลอน</string>
+    <string name="fuel_price_help">ค่าใช้จ่ายเป็นค่าประมาณ คำนวณจากค่าที่สแกนเนอร์อ่านได้ รถดีเซลอาจแสดงสูงกว่าจริง</string>
+    <string name="cost_today">วันนี้</string>
+    <string name="cost_week">สัปดาห์นี้</string>
+    <string name="cost_month">เดือนนี้</string>
     <string name="trip_hours">%1$s ชม.</string>
     <string name="speed_from_gps">%1$s · จาก GPS</string>
     <string name="speed_from_obd">%1$s · จาก OBD</string>
@@ -566,6 +575,8 @@
     <string name="bar_item_phone">โทรศัพท์</string>
     <string name="bar_item_voice">เสียงสั่งการ</string>
     <string name="bar_item_screen_off">ปิดหน้าจอ</string>
+    <string name="bar_item_pages">ลูกศรเปลี่ยนหน้า</string>
+    <string name="bar_pages_help">เปลี่ยนหน้าด้วยการแตะครั้งเดียว จะแสดงเมื่อหน้าหลักมีตั้งแต่สองหน้าขึ้นไป</string>
     <string name="bar_item_favorites">แอปโปรดของคุณ</string>
     <string name="bar_item_settings">การตั้งค่า</string>
     <string name="bar_auto">อัตโนมัติ</string>
@@ -1090,6 +1101,16 @@
     <string name="own_silent">รถไม่ตอบ (%1$s)</string>
     <string name="own_unavailable">ถามรถไม่ได้: ตรวจสอบว่าสแกนเนอร์ยังเชื่อมต่ออยู่</string>
     <string name="own_remove_question">ลบ “%1$s” ไหม</string>
+    <string name="own_import">นำเข้าจาก Torque</string>
+    <string name="own_import_pick">แตะค่าที่ต้องการบันทึก ที่ว่าง: %1$d</string>
+    <string name="own_import_none">ไม่มีค่าใดในรายการนี้ที่ใช้ที่นี่ได้</string>
+    <string name="own_import_not_list">ไฟล์นี้ไม่ใช่รายการของ Torque</string>
+    <string name="own_import_too_big">รายการนี้ใหญ่เกินไป</string>
+    <string name="own_import_unreadable">อ่านไฟล์ไม่ได้</string>
+    <string name="own_import_no_picker">ถ้าไม่มีอะไรเปิดขึ้นมา แสดงว่าหน้าจอนี้ไม่มีวิธีเลือกไฟล์</string>
+    <plurals name="own_import_skipped">
+        <item quantity="other">ใช้ร่วมกันไม่ได้ %d รายการ</item>
+    </plurals>
     <string name="cameras">กล้อง</string>
     <string name="camera_help">ดูภาพสดจากกล้องของเครื่องเสียง ไม่มีการบันทึกหรือเก็บภาพใดๆ</string>
     <string name="camera_allow">อนุญาตกล้อง</string>

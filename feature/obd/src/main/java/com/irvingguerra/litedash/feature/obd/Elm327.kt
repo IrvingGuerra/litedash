@@ -167,11 +167,12 @@ class Elm327(
     /**
      * La pregunta de un dato propio ([OwnPid]), ya revisada ([command] = [ownCommand]). Si nadie contesta en [timeoutMs] se
      * resincroniza: con el adaptador vivo, el que calló es el auto; si tampoco él contesta, no se pudo preguntar.
+     * [onSearching]: el adaptador lleva rato buscando al auto (ver [command]).
      */
-    fun own(p: OwnPid, command: String, timeoutMs: Long): OwnResult {
+    fun own(p: OwnPid, command: String, timeoutMs: Long, onSearching: (() -> Unit)? = null): OwnResult {
         retryRestore()
         val lines = try {
-            command(command, timeoutMs)
+            command(command, timeoutMs, onSearching)
         } catch (x: ObdException) {
             if (x.kind != ObdError.ADAPTER_SILENT) throw x
             log("dato propio $command: ${x.message}")

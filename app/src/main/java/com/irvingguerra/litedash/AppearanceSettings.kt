@@ -73,13 +73,13 @@ internal val ThemeOptions = listOf(
  * Pestañas de Inicio y apariencia, en el orden en que se busca: el inicio (acomodo, fondo, entrada, tu nombre, modo
  * estacionado y hacerlo tu inicio), idioma y unidades, las barras, la interfaz (tarjetas y tamaño) y tema y brillo.
  */
-private enum class AppearanceTab(val title: Int) {
+internal enum class AppearanceTab(val title: Int) {
     HOME(R.string.tab_home), LANGUAGE_UNITS(R.string.tab_language_units), BAR(R.string.tab_bar_drawer), INTERFACE(R.string.tab_interface),
     THEME_BRIGHTNESS(R.string.tab_theme_brightness),
 }
 
 /** Las pestañas de Inicio y apariencia ([AppearanceTab]). */
-private const val APPEARANCE_TABS = "appearance"
+internal const val APPEARANCE_TABS = "appearance"
 
 /** Ajustes → Inicio y apariencia abre en Idioma y unidades (al volver tras cambiar de idioma). */
 internal fun openLanguageSettings() = selectTab(APPEARANCE_TABS, AppearanceTab.LANGUAGE_UNITS.ordinal)

@@ -32,6 +32,7 @@
     <string name="template_apply_title">Használod a(z) „%1$s” elrendezést ezen az oldalon?</string>
     <string name="template_apply_message">Amit rajta elrendeztél, eltűnik.</string>
     <string name="template_apply_confirm">Használat</string>
+    <string name="template_applied">Elrendezés alkalmazva: %1$s</string>
     <string name="template_center">Autó középen</string>
     <string name="template_side">Autó oldalt</string>
     <string name="template_vertical">Álló</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Még nincs mentett út.</string>
     <string name="trips_export">Exportálás CSV-be</string>
     <string name="trips_export_failed">Nem sikerült menteni a fájlt.</string>
+    <string name="fuel_price">Üzemanyagár</string>
+    <string name="fuel_price_hint">Ár</string>
+    <string name="fuel_price_per_liter">literenként</string>
+    <string name="fuel_price_per_gallon">gallononként</string>
+    <string name="fuel_price_help">A költség hozzávetőleges: a szkenner által olvasott adatokból számoljuk. Dízelnél a valósnál magasabb lehet.</string>
+    <string name="cost_today">Ma</string>
+    <string name="cost_week">Ezen a héten</string>
+    <string name="cost_month">Ebben a hónapban</string>
     <string name="trip_hours">%1$s ó</string>
     <string name="speed_from_gps">%1$s · GPS-ből</string>
     <string name="speed_from_obd">%1$s · OBD-ből</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Telefon</string>
     <string name="bar_item_voice">Hangvezérlés</string>
     <string name="bar_item_screen_off">Képernyő ki</string>
+    <string name="bar_item_pages">Oldalváltó nyilak</string>
+    <string name="bar_pages_help">Egy koppintással lapozhatsz. Akkor jelennek meg, ha a kezdőképernyőd legalább két oldalas.</string>
     <string name="bar_item_favorites">Kedvenc alkalmazásaid</string>
     <string name="bar_item_settings">Beállítások</string>
     <string name="bar_auto">Automatikus</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">Az autó nem válaszolt (%1$s)</string>
     <string name="own_unavailable">Nem sikerült lekérdezni: ellenőrizd, hogy a szkenner még csatlakozik-e.</string>
     <string name="own_remove_question">Eltávolítod ezt: „%1$s”?</string>
+    <string name="own_import">Importálás a Torque-ból</string>
+    <string name="own_import_pick">Koppints azokra, amelyeket menteni szeretnél. Szabad helyek: %1$d</string>
+    <string name="own_import_none">Ebből a listából itt semmi sem használható.</string>
+    <string name="own_import_not_list">Ez a fájl nem Torque-lista.</string>
+    <string name="own_import_too_big">Ez a lista túl nagy.</string>
+    <string name="own_import_unreadable">Nem sikerült beolvasni a fájlt.</string>
+    <string name="own_import_no_picker">Ha semmi sem nyílt meg, ezen a kijelzőn nem lehet fájlt választani.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d nem kompatibilis</item>
+        <item quantity="other">%d nem kompatibilis</item>
+    </plurals>
     <string name="cameras">Kamerák</string>
     <string name="camera_help">Nézd élőben a fejegységed kameráit. Semmit nem rögzít és nem ment.</string>
     <string name="camera_allow">Kamera engedélyezése</string>

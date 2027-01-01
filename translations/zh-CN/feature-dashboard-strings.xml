@@ -5,4 +5,15 @@
     <string name="dashboard_settings">小组件设置</string>
     <string name="dashboard_move">移到其他页面</string>
     <string name="dashboard_resize">调整大小</string>
+    <string name="dashboard_nudge_move">移动</string>
+    <string name="dashboard_nudge_left">向左移动</string>
+    <string name="dashboard_nudge_up">向上移动</string>
+    <string name="dashboard_nudge_down">向下移动</string>
+    <string name="dashboard_nudge_right">向右移动</string>
+    <string name="dashboard_nudge_width">宽度</string>
+    <string name="dashboard_nudge_narrower">变窄</string>
+    <string name="dashboard_nudge_wider">变宽</string>
+    <string name="dashboard_nudge_height">高度</string>
+    <string name="dashboard_nudge_shorter">变矮</string>
+    <string name="dashboard_nudge_taller">变高</string>
 </resources>

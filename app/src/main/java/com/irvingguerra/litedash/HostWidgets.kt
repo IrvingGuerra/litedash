@@ -255,7 +255,7 @@ object HostWidgets {
         if (!available) return
         val h = host()
         readPending()?.takeIf { System.currentTimeMillis() - it.at > PENDING_STALE_MS }?.let { abandon(it, null) }
-        val used = d.dashboard.hostWidgetIdsInUse(listOfNotNull(designUndo(d)?.page?.layout)) + listOfNotNull(readPending()?.id)
+        val used = d.dashboard.hostWidgetIdsInUse(listOfNotNull(designUndo(d)?.page?.layout, TemplateUndo.last?.before?.layout)) + listOfNotNull(readPending()?.id)
         val known = owned()
         sweeper.execute {
             val freed = synchronized(lock) {

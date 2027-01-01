@@ -32,6 +32,7 @@
     <string name="template_apply_title">इस पेज पर “%1$s” इस्तेमाल करें?</string>
     <string name="template_apply_message">इस पर आपने जो व्यवस्थित किया है, वह हट जाएगा।</string>
     <string name="template_apply_confirm">इस्तेमाल करें</string>
+    <string name="template_applied">लेआउट लागू हुआ: %1$s</string>
     <string name="template_center">बीच में कार</string>
     <string name="template_side">किनारे पर कार</string>
     <string name="template_vertical">खड़ी स्क्रीन</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">अभी कोई सफ़र सेव नहीं।</string>
     <string name="trips_export">CSV में एक्सपोर्ट करें</string>
     <string name="trips_export_failed">फ़ाइल सेव नहीं हो सकी।</string>
+    <string name="fuel_price">फ़्यूल की कीमत</string>
+    <string name="fuel_price_hint">कीमत</string>
+    <string name="fuel_price_per_liter">प्रति लीटर</string>
+    <string name="fuel_price_per_gallon">प्रति गैलन</string>
+    <string name="fuel_price_help">खर्च अनुमानित है: यह स्कैनर की रीडिंग से निकलता है। डीज़ल में यह ज़्यादा दिख सकता है।</string>
+    <string name="cost_today">आज</string>
+    <string name="cost_week">इस हफ़्ते</string>
+    <string name="cost_month">इस महीने</string>
     <string name="trip_hours">%1$s घं</string>
     <string name="speed_from_gps">%1$s · GPS से</string>
     <string name="speed_from_obd">%1$s · OBD से</string>
@@ -571,6 +580,8 @@
     <string name="bar_item_phone">फ़ोन</string>
     <string name="bar_item_voice">वॉइस</string>
     <string name="bar_item_screen_off">स्क्रीन बंद</string>
+    <string name="bar_item_pages">पेज के तीर</string>
+    <string name="bar_pages_help">एक टैप से पेज बदलें। ये तब दिखते हैं जब होम स्क्रीन पर दो या ज़्यादा पेज हों।</string>
     <string name="bar_item_favorites">आपके पसंदीदा ऐप्स</string>
     <string name="bar_item_settings">सेटिंग्स</string>
     <string name="bar_auto">ऑटोमैटिक</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">कार ने जवाब नहीं दिया (%1$s)</string>
     <string name="own_unavailable">पूछा नहीं जा सका: देखें कि स्कैनर अब भी जुड़ा है या नहीं।</string>
     <string name="own_remove_question">“%1$s” हटाएँ?</string>
+    <string name="own_import">Torque से इंपोर्ट करें</string>
+    <string name="own_import_pick">जिन्हें सेव करना है, उन पर टैप करें। खाली जगहें: %1$d</string>
+    <string name="own_import_none">इस सूची में से कुछ भी यहाँ इस्तेमाल नहीं हो सकता।</string>
+    <string name="own_import_not_list">यह फ़ाइल Torque की सूची नहीं है।</string>
+    <string name="own_import_too_big">यह सूची बहुत बड़ी है।</string>
+    <string name="own_import_unreadable">फ़ाइल पढ़ी नहीं जा सकी।</string>
+    <string name="own_import_no_picker">अगर कुछ नहीं खुला, तो इस स्क्रीन में फ़ाइल चुनने का तरीका नहीं है।</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d इस्तेमाल के लायक नहीं है</item>
+        <item quantity="other">%d इस्तेमाल के लायक नहीं हैं</item>
+    </plurals>
     <string name="cameras">कैमरे</string>
     <string name="camera_help">अपनी स्क्रीन के कैमरे लाइव देखें। कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
     <string name="camera_allow">कैमरे की अनुमति दें</string>

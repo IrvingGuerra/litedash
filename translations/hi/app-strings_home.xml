@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">पेज %1$d</string>
+    <string name="page_previous">पिछला पेज</string>
+    <string name="page_next">अगला पेज</string>
     <string name="page_add">पेज जोड़ें</string>
     <string name="page_remove">पेज हटाएँ</string>
     <string name="page_move_to">पेज पर ले जाएँ</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">इस पेज पर मैप विजेट है: पृष्ठभूमि में मैप के साथ दो मैप दिखेंगे।</string>
     <string name="map_backdrop_remove_widget">मैप विजेट हटाएँ</string>
     <string name="apps_loading">ऐप्स लोड हो रहे हैं…</string>
+    <string name="app_screen">ऐप की स्क्रीन</string>
+    <string name="app_screen_help">इक्वलाइज़र, कैमरा या किसी ऐप की दूसरी स्क्रीन सीधे खोलता है</string>
+    <string name="app_screen_none">इस ऐप में खोली जा सकने वाली कोई स्क्रीन नहीं है।</string>
+    <string name="app_screen_failed">Android ने यह स्क्रीन खोलने नहीं दी।</string>
+    <string name="app_screen_rejected">Android ने “%1$s” को खोलने नहीं दिया।</string>
     <string name="min_version_text">नई कारें और सुधार पाते रहने के लिए LiteDash अपडेट करें।</string>
     <string name="whats_new">नया क्या है</string>
     <string name="whats_new_text">अपनी कार ढूँढें: LiteDash Connect के साथ आपका फ़ोन जानता है कि आपने उसे कहाँ छोड़ा था।</string>

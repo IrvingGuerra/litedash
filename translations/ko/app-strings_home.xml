@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">%1$d페이지</string>
+    <string name="page_previous">이전 페이지</string>
+    <string name="page_next">다음 페이지</string>
     <string name="page_add">페이지 추가</string>
     <string name="page_remove">페이지 제거</string>
     <string name="page_move_to">이동할 페이지</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">이 페이지에 지도 위젯이 있어요. 배경 지도를 쓰면 지도가 두 개 보여요.</string>
     <string name="map_backdrop_remove_widget">지도 위젯 빼기</string>
     <string name="apps_loading">앱 불러오는 중…</string>
+    <string name="app_screen">앱 화면</string>
+    <string name="app_screen_help">이퀄라이저, 카메라 등 앱의 특정 화면을 바로 열어요</string>
+    <string name="app_screen_none">이 앱에는 열 수 있는 화면이 없어요.</string>
+    <string name="app_screen_failed">Android가 이 화면을 여는 것을 허용하지 않았어요.</string>
+    <string name="app_screen_rejected">Android가 “%1$s” 열기를 허용하지 않았어요.</string>
     <string name="min_version_text">자동차와 개선 사항을 계속 받으려면 LiteDash를 업데이트하세요.</string>
     <string name="whats_new">새로운 기능</string>
     <string name="whats_new_text">내 차 찾기: LiteDash Connect를 쓰면 휴대폰이 차를 세워 둔 곳을 알고 있습니다.</string>

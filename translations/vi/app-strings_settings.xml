@@ -32,4 +32,7 @@
         <item quantity="other">Xem tất cả ngôn ngữ (%d)</item>
     </plurals>
     <string name="language_show_less">Thu gọn</string>
+    <string name="settings_search">Tìm kiếm</string>
+    <string name="settings_search_help">Nhập điều bạn muốn thay đổi: độ sáng, đơn vị, âm lượng…</string>
+    <string name="settings_search_none">Không tìm thấy cài đặt nào</string>
 </resources>

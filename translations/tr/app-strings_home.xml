@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Sayfa %1$d</string>
+    <string name="page_previous">Önceki sayfa</string>
+    <string name="page_next">Sonraki sayfa</string>
     <string name="page_add">Sayfa ekle</string>
     <string name="page_remove">Sayfayı kaldır</string>
     <string name="page_move_to">Sayfaya taşı</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Bu sayfada Harita widget’ı var: arka planda haritayla iki harita görünür.</string>
     <string name="map_backdrop_remove_widget">Harita widget’ını kaldır</string>
     <string name="apps_loading">Uygulamalar yükleniyor…</string>
+    <string name="app_screen">Uygulama ekranı</string>
+    <string name="app_screen_help">Ekolayzeri, kamerayı veya bir uygulamanın başka bir ekranını doğrudan açar</string>
+    <string name="app_screen_none">Bu uygulamanın açılabilecek ekranı yok.</string>
+    <string name="app_screen_failed">Android bu ekranın açılmasına izin vermedi.</string>
+    <string name="app_screen_rejected">Android “%1$s” ekranının açılmasına izin vermedi.</string>
     <string name="min_version_text">Araç ve iyileştirme almaya devam etmek için LiteDash’i güncelleyin.</string>
     <string name="whats_new">Yenilikler</string>
     <string name="whats_new_text">Arabamı bul: LiteDash Connect ile telefonun onu nereye bıraktığını bilir.</string>

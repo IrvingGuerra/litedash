@@ -674,8 +674,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
 
     /** Una sola pregunta al auto con [p], revisada otra vez justo antes de mandarla. No guarda nada. */
     suspend fun testOwn(p: OwnPid): OwnResult {
-        val command = ownCommand(p.command)
-        if (command == null || ownProblem(p) != null) return OwnResult.Unavailable
+        val command = ownReady(p) ?: return OwnResult.Unavailable
         return withElm("dato propio $command") { e -> e.own(p, command, OWN_TIMEOUT_MS) } ?: OwnResult.Unavailable
     }
 
@@ -887,8 +886,11 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
      */
     private suspend fun poll(e: Elm327) {
         val reader = Reader(e)
-        // También al escribir el tamaño del motor: cambia lo que se pide.
-        snapshotFlow { bus.wanted to engineLiters }.distinctUntilChanged().collectLatest { (shown, _) -> reader.read(shown) }
+        // También al escribir el tamaño del motor o cambiar un dato propio que se ve: cambia lo que se pide.
+        snapshotFlow {
+            val shown = bus.wanted
+            Triple(shown, ownPids.filter { ownSignal(it.name) in shown }, engineLiters)
+        }.distinctUntilChanged().collectLatest { (shown, own, _) -> reader.read(shown, own) }
     }
 
     private inner class Reader(private val e: Elm327) {
@@ -902,6 +904,12 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
 
         /** Veces seguidas que ATRV no contestó: a la segunda se deja de pedir en esta conexión (cada una espera 3 s). */
         private var voltageSilent = 0
+
+        /** A qué dato propio le toca; sigue al cambiar de página, así uno que no contesta no se repite de inmediato. */
+        private val ownTurns = OwnTurns()
+
+        /** En la última vuelta el adaptador se quedó buscando al auto: los datos propios esperan a que vuelva. */
+        private var searching = false
 
         /**
          * El adaptador sigue buscando al auto (motor recién apagado): [signals] se vacían ya. Con varios datos la vuelta
@@ -925,7 +933,26 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             }
         }
 
-        suspend fun read(shown: Set<String>) {
+        /**
+         * Lee el dato propio [p]; null = no hay valor. Su silencio no cuenta como falla del enlace (de eso avisan los
+         * PIDs), salvo que sea lo [only] que se lee: ahí es lo único que nota si se perdió el adaptador.
+         */
+        private suspend fun readOwn(p: OwnPid, own: List<OwnPid>, only: Boolean): Float? {
+            val command = ownReady(p)
+            val result = if (command == null) null else lock.withLock {
+                val ask = { e.own(p, command, OWN_GAUGE_TIMEOUT_MS) { blank(own.map { ownSignal(it.name) }) } }
+                if (only) guard.ask { ask().also { if (it === OwnResult.Unavailable) throw ObdException(ObdError.ADAPTER_SILENT, "sin respuesta a $command") } }
+                else try {
+                    ask()
+                } catch (_: IOException) {
+                    null
+                }
+            }
+            ownTurns.done(p, SystemClock.elapsedRealtime(), answered = result is OwnResult.Value || result is OwnResult.NoValue)
+            return (result as? OwnResult.Value)?.value
+        }
+
+        suspend fun read(shown: Set<String>, own: List<OwnPid>) {
             val derived = DerivedSignals.filter { it.signal in shown }
             // De anyOf solo el primero que dé el auto: compute ignora los demás si está ese.
             val wanted = shown + derived.flatMap { d -> d.needs + listOfNotNull(d.anyOf.firstOrNull(::canRead)) + d.extras }
@@ -947,7 +974,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                 silence.unknown()
                 withContext(Dispatchers.Main) { carSilent = false }
             }
-            if (pids.isEmpty() && !adapterVoltage) return
+            if (pids.isEmpty() && !adapterVoltage && own.isEmpty()) return
+            searching = false
             silence.restart(SystemClock.elapsedRealtime())
             while (true) {
                 currentCoroutineContext().ensureActive()
@@ -956,18 +984,20 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                 if (slow) lastSlow = now
                 // Se leen todos y se publican juntos: un solo salto al hilo principal por vuelta.
                 val values = mutableListOf<Pair<String, Float?>>()
+                var lostInLap = false
                 for (p in pids) if (p.fast || slow) {
                     var lost = false
                     val value = lock.withLock {
                         guard.ask {
                             e.pid(p.code) {
                                 lost = true
-                                blank(pids.map { it.signal } + derived.map { it.signal } + if (estimateAir) listOf(Signal.MAF) else emptyList())
+                                blank(pids.map { it.signal } + derived.map { it.signal } + (if (estimateAir) listOf(Signal.MAF) else emptyList()) + own.map { ownSignal(it.name) })
                             }
                         }
                     }?.let(p.decode)
                     // Lo leído antes de perder al auto ya es viejo: no se publica al acabar la vuelta ni sirve para calcular.
                     if (lost) {
+                        lostInLap = true
                         for (i in values.indices) values[i] = values[i].first to null
                         last.clear()
                         smoothed.clear()
@@ -976,6 +1006,10 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                 }
                 // Solo cuenta lo que contesta el auto (no el voltaje del adaptador, que da aunque el contacto esté apagado).
                 if (values.isNotEmpty() && silence.lap(now, values.any { it.second != null })) note("sin datos del auto")
+                if (values.isNotEmpty()) {
+                    searching = lostInLap
+                    ownTurns.car(answers = values.any { it.second != null })
+                }
                 // Si el voltaje es lo único que se lee, su falla cuenta (así se nota la caída). Con PIDs, no: hay clones que
                 // no contestan ATRV y sumaban fallas hasta tirar la conexión; si el adaptador se perdió, los PIDs lo dicen.
                 if (adapterVoltage && slow) {
@@ -999,7 +1033,15 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                     for ((signal, value) in values) bus.publish(signal, value, Source.OBD)
                     if (carSilent != quiet) carSilent = quiet
                 }
-                delay(pollGap(pids.any { it.fast }, SystemClock.elapsedRealtime() - (lastSlow ?: now)))
+                // Los datos propios, uno por vuelta y ya publicado lo demás: los medidores normales no los esperan. No
+                // pasan por [silence]: que uno no conteste no dice nada del motor.
+                val turn = if (searching) null else ownTurns.next(own, SystemClock.elapsedRealtime())
+                if (turn != null) {
+                    val value = readOwn(turn, own, only = pids.isEmpty() && !adapterVoltage)
+                    withContext(Dispatchers.Main) { bus.publish(ownSignal(turn.name), value, Source.OBD) }
+                }
+                val ownWaiting = !searching && ownTurns.next(own, SystemClock.elapsedRealtime()) != null
+                delay(pollGap(ownWaiting || pids.any { it.fast }, SystemClock.elapsedRealtime() - (lastSlow ?: now)))
             }
         }
     }
@@ -1126,6 +1168,9 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
 
         /** Lo que se espera a un dato propio: una respuesta larga o de otro módulo tarda más que las del motor. */
         private const val OWN_TIMEOUT_MS = 5_000L
+
+        /** Lo mismo en un medidor: menos, porque los demás esperan mientras. */
+        private const val OWN_GAUGE_TIMEOUT_MS = 2_000L
         private const val KEY_BT_SOCKET = "bt_socket"
         /** El escáner que corta la conexión con "ATZ" ([ResetCuts]). */
         private const val KEY_NO_RESET = "no_reset"
@@ -1150,6 +1195,10 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         /** Hay un adaptador guardado (sin crear el escáner ni tocar Bluetooth). */
         fun hasSavedTarget(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(KEY_TYPE)
+
+        /** Los datos propios guardados, sin crear el escáner (para ofrecerlos en un medidor). */
+        fun savedOwnPids(context: Context): List<OwnPid> =
+            decodeOwnPids(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_OWN_PIDS, null))
 
         /** El adaptador guardado es un cable USB. */
         fun hasUsbTarget(context: Context) =

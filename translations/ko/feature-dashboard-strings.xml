@@ -5,4 +5,15 @@
     <string name="dashboard_settings">위젯 설정</string>
     <string name="dashboard_move">다른 페이지로 이동</string>
     <string name="dashboard_resize">크기 조정</string>
+    <string name="dashboard_nudge_move">이동</string>
+    <string name="dashboard_nudge_left">왼쪽으로 이동</string>
+    <string name="dashboard_nudge_up">위로 이동</string>
+    <string name="dashboard_nudge_down">아래로 이동</string>
+    <string name="dashboard_nudge_right">오른쪽으로 이동</string>
+    <string name="dashboard_nudge_width">너비</string>
+    <string name="dashboard_nudge_narrower">더 좁게</string>
+    <string name="dashboard_nudge_wider">더 넓게</string>
+    <string name="dashboard_nudge_height">높이</string>
+    <string name="dashboard_nudge_shorter">더 낮게</string>
+    <string name="dashboard_nudge_taller">더 높게</string>
 </resources>

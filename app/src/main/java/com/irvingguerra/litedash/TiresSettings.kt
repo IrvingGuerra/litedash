@@ -98,7 +98,7 @@ fun TiresSettings(d: Dependencies) {
     // Rotar sigue aunque se cambie de pestaña (el auto y las tarjetas viven aquí).
     val scope = rememberCoroutineScope()
     var chosen by remember { mutableStateOf<Wheel?>(null) }
-    when (tabs(listOf(R.string.tab_sensors, R.string.tires_pressure, R.string.tires_calibrate, R.string.tires_on_home, R.string.tires_diagnostics), TIRES_TABS)) {
+    when (tabs(TIRES_TAB_TITLES, TIRES_TABS)) {
         // La fuente y el auto en una sola pestaña (el auto sale una vez).
         0 -> {
             SourceCard(d)
@@ -119,7 +119,9 @@ fun TiresSettings(d: Dependencies) {
 }
 
 /** Las pestañas de Ajustes → Llantas (Sensores 0, Presión y avisos 1…). */
-private const val TIRES_TABS = "tires"
+internal const val TIRES_TABS = "tires"
+internal val TIRES_TAB_TITLES =
+    listOf(R.string.tab_sensors, R.string.tires_pressure, R.string.tires_calibrate, R.string.tires_on_home, R.string.tires_diagnostics)
 
 /** La vista desde arriba en su tarjeta. */
 @Composable

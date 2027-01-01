@@ -33,4 +33,7 @@
         <item quantity="other">Tüm dilleri göster (%d)</item>
     </plurals>
     <string name="language_show_less">Daha az göster</string>
+    <string name="settings_search">Ara</string>
+    <string name="settings_search_help">Değiştirmek istediğinizi yazın: parlaklık, birimler, ses…</string>
+    <string name="settings_search_none">Ayar bulunamadı</string>
 </resources>

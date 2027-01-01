@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Halaman %1$d</string>
+    <string name="page_previous">Halaman sebelumnya</string>
+    <string name="page_next">Halaman berikutnya</string>
     <string name="page_add">Tambah halaman</string>
     <string name="page_remove">Hapus halaman</string>
     <string name="page_move_to">Pindahkan ke halaman</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Halaman ini punya widget Peta: dengan peta sebagai latar, akan terlihat dua.</string>
     <string name="map_backdrop_remove_widget">Hapus widget Peta</string>
     <string name="apps_loading">Memuat aplikasi…</string>
+    <string name="app_screen">Layar aplikasi</string>
+    <string name="app_screen_help">Langsung membuka equalizer, kamera, atau layar lain dari sebuah aplikasi</string>
+    <string name="app_screen_none">Aplikasi ini tidak punya layar yang bisa dibuka.</string>
+    <string name="app_screen_failed">Android tidak mengizinkan layar ini dibuka.</string>
+    <string name="app_screen_rejected">Android tidak mengizinkan “%1$s” dibuka.</string>
     <string name="min_version_text">Perbarui LiteDash untuk terus mendapatkan mobil dan peningkatan.</string>
     <string name="whats_new">Yang baru</string>
     <string name="whats_new_text">Temukan mobil saya: dengan LiteDash Connect, ponsel Anda tahu di mana Anda meninggalkannya.</string>

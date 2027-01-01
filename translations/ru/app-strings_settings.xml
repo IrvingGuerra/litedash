@@ -35,4 +35,7 @@
         <item quantity="other">Все языки (%d)</item>
     </plurals>
     <string name="language_show_less">Свернуть</string>
+    <string name="settings_search">Поиск</string>
+    <string name="settings_search_help">Напиши, что хочешь изменить: яркость, единицы, громкость…</string>
+    <string name="settings_search_none">Такой настройки нет</string>
 </resources>

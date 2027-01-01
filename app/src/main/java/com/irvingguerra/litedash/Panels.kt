@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import com.irvingguerra.litedash.feature.apps.AppIcon
 import com.irvingguerra.litedash.feature.apps.rememberApps
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import com.irvingguerra.litedash.feature.obd.ObdState
+import com.irvingguerra.litedash.feature.obd.ownSignal
 
 /**
  * Paneles a pantalla completa en pantallas muy bajas (8.8" de 1280×480): todo se dibuja más chico para que quepa,
@@ -241,22 +243,28 @@ fun PickGaugePanel(d: Dependencies, tileId: String?, close: () -> Unit) {
     PanelScaffold(stringResource(R.string.pick_gauge), close) {
         Label(stringResource(R.string.pick_gauge_help), Typography.body, c.textMuted, modifier = Modifier.padding(bottom = 14.dp))
         if (noRoom) Label(stringResource(R.string.no_room), Typography.body, c.danger, modifier = Modifier.padding(bottom = 12.dp))
-        CardGrid(GaugeSpecs, minWidth = 200.dp, height = 120.dp, onClick = { spec ->
+        // Al final, los datos propios guardados en Taller → Sensores.
+        val choices = GaugeSpecs.map { GaugeChoice(it.signal, it.icon, stringResource(it.name), "", obd?.canShow(it.signal) ?: true) } +
+            rememberOwnPids(d).map { GaugeChoice(ownSignal(it.name), Icons.list, it.name, it.unit, true) }
+        CardGrid(choices, minWidth = 200.dp, height = 120.dp, onClick = { choice ->
             if (tileId != null) {
                 // Cambia el dato y se queda con su estilo.
                 val old = d.dashboard.tile(tileId)?.data ?: ""
-                d.dashboard.setData(tileId, GaugeLook.parse(old).encode(spec.signal))
+                d.dashboard.setData(tileId, GaugeLook.parse(old).encode(choice.signal))
                 close()
-            } else if (d.dashboard.addTile(TileTypes.GAUGE, spec.signal)) close()
+            } else if (d.dashboard.addTile(TileTypes.GAUGE, choice.signal)) close()
             else noRoom = true
-        }) { spec ->
-            val readable = obd?.canShow(spec.signal) ?: true
-            Icon(spec.icon, if (readable) c.accent else c.textMuted, 28.dp)
-            Label(stringResource(spec.name), Typography.subtitle, if (readable) c.text else c.textMuted, maxLines = 1)
-            if (!readable) Label(stringResource(R.string.gauge_unsupported), Typography.small, c.textMuted, maxLines = 1)
+        }) { choice ->
+            Icon(choice.icon, if (choice.readable) c.accent else c.textMuted, 28.dp)
+            Label(choice.name, Typography.subtitle, if (choice.readable) c.text else c.textMuted, maxLines = 1)
+            val detail = if (choice.readable) choice.unit else stringResource(R.string.gauge_unsupported)
+            if (detail.isNotEmpty()) Label(detail, Typography.small, c.textMuted, maxLines = 1)
         }
     }
 }
+
+/** Un dato de la lista de medidores; [unit] solo en los propios (los demás se conocen por su nombre). */
+private class GaugeChoice(val signal: String, val icon: ImageVector, val name: String, val unit: String, val readable: Boolean)
 
 /**
  * Tarjetas en cuadrícula, todas a la vista: tantas columnas como quepan (de [minWidth]
@@ -309,7 +317,7 @@ private enum class AddGroup(val title: Int, val types: List<String>) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPickGauge: () -> Unit, onPickWidget: () -> Unit, onTiresSettings: () -> Unit) {
+fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPickScreen: () -> Unit, onPickGauge: () -> Unit, onPickWidget: () -> Unit, onTiresSettings: () -> Unit) {
     val c = LocalColors.current
     var noRoom by remember { mutableStateOf(false) }
     fun add(type: String) {
@@ -337,7 +345,8 @@ fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPi
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Label(stringResource(group.title).uppercase(currentLocale()), Typography.label, c.textMuted, modifier = Modifier.padding(start = 4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-                            for (spec in specs) AddCard(spec, Modifier.width(width)) { add(spec.type) }
+                            for (spec in specs) AddCard(iconOf(spec.type), spec.name, spec.detail, Modifier.width(width)) { add(spec.type) }
+                            if (group == AddGroup.APPS) AddCard(Icons.openExternal, R.string.app_screen, R.string.app_screen_help, Modifier.width(width), onPickScreen)
                             if (group == AddGroup.ROAD) for (app in mapApps) {
                                 AppWindowCard(d, app, Modifier.width(width)) { if (d.dashboard.addTile(TileTypes.APP_WINDOW, app.key)) close() else noRoom = true }
                             }
@@ -351,17 +360,17 @@ fun AddTilePanel(d: Dependencies, close: () -> Unit, onPickApp: () -> Unit, onPi
 
 /** Un widget para agregar: su ícono en un círculo del color de la interfaz, su nombre y qué hace. */
 @Composable
-private fun AddCard(spec: TileSpec, modifier: Modifier, onClick: () -> Unit) {
+private fun AddCard(icon: ImageVector, name: Int, detail: Int?, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalColors.current
     Card(modifier.height(if (isSmallScreen()) 96.dp else 104.dp), onClick = onClick) {
         Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                Icon(iconOf(spec.type), c.accent, 24.dp)
+                Icon(icon, c.accent, 24.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Label(stringResource(spec.name), Typography.subtitle, maxLines = 1)
+                Label(stringResource(name), Typography.subtitle, maxLines = 1)
                 // Tres renglones: caben en la tarjeta y en pantallas de pie o idiomas largos dos no alcanzaban (Radio).
-                spec.detail?.let { Label(stringResource(it), Typography.small, c.textMuted, maxLines = 3) }
+                detail?.let { Label(stringResource(it), Typography.small, c.textMuted, maxLines = 3) }
             }
         }
     }

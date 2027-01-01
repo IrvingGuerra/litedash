@@ -53,6 +53,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
@@ -73,6 +76,8 @@ import com.irvingguerra.litedash.feature.map.ROUTE_BLUE
 class BarActions(
     /** De vuelta al tablero: cierra lo que haya en grande o abierto. */
     val onHome: () -> Unit,
+    /** Otra página del inicio: −1 la de antes, 1 la que sigue. */
+    val onPage: (Int) -> Unit,
     val onApps: () -> Unit,
     val onMusic: () -> Unit,
     val onNavigate: () -> Unit,
@@ -111,6 +116,9 @@ fun AppBar(
     mapOpen: Boolean = false,
     /** Con la guía de LiteDash: el botón de navegar lleva un punto. */
     guiding: Boolean = false,
+    /** Las páginas del inicio: la que se ve (0 = la primera) y cuántas hay. Con una sola, sus flechas no salen. */
+    page: Int = 0,
+    pageCount: Int = 1,
     /** Lo que va encima de la barra, a su medida (las luces navideñas: en la flotante, solo sobre la píldora). */
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -124,11 +132,11 @@ fun AppBar(
         icon = (if (small) 56.dp else if (short) 36.dp else 44.dp) * k,
         box = (if (small) 68.dp else if (short) 46.dp else 56.dp) * k,
     )
-    val items = prefs.barItems.filter { it != BarItem.VOICE || actions.onVoice != null }
+    val items = prefs.barItems.filter { (it != BarItem.VOICE || actions.onVoice != null) && (it != BarItem.PAGES || pageCount > 1) }
     // Lo de adentro, con los colores que le tocan sobre la piel (de vidrio, sin grises opacos).
     val look = LocalCardLook.current
     val inner = remember(c, look.style, vertical) { if (vertical) c else contentColors(c, look, plain = false) }
-    val item = @Composable { it: BarItem -> CompositionLocalProvider(LocalColors provides inner) { BarButton(it, sizes, vertical, musicOpen, mapOpen, actions, guiding) } }
+    val item = @Composable { it: BarItem -> CompositionLocalProvider(LocalColors provides inner) { BarButton(it, sizes, vertical, musicOpen, mapOpen, actions, guiding, page > 0, page < pageCount - 1) } }
     val badged = badgedApps(prefs)
     val favoritesBlock = @Composable { maxApps: Int? ->
         val shown = if (maxApps != null) favorites.take(maxApps) else favorites
@@ -181,7 +189,9 @@ fun AppBar(
                 center = {
                     // De tus favoritas caben las que quepan junto a los botones del centro: en pantallas chicas no se encima.
                     BoxWithConstraints(contentAlignment = Alignment.Center) {
-                        val buttons = middle.count { it != BarItem.FAVORITES }
+                        val others = middle.count { it != BarItem.FAVORITES }
+                        // Las dos flechas van lado a lado: acostada, ocupan más que un botón.
+                        val buttons = if (!vertical && BarItem.PAGES in middle) others - 1 + 2 * PAGE_ARROW else others.toFloat()
                         val apps = (if (vertical) (maxHeight - (sizes.button + 4.dp) * buttons) / (sizes.button + 4.dp) else (maxWidth - sizes.button * buttons) / (sizes.box + 8.dp)).toInt().coerceAtLeast(0)
                         val parts = @Composable { for (i in middle) if (i == BarItem.FAVORITES) favoritesBlock(apps) else item(i) }
                         if (vertical) Column(Modifier.clipToBounds(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) { parts() }
@@ -204,7 +214,7 @@ fun AppBar(
 internal fun BarPreview(repo: AppRepository, favorites: List<App>, items: List<BarItem>, selected: BarItem?, onSelect: (BarItem) -> Unit) {
     val c = LocalColors.current
     val sizes = BarSizes(button = 48.dp, icon = 36.dp)
-    val actions = remember { BarActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
+    val actions = remember { BarActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
     val shape = RoundedCornerShape(Radius.card)
     val mark = RoundedCornerShape(Radius.inner)
     // Lo elegido (también lo recién agregado o movido) se trae a la vista, al centro si se puede, sin animar.
@@ -272,12 +282,17 @@ private data class BarSizes(val button: Dp, val icon: Dp, val box: Dp = button, 
 
 /** Un botón de la barra. Las favoritas no pasan por aquí: van en su propio bloque. */
 @Composable
-private fun BarButton(item: BarItem, sizes: BarSizes, vertical: Boolean, musicOpen: Boolean, mapOpen: Boolean, actions: BarActions, guiding: Boolean = false) {
+private fun BarButton(item: BarItem, sizes: BarSizes, vertical: Boolean, musicOpen: Boolean, mapOpen: Boolean, actions: BarActions, guiding: Boolean = false, before: Boolean = true, after: Boolean = true) {
     val c = LocalColors.current
     // Su nombre, para el lector de pantalla (el mismo que en Ajustes → Barra).
     val label = item.title()?.let { stringResource(it) }
     when (item) {
         BarItem.HOME -> IconButton(Icons.home, actions.onHome, size = sizes.button, label = label)
+        // Lado a lado también en la barra lateral: ocupan el alto de un solo botón.
+        BarItem.PAGES -> Row {
+            PageArrow(-1, before, sizes.button, actions.onPage)
+            PageArrow(1, after, sizes.button, actions.onPage)
+        }
         BarItem.APPS -> IconButton(Icons.apps, actions.onApps, size = sizes.button, label = label)
         // La pantalla Música (como en Tesla); marcado mientras está abierta.
         BarItem.MUSIC -> IconButton(Icons.music, actions.onMusic, size = sizes.button, background = if (musicOpen) c.surfaceHigh else Color.Transparent, label = label)
@@ -298,11 +313,31 @@ private fun BarButton(item: BarItem, sizes: BarSizes, vertical: Boolean, musicOp
     }
 }
 
+/** El ancho de una flecha de página, contra el de un botón. */
+private const val PAGE_ARROW = 0.72f
+
+/** Una flecha de página ([by] = −1 o 1), más angosta que un botón; atenuada y sin efecto si ya no hay página hacia allá. */
+@Composable
+private fun PageArrow(by: Int, enabled: Boolean, button: Dp, onPage: (Int) -> Unit) {
+    val c = LocalColors.current
+    val label = stringResource(if (by < 0) R.string.page_previous else R.string.page_next)
+    Box(
+        Modifier
+            .size(button * PAGE_ARROW, button)
+            .clip(RoundedCornerShape(Radius.inner))
+            .clickable(enabled = enabled, role = Role.Button) { onPage(by) }
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.graphicsLayer { rotationZ = if (by < 0) 180f else 0f }) { Icon(Icons.chevron, if (enabled) c.text else c.textMuted.copy(alpha = 0.35f), button * 0.5f) }
+    }
+}
+
 /**
  * La barra al acomodar: sus botones con ✕ y sus dos divisiones (las rayas); se dejan presionados un momento y se
  * arrastran para cambiar su orden o de parte (los demás se recorren al pasarlos). Si no caben, se deslizan. Ajustes y "Barra" van fijos al final: siempre se
  * alcanzan, aunque haya muchos botones o la pantalla sea chica. Se trabaja sobre la lista guardada: lo que
- * no se ve aquí (la voz sin asistente) no se pierde al quitar o mover otro.
+ * no se ve aquí (la voz sin asistente, las flechas con una sola página) no se pierde al quitar o mover otro.
  */
 @Composable
 private fun EditableBar(

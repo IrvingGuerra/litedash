@@ -33,4 +33,7 @@
         <item quantity="other">Visa alla språk (%d)</item>
     </plurals>
     <string name="language_show_less">Visa färre</string>
+    <string name="settings_search">Sök</string>
+    <string name="settings_search_help">Skriv vad du vill ändra: ljusstyrka, enheter, volym…</string>
+    <string name="settings_search_none">Ingen inställning hittades</string>
 </resources>

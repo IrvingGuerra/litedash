@@ -26,6 +26,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Page %1$d</string>
+    <string name="page_previous">Page précédente</string>
+    <string name="page_next">Page suivante</string>
     <string name="page_add">Ajouter une page</string>
     <string name="page_remove">Retirer la page</string>
     <string name="page_move_to">Déplacer vers la page</string>
@@ -39,6 +41,11 @@
     <string name="map_backdrop_has_widget">Cette page a un widget Carte : avec la carte en fond, tu en verrais deux.</string>
     <string name="map_backdrop_remove_widget">Retirer le widget Carte</string>
     <string name="apps_loading">Chargement des applis…</string>
+    <string name="app_screen">Écran d\'une appli</string>
+    <string name="app_screen_help">Ouvre directement l\'égaliseur, la caméra ou un autre écran d\'une appli</string>
+    <string name="app_screen_none">Cette appli n\'a aucun écran qui puisse être ouvert.</string>
+    <string name="app_screen_failed">Android n\'a pas autorisé l\'ouverture de cet écran.</string>
+    <string name="app_screen_rejected">Android n\'a pas autorisé l\'ouverture de « %1$s ».</string>
     <string name="min_version_text">Mettez LiteDash à jour pour continuer à recevoir des voitures et des améliorations.</string>
     <string name="whats_new">Nouveautés</string>
     <string name="whats_new_text">Retrouve ta voiture : avec LiteDash Connect, ton téléphone sait où tu l\'as laissée.</string>

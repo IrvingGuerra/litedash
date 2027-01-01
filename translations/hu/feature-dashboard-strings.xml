@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Widget beállításai</string>
     <string name="dashboard_move">Áthelyezés másik oldalra</string>
     <string name="dashboard_resize">Átméretezés</string>
+    <string name="dashboard_nudge_move">Hely</string>
+    <string name="dashboard_nudge_left">Mozgatás balra</string>
+    <string name="dashboard_nudge_up">Mozgatás felfelé</string>
+    <string name="dashboard_nudge_down">Mozgatás lefelé</string>
+    <string name="dashboard_nudge_right">Mozgatás jobbra</string>
+    <string name="dashboard_nudge_width">Szélesség</string>
+    <string name="dashboard_nudge_narrower">Keskenyebb</string>
+    <string name="dashboard_nudge_wider">Szélesebb</string>
+    <string name="dashboard_nudge_height">Magasság</string>
+    <string name="dashboard_nudge_shorter">Alacsonyabb</string>
+    <string name="dashboard_nudge_taller">Magasabb</string>
 </resources>

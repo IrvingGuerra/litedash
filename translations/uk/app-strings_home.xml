@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Сторінка %1$d</string>
+    <string name="page_previous">Попередня сторінка</string>
+    <string name="page_next">Наступна сторінка</string>
     <string name="page_add">Додати сторінку</string>
     <string name="page_remove">Видалити сторінку</string>
     <string name="page_move_to">Перемістити на сторінку</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">На цій сторінці вже є віджет «Карта»: із картою на тлі їх буде дві.</string>
     <string name="map_backdrop_remove_widget">Видалити віджет «Карта»</string>
     <string name="apps_loading">Завантаження застосунків…</string>
+    <string name="app_screen">Екран застосунку</string>
+    <string name="app_screen_help">Одразу відкриває еквалайзер, камеру або інший екран застосунку</string>
+    <string name="app_screen_none">Цей застосунок не має екранів, які можна відкрити.</string>
+    <string name="app_screen_failed">Android не дозволив відкрити цей екран.</string>
+    <string name="app_screen_rejected">Android не дозволив відкрити «%1$s».</string>
     <string name="min_version_text">Оновіть LiteDash, щоб і далі отримувати авто та покращення.</string>
     <string name="whats_new">Що нового</string>
     <string name="whats_new_text">Знайти авто: з LiteDash Connect телефон знає, де ви його залишили.</string>

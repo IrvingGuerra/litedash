@@ -79,8 +79,9 @@ import com.irvingguerra.litedash.feature.car.PaintFinish
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Dónde se recuerda la pestaña de Tu auto. */
-private const val CAR_TABS = "car"
+/** Las pestañas de Tu auto y dónde se recuerda la elegida. */
+internal const val CAR_TABS = "car"
+internal val CAR_TAB_TITLES = listOf(R.string.tab_my_car, R.string.tab_models, R.string.reminders)
 
 /** Ajustes → Tu auto abre en Modelos («Ver el catálogo» de la bienvenida). */
 internal fun openCarModels() = selectTab(CAR_TABS, 1)
@@ -116,7 +117,7 @@ internal fun CarSettings(d: Dependencies) {
             unreachable = true
         }
     }
-    val tab = tabs(listOf(R.string.tab_my_car, R.string.tab_models, R.string.reminders), CAR_TABS)
+    val tab = tabs(CAR_TAB_TITLES, CAR_TABS)
     val entry = pkg?.let { p -> catalog?.firstOrNull { it.id == p.id } }
 
     if (tab == 0) BoxWithConstraints(Modifier.fillMaxWidth()) {

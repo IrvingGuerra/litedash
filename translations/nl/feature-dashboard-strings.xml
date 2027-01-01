@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Widget-instellingen</string>
     <string name="dashboard_move">Naar andere pagina verplaatsen</string>
     <string name="dashboard_resize">Formaat wijzigen</string>
+    <string name="dashboard_nudge_move">Plaats</string>
+    <string name="dashboard_nudge_left">Naar links</string>
+    <string name="dashboard_nudge_up">Omhoog</string>
+    <string name="dashboard_nudge_down">Omlaag</string>
+    <string name="dashboard_nudge_right">Naar rechts</string>
+    <string name="dashboard_nudge_width">Breedte</string>
+    <string name="dashboard_nudge_narrower">Smaller</string>
+    <string name="dashboard_nudge_wider">Breder</string>
+    <string name="dashboard_nudge_height">Hoogte</string>
+    <string name="dashboard_nudge_shorter">Lager</string>
+    <string name="dashboard_nudge_taller">Hoger</string>
 </resources>

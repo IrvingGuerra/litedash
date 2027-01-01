@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Widgetinställningar</string>
     <string name="dashboard_move">Flytta till en annan sida</string>
     <string name="dashboard_resize">Ändra storlek</string>
+    <string name="dashboard_nudge_move">Flytta</string>
+    <string name="dashboard_nudge_left">Flytta åt vänster</string>
+    <string name="dashboard_nudge_up">Flytta uppåt</string>
+    <string name="dashboard_nudge_down">Flytta nedåt</string>
+    <string name="dashboard_nudge_right">Flytta åt höger</string>
+    <string name="dashboard_nudge_width">Bredd</string>
+    <string name="dashboard_nudge_narrower">Smalare</string>
+    <string name="dashboard_nudge_wider">Bredare</string>
+    <string name="dashboard_nudge_height">Höjd</string>
+    <string name="dashboard_nudge_shorter">Lägre</string>
+    <string name="dashboard_nudge_taller">Högre</string>
 </resources>

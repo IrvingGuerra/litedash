@@ -360,7 +360,7 @@ private fun Colors.shades(p: GaugeParts): List<Color> = when {
 }
 
 /** El color de lo que se llena para el valor [f] (0–1); lo que preocupa, siempre rojo. */
-private fun Colors.gauge(color: GaugeColor, car: Color, f: Float, warning: Boolean): Color =
+internal fun Colors.gauge(color: GaugeColor, car: Color, f: Float, warning: Boolean): Color =
     if (warning) danger else colorAt(ramp(color, car), f)
 
 /** Lo mismo que [gauge] para cualquier valor con [colorAt]: se arma una vez fuera del dibujo, no por cuadro. */

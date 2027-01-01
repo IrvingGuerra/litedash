@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Σελίδα %1$d</string>
+    <string name="page_previous">Προηγούμενη σελίδα</string>
+    <string name="page_next">Επόμενη σελίδα</string>
     <string name="page_add">Προσθήκη σελίδας</string>
     <string name="page_remove">Αφαίρεση σελίδας</string>
     <string name="page_move_to">Μετακίνηση στη σελίδα</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Αυτή η σελίδα έχει widget Χάρτη: με τον χάρτη στο φόντο θα βλέπεις δύο.</string>
     <string name="map_backdrop_remove_widget">Αφαίρεση του widget Χάρτη</string>
     <string name="apps_loading">Φόρτωση εφαρμογών…</string>
+    <string name="app_screen">Οθόνη εφαρμογής</string>
+    <string name="app_screen_help">Ανοίγει απευθείας τον ισοσταθμιστή, την κάμερα ή άλλη οθόνη μιας εφαρμογής</string>
+    <string name="app_screen_none">Αυτή η εφαρμογή δεν έχει οθόνες που μπορούν να ανοίξουν.</string>
+    <string name="app_screen_failed">Το Android δεν επέτρεψε να ανοίξει αυτή η οθόνη.</string>
+    <string name="app_screen_rejected">Το Android δεν επέτρεψε να ανοίξει το «%1$s».</string>
     <string name="min_version_text">Ενημερώστε το LiteDash για να συνεχίσετε να λαμβάνετε αυτοκίνητα και βελτιώσεις.</string>
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="whats_new_text">Βρες το αυτοκίνητό σου: με το LiteDash Connect το κινητό σου ξέρει πού το άφησες.</string>

@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Setările widgetului</string>
     <string name="dashboard_move">Mută pe altă pagină</string>
     <string name="dashboard_resize">Redimensionează</string>
+    <string name="dashboard_nudge_move">Mută</string>
+    <string name="dashboard_nudge_left">Mută la stânga</string>
+    <string name="dashboard_nudge_up">Mută în sus</string>
+    <string name="dashboard_nudge_down">Mută în jos</string>
+    <string name="dashboard_nudge_right">Mută la dreapta</string>
+    <string name="dashboard_nudge_width">Lățime</string>
+    <string name="dashboard_nudge_narrower">Mai îngust</string>
+    <string name="dashboard_nudge_wider">Mai lat</string>
+    <string name="dashboard_nudge_height">Înălțime</string>
+    <string name="dashboard_nudge_shorter">Mai scund</string>
+    <string name="dashboard_nudge_taller">Mai înalt</string>
 </resources>

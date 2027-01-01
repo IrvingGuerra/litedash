@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Pagina %1$d</string>
+    <string name="page_previous">Pagina anterioară</string>
+    <string name="page_next">Pagina următoare</string>
     <string name="page_add">Adaugă pagină</string>
     <string name="page_remove">Elimină pagina</string>
     <string name="page_move_to">Mută pe pagina</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Pagina are un widget Hartă: cu harta pe fundal s-ar vedea două.</string>
     <string name="map_backdrop_remove_widget">Elimină widgetul Hartă</string>
     <string name="apps_loading">Se încarcă aplicațiile…</string>
+    <string name="app_screen">Ecranul unei aplicații</string>
+    <string name="app_screen_help">Deschide direct egalizatorul, camera sau alt ecran al unei aplicații</string>
+    <string name="app_screen_none">Aplicația asta nu are ecrane care pot fi deschise.</string>
+    <string name="app_screen_failed">Android nu a permis deschiderea acestui ecran.</string>
+    <string name="app_screen_rejected">Android nu a permis deschiderea „%1$s”.</string>
     <string name="min_version_text">Actualizează LiteDash ca să primești în continuare mașini și îmbunătățiri.</string>
     <string name="whats_new">Noutăți</string>
     <string name="whats_new_text">Găsește-ți mașina: cu LiteDash Connect, telefonul tău știe unde ai lăsat-o.</string>

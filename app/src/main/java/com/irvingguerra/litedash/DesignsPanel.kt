@@ -366,8 +366,8 @@ internal fun DesignSettingsCard(d: Dependencies, onDesigns: () -> Unit) {
     }
 }
 
-/** Cuánto dura a la vista el aviso «Diseño aplicado · Deshacer». */
-private const val NOTICE_MS = 10_000L
+/** Cuánto dura a la vista el aviso «Diseño aplicado · Deshacer» (y el de las plantillas). */
+internal const val UNDO_NOTICE_MS = 10_000L
 
 /** Recién aplicado un Diseño: el aviso con «Deshacer» arriba del inicio, 10 s (con los demás avisos flotantes). */
 @Composable
@@ -376,7 +376,7 @@ internal fun DesignAppliedNotice(d: Dependencies) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(DesignNotice.shown) {
-        delay(NOTICE_MS)
+        delay(UNDO_NOTICE_MS)
         DesignNotice.hide()
     }
     if (designUndo(d) == null) return

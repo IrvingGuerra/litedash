@@ -138,6 +138,28 @@ fun List<Tile>.arrange(moved: Tile, c: Grid): List<Tile>? {
     return map { orig -> placed.first { it.id == orig.id } }.let { if (before == null) it + moved else it }
 }
 
+/** Un paso al acomodar con toques: hacia dónde se mueve la pieza o cómo cambia de tamaño. */
+enum class Nudge(val cols: Int, val rows: Int, val resizing: Boolean = false) {
+    LEFT(-1, 0), UP(0, -1), DOWN(0, 1), RIGHT(1, 0),
+    NARROWER(-1, 0, true), WIDER(1, 0, true), SHORTER(0, -1, true), TALLER(0, 1, true),
+}
+
+/**
+ * El acomodo con [tile] un paso hacia [step] (las que estorban se hacen a un lado, [arrange]) o null si no se puede. Al
+ * mover, si en la celda de junto no cabe, va a la siguiente donde sí: así brinca a una vecina grande en vez de atorarse.
+ */
+fun List<Tile>.nudged(tile: Tile, step: Nudge, min: SizeLimits, c: Grid): List<Tile>? {
+    if (step.resizing) {
+        val sized = tile.copy(width = tile.width + step.cols, height = tile.height + step.rows)
+        // Solo se revisa el lado que cambia: el otro puede venir de antes por debajo de su mínimo.
+        if (step.cols != 0 && sized.width < min.minWidth || step.rows != 0 && sized.height < min.minHeight) return null
+        return arrange(sized, c)
+    }
+    return generateSequence(tile.copy(col = tile.col + step.cols, row = tile.row + step.rows)) { it.copy(col = it.col + step.cols, row = it.row + step.rows) }
+        .takeWhile { it.inside(c) }
+        .firstNotNullOfOrNull { arrange(it, c) }
+}
+
 /** Cuántos lugares cercanos prueba el empuje en cadena (es el paso caro). */
 private const val CHAIN_TRIES = 40
 

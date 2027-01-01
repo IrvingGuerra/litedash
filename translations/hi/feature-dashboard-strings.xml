@@ -5,4 +5,15 @@
     <string name="dashboard_settings">विजेट सेटिंग्स</string>
     <string name="dashboard_move">दूसरे पेज पर ले जाएँ</string>
     <string name="dashboard_resize">साइज़ बदलें</string>
+    <string name="dashboard_nudge_move">जगह</string>
+    <string name="dashboard_nudge_left">बाएँ ले जाएँ</string>
+    <string name="dashboard_nudge_up">ऊपर ले जाएँ</string>
+    <string name="dashboard_nudge_down">नीचे ले जाएँ</string>
+    <string name="dashboard_nudge_right">दाएँ ले जाएँ</string>
+    <string name="dashboard_nudge_width">चौड़ाई</string>
+    <string name="dashboard_nudge_narrower">कम चौड़ा</string>
+    <string name="dashboard_nudge_wider">ज़्यादा चौड़ा</string>
+    <string name="dashboard_nudge_height">ऊँचाई</string>
+    <string name="dashboard_nudge_shorter">कम ऊँचा</string>
+    <string name="dashboard_nudge_taller">ज़्यादा ऊँचा</string>
 </resources>

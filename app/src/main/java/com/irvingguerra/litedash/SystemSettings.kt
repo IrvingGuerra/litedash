@@ -194,7 +194,7 @@ private fun About(d: Dependencies) {
  */
 @Composable
 internal fun Modules(d: Dependencies, revision: Int, open: (SettingsSection) -> Unit) {
-    val permissions = tabs(listOf(R.string.modules, R.string.tab_permissions), MODULES_TABS) == 1
+    val permissions = tabs(MODULES_TAB_TITLES, MODULES_TABS) == 1
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (permissions) return@Column Permissions(d, revision)
         ModuleRow(Icons.engine, stringResource(R.string.module_obd), d.obdModule, { d.obdModule = it }) { open(SettingsSection.WORKSHOP) }
@@ -217,7 +217,8 @@ internal fun Modules(d: Dependencies, revision: Int, open: (SettingsSection) -> 
 }
 
 /** Las pestañas de Módulos (Módulos 0, Permisos 1). */
-private const val MODULES_TABS = "modules"
+internal const val MODULES_TABS = "modules"
+internal val MODULES_TAB_TITLES = listOf(R.string.modules, R.string.tab_permissions)
 
 /**
  * Módulos → Permisos: prender los pide; apagar solo se puede en Ajustes de Android. [revision]

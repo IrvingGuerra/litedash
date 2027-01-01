@@ -5,4 +5,15 @@
     <string name="dashboard_settings">ウィジェットの設定</string>
     <string name="dashboard_move">別のページに移動</string>
     <string name="dashboard_resize">サイズ変更</string>
+    <string name="dashboard_nudge_move">移動</string>
+    <string name="dashboard_nudge_left">左へ移動</string>
+    <string name="dashboard_nudge_up">上へ移動</string>
+    <string name="dashboard_nudge_down">下へ移動</string>
+    <string name="dashboard_nudge_right">右へ移動</string>
+    <string name="dashboard_nudge_width">幅</string>
+    <string name="dashboard_nudge_narrower">幅を狭く</string>
+    <string name="dashboard_nudge_wider">幅を広く</string>
+    <string name="dashboard_nudge_height">高さ</string>
+    <string name="dashboard_nudge_shorter">低く</string>
+    <string name="dashboard_nudge_taller">高く</string>
 </resources>

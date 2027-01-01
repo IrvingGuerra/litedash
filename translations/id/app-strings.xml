@@ -32,6 +32,7 @@
     <string name="template_apply_title">Pakai “%1$s” di halaman ini?</string>
     <string name="template_apply_message">Yang sudah kamu tata di halaman ini akan dihapus.</string>
     <string name="template_apply_confirm">Pakai</string>
+    <string name="template_applied">Tata letak diterapkan: %1$s</string>
     <string name="template_center">Mobil di tengah</string>
     <string name="template_side">Mobil di samping</string>
     <string name="template_vertical">Potret</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Belum ada perjalanan tersimpan.</string>
     <string name="trips_export">Ekspor ke CSV</string>
     <string name="trips_export_failed">Gagal menyimpan berkas.</string>
+    <string name="fuel_price">Harga bahan bakar</string>
+    <string name="fuel_price_hint">Harga</string>
+    <string name="fuel_price_per_liter">per liter</string>
+    <string name="fuel_price_per_gallon">per galon</string>
+    <string name="fuel_price_help">Biayanya perkiraan: dihitung dari yang dibaca pemindai. Untuk diesel, hasilnya bisa terlalu tinggi.</string>
+    <string name="cost_today">Hari ini</string>
+    <string name="cost_week">Minggu ini</string>
+    <string name="cost_month">Bulan ini</string>
     <string name="trip_hours">%1$s jam</string>
     <string name="speed_from_gps">%1$s · dari GPS</string>
     <string name="speed_from_obd">%1$s · dari OBD</string>
@@ -569,6 +578,8 @@
     <string name="bar_item_phone">Telepon</string>
     <string name="bar_item_voice">Suara</string>
     <string name="bar_item_screen_off">Matikan layar</string>
+    <string name="bar_item_pages">Panah halaman</string>
+    <string name="bar_pages_help">Ganti halaman dengan sekali ketuk. Muncul jika beranda Anda punya dua halaman atau lebih.</string>
     <string name="bar_item_favorites">Aplikasi favorit Anda</string>
     <string name="bar_item_settings">Setelan</string>
     <string name="bar_auto">Otomatis</string>
@@ -1090,6 +1101,16 @@
     <string name="own_silent">Mobil tidak menjawab (%1$s)</string>
     <string name="own_unavailable">Tidak bisa bertanya: periksa apakah pemindai masih terhubung.</string>
     <string name="own_remove_question">Hapus “%1$s”?</string>
+    <string name="own_import">Impor dari Torque</string>
+    <string name="own_import_pick">Ketuk yang ingin Anda simpan. Tempat kosong: %1$d</string>
+    <string name="own_import_none">Tidak ada isi daftar itu yang bisa dipakai di sini.</string>
+    <string name="own_import_not_list">Berkas itu bukan daftar Torque.</string>
+    <string name="own_import_too_big">Daftar itu terlalu besar.</string>
+    <string name="own_import_unreadable">Gagal membaca berkas.</string>
+    <string name="own_import_no_picker">Jika tidak ada yang terbuka, layar ini tidak punya cara untuk memilih berkas.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="other">%d tidak kompatibel</item>
+    </plurals>
     <string name="cameras">Kamera</string>
     <string name="camera_help">Lihat langsung kamera di layar Anda. Tidak ada yang direkam atau disimpan.</string>
     <string name="camera_allow">Izinkan kamera</string>

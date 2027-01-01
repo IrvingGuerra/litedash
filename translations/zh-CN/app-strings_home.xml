@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">第 %1$d 页</string>
+    <string name="page_previous">上一页</string>
+    <string name="page_next">下一页</string>
     <string name="page_add">添加页面</string>
     <string name="page_remove">移除页面</string>
     <string name="page_move_to">移到页面</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">此页面有地图小组件：使用地图背景会看到两个地图。</string>
     <string name="map_backdrop_remove_widget">移除地图小组件</string>
     <string name="apps_loading">正在加载应用…</string>
+    <string name="app_screen">应用界面</string>
+    <string name="app_screen_help">直接打开均衡器、摄像头或应用的其他界面</string>
+    <string name="app_screen_none">此应用没有可以打开的界面。</string>
+    <string name="app_screen_failed">Android 不允许打开此界面。</string>
+    <string name="app_screen_rejected">Android 不允许打开“%1$s”。</string>
     <string name="min_version_text">更新 LiteDash，继续获取车型和改进。</string>
     <string name="whats_new">新功能</string>
     <string name="whats_new_text">寻找我的车：有了 LiteDash Connect，手机会知道你把车停在哪里。</string>

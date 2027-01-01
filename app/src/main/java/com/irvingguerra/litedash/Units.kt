@@ -1,5 +1,8 @@
 package com.irvingguerra.litedash
 
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -101,12 +104,16 @@ fun fuelShown(percent: Float, units: UnitChoice): Float {
     return if (units.miles) liters * GAL_PER_L else liters
 }
 
+/** Un número escrito con coma, punto o el separador árabe (٫), con o sin espacios; null si no se entiende. */
+private fun parseDecimal(text: String): Float? =
+    text.filterNot { it.isWhitespace() }.replace(',', '.').replace('\u066B', '.').toFloatOrNull()
+
 /**
  * Lo escrito en el campo del tanque (en litros, o galones con [miles]) a litros; null si no es un tamaño válido. Acepta
  * coma, punto o el separador árabe (٫, el que pone [tankText] en persa y árabe) y espacios.
  */
 fun parseTank(text: String, miles: Boolean): Float? {
-    val n = text.filterNot { it.isWhitespace() }.replace(',', '.').replace('\u066B', '.').toFloatOrNull() ?: return null
+    val n = parseDecimal(text) ?: return null
     val liters = if (miles) n / GAL_PER_L else n
     return liters.takeIf { it in TANK_MIN_L..TANK_MAX_L }
 }
@@ -117,7 +124,7 @@ private const val ENGINE_MAX_L = 20f
 
 /** Lo escrito en el campo del tamaño del motor, en litros ("1,6" o "1.6"); null si no es un número o no es creíble. */
 fun parseEngine(text: String): Float? =
-    text.filterNot { it.isWhitespace() }.replace(',', '.').replace('\u066B', '.').toFloatOrNull()?.takeIf { it in ENGINE_MIN_L..ENGINE_MAX_L }
+    parseDecimal(text)?.takeIf { it in ENGINE_MIN_L..ENGINE_MAX_L }
 
 /**
  * Los litros guardados del tanque como se escriben en el campo (litros o galones), sin ceros de más y con el separador
@@ -128,6 +135,29 @@ fun tankText(liters: Float, miles: Boolean, locale: Locale): String {
     val n = ((if (miles) liters * GAL_PER_L else liters) * 10).roundToInt() / 10f
     if (n % 1f == 0f) return n.toInt().toString()
     return n.toString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
+}
+
+/** El litro más barato y más caro que se acepta, en cualquier moneda (hay donde cuesta decenas de miles). */
+private const val FUEL_PRICE_MIN = 0.001f
+private const val FUEL_PRICE_MAX = 1_000_000f
+
+/** ¿El precio de la gasolina se escribe por galón? Solo si el consumo se ve en galones (mpg o km/gal). */
+val UnitChoice.pricePerGallon: Boolean
+    get() = shownEconomy == FuelEconomy.MPG || shownEconomy == FuelEconomy.KM_PER_GAL
+
+/** El precio por litro guardado, para calcular; null = sin poner (o no es creíble). */
+fun fuelPriceFor(perLiter: Float): Float? = perLiter.takeIf { it in FUEL_PRICE_MIN..FUEL_PRICE_MAX }
+
+/** Lo escrito en el campo del precio (por litro, o por galón con [perGallon]) a precio por litro; null si no es válido. */
+fun parseFuelPrice(text: String, perGallon: Boolean): Float? =
+    parseDecimal(text)?.let { fuelPriceFor(if (perGallon) it * GAL_PER_L else it) }
+
+/** El precio por litro guardado como se escribe en el campo, con el separador decimal de [locale]; "" sin precio. */
+fun fuelPriceText(perLiter: Float, perGallon: Boolean, locale: Locale): String {
+    val price = fuelPriceFor(perLiter) ?: return ""
+    // A 7 cifras (lo que guarda un Float) para que 3.459 por galón no regrese como 3.4590001.
+    val shown = BigDecimal((if (perGallon) price / GAL_PER_L else price).toDouble()).round(MathContext(7)).setScale(3, RoundingMode.HALF_UP)
+    return shown.stripTrailingZeros().toPlainString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
 }
 
 /** Velocidad y distancia elegidas en Ajustes; AUTO = según idioma y región ([imperialUnits]). */

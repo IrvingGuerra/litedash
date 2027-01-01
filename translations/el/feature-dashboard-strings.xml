@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Ρυθμίσεις widget</string>
     <string name="dashboard_move">Μετακίνηση σε άλλη σελίδα</string>
     <string name="dashboard_resize">Αλλαγή μεγέθους</string>
+    <string name="dashboard_nudge_move">Θέση</string>
+    <string name="dashboard_nudge_left">Μετακίνηση αριστερά</string>
+    <string name="dashboard_nudge_up">Μετακίνηση πάνω</string>
+    <string name="dashboard_nudge_down">Μετακίνηση κάτω</string>
+    <string name="dashboard_nudge_right">Μετακίνηση δεξιά</string>
+    <string name="dashboard_nudge_width">Πλάτος</string>
+    <string name="dashboard_nudge_narrower">Πιο στενό</string>
+    <string name="dashboard_nudge_wider">Πιο φαρδύ</string>
+    <string name="dashboard_nudge_height">Ύψος</string>
+    <string name="dashboard_nudge_shorter">Πιο χαμηλό</string>
+    <string name="dashboard_nudge_taller">Πιο ψηλό</string>
 </resources>

@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Trang %1$d</string>
+    <string name="page_previous">Trang trước</string>
+    <string name="page_next">Trang sau</string>
     <string name="page_add">Thêm trang</string>
     <string name="page_remove">Gỡ trang</string>
     <string name="page_move_to">Chuyển sang trang</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Trang này có tiện ích Bản đồ: khi dùng bản đồ làm nền sẽ thấy hai bản đồ.</string>
     <string name="map_backdrop_remove_widget">Bỏ tiện ích Bản đồ</string>
     <string name="apps_loading">Đang tải ứng dụng…</string>
+    <string name="app_screen">Màn hình ứng dụng</string>
+    <string name="app_screen_help">Mở thẳng bộ chỉnh âm, camera hoặc màn hình khác của một ứng dụng</string>
+    <string name="app_screen_none">Ứng dụng này không có màn hình nào mở được.</string>
+    <string name="app_screen_failed">Android không cho mở màn hình này.</string>
+    <string name="app_screen_rejected">Android không cho mở “%1$s”.</string>
     <string name="min_version_text">Cập nhật LiteDash để tiếp tục nhận xe và các cải tiến.</string>
     <string name="whats_new">Có gì mới</string>
     <string name="whats_new_text">Tìm xe của tôi: với LiteDash Connect, điện thoại biết bạn đã đỗ xe ở đâu.</string>

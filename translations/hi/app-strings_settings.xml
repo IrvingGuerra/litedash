@@ -33,4 +33,7 @@
         <item quantity="other">सभी भाषाएँ देखें (%d)</item>
     </plurals>
     <string name="language_show_less">कम देखें</string>
+    <string name="settings_search">खोजें</string>
+    <string name="settings_search_help">जो बदलना है, वह लिखें: ब्राइटनेस, यूनिट, वॉल्यूम…</string>
+    <string name="settings_search_none">कोई सेटिंग नहीं मिली</string>
 </resources>

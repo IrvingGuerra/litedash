@@ -40,6 +40,7 @@ import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
+import com.irvingguerra.litedash.feature.obd.ownSignalName
 import kotlinx.coroutines.delay
 
 /** Valores de muestra para la vista previa: sube, baja y llega a la zona roja. */
@@ -66,6 +67,9 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
     val speedometer = tile.type == TileTypes.SPEEDOMETER || road
     val signal = signalOf(tile.data)
     val spec = gaugeOf(signal)
+    // Un dato propio es solo su número: sin escala, lo único que cambia es el color.
+    val ownName = ownSignalName(signal)
+    val own = if (ownName != null) rememberOwnPids(d).firstOrNull { it.name == ownName } else null
     val look = GaugeLook.parse(tile.data)
     val units = d.prefs.units
     var applied by remember { mutableStateOf(false) }
@@ -109,6 +113,8 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                             SpeedGaugeCard(demo * max, units.miles, "GPS", look, d.prefs.carColor, rememberSpeedFront(d, look))
                         } else if (spec != null) {
                             SpecGaugeCard(spec, spec.sample(demo, units), units, look, d.prefs.carColor)
+                        } else if (ownName != null) {
+                            OwnGaugeCard(ownName, NO_SPEED, own?.unit.orEmpty(), look, d.prefs.carColor)
                         }
                     }
                 }
@@ -152,9 +158,9 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                         // Solo el número u oculta: no hay velocímetro que personalizar.
                         if (roadLook.speed != RoadSpeed.GAUGE) return@Column
                     }
-                    Label(stringResource(R.string.gauge_customize_help), Typography.small, c.textMuted)
-                    Label(stringResource(R.string.gauge_style), Typography.label, c.textMuted)
-                    Segmented(
+                    if (ownName == null) Label(stringResource(R.string.gauge_customize_help), Typography.small, c.textMuted)
+                    if (ownName == null) Label(stringResource(R.string.gauge_style), Typography.label, c.textMuted)
+                    if (ownName == null) Segmented(
                         GaugeStyle.entries.map { it to stringResource(it.title) },
                         look.style,
                         // La aguja se lee con números: se prenden solos la primera vez.
@@ -162,7 +168,7 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                         Modifier.horizontalScroll(rememberScrollState()),
                     )
                     // El aro de la Esfera: liso, neón o cuadros.
-                    if (look.style == GaugeStyle.DIAL) {
+                    if (ownName == null && look.style == GaugeStyle.DIAL) {
                         Label(stringResource(R.string.gauge_rim), Typography.label, c.textMuted)
                         Segmented(GaugeRim.entries.map { it to stringResource(it.title) }, look.rim, { pickLook(look.copy(rim = it)) })
                     }
@@ -184,9 +190,11 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                             Modifier.horizontalScroll(rememberScrollState()),
                         )
                     }
-                    SwitchRow(stringResource(R.string.gauge_ticks), look.ticks, { set(look.copy(ticks = it)) })
-                    SwitchRow(stringResource(R.string.gauge_numbers), look.numbers, { set(look.copy(numbers = it)) })
-                    SwitchRow(stringResource(R.string.gauge_redline), look.redline, { set(look.copy(redline = it)) })
+                    if (ownName == null) {
+                        SwitchRow(stringResource(R.string.gauge_ticks), look.ticks, { set(look.copy(ticks = it)) })
+                        SwitchRow(stringResource(R.string.gauge_numbers), look.numbers, { set(look.copy(numbers = it)) })
+                        SwitchRow(stringResource(R.string.gauge_redline), look.redline, { set(look.copy(redline = it)) })
+                    }
                     // Solo el velocímetro (no la carretera, que ya lleva el auto). "Tu auto", si hay uno instalado.
                     if (tile.type == TileTypes.SPEEDOMETER) {
                         Label(stringResource(R.string.gauge_front), Typography.label, c.textMuted)
@@ -206,7 +214,8 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (!speedometer) Button(stringResource(R.string.gauge_change_signal), onPickSignal)
-                        Button(stringResource(R.string.gauge_apply_all), {
+                        // Desde un dato propio no: pasaría a los demás un estilo que aquí ni se ve.
+                        if (ownName == null) Button(stringResource(R.string.gauge_apply_all), {
                             // Mismo estilo en todos; cada uno conserva su dato y, los velocímetros, hasta dónde llegan
                             // (la carretera, además, cómo va su velocidad). Una sola escritura del acomodo para todos.
                             d.dashboard.changeData(

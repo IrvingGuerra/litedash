@@ -32,4 +32,7 @@
         <item quantity="other">모든 언어 보기 (%d)</item>
     </plurals>
     <string name="language_show_less">간단히 보기</string>
+    <string name="settings_search">검색</string>
+    <string name="settings_search_help">바꾸고 싶은 것을 입력하세요: 밝기, 단위, 볼륨…</string>
+    <string name="settings_search_none">설정을 찾지 못했어요</string>
 </resources>

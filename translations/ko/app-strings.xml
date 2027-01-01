@@ -32,6 +32,7 @@
     <string name="template_apply_title">이 페이지에 “%1$s” 레이아웃을 사용할까요?</string>
     <string name="template_apply_message">이 페이지에 배치한 항목이 제거됩니다.</string>
     <string name="template_apply_confirm">사용</string>
+    <string name="template_applied">레이아웃 적용됨: %1$s</string>
     <string name="template_center">가운데에 차</string>
     <string name="template_side">옆에 차</string>
     <string name="template_vertical">세로</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">저장된 주행이 아직 없어요.</string>
     <string name="trips_export">CSV로 내보내기</string>
     <string name="trips_export_failed">파일을 저장하지 못했어요.</string>
+    <string name="fuel_price">연료 가격</string>
+    <string name="fuel_price_hint">가격</string>
+    <string name="fuel_price_per_liter">/ 리터</string>
+    <string name="fuel_price_per_gallon">/ 갤런</string>
+    <string name="fuel_price_help">비용은 스캐너가 읽은 값으로 계산한 대략적인 금액이에요. 디젤은 실제보다 높게 나올 수 있어요.</string>
+    <string name="cost_today">오늘</string>
+    <string name="cost_week">이번 주</string>
+    <string name="cost_month">이번 달</string>
     <string name="trip_hours">%1$s시간</string>
     <string name="speed_from_gps">%1$s · GPS 기준</string>
     <string name="speed_from_obd">%1$s · OBD 기준</string>
@@ -569,6 +578,8 @@
     <string name="bar_item_phone">전화</string>
     <string name="bar_item_voice">음성</string>
     <string name="bar_item_screen_off">화면 끄기</string>
+    <string name="bar_item_pages">페이지 화살표</string>
+    <string name="bar_pages_help">탭 한 번으로 페이지를 바꿔요. 홈 화면이 두 페이지 이상일 때 나타나요.</string>
     <string name="bar_item_favorites">즐겨찾는 앱</string>
     <string name="bar_item_settings">설정</string>
     <string name="bar_auto">자동</string>
@@ -1090,6 +1101,16 @@
     <string name="own_silent">차가 응답하지 않았어요(%1$s)</string>
     <string name="own_unavailable">물어보지 못했어요. 스캐너가 아직 연결되어 있는지 확인하세요.</string>
     <string name="own_remove_question">“%1$s” 항목을 삭제할까요?</string>
+    <string name="own_import">Torque에서 가져오기</string>
+    <string name="own_import_pick">저장할 항목을 탭하세요. 남은 자리: %1$d</string>
+    <string name="own_import_none">이 목록에는 여기서 쓸 수 있는 항목이 없어요.</string>
+    <string name="own_import_not_list">이 파일은 Torque 목록이 아니에요.</string>
+    <string name="own_import_too_big">목록이 너무 커요.</string>
+    <string name="own_import_unreadable">파일을 읽지 못했어요.</string>
+    <string name="own_import_no_picker">아무것도 열리지 않았다면 이 기기에는 파일을 고르는 기능이 없는 거예요.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="other">%d개는 호환되지 않아요</item>
+    </plurals>
     <string name="cameras">카메라</string>
     <string name="camera_help">헤드 유닛의 카메라를 실시간으로 볼 수 있어요. 아무것도 녹화하거나 저장하지 않아요.</string>
     <string name="camera_allow">카메라 허용</string>

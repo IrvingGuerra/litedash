@@ -32,6 +32,7 @@
     <string name="template_apply_title">Använda ”%1$s” på den här sidan?</string>
     <string name="template_apply_message">Det du ordnat på den tas bort.</string>
     <string name="template_apply_confirm">Använd</string>
+    <string name="template_applied">Layouten används: %1$s</string>
     <string name="template_center">Bilen i mitten</string>
     <string name="template_side">Bilen vid sidan</string>
     <string name="template_vertical">Stående</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Inga resor sparade än.</string>
     <string name="trips_export">Exportera till CSV</string>
     <string name="trips_export_failed">Kunde inte spara filen.</string>
+    <string name="fuel_price">Bränslepris</string>
+    <string name="fuel_price_hint">Pris</string>
+    <string name="fuel_price_per_liter">per liter</string>
+    <string name="fuel_price_per_gallon">per gallon</string>
+    <string name="fuel_price_help">Kostnaden är ungefärlig: den bygger på det läsaren läser av. Med diesel kan den bli för hög.</string>
+    <string name="cost_today">Idag</string>
+    <string name="cost_week">Den här veckan</string>
+    <string name="cost_month">Den här månaden</string>
     <string name="trip_hours">%1$s h</string>
     <string name="speed_from_gps">%1$s · från GPS</string>
     <string name="speed_from_obd">%1$s · från OBD</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Telefon</string>
     <string name="bar_item_voice">Röst</string>
     <string name="bar_item_screen_off">Släck skärmen</string>
+    <string name="bar_item_pages">Sidpilar</string>
+    <string name="bar_pages_help">Byt sida med ett tryck. De visas när startskärmen har två eller fler sidor.</string>
     <string name="bar_item_favorites">Dina favoritappar</string>
     <string name="bar_item_settings">Inställningar</string>
     <string name="bar_auto">Automatiskt</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">Bilen svarade inte (%1$s)</string>
     <string name="own_unavailable">Det gick inte att fråga: kontrollera att läsaren fortfarande är ansluten.</string>
     <string name="own_remove_question">Ta bort ”%1$s”?</string>
+    <string name="own_import">Importera från Torque</string>
+    <string name="own_import_pick">Tryck på dem du vill spara. Lediga platser: %1$d</string>
+    <string name="own_import_none">Inget i listan går att använda här.</string>
+    <string name="own_import_not_list">Filen är inte en Torque-lista.</string>
+    <string name="own_import_too_big">Listan är för stor.</string>
+    <string name="own_import_unreadable">Kunde inte läsa filen.</string>
+    <string name="own_import_no_picker">Om inget öppnades går det inte att välja filer på den här skärmen.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d är inte kompatibelt</item>
+        <item quantity="other">%d är inte kompatibla</item>
+    </plurals>
     <string name="cameras">Kameror</string>
     <string name="camera_help">Se bilstereons kameror live. Inget spelas in eller sparas.</string>
     <string name="camera_allow">Tillåt kamera</string>

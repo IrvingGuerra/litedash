@@ -32,6 +32,7 @@
     <string name="template_apply_title">Usare «%1$s» in questa pagina?</string>
     <string name="template_apply_message">Quello che hai sistemato qui verrà tolto.</string>
     <string name="template_apply_confirm">Usa</string>
+    <string name="template_applied">Layout applicato: %1$s</string>
     <string name="template_center">Auto al centro</string>
     <string name="template_side">Auto di lato</string>
     <string name="template_vertical">Verticale</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Ancora nessun viaggio salvato.</string>
     <string name="trips_export">Esporta in CSV</string>
     <string name="trips_export_failed">Impossibile salvare il file.</string>
+    <string name="fuel_price">Prezzo del carburante</string>
+    <string name="fuel_price_hint">Prezzo</string>
+    <string name="fuel_price_per_liter">al litro</string>
+    <string name="fuel_price_per_gallon">al gallone</string>
+    <string name="fuel_price_help">Il costo è approssimativo: si basa su ciò che legge lo scanner. Con il diesel può risultare più alto del reale.</string>
+    <string name="cost_today">Oggi</string>
+    <string name="cost_week">Questa settimana</string>
+    <string name="cost_month">Questo mese</string>
     <string name="trip_hours">%1$s h</string>
     <string name="speed_from_gps">%1$s · da GPS</string>
     <string name="speed_from_obd">%1$s · da OBD</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Telefono</string>
     <string name="bar_item_voice">Voce</string>
     <string name="bar_item_screen_off">Spegni schermo</string>
+    <string name="bar_item_pages">Frecce delle pagine</string>
+    <string name="bar_pages_help">Cambia pagina con un tocco. Compaiono quando la Home ha due o più pagine.</string>
     <string name="bar_item_favorites">Le tue app preferite</string>
     <string name="bar_item_settings">Impostazioni</string>
     <string name="bar_auto">Automatica</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">L\'auto non ha risposto (%1$s)</string>
     <string name="own_unavailable">Impossibile interrogare l\'auto: controlla che lo scanner sia ancora connesso.</string>
     <string name="own_remove_question">Rimuovere “%1$s”?</string>
+    <string name="own_import">Importa da Torque</string>
+    <string name="own_import_pick">Tocca quelle che vuoi salvare. Posti liberi: %1$d</string>
+    <string name="own_import_none">Niente di questa lista si può usare qui.</string>
+    <string name="own_import_not_list">Questo file non è una lista di Torque.</string>
+    <string name="own_import_too_big">Questa lista è troppo grande.</string>
+    <string name="own_import_unreadable">Impossibile leggere il file.</string>
+    <string name="own_import_no_picker">Se non si è aperto nulla, questo schermo non ha modo di scegliere i file.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d non è compatibile</item>
+        <item quantity="other">%d non sono compatibili</item>
+    </plurals>
     <string name="cameras">Telecamere</string>
     <string name="camera_help">Guarda dal vivo le telecamere del tuo schermo. Niente viene registrato o salvato.</string>
     <string name="camera_allow">Consenti telecamera</string>

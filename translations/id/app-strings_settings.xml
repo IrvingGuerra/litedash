@@ -32,4 +32,7 @@
         <item quantity="other">Lihat semua bahasa (%d)</item>
     </plurals>
     <string name="language_show_less">Lihat lebih sedikit</string>
+    <string name="settings_search">Cari</string>
+    <string name="settings_search_help">Ketik yang ingin Anda ubah: kecerahan, satuan, volume…</string>
+    <string name="settings_search_none">Setelan tidak ditemukan</string>
 </resources>

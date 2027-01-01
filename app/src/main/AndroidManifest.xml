@@ -18,6 +18,10 @@
         <intent>
             <action android:name="android.intent.action.ASSIST" />
         </intent>
+        <!-- Pantalla de una app: el ecualizador, que muchas veces no tiene ícono. -->
+        <intent>
+            <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
+        </intent>
         <!-- Guía por voz: sin esto Android 11+ no deja ver los motores de texto a voz instalados. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

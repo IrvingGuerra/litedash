@@ -11,6 +11,7 @@ Para probar las alertas: --caliente (motor a 112 °C) y --sin-carga (alternador 
 12.2 V con el motor andando). También contesta la presión de llantas de fábrica (Llantas →
 Auto (OBD)) como el módulo de su marca: ver MODULES; con --sin-tpms no la da.
 --reset-drops: como los escáneres Wi-Fi baratos que cortan la conexión al recibir ATZ.
+A 22F40D contesta 5A fijo (para «Datos propios»: con A-40 son 50).
 --encabezados: como los clones que ignoran ATH0, el modo 01 llega con "7E8" y el largo.
 
 Para reproducir clones malos (solo en las consultas del modo 01, así la preparación sale siempre):
@@ -261,6 +262,9 @@ def reply(cmd, session):
         vin = VIN.encode().hex().upper()
         data = "490201" + vin
         return "014\r0:" + data[0:12] + "\r1:" + data[12:26] + "\r2:" + data[26:40]
+    if cmd == "22F40D":
+        # Un dato de fabricante para probar «Datos propios»: con la fórmula A-40 da 50.
+        return "62F40D5A"
     if len(cmd) == 4 and cmd.startswith("01"):
         out = mode01(cmd)
         return "7E8%02X%s" % (len(out) // 2, out) if HEADERS and out.startswith("41") else out

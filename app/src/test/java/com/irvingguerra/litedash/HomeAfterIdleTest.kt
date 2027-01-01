@@ -39,7 +39,7 @@ class HomeAfterIdleTest {
         assertFalse(returnsHomeWhenIdle(1, Panel.Drawer, editing = false, keyboard = true))
         val busy = listOf(
             null, Panel.AddTile, Panel.Templates, Panel.Designs, Panel.Wallpaper, Panel.BarSettings,
-            Panel.PickApp(null), Panel.PickWidget(null), Panel.PickGauge("g"), Panel.CustomizeWidget("w"),
+            Panel.PickApp(null), Panel.PickScreen(), Panel.PickWidget(null), Panel.PickGauge("g"), Panel.CustomizeWidget("w"),
             Panel.CustomizeGauge("g"), Panel.CustomizeImage("i"), Panel.CustomizeMap("m"), Panel.CustomizeCar("c"),
         )
         for (panel in busy) assertFalse(panel.toString(), returnsHomeWhenIdle(5, panel, editing = false, keyboard = false))

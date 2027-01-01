@@ -3,9 +3,15 @@ package com.irvingguerra.litedash
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
@@ -27,16 +34,25 @@ import com.irvingguerra.litedash.feature.obd.OWN_UNIT_MAX
 import com.irvingguerra.litedash.feature.obd.ObdRepository
 import com.irvingguerra.litedash.feature.obd.OwnPid
 import com.irvingguerra.litedash.feature.obd.OwnResult
+import com.irvingguerra.litedash.feature.obd.TORQUE_BYTES_MAX
+import com.irvingguerra.litedash.feature.obd.TorqueList
+import com.irvingguerra.litedash.feature.obd.addOwnPids
 import com.irvingguerra.litedash.feature.obd.ownBytesText
 import com.irvingguerra.litedash.feature.obd.ownCommand
 import com.irvingguerra.litedash.feature.obd.ownFormulaOk
 import com.irvingguerra.litedash.feature.obd.ownProblem
+import com.irvingguerra.litedash.feature.obd.parseTorqueList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.util.Locale
 
 /**
  * Datos propios del escáner (Taller → Sensores): el usuario escribe la pregunta y la fórmula de un dato que su auto da
- * y LiteDash no trae, y «Probar» le enseña lo que contesta. Aquí no se lee nada solo: cada prueba es una pregunta.
+ * y LiteDash no trae (o lo trae de una lista de Torque), y «Probar» le enseña lo que contesta. Aquí no se lee nada solo:
+ * cada prueba es una pregunta. Los guardados se pueden poner en un widget Medidor ([OwnGaugeTile]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -47,6 +63,22 @@ internal fun OwnPidsCard(obd: ObdRepository) {
     // Lo que salió de la última prueba de cada uno; null = preguntando. Se olvida al salir del Taller.
     val results = remember { mutableStateMapOf<OwnPid, OwnResult?>() }
     var adding by remember { mutableStateOf(false) }
+    // La lista de Torque abierta; null = ninguna. [importNote] = qué pasó con el último archivo.
+    var torque by remember { mutableStateOf<TorqueList.Ready?>(null) }
+    var importNote by remember { mutableStateOf<Int?>(null) }
+    val pick = rememberFilePick(".csv") { open ->
+        importNote = null
+        scope.launch {
+            val list = withContext(Dispatchers.IO) { runCatching { open()?.use { parseTorqueList(it.readAtMost(TORQUE_BYTES_MAX + 1)) } }.getOrNull() }
+            torque = (list as? TorqueList.Ready)?.takeIf { it.usable.isNotEmpty() }
+            importNote = when (list) {
+                null -> R.string.own_import_unreadable
+                TorqueList.NotAList -> R.string.own_import_not_list
+                TorqueList.TooBig -> R.string.own_import_too_big
+                is TorqueList.Ready -> if (list.usable.isEmpty()) R.string.own_import_none else null
+            }
+        }
+    }
     fun test(p: OwnPid) {
         if (p in results && results[p] == null) return
         results[p] = null
@@ -68,7 +100,9 @@ internal fun OwnPidsCard(obd: ObdRepository) {
             }
             if (p in results) OwnResultLine(results[p], p.unit, locale)
         }
-        if (adding) {
+        val list = torque
+        if (list != null) TorqueChoices(list, obd) { torque = null }
+        else if (adding) {
             var name by remember { mutableStateOf("") }
             var command by remember { mutableStateOf("") }
             var formula by remember { mutableStateOf("") }
@@ -95,9 +129,65 @@ internal fun OwnPidsCard(obd: ObdRepository) {
                 Button(stringResource(R.string.cancel), { adding = false })
             }
         } else if (obd.ownPids.size < OWN_PIDS_MAX) {
-            Button(stringResource(R.string.own_add), { adding = true })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(stringResource(R.string.own_add), { adding = true })
+                Button(stringResource(R.string.own_import), pick::open)
+            }
+            importNote?.let { Label(stringResource(it), Typography.small, c.warning) }
+            pick.Hints(R.string.own_import_no_picker)
+            pick.Browser()
         }
     }
+}
+
+/** Los datos de una lista de Torque que se pueden usar: un toque elige cuáles guardar, hasta donde haya lugar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TorqueChoices(list: TorqueList.Ready, obd: ObdRepository, close: () -> Unit) {
+    val c = LocalColors.current
+    val saved = obd.ownPids
+    val chosen = remember(list) { mutableStateListOf<OwnPid>() }
+    val free = OWN_PIDS_MAX - saved.size - chosen.size
+    Label(stringResource(R.string.own_import_pick, free), Typography.small, c.textMuted)
+    // Perezosa y con su propio scroll: puede traer cientos.
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(240.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(list.usable, key = { it.name }) { p ->
+            val on = p in chosen
+            val already = p in saved
+            Button(
+                if (p.unit.isEmpty()) p.name else stringResource(R.string.two_parts, p.name, p.unit),
+                { if (on) chosen -= p else chosen += p },
+                Modifier.fillMaxWidth(),
+                primary = on || already,
+                enabled = !already && (on || free > 0),
+            )
+        }
+    }
+    if (list.skipped > 0) Label(pluralStringResource(R.plurals.own_import_skipped, list.skipped, list.skipped), Typography.small, c.textMuted)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Button(stringResource(R.string.design_save), {
+            obd.saveOwnPids(addOwnPids(saved, chosen))
+            close()
+        }, primary = true, enabled = chosen.isNotEmpty())
+        Button(stringResource(R.string.cancel), close)
+    }
+}
+
+/** Lo que traiga el archivo, hasta [max] bytes: uno enorme elegido por error no se carga entero. */
+private fun InputStream.readAtMost(max: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    while (out.size() < max) {
+        val n = read(buffer, 0, minOf(buffer.size, max - out.size()))
+        if (n < 0) break
+        out.write(buffer, 0, n)
+    }
+    return out.toByteArray()
 }
 
 @Composable

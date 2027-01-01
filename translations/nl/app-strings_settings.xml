@@ -33,4 +33,7 @@
         <item quantity="other">Alle talen tonen (%d)</item>
     </plurals>
     <string name="language_show_less">Minder tonen</string>
+    <string name="settings_search">Zoeken</string>
+    <string name="settings_search_help">Typ wat je wilt wijzigen: helderheid, eenheden, volume…</string>
+    <string name="settings_search_none">Geen instelling gevonden</string>
 </resources>

@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Nastavení widgetu</string>
     <string name="dashboard_move">Přesunout na jinou stránku</string>
     <string name="dashboard_resize">Změnit velikost</string>
+    <string name="dashboard_nudge_move">Posun</string>
+    <string name="dashboard_nudge_left">Posunout doleva</string>
+    <string name="dashboard_nudge_up">Posunout nahoru</string>
+    <string name="dashboard_nudge_down">Posunout dolů</string>
+    <string name="dashboard_nudge_right">Posunout doprava</string>
+    <string name="dashboard_nudge_width">Šířka</string>
+    <string name="dashboard_nudge_narrower">Užší</string>
+    <string name="dashboard_nudge_wider">Širší</string>
+    <string name="dashboard_nudge_height">Výška</string>
+    <string name="dashboard_nudge_shorter">Nižší</string>
+    <string name="dashboard_nudge_taller">Vyšší</string>
 </resources>

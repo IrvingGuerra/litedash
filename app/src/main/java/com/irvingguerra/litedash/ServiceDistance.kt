@@ -34,6 +34,7 @@ import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.Source
 import com.irvingguerra.litedash.core.vehicle.VehicleBus
 import com.irvingguerra.litedash.feature.obd.ObdState
+import com.irvingguerra.litedash.feature.obd.ownSignalName
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
@@ -122,10 +123,11 @@ internal class CarCounterWait(private var since: Long) {
 
 /**
  * El auto contesta algo de lo que se le pide (sin contar lo que sale del adaptador o de LiteDash, que sigue con el motor
- * apagado). Si no se le pide nada más que su contador no hay con qué saberlo: cuenta como que contesta, y la espera corre.
+ * apagado, ni los datos propios, que pueden estar mal escritos). Si no se le pide nada más
+ * que su contador no hay con qué saberlo: cuenta como que contesta, y la espera corre.
  */
 private fun carAnswers(bus: VehicleBus): Boolean {
-    val others = bus.wanted.filter { it != Signal.VOLTAGE && it != Signal.TRIP_CONSUMPTION && it != Signal.RANGE && it != Signal.DISTANCE_CLEARED }
+    val others = bus.wanted.filter { it != Signal.VOLTAGE && it != Signal.TRIP_CONSUMPTION && it != Signal.RANGE && it != Signal.DISTANCE_CLEARED && ownSignalName(it) == null }
     return others.isEmpty() || others.any { bus.value(it) != null && bus.source(it) == Source.OBD }
 }
 

@@ -33,4 +33,7 @@
         <item quantity="other">Όλες οι γλώσσες (%d)</item>
     </plurals>
     <string name="language_show_less">Λιγότερες</string>
+    <string name="settings_search">Αναζήτηση</string>
+    <string name="settings_search_help">Γράψτε τι θέλετε να αλλάξετε: φωτεινότητα, μονάδες, ένταση…</string>
+    <string name="settings_search_none">Δεν βρέθηκε ρύθμιση</string>
 </resources>

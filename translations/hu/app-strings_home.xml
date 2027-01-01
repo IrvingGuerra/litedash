@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">%1$d. oldal</string>
+    <string name="page_previous">Előző oldal</string>
+    <string name="page_next">Következő oldal</string>
     <string name="page_add">Oldal hozzáadása</string>
     <string name="page_remove">Oldal eltávolítása</string>
     <string name="page_move_to">Áthelyezés oldalra</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Ezen az oldalon van Térkép widget: térképes háttérrel kettőt látnál.</string>
     <string name="map_backdrop_remove_widget">Térkép widget eltávolítása</string>
     <string name="apps_loading">Alkalmazások betöltése…</string>
+    <string name="app_screen">Alkalmazás képernyője</string>
+    <string name="app_screen_help">Közvetlenül megnyitja a hangszínszabályzót, a kamerát vagy egy alkalmazás más képernyőjét</string>
+    <string name="app_screen_none">Ennek az alkalmazásnak nincs megnyitható képernyője.</string>
+    <string name="app_screen_failed">Az Android nem engedte megnyitni ezt a képernyőt.</string>
+    <string name="app_screen_rejected">Az Android nem engedte megnyitni ezt: „%1$s”.</string>
     <string name="min_version_text">Frissítsd a LiteDash-t, hogy továbbra is kapj autókat és fejlesztéseket.</string>
     <string name="whats_new">Újdonságok</string>
     <string name="whats_new_text">Találd meg az autód: a LiteDash Connecttel a telefonod tudja, hol hagytad.</string>

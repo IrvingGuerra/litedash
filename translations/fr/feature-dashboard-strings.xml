@@ -7,4 +7,15 @@
     <string name="dashboard_settings">Réglages du widget</string>
     <string name="dashboard_move">Déplacer vers une autre page</string>
     <string name="dashboard_resize">Redimensionner</string>
+    <string name="dashboard_nudge_move">Déplacer</string>
+    <string name="dashboard_nudge_left">Déplacer vers la gauche</string>
+    <string name="dashboard_nudge_up">Déplacer vers le haut</string>
+    <string name="dashboard_nudge_down">Déplacer vers le bas</string>
+    <string name="dashboard_nudge_right">Déplacer vers la droite</string>
+    <string name="dashboard_nudge_width">Largeur</string>
+    <string name="dashboard_nudge_narrower">Moins large</string>
+    <string name="dashboard_nudge_wider">Plus large</string>
+    <string name="dashboard_nudge_height">Hauteur</string>
+    <string name="dashboard_nudge_shorter">Moins haut</string>
+    <string name="dashboard_nudge_taller">Plus haut</string>
 </resources>

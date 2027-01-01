@@ -32,6 +32,7 @@
     <string name="template_apply_title">Використати «%1$s» на цій сторінці?</string>
     <string name="template_apply_message">Те, що ви на ній розставили, буде видалено.</string>
     <string name="template_apply_confirm">Використати</string>
+    <string name="template_applied">Макет застосовано: %1$s</string>
     <string name="template_center">Авто по центру</string>
     <string name="template_side">Авто збоку</string>
     <string name="template_vertical">Вертикальний</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Збережених поїздок поки немає.</string>
     <string name="trips_export">Експорт у CSV</string>
     <string name="trips_export_failed">Не вдалося зберегти файл.</string>
+    <string name="fuel_price">Ціна пального</string>
+    <string name="fuel_price_hint">Ціна</string>
+    <string name="fuel_price_per_liter">за літр</string>
+    <string name="fuel_price_per_gallon">за галон</string>
+    <string name="fuel_price_help">Вартість приблизна: її пораховано за даними сканера. Для дизеля вона може бути завищена.</string>
+    <string name="cost_today">Сьогодні</string>
+    <string name="cost_week">Цей тиждень</string>
+    <string name="cost_month">Цей місяць</string>
     <string name="trip_hours">%1$s год</string>
     <string name="speed_from_gps">%1$s · за GPS</string>
     <string name="speed_from_obd">%1$s · за OBD</string>
@@ -584,6 +593,8 @@
     <string name="bar_item_phone">Телефон</string>
     <string name="bar_item_voice">Голос</string>
     <string name="bar_item_screen_off">Вимкнути екран</string>
+    <string name="bar_item_pages">Стрілки сторінок</string>
+    <string name="bar_pages_help">Змінюйте сторінки одним дотиком. З’являються, коли на головному екрані дві сторінки або більше.</string>
     <string name="bar_item_favorites">Улюблені застосунки</string>
     <string name="bar_item_settings">Налаштування</string>
     <string name="bar_auto">Автоматично</string>
@@ -1117,6 +1128,19 @@
     <string name="own_silent">Авто не відповіло (%1$s)</string>
     <string name="own_unavailable">Не вдалося запитати: перевірте, чи сканер досі під’єднано.</string>
     <string name="own_remove_question">Видалити «%1$s»?</string>
+    <string name="own_import">Імпорт із Torque</string>
+    <string name="own_import_pick">Торкніться тих, які хочете зберегти. Вільних місць: %1$d</string>
+    <string name="own_import_none">Із цього списку тут нічого не можна використати.</string>
+    <string name="own_import_not_list">Цей файл — не список Torque.</string>
+    <string name="own_import_too_big">Цей список завеликий.</string>
+    <string name="own_import_unreadable">Не вдалося прочитати файл.</string>
+    <string name="own_import_no_picker">Якщо нічого не відкрилося, на цьому екрані не можна вибирати файли.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d не підходить</item>
+        <item quantity="few">%d не підходять</item>
+        <item quantity="many">%d не підходять</item>
+        <item quantity="other">%d не підходять</item>
+    </plurals>
     <string name="cameras">Камери</string>
     <string name="camera_help">Дивіться камери магнітоли наживо. Нічого не записується й не зберігається.</string>
     <string name="camera_allow">Дозволити камеру</string>

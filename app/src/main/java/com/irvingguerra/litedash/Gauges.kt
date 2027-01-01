@@ -16,6 +16,7 @@ import com.irvingguerra.litedash.feature.obd.HOT_COOLANT_C
 import com.irvingguerra.litedash.feature.obd.ObdRepository
 import com.irvingguerra.litedash.feature.obd.ObdState
 import com.irvingguerra.litedash.feature.obd.RESTING_MIN_V
+import com.irvingguerra.litedash.feature.obd.ownSignalName
 import java.util.Locale
 
 /**
@@ -255,6 +256,7 @@ private const val RANGE_LOW_KM = 50f
  */
 @Composable
 fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Unit, onWorkshop: () -> Unit) {
+    ownSignalName(signal)?.let { return OwnGaugeTile(d, signal, it, look, onPick, onWorkshop) }
     val spec = gaugeOf(signal)
         ?: return ShortcutTile(Icons.plus, stringResource(R.string.tile_gauge), stringResource(R.string.gauge_pick), onPick)
     // Con un adaptador ya guardado, se reconecta solo (sin abrir el Taller).

@@ -89,6 +89,7 @@ class LiteDashApp : Application() {
         music.isProjection = { pkg -> isProjection(pkg, prefs.projectionApp) }
         prefs.addBluetoothToBar()
         prefs.addHomeToBar()
+        prefs.addPagesToBar()
         prefs.addProjectionToBar()
         // Abrir una app de fábrica encima (una receta de sonido) espera a que el auto vaya a 10 km/h o menos. Sin dato
         // de velocidad (ningún widget usa el GPS ni hay OBD) no se sabe: se toma como en movimiento.

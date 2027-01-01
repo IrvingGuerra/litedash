@@ -40,6 +40,7 @@ import com.irvingguerra.litedash.feature.apps.rememberApps
 /** El nombre de cada botón que se puede agregar a la barra (Ajustes no: siempre va). */
 internal fun BarItem.title(): Int? = when (this) {
     BarItem.HOME -> R.string.bar_item_home
+    BarItem.PAGES -> R.string.bar_item_pages
     BarItem.APPS -> R.string.bar_item_apps
     BarItem.MUSIC -> R.string.bar_item_music
     BarItem.VOLUME -> R.string.bar_item_volume
@@ -109,8 +110,13 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
     // Ajustes ya va siempre.
     // Lo elegido en la vista previa: también lo recién agregado, para que quede a la vista y se mueva de una vez.
     var selected by remember { mutableStateOf<BarItem?>(null) }
-    val missing = BarItem.entries.filter { it != BarItem.SETTINGS && !it.isSplit && it !in prefs.barItems && (it != BarItem.VOICE || hasVoice) }
+    val missing = BarItem.entries.filter { it != BarItem.SETTINGS && it != BarItem.PAGES && !it.isSplit && it !in prefs.barItems && (it != BarItem.VOICE || hasVoice) }
     section(stringResource(R.string.bar_buttons)) {
+        // Con interruptor (y no en «Agregar…»): se ven solo con varias páginas, y la ayuda lo dice.
+        SwitchRow(stringResource(R.string.bar_item_pages), BarItem.PAGES in prefs.barItems, { on ->
+            prefs.barItems = if (on) BarItem.withPages(prefs.barItems) else prefs.barItems - BarItem.PAGES
+            selected = null
+        }, stringResource(R.string.bar_pages_help))
         BarArrange(d, apps, hasVoice, selected) { selected = it }
         Label(stringResource(R.string.bar_edit_help), Typography.body, c.textMuted)
         if (missing.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

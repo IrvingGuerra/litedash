@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Sida %1$d</string>
+    <string name="page_previous">Föregående sida</string>
+    <string name="page_next">Nästa sida</string>
     <string name="page_add">Lägg till sida</string>
     <string name="page_remove">Ta bort sida</string>
     <string name="page_move_to">Flytta till sida</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Sidan har en Karta-widget: med kartan som bakgrund skulle du se två.</string>
     <string name="map_backdrop_remove_widget">Ta bort Karta-widgeten</string>
     <string name="apps_loading">Läser in appar…</string>
+    <string name="app_screen">Appskärm</string>
+    <string name="app_screen_help">Öppnar equalizern, kameran eller en annan skärm i en app direkt</string>
+    <string name="app_screen_none">Den här appen har inga skärmar som går att öppna.</string>
+    <string name="app_screen_failed">Android tillät inte att den här skärmen öppnades.</string>
+    <string name="app_screen_rejected">Android tillät inte att ”%1$s” öppnades.</string>
     <string name="min_version_text">Uppdatera LiteDash för att fortsätta få bilar och förbättringar.</string>
     <string name="whats_new">Nyheter</string>
     <string name="whats_new_text">Hitta din bil: med LiteDash Connect vet din telefon var du lämnade den.</string>

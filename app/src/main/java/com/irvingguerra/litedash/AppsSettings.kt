@@ -12,12 +12,12 @@ import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.Typography
 
 /** Pestañas de Ajustes → Apps (por nombre: si se reordenan o se esconde una, los atajos que abren una siguen bien). */
-private enum class AppsTab(val title: Int) {
+internal enum class AppsTab(val title: Int) {
     MUSIC(R.string.music), RADIO(R.string.tile_radio), PROJECTION(R.string.tile_projection), SPLIT(R.string.tab_split),
 }
 
 /** Las que se ven: Pantalla dividida solo donde Android la deja (como un módulo que no está, desaparece). */
-private val shownAppsTabs by lazy { AppsTab.entries.filter { it != AppsTab.SPLIT || SplitScreen.supported() } }
+internal val shownAppsTabs by lazy { AppsTab.entries.filter { it != AppsTab.SPLIT || SplitScreen.supported() } }
 
 /** Ajustes → Apps abre en [tab] (por su lugar entre las que se ven). */
 private fun selectAppsTab(tab: AppsTab) = selectTab(APPS_TABS, shownAppsTabs.indexOf(tab).coerceAtLeast(0))
@@ -42,7 +42,7 @@ internal fun AppsSettings(d: Dependencies) {
  */
 @Composable
 internal fun NavigationSettings(d: Dependencies, requestMap: () -> Unit) {
-    when (tabs(listOf(R.string.tile_map, R.string.map_offline, R.string.guide_tab), NAVIGATION_TABS)) {
+    when (tabs(NAVIGATION_TAB_TITLES, NAVIGATION_TABS)) {
         MAP_TAB -> MapTabSettings(d)
         OFFLINE_TAB -> SettingsCard { MapOfflineSettings(d, requestMap) }
         else -> GuideSettings(d)
@@ -77,10 +77,11 @@ private fun MapTabSettings(d: Dependencies) {
 private const val PLACE_MAX = 160
 
 /** La pestaña elegida de Ajustes → Apps. */
-private const val APPS_TABS = "apps"
+internal const val APPS_TABS = "apps"
 
 /** Las de Ajustes → Navegación: Mapa, Sin conexión y Guía. */
-private const val NAVIGATION_TABS = "navigation"
+internal const val NAVIGATION_TABS = "navigation"
+internal val NAVIGATION_TAB_TITLES = listOf(R.string.tile_map, R.string.map_offline, R.string.guide_tab)
 
 /** Mapa (con su aspecto), la primera de [NAVIGATION_TABS]; Sin conexión, la segunda; Guía, la tercera. */
 private const val MAP_TAB = 0

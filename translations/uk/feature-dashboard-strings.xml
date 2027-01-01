@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Параметри віджета</string>
     <string name="dashboard_move">Перемістити на іншу сторінку</string>
     <string name="dashboard_resize">Змінити розмір</string>
+    <string name="dashboard_nudge_move">Зсув</string>
+    <string name="dashboard_nudge_left">Перемістити ліворуч</string>
+    <string name="dashboard_nudge_up">Перемістити вгору</string>
+    <string name="dashboard_nudge_down">Перемістити вниз</string>
+    <string name="dashboard_nudge_right">Перемістити праворуч</string>
+    <string name="dashboard_nudge_width">Ширина</string>
+    <string name="dashboard_nudge_narrower">Вужче</string>
+    <string name="dashboard_nudge_wider">Ширше</string>
+    <string name="dashboard_nudge_height">Висота</string>
+    <string name="dashboard_nudge_shorter">Нижче</string>
+    <string name="dashboard_nudge_taller">Вище</string>
 </resources>

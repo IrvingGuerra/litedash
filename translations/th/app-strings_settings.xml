@@ -32,4 +32,7 @@
         <item quantity="other">ดูทุกภาษา (%d)</item>
     </plurals>
     <string name="language_show_less">ดูน้อยลง</string>
+    <string name="settings_search">ค้นหา</string>
+    <string name="settings_search_help">พิมพ์สิ่งที่ต้องการเปลี่ยน: ความสว่าง หน่วย ระดับเสียง…</string>
+    <string name="settings_search_none">ไม่พบการตั้งค่านี้</string>
 </resources>

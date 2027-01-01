@@ -1,7 +1,11 @@
 package com.irvingguerra.litedash
 
+import com.irvingguerra.litedash.feature.obd.OwnPid
+import com.irvingguerra.litedash.feature.obd.ownSignal
+import com.irvingguerra.litedash.feature.obd.ownSignalName
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class GaugeLookTest {
     @Test
@@ -11,6 +15,28 @@ class GaugeLookTest {
         assertEquals("rpm", signalOf("rpm"))
         assertEquals(GaugeLook(), GaugeLook.parse(""))
         assertEquals("", signalOf(""))
+    }
+
+    @Test
+    fun anOwnReadingKeepsItsNameInTheTile() {
+        for (name in listOf("Transmisión; caja=2", "a:b = c", "rpm")) {
+            val look = GaugeLook(GaugeStyle.NEEDLE, GaugeColor.CYAN)
+            val data = look.encode(ownSignal(name))
+            assertEquals(name, ownSignalName(signalOf(data)))
+            assertEquals(look, GaugeLook.parse(data))
+            assertEquals(null, gaugeOf(signalOf(data)))
+        }
+    }
+
+    @Test
+    fun ownNumbersHaveSteadyDecimals() {
+        fun text(formula: String, value: Float) = ownGaugeText(OwnPid("x", "22F40D", formula, ""), value, Locale.US)
+        assertEquals("50", text("A-40", 50f))
+        assertEquals("1", text("{A:3}", 1f))
+        assertEquals("1.50", text("A/10", 1.5f))
+        assertEquals("12.0", text("A/10", 12f))
+        assertEquals("250", text("A*2.5", 250f))
+        assertEquals("0.00", text("A/10", -0.001f))
     }
 
     @Test

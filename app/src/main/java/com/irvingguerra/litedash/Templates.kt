@@ -2,6 +2,13 @@
 // Diseños). Nombres, pestañas por estilo y sus miniaturas.
 package com.irvingguerra.litedash
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import com.irvingguerra.litedash.feature.dashboard.PageSnapshot
+import com.irvingguerra.litedash.core.ui.Icons
+import kotlinx.coroutines.delay
 import com.irvingguerra.litedash.core.ui.Radius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -74,6 +81,62 @@ private fun nameOf(p: Template) = when (p) {
     Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST, Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON -> error("$p es de un Diseño")
 }
 
+/**
+ * Lo de antes de la última plantilla, para «Deshacer» (un nivel y solo mientras LiteDash siga abierto): la página como
+ * estaba ([before]), cómo la dejó la plantilla ([applied]) y cuál fue ([name]).
+ */
+internal class TemplateChange(val before: PageSnapshot, val applied: String, val name: Int)
+
+internal object TemplateUndo {
+    var last by mutableStateOf<TemplateChange?>(null)
+        private set
+
+    /** El aviso «Plantilla aplicada · Deshacer» del inicio sigue a la vista. */
+    var notice by mutableStateOf(false)
+        private set
+
+    fun use(dashboard: DashboardState, p: Template, hero: String) {
+        val before = dashboard.snapshot()
+        // Antes de aplicarla: así los widgets de otras apps que quita no sueltan su número ([HostWidgets]) y se pueden regresar.
+        last = before?.let { TemplateChange(it, it.layout, nameOf(p)) }
+        dashboard.template(p, hero)
+        val after = dashboard.snapshot()
+        last = if (before == null || after == null) null else TemplateChange(before, after.layout, nameOf(p))
+        notice = last != null
+    }
+
+    /** Lo que se puede deshacer: nada si ya moviste algo en esa página. */
+    fun available(dashboard: DashboardState): TemplateChange? = last?.takeIf { dashboard.unchanged(it.before.page, it.before.grid, it.applied) }
+
+    fun undo(dashboard: DashboardState) {
+        val change = available(dashboard) ?: return
+        // La imagen de fondo no la cambió la plantilla: se queda la de ahora.
+        dashboard.restore(change.before.copy(image = dashboard.images.getOrNull(change.before.page)))
+        dashboard.goTo(change.before.page)
+        last = null
+        notice = false
+    }
+
+    fun hide() {
+        notice = false
+    }
+}
+
+/** Recién puesta una plantilla: el aviso con «Deshacer» arriba del inicio, 10 s (también al acomodar). */
+@Composable
+internal fun TemplateAppliedNotice(dashboard: DashboardState) {
+    if (!TemplateUndo.notice) return
+    val change = TemplateUndo.available(dashboard)
+    LaunchedEffect(change) {
+        if (change != null) delay(UNDO_NOTICE_MS)
+        TemplateUndo.hide()
+    }
+    if (change == null) return
+    Notice(stringResource(R.string.template_applied, stringResource(change.name)), Icons.done, onClose = TemplateUndo::hide) {
+        Button(stringResource(R.string.design_undo), { TemplateUndo.undo(dashboard) }, primary = true)
+    }
+}
+
 /** Para pantallas paradas o acostadas: las de acostadas se acomodan a cualquier tamaño (de 7" a 12"). */
 private fun Template.fits(vertical: Boolean) = if (vertical) ScreenSize.VERTICAL in sizes else sizes.any { it != ScreenSize.VERTICAL }
 
@@ -107,7 +170,13 @@ fun TemplatesPanel(dashboard: DashboardState, close: () -> Unit, onDesigns: () -
     val c = LocalColors.current
     val suggested = grid.coarse.suggestedTemplate()
     // Arriba, los Diseños (el acomodo con sus colores y su fondo).
-    PanelScaffold(stringResource(R.string.templates), close, header = { Button(stringResource(R.string.designs), onDesigns) }) {
+    PanelScaffold(stringResource(R.string.templates), close, header = {
+        if (TemplateUndo.available(dashboard) != null) {
+            Button(stringResource(R.string.design_undo), { TemplateUndo.undo(dashboard); close() })
+            Spacer(Modifier.width(12.dp))
+        }
+        Button(stringResource(R.string.designs), onDesigns)
+    }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Label(stringResource(R.string.templates_help), Typography.body, c.textMuted)
             val shownTabs = TemplateTab.entries.filter { t -> t.templates.any { it.fits(grid.vertical) } }
@@ -115,7 +184,7 @@ fun TemplatesPanel(dashboard: DashboardState, close: () -> Unit, onDesigns: () -
             val alerts = LocalAlerts.current
             val res = LocalResources.current
             fun apply(p: Template) {
-                val use = { dashboard.template(p, tab.hero); close() }
+                val use = { TemplateUndo.use(dashboard, p, tab.hero); close() }
                 // Reemplaza todo el acomodo de la página (y sus opciones): con algo ya puesto, se pregunta antes.
                 if (dashboard.tiles.isEmpty()) use()
                 else alerts.ask(Alert(res.getString(R.string.template_apply_title, res.getString(nameOf(p))), res.getString(R.string.template_apply_confirm), res.getString(R.string.template_apply_message), onConfirm = use))

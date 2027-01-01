@@ -37,7 +37,7 @@ const val TOP_CAR_DATA_MAX = 3
 /** En [Preferences.topCarData], las horas del horómetro (no es un medidor: las cuenta LiteDash, no el auto). */
 const val TOP_ENGINE_HOURS = "engine_hours"
 
-/** El orden de la barra: el de los medidores y al final el horómetro. */
+/** El orden de la barra: el de los medidores y al final el horómetro. Los datos propios no van aquí: sin ícono ni nombre no se sabría qué número es. */
 internal val TOP_CAR_DATA_ORDER = GaugeSpecs.map { it.signal } + TOP_ENGINE_HOURS
 
 /** ¿Hay algo que mostrar arriba? Las horas solo cuentan con el horómetro prendido. */

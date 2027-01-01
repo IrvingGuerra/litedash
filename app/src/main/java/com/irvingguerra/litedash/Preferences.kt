@@ -126,6 +126,7 @@ internal object PrefKeys {
     const val FUEL_SHOW = "fuel_show"
     const val FUEL_ECONOMY = "fuel_economy"
     const val FUEL_TANK_L = "fuel_tank_l"
+    const val FUEL_PRICE = "fuel_price"
     const val RANGE_KM = "range_km"
     const val RANGE_LITERS = "range_liters"
     const val ENGINE_LITERS = "engine_liters"
@@ -147,6 +148,7 @@ internal object PrefKeys {
     const val BAR_BLUETOOTH_ADDED = "bar_bluetooth_added"
     const val BAR_HOME_ADDED = "bar_home_added"
     const val BAR_PROJECTION_ADDED = "bar_projection_added"
+    const val BAR_PAGES_ADDED = "bar_pages_added"
     const val BAR_STYLE = "bar_style"
     const val BAR_HIDDEN = "bar_hidden"
     const val NOTIFICATION_BADGES = "notification_badges"
@@ -235,7 +237,11 @@ enum class BarSize(val stored: String, val scale: Float) {
  * sin él no habría cómo salir del inicio.
  */
 enum class BarItem(val stored: String) {
-    HOME("home"), APPS("apps"), MUSIC("music"), VOLUME("volume"), NAVIGATE("navigate"), BLUETOOTH("bluetooth"), PROJECTION("projection"),
+    HOME("home"),
+
+    /** Las flechas ‹ › para cambiar de página; solo se ven con dos páginas o más. */
+    PAGES("pages"),
+    APPS("apps"), MUSIC("music"), VOLUME("volume"), NAVIGATE("navigate"), BLUETOOTH("bluetooth"), PROJECTION("projection"),
     PHONE("phone"),
     VOICE("voice"), SCREEN_OFF("screen_off"), FAVORITES("favorites"), SETTINGS("settings"),
 
@@ -293,6 +299,13 @@ enum class BarItem(val stored: String) {
             return normalize(all.toMutableList().apply { add(at, PROJECTION) })
         }
 
+        /** [items] con las flechas de página puestas (si no las tiene): después de Inicio; sin él, al principio. */
+        fun withPages(items: List<BarItem>): List<BarItem> {
+            val all = normalize(items)
+            if (PAGES in all) return all
+            return all.toMutableList().apply { add(all.indexOf(HOME) + 1, PAGES) }
+        }
+
         /**
          * El agregado de una sola vez a una barra guardada: como [withProjection], salvo que ya tenga una app de Android
          * Auto / CarPlay entre sus favoritas PROPIAS a la vista ([ownFavorites] = sus claves de app; null = las sugeridas,
@@ -307,11 +320,11 @@ enum class BarItem(val stored: String) {
 }
 
 /**
- * La barra de fábrica: Inicio, Apps, volumen y Música; tus favoritas (vacías: ninguna app de fábrica); Navegar, Bluetooth,
+ * La barra de fábrica: Inicio, las flechas de página (solo se ven con varias), Apps, volumen y Música; tus favoritas (vacías: ninguna app de fábrica); Navegar, Bluetooth,
  * Android Auto / CarPlay, voz y Ajustes. Teléfono se agrega si se quiere.
  */
 private val DEFAULT_BAR = listOf(
-    BarItem.HOME, BarItem.APPS, BarItem.VOLUME, BarItem.MUSIC, BarItem.FAVORITES, BarItem.NAVIGATE, BarItem.BLUETOOTH, BarItem.PROJECTION, BarItem.VOICE,
+    BarItem.HOME, BarItem.PAGES, BarItem.APPS, BarItem.VOLUME, BarItem.MUSIC, BarItem.FAVORITES, BarItem.NAVIGATE, BarItem.BLUETOOTH, BarItem.PROJECTION, BarItem.VOICE,
 )
 
 /** Las opciones de la barra de antes de poder editarla: si alguna se guardó, se respeta lo de esa persona. */
@@ -827,6 +840,16 @@ class Preferences(context: Context) {
     }
 
     /**
+     * Las flechas de página llegaron en la 1.15.27 (Irving: para pantallas donde deslizar no responde bien): una sola vez
+     * se le ponen a quien ya tenía su barra. Si luego las quita, no regresan.
+     */
+    fun addPagesToBar() {
+        if (p.getBoolean(PrefKeys.BAR_PAGES_ADDED, false)) return
+        p.edit { putBoolean(PrefKeys.BAR_PAGES_ADDED, true) }
+        if (BarItem.PAGES !in barItems) barItems = BarItem.withPages(barItems)
+    }
+
+    /**
      * El botón de Bluetooth llegó a la barra en la 1.4.140 (Irving: "por defecto, como el del mapa"): una
      * sola vez se le pone, junto al de navegar, a quien ya tenía su barra. Si luego lo quita, no regresa.
      */
@@ -956,6 +979,9 @@ class Preferences(context: Context) {
 
     /** Tamaño del tanque en litros (0 = sin escribir); se escribe en galones con unidades de EE. UU. */
     var fuelTankL by float(PrefKeys.FUEL_TANK_L, 0f)
+
+    /** Lo que cuesta el litro de gasolina (0 = sin escribir), para el gasto de los viajes; ver [UnitChoice.pricePerGallon]. */
+    var fuelPrice by float(PrefKeys.FUEL_PRICE, 0f)
 
     /** Lo juntado para el rendimiento de la autonomía ([com.irvingguerra.litedash.feature.obd.RangeAverage]). */
     var rangeKm by float(PrefKeys.RANGE_KM, 0f)

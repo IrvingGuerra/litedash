@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Pagina %1$d</string>
+    <string name="page_previous">Vorige pagina</string>
+    <string name="page_next">Volgende pagina</string>
     <string name="page_add">Pagina toevoegen</string>
     <string name="page_remove">Pagina verwijderen</string>
     <string name="page_move_to">Verplaatsen naar pagina</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">Deze pagina heeft een Kaart-widget: met de kaart als achtergrond zie je er twee.</string>
     <string name="map_backdrop_remove_widget">Kaart-widget verwijderen</string>
     <string name="apps_loading">Apps laden…</string>
+    <string name="app_screen">App-scherm</string>
+    <string name="app_screen_help">Opent direct de equalizer, de camera of een ander scherm van een app</string>
+    <string name="app_screen_none">Deze app heeft geen schermen die je kunt openen.</string>
+    <string name="app_screen_failed">Android liet dit scherm niet openen.</string>
+    <string name="app_screen_rejected">Android liet “%1$s” niet openen.</string>
     <string name="min_version_text">Werk LiteDash bij om auto\'s en verbeteringen te blijven krijgen.</string>
     <string name="whats_new">Nieuw</string>
     <string name="whats_new_text">Vind je auto: met LiteDash Connect weet je telefoon waar je hem hebt achtergelaten.</string>

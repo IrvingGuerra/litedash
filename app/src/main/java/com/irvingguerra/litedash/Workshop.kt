@@ -93,7 +93,9 @@ import kotlinx.coroutines.withContext
 internal var obdStoppedByUser = false
 
 /** Las pestañas del Taller (para recordar la elegida), la de códigos y la del adaptador (la última). */
-private const val WORKSHOP_TABS = "workshop"
+internal const val WORKSHOP_TABS = "workshop"
+internal val WORKSHOP_TAB_TITLES =
+    listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours)
 private const val CODES_TAB = 1
 internal const val ADAPTER_TAB = 4
 internal const val TRIPS_TAB = 5
@@ -109,6 +111,14 @@ private var hoursTap = HoursTap.NONE
  */
 internal fun openWorkshopHours(tap: HoursTap) {
     hoursTap = tap
+}
+
+/** La pestaña que se eligió en el buscador de Ajustes: manda sobre la de siempre, una sola vez. */
+private var askedTab: Int? = null
+
+/** La próxima vez que se abra el Taller, que sea en [tab] (aunque no haya adaptador). */
+internal fun openWorkshopTab(tab: Int) {
+    askedTab = tab
 }
 
 /** Con qué pestaña abre el Taller; null = la última que se usó. [linked] = conectado (o conectando) al adaptador. */
@@ -175,15 +185,12 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
 
     // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris. Si llegaron tocando las horas
     // del motor, en «Viajes y horas»: ahí están el horómetro y «Servicio hecho».
+    val asked = remember { askedTab.also { askedTab = null } }
     val start = remember {
-        workshopStart(hoursTap, linked = obd.state == ObdState.ON || obd.state == ObdState.CONNECTING).also { hoursTap = HoursTap.NONE }
+        (asked ?: workshopStart(hoursTap, linked = obd.state == ObdState.ON || obd.state == ObdState.CONNECTING)).also { hoursTap = HoursTap.NONE }
     }
-    var showHours by remember { mutableStateOf(start == TRIPS_TAB) }
-    val tab = tabs(
-        listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter, R.string.tab_trips_hours),
-        WORKSHOP_TABS,
-        start = start,
-    )
+    var showHours by remember { mutableStateOf(asked == null && start == TRIPS_TAB) }
+    val tab = tabs(WORKSHOP_TAB_TITLES, WORKSHOP_TABS, start = start)
     when {
         // Donde se conecta: se ve aunque no haya adaptador.
         tab == ADAPTER_TAB -> {

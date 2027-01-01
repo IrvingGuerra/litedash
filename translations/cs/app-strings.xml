@@ -32,6 +32,7 @@
     <string name="template_apply_title">Použít „%1$s“ na této stránce?</string>
     <string name="template_apply_message">Co jsi na ní uspořádal, se odstraní.</string>
     <string name="template_apply_confirm">Použít</string>
+    <string name="template_applied">Rozvržení použito: %1$s</string>
     <string name="template_center">Auto uprostřed</string>
     <string name="template_side">Auto na straně</string>
     <string name="template_vertical">Na výšku</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Zatím žádné uložené jízdy.</string>
     <string name="trips_export">Exportovat do CSV</string>
     <string name="trips_export_failed">Soubor se nepodařilo uložit.</string>
+    <string name="fuel_price">Cena paliva</string>
+    <string name="fuel_price_hint">Cena</string>
+    <string name="fuel_price_per_liter">za litr</string>
+    <string name="fuel_price_per_gallon">za galon</string>
+    <string name="fuel_price_help">Náklady jsou přibližné: vycházejí z toho, co čte skener. U dieselu můžou vyjít vyšší.</string>
+    <string name="cost_today">Dnes</string>
+    <string name="cost_week">Tento týden</string>
+    <string name="cost_month">Tento měsíc</string>
     <string name="trip_hours">%1$s h</string>
     <string name="speed_from_gps">%1$s · z GPS</string>
     <string name="speed_from_obd">%1$s · z OBD</string>
@@ -584,6 +593,8 @@
     <string name="bar_item_phone">Telefon</string>
     <string name="bar_item_voice">Hlas</string>
     <string name="bar_item_screen_off">Vypnout obrazovku</string>
+    <string name="bar_item_pages">Šipky stránek</string>
+    <string name="bar_pages_help">Stránku změníš klepnutím. Zobrazí se, když má plocha dvě nebo více stránek.</string>
     <string name="bar_item_favorites">Tvé oblíbené aplikace</string>
     <string name="bar_item_settings">Nastavení</string>
     <string name="bar_auto">Automaticky</string>
@@ -1117,6 +1128,19 @@
     <string name="own_silent">Auto neodpovědělo (%1$s)</string>
     <string name="own_unavailable">Dotaz se nepodařil: zkontroluj, jestli je skener stále připojený.</string>
     <string name="own_remove_question">Odebrat „%1$s“?</string>
+    <string name="own_import">Importovat z Torque</string>
+    <string name="own_import_pick">Klepni na ty, které chceš uložit. Volná místa: %1$d</string>
+    <string name="own_import_none">Z tohoto seznamu se tu nedá nic použít.</string>
+    <string name="own_import_not_list">Tento soubor není seznam z Torque.</string>
+    <string name="own_import_too_big">Tento seznam je příliš velký.</string>
+    <string name="own_import_unreadable">Soubor se nepodařilo přečíst.</string>
+    <string name="own_import_no_picker">Pokud se nic neotevřelo, tato obrazovka neumí vybírat soubory.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d není kompatibilní</item>
+        <item quantity="few">%d nejsou kompatibilní</item>
+        <item quantity="many">%d není kompatibilních</item>
+        <item quantity="other">%d není kompatibilních</item>
+    </plurals>
     <string name="cameras">Kamery</string>
     <string name="camera_help">Sleduj živě kamery svého displeje. Nic se nenahrává ani neukládá.</string>
     <string name="camera_allow">Povolit kameru</string>

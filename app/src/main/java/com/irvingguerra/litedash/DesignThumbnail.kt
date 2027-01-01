@@ -47,6 +47,7 @@ import com.irvingguerra.litedash.feature.dashboard.tiles
 import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapPalette
 import com.irvingguerra.litedash.feature.map.ROUTE_BLUE
+import com.irvingguerra.litedash.feature.obd.ownSignalName
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -326,6 +327,11 @@ private fun DrawScope.drawGauge(r: Rect, data: String, k: DesignColors, text: Te
         "color=red" in data -> Color(0xFFFF3B30)
         "color=cyan" in data -> Color(0xFF35F0FF)
         else -> c.accent
+    }
+    // Un dato propio es solo su número.
+    if (ownSignalName(signalOf(data)) != null) {
+        label(text, "48", Offset(r.left, r.center.y - r.height * 0.3f), r.height * 0.5f, c.text)
+        return
     }
     if ("digital" in data || r.width > r.height * 2.4f) {
         label(text, "48", Offset(r.left, r.center.y - r.height * 0.4f), r.height * 0.6f, c.text)

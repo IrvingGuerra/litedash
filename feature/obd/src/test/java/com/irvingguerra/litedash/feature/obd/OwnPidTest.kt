@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OwnPidTest {
+    @Test fun theSignalSurvivesAnyName() {
+        for (name in listOf("Transmisión", "a;b=c:d", "50% más + 1", "own:x", "油温", "x")) {
+            val signal = ownSignal(name)
+            assertTrue(signal, signal.none { it in ";=, \t\n" })
+            assertEquals(name, ownSignalName(signal))
+        }
+        assertNull(ownSignalName("rpm"))
+        // Un acomodo dañado no truena.
+        assertEquals("%ZZ", ownSignalName("own:%ZZ"))
+    }
+
     private fun value(formula: String, vararg bytes: Int) = Formula.parse(formula)?.value(bytes)
 
     @Test

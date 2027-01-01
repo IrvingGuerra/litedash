@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Setelan widget</string>
     <string name="dashboard_move">Pindahkan ke halaman lain</string>
     <string name="dashboard_resize">Ubah ukuran</string>
+    <string name="dashboard_nudge_move">Geser</string>
+    <string name="dashboard_nudge_left">Pindahkan ke kiri</string>
+    <string name="dashboard_nudge_up">Pindahkan ke atas</string>
+    <string name="dashboard_nudge_down">Pindahkan ke bawah</string>
+    <string name="dashboard_nudge_right">Pindahkan ke kanan</string>
+    <string name="dashboard_nudge_width">Lebar</string>
+    <string name="dashboard_nudge_narrower">Lebih sempit</string>
+    <string name="dashboard_nudge_wider">Lebih lebar</string>
+    <string name="dashboard_nudge_height">Tinggi</string>
+    <string name="dashboard_nudge_shorter">Lebih pendek</string>
+    <string name="dashboard_nudge_taller">Lebih tinggi</string>
 </resources>

@@ -35,4 +35,7 @@
         <item quantity="other">Voir toutes les langues (%d)</item>
     </plurals>
     <string name="language_show_less">Voir moins</string>
+    <string name="settings_search">Rechercher</string>
+    <string name="settings_search_help">Écrivez ce que vous voulez changer : luminosité, unités, volume…</string>
+    <string name="settings_search_none">Aucun réglage trouvé</string>
 </resources>

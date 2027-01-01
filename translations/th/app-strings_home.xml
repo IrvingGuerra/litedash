@@ -23,6 +23,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">หน้า %1$d</string>
+    <string name="page_previous">หน้าก่อนหน้า</string>
+    <string name="page_next">หน้าถัดไป</string>
     <string name="page_add">เพิ่มหน้า</string>
     <string name="page_remove">ลบหน้า</string>
     <string name="page_move_to">ย้ายไปหน้า</string>
@@ -36,6 +38,11 @@
     <string name="map_backdrop_has_widget">หน้านี้มีวิดเจ็ตแผนที่ ถ้าใช้แผนที่เป็นพื้นหลังจะเห็นแผนที่สองอัน</string>
     <string name="map_backdrop_remove_widget">เอาวิดเจ็ตแผนที่ออก</string>
     <string name="apps_loading">กำลังโหลดแอป…</string>
+    <string name="app_screen">หน้าจอของแอป</string>
+    <string name="app_screen_help">เปิดอีควอไลเซอร์ กล้อง หรือหน้าจออื่นของแอปโดยตรง</string>
+    <string name="app_screen_none">แอปนี้ไม่มีหน้าจอที่เปิดได้</string>
+    <string name="app_screen_failed">Android ไม่อนุญาตให้เปิดหน้าจอนี้</string>
+    <string name="app_screen_rejected">Android ไม่อนุญาตให้เปิด “%1$s”</string>
     <string name="min_version_text">อัปเดต LiteDash เพื่อรับรถและการปรับปรุงใหม่ๆ ต่อไป</string>
     <string name="whats_new">มีอะไรใหม่</string>
     <string name="whats_new_text">ค้นหารถของฉัน: ด้วย LiteDash Connect โทรศัพท์ของคุณจะรู้ว่าคุณจอดรถไว้ที่ไหน</string>

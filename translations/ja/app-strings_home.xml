@@ -24,6 +24,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">ページ %1$d</string>
+    <string name="page_previous">前のページ</string>
+    <string name="page_next">次のページ</string>
     <string name="page_add">ページを追加</string>
     <string name="page_remove">ページを削除</string>
     <string name="page_move_to">移動先のページ</string>
@@ -37,6 +39,11 @@
     <string name="map_backdrop_has_widget">このページには地図ウィジェットがあります。背景に地図を使うと地図が2つ表示されます。</string>
     <string name="map_backdrop_remove_widget">地図ウィジェットを外す</string>
     <string name="apps_loading">アプリを読み込み中…</string>
+    <string name="app_screen">アプリの画面</string>
+    <string name="app_screen_help">イコライザーやカメラなど、アプリの特定の画面を直接開きます</string>
+    <string name="app_screen_none">このアプリには開ける画面がありません。</string>
+    <string name="app_screen_failed">Android がこの画面を開くことを許可しませんでした。</string>
+    <string name="app_screen_rejected">Android が「%1$s」を開くことを許可しませんでした。</string>
     <string name="min_version_text">車と改善を引き続き受け取るには、LiteDash をアップデートしてください。</string>
     <string name="whats_new">新機能</string>
     <string name="whats_new_text">車を探す：LiteDash Connect があれば、スマホが駐車した場所を覚えています。</string>

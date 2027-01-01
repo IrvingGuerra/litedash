@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Cài đặt tiện ích</string>
     <string name="dashboard_move">Chuyển sang trang khác</string>
     <string name="dashboard_resize">Đổi kích thước</string>
+    <string name="dashboard_nudge_move">Dời</string>
+    <string name="dashboard_nudge_left">Di chuyển sang trái</string>
+    <string name="dashboard_nudge_up">Di chuyển lên</string>
+    <string name="dashboard_nudge_down">Di chuyển xuống</string>
+    <string name="dashboard_nudge_right">Di chuyển sang phải</string>
+    <string name="dashboard_nudge_width">Rộng</string>
+    <string name="dashboard_nudge_narrower">Hẹp hơn</string>
+    <string name="dashboard_nudge_wider">Rộng hơn</string>
+    <string name="dashboard_nudge_height">Cao</string>
+    <string name="dashboard_nudge_shorter">Thấp hơn</string>
+    <string name="dashboard_nudge_taller">Cao hơn</string>
 </resources>

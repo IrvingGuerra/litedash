@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Ustawienia widżetu</string>
     <string name="dashboard_move">Przenieś na inną stronę</string>
     <string name="dashboard_resize">Zmień rozmiar</string>
+    <string name="dashboard_nudge_move">Przesuń</string>
+    <string name="dashboard_nudge_left">Przesuń w lewo</string>
+    <string name="dashboard_nudge_up">Przesuń w górę</string>
+    <string name="dashboard_nudge_down">Przesuń w dół</string>
+    <string name="dashboard_nudge_right">Przesuń w prawo</string>
+    <string name="dashboard_nudge_width">Szer.</string>
+    <string name="dashboard_nudge_narrower">Węższy</string>
+    <string name="dashboard_nudge_wider">Szerszy</string>
+    <string name="dashboard_nudge_height">Wys.</string>
+    <string name="dashboard_nudge_shorter">Niższy</string>
+    <string name="dashboard_nudge_taller">Wyższy</string>
 </resources>

@@ -171,6 +171,8 @@ sealed interface Panel {
     data object BarSettings : Panel
     /** Elegir app para una pieza existente ([tileId]) o para una nueva (null); al elegir, regresa a [back]. */
     data class PickApp(val tileId: String?, val back: Panel? = null) : Panel
+    /** Elegir una pantalla suelta de otra app para el inicio: la lista de apps (null) o las pantallas de [owner]. */
+    data class PickScreen(val owner: App? = null) : Panel
     /** Elegir un widget de otra app para una pieza existente ([tileId]) o para una nueva (null). */
     data class PickWidget(val tileId: String?) : Panel
     /** Ajustes abiertos en el Taller (pieza de acceso directo). */
@@ -386,7 +388,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.APP_WINDOW -> AppWindowTile(
-            d, p.id, appKeyOf(p.data)?.let { if (loaded == null) appOfKey(it) else d.apps.find(apps, it) }, editing = actions.editing(),
+            d, p.id, savedApp(d, loaded, p.data), editing = actions.editing(),
             onPick = { if (loaded != null) actions.onPanel(Panel.PickApp(p.id)) },
         )
         TileTypes.WEATHER -> WeatherTile(d.weather, days = p.flag(WidgetFlags.DAYS), range = p.flag(WidgetFlags.RANGE))
@@ -433,12 +435,17 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.HOST_WIDGET -> HostWidgetTile(d, p, onPick = { actions.onPanel(Panel.PickWidget(p.id)) })
         TileTypes.APP -> {
             // Cargando la lista (#84): la app guardada en su lugar y abre directo; «Elegir app» solo ya cargada.
-            val app = appKeyOf(p.data)?.let { if (loaded == null) appOfKey(it) else d.apps.find(apps, it) }
+            val app = savedApp(d, loaded, p.data)
             AppTile(d.apps, app, named = p.flag(WidgetFlags.NAME)) {
                 if (app != null) d.apps.open(context, app) else if (loaded != null) actions.onPanel(Panel.PickApp(p.id))
             }
         }
     }
+}
+
+/** La app (o pantalla suelta) del widget [data]; mientras se busca, sin nombre en su lugar (#84). Null = ninguna o ya no existe. */
+private fun savedApp(d: Dependencies, loaded: List<App>?, data: String): App? = appKeyOf(data)?.let { key ->
+    if (loaded == null) appOfKey(key) else d.apps.find(loaded, key) ?: appOfKey(key).takeIf { key !in d.apps.screens }
 }
 
 /** Llena la pieza y avisa dónde está: de ahí crece al verse en grande ([Expanded]). */
@@ -716,6 +723,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     fun backOf(p: Panel?): Panel? = when (p) {
         is Panel.PickApp -> p.back
         is Panel.PickGauge -> p.back
+        is Panel.PickScreen -> if (p.owner != null) Panel.PickScreen() else Panel.AddTile
         else -> null
     }
 
@@ -863,6 +871,12 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     val barActions = remember {
         BarActions(
             onHome = { backToDashboard() },
+            // Cierra lo que tape el inicio y cambia de página; al acomodar, sigue acomodando en la otra.
+            onPage = { by ->
+                if (!editing) backToDashboard()
+                moving = null
+                d.dashboard.goTo(d.dashboard.page + by)
+            },
             onApps = { panel = Panel.Drawer },
             onMusic = { if (expanded == Expanded.MEDIA) expanded = null else openMedia(null) },
             onNavigate = { if (expanded == Expanded.MAP) expanded = null else openMapShortcut() },
@@ -1023,7 +1037,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                     // Lo que deja libre al ocultarse: el tablero lo gana, pero la cuadrícula no lo cuenta.
                     val freed = if (barShown) 0.dp else barThickness(d.prefs, rail)
                     val bar = @Composable { vertical: Boolean ->
-                        AppBar(d.apps, d.prefs, favorites, vertical, editing, musicBig, barActions, mapOpen = expanded == Expanded.MAP, guiding = session != null) {
+                        AppBar(d.apps, d.prefs, favorites, vertical, editing, musicBig, barActions, mapOpen = expanded == Expanded.MAP, guiding = session != null, page = d.dashboard.page, pageCount = d.dashboard.pageCount) {
                             if (twinkle != null && d.prefs.holidayLightsBar) BarLights(twinkle, vertical, railRight, Modifier.matchParentSize())
                         }
                     }
@@ -1181,9 +1195,13 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && car != null && newModel != null && carNoticeClosed != newModel.id) {
                                             CarUpdateNotice(d.cars, car, newModel, onClose = { carNoticeClosed = newModel.id })
                                         }
+                                        if (calm) ScreenRejectedNotice(d)
                                         if (calm) DesignAppliedNotice(d)
+                                        if (calm) TemplateAppliedNotice(d.dashboard)
                                     }
                                 }
+                                // Al acomodar, solo este: las plantillas se ponen desde ahí.
+                                if (editing) Box(Modifier.align(Alignment.TopCenter).widthIn(max = PROMPTS_MAX_WIDTH)) { TemplateAppliedNotice(d.dashboard) }
                             }
                             if (barBelow) bar(false)
                         }
@@ -1266,11 +1284,13 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         d,
                         close = { panel = null },
                         onPickApp = { panel = Panel.PickApp(null) },
+                        onPickScreen = { panel = Panel.PickScreen() },
                         onPickWidget = { panel = Panel.PickWidget(null) },
                         onPickGauge = { panel = Panel.PickGauge(null) },
                         onTiresSettings = { panel = Panel.TiresSettings },
                     )
                     is Panel.PickApp -> PickAppPanel(d, apps, p.tileId, close = { panel = backOf(p) })
+                    is Panel.PickScreen -> PickScreenPanel(d, p.owner, onOwner = { panel = Panel.PickScreen(it) }, back = { panel = backOf(p) }, close = { panel = null })
                     is Panel.PickWidget -> PickWidgetPanel(d, p.tileId, cell, close = { panel = null })
                     is Panel.PickGauge -> PickGaugePanel(d, p.tileId, close = { panel = backOf(p) })
                     // Las vistas previas llevan la piel de la página ([homeLook]): sobre el mapa de fondo no es la del
@@ -1487,7 +1507,7 @@ private val PROMPTS_MAX_WIDTH = 720.dp
 /** Tus apps favoritas de la barra ([dockFavorites]), al día con lo que cambie. */
 @Composable
 fun rememberFavorites(d: Dependencies, apps: List<App>): List<App> =
-    remember(apps, d.prefs.dock, d.music.preferred, d.prefs.projectionApp, BarItem.PROJECTION in d.prefs.barItems) { dockFavorites(d, apps) }
+    remember(apps, d.apps.screens, d.prefs.dock, d.music.preferred, d.prefs.projectionApp, BarItem.PROJECTION in d.prefs.barItems) { dockFavorites(d, apps) }
 
 /** Las del usuario, o unas sugeridas con lo que tenga instalado (navegación, música, mensajes). */
 fun dockFavorites(d: Dependencies, apps: List<App>): List<App> {

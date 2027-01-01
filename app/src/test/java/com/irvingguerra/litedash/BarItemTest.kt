@@ -100,4 +100,17 @@ class BarItemTest {
         val noFavorites = listOf(BarItem.NAVIGATE, BarItem.BLUETOOTH)
         assertEquals(BarItem.withProjection(noFavorites), BarItem.withProjectionOnce(noFavorites, listOf("com.zjinnova.zlink/.Main")))
     }
+
+    @Test
+    fun pageArrowsGoNextToHomeOnce() {
+        val bar = BarItem.normalize(listOf(BarItem.HOME, BarItem.APPS))
+        val with = BarItem.withPages(bar)
+        assertEquals(listOf(BarItem.HOME, BarItem.PAGES, BarItem.APPS), with.take(3))
+        assertEquals(with, BarItem.withPages(with))
+        // Sin el botón de Inicio, al principio.
+        assertEquals(BarItem.PAGES, BarItem.withPages(BarItem.normalize(listOf(BarItem.APPS))).first())
+        // Guardadas donde el usuario las movió, ahí se quedan.
+        val own = BarItem.normalize(listOf(BarItem.APPS, BarItem.SPLIT_START, BarItem.SPLIT_END, BarItem.PAGES))
+        assertEquals(own, BarItem.withPages(own))
+    }
 }

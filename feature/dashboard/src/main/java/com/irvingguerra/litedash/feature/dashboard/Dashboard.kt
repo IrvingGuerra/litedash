@@ -4,13 +4,17 @@ import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -32,11 +36,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
@@ -45,13 +51,19 @@ import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
 import com.irvingguerra.litedash.core.ui.Icons
+import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Radius
+import com.irvingguerra.litedash.core.ui.Typography
 import kotlin.math.roundToInt
 import kotlinx.coroutines.withTimeoutOrNull
 
 private val GAP = 6.dp
+
+/** Lo de los botones de acomodar con toques: cada uno, y desde qué ancho del tablero van todos en un renglón. */
+private val NUDGE_BUTTON = 44.dp
+private val NUDGE_ONE_ROW = 640.dp
 
 /** Los botones redondos de arriba de la pieza elegida en el modo edición (✕, sin tarjeta, ajustes). */
 private val EDIT_BUTTON = 40.dp
@@ -78,7 +90,8 @@ private data class Drag(val id: String, val resizing: Boolean)
  * El tablero del inicio. Fuera del modo edición solo pinta las piezas (nada se
  * recalcula ni se anima). Dejar presionado en cualquier parte entra al modo
  * edición; ahí cada pieza se arrastra (las que estorban se hacen a un lado, [arrange]) y,
- * tocándola, muestra sus botones: quitar, sin tarjeta, ajustes y la esquina del tamaño.
+ * tocándola, muestra sus botones: quitar, sin tarjeta, ajustes, la esquina del tamaño y, para acomodarla sin arrastrar,
+ * sus flechas ([NudgePad]).
  */
 @Composable
 fun Dashboard(
@@ -131,6 +144,10 @@ fun Dashboard(
         // La pieza tocada al acomodar: solo ella lleva botones (las demás, su borde), así no tapan todo.
         var selected by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(editing) { if (!editing) selected = null }
+        // Al acomodar con toques, el acomodo de antes del primer paso y el que dejó el último: cada paso se calcula desde
+        // el de antes, así las que se hicieron a un lado regresan a su lugar cuando la pieza ya pasó (como al arrastrar).
+        var nudges by remember { mutableStateOf<Pair<List<Tile>, List<Tile>>?>(null) }
+        LaunchedEffect(selected) { nudges = null }
         // Elegir otro (o ninguno) suelta el que esperaba su página; también si ya no está (se quitó).
         LaunchedEffect(selected, movingId, tiles) {
             if (movingId != null && (movingId != selected || tiles.none { it.id == movingId })) onMove?.invoke(null)
@@ -306,7 +323,80 @@ fun Dashboard(
                 }
             }
         }
+
+        // Encima de todas, las flechas de la elegida; en la mitad donde ella no está (se ve a dónde va).
+        val target = if (editing && drag == null) tiles.firstOrNull { it.id == selected } else null
+        if (target != null) {
+            val base = nudges?.takeIf { it.second == tiles }?.first ?: tiles
+            val steps = remember(base, target, grid) { Nudge.entries.associateWith { base.nudged(target, it, limits(target.type), grid) } }
+            val below = target.row * 2 + target.height <= grid.rows || target.height > grid.rows * 3 / 4
+            NudgePad(
+                wide = maxWidth >= NUDGE_ONE_ROW,
+                can = { steps[it] != null },
+                onNudge = { step ->
+                    steps[step]?.let {
+                        nudges = base to it
+                        onChange(it)
+                    }
+                },
+                modifier = Modifier.align(if (below) Alignment.BottomCenter else Alignment.TopCenter),
+            )
+        }
     }
+}
+
+/**
+ * Acomodar sin arrastrar (en muchas pantallas de auto ese gesto falla): flechas para mover la pieza elegida y − / + para su
+ * ancho y su alto. Lo que no se puede ([can]) se ve apagado. En un renglón si cabe ([wide]); si no, en dos.
+ */
+@Composable
+private fun NudgePad(wide: Boolean, can: (Nudge) -> Boolean, onNudge: (Nudge) -> Unit, modifier: Modifier = Modifier) {
+    val c = LocalColors.current
+    @Composable
+    fun button(step: Nudge, icon: ImageVector, turn: Float, label: Int) {
+        val on = can(step)
+        val text = stringResource(label)
+        Box(
+            Modifier.size(NUDGE_BUTTON).clip(RoundedCornerShape(50)).background(c.surfaceHigh)
+                .clickable(enabled = on, role = Role.Button) { onNudge(step) }
+                .semantics { contentDescription = text },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.graphicsLayer { rotationZ = turn }) { Icon(icon, if (on) c.text else c.textMuted.copy(alpha = 0.35f), 22.dp) }
+        }
+    }
+    @Composable
+    fun group(title: Int, buttons: @Composable () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Label(stringResource(title), Typography.small, c.textMuted, maxLines = 1, modifier = Modifier.padding(end = 4.dp))
+        buttons()
+    }
+    val move = @Composable {
+        group(R.string.dashboard_nudge_move) {
+            button(Nudge.LEFT, Icons.chevron, 180f, R.string.dashboard_nudge_left)
+            button(Nudge.UP, Icons.chevron, -90f, R.string.dashboard_nudge_up)
+            button(Nudge.DOWN, Icons.chevron, 90f, R.string.dashboard_nudge_down)
+            button(Nudge.RIGHT, Icons.chevron, 0f, R.string.dashboard_nudge_right)
+        }
+    }
+    val size = @Composable {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            group(R.string.dashboard_nudge_width) {
+                button(Nudge.NARROWER, Icons.minus, 0f, R.string.dashboard_nudge_narrower)
+                button(Nudge.WIDER, Icons.plus, 0f, R.string.dashboard_nudge_wider)
+            }
+            group(R.string.dashboard_nudge_height) {
+                button(Nudge.SHORTER, Icons.minus, 0f, R.string.dashboard_nudge_shorter)
+                button(Nudge.TALLER, Icons.plus, 0f, R.string.dashboard_nudge_taller)
+            }
+        }
+    }
+    val shape = RoundedCornerShape(Radius.card)
+    val box = modifier.padding(8.dp).clip(shape).background(c.surface).border(1.dp, c.line, shape)
+        // Un toque entre los botones no suelta ni elige lo de abajo.
+        .pointerInput(Unit) { detectTapGestures {} }
+        .padding(horizontal = 14.dp, vertical = 8.dp)
+    if (wide) Row(box, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { move(); size() }
+    else Column(box, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) { move(); size() }
 }
 
 /**

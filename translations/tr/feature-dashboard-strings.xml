@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Widget ayarları</string>
     <string name="dashboard_move">Başka sayfaya taşı</string>
     <string name="dashboard_resize">Boyutlandır</string>
+    <string name="dashboard_nudge_move">Taşı</string>
+    <string name="dashboard_nudge_left">Sola taşı</string>
+    <string name="dashboard_nudge_up">Yukarı taşı</string>
+    <string name="dashboard_nudge_down">Aşağı taşı</string>
+    <string name="dashboard_nudge_right">Sağa taşı</string>
+    <string name="dashboard_nudge_width">En</string>
+    <string name="dashboard_nudge_narrower">Daha dar</string>
+    <string name="dashboard_nudge_wider">Daha geniş</string>
+    <string name="dashboard_nudge_height">Boy</string>
+    <string name="dashboard_nudge_shorter">Daha kısa</string>
+    <string name="dashboard_nudge_taller">Daha uzun</string>
 </resources>

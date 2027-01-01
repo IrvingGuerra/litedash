@@ -32,6 +32,7 @@
     <string name="template_apply_title">Folosești „%1$s” pe această pagină?</string>
     <string name="template_apply_message">Ce ai aranjat pe ea va fi scos.</string>
     <string name="template_apply_confirm">Folosește</string>
+    <string name="template_applied">Aranjament aplicat: %1$s</string>
     <string name="template_center">Mașina în mijloc</string>
     <string name="template_side">Mașina pe o parte</string>
     <string name="template_vertical">Vertical</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Nicio călătorie salvată încă.</string>
     <string name="trips_export">Exportă în CSV</string>
     <string name="trips_export_failed">Fișierul nu a putut fi salvat.</string>
+    <string name="fuel_price">Prețul combustibilului</string>
+    <string name="fuel_price_hint">Preț</string>
+    <string name="fuel_price_per_liter">pe litru</string>
+    <string name="fuel_price_per_gallon">pe galon</string>
+    <string name="fuel_price_help">Costul este aproximativ: vine din ce citește scanerul. La diesel poate ieși prea mare.</string>
+    <string name="cost_today">Azi</string>
+    <string name="cost_week">Săptămâna asta</string>
+    <string name="cost_month">Luna asta</string>
     <string name="trip_hours">%1$s h</string>
     <string name="speed_from_gps">%1$s · din GPS</string>
     <string name="speed_from_obd">%1$s · din OBD</string>
@@ -579,6 +588,8 @@
     <string name="bar_item_phone">Telefon</string>
     <string name="bar_item_voice">Voce</string>
     <string name="bar_item_screen_off">Stinge ecranul</string>
+    <string name="bar_item_pages">Săgeți de pagină</string>
+    <string name="bar_pages_help">Schimbi pagina cu o atingere. Apar când ecranul principal are două sau mai multe pagini.</string>
     <string name="bar_item_favorites">Aplicațiile tale preferate</string>
     <string name="bar_item_settings">Setări</string>
     <string name="bar_auto">Automat</string>
@@ -1108,6 +1119,18 @@
     <string name="own_silent">Mașina nu a răspuns (%1$s)</string>
     <string name="own_unavailable">Nu s-a putut întreba: verifică dacă scanerul mai este conectat.</string>
     <string name="own_remove_question">Elimini „%1$s”?</string>
+    <string name="own_import">Importă din Torque</string>
+    <string name="own_import_pick">Atinge-le pe cele pe care vrei să le salvezi. Locuri libere: %1$d</string>
+    <string name="own_import_none">Nimic din lista asta nu se poate folosi aici.</string>
+    <string name="own_import_not_list">Fișierul acesta nu este o listă Torque.</string>
+    <string name="own_import_too_big">Lista asta este prea mare.</string>
+    <string name="own_import_unreadable">Fișierul nu a putut fi citit.</string>
+    <string name="own_import_no_picker">Dacă nu s-a deschis nimic, acest ecran nu are cum să aleagă fișiere.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d nu este compatibilă</item>
+        <item quantity="few">%d nu sunt compatibile</item>
+        <item quantity="other">%d nu sunt compatibile</item>
+    </plurals>
     <string name="cameras">Camere</string>
     <string name="camera_help">Vezi în direct camerele unității tale. Nimic nu se înregistrează și nu se salvează.</string>
     <string name="camera_allow">Permite camera</string>

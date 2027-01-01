@@ -24,6 +24,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Seite %1$d</string>
+    <string name="page_previous">Vorherige Seite</string>
+    <string name="page_next">Nächste Seite</string>
     <string name="page_add">Seite hinzufügen</string>
     <string name="page_remove">Seite entfernen</string>
     <string name="page_move_to">Auf Seite verschieben</string>
@@ -37,6 +39,11 @@
     <string name="map_backdrop_has_widget">Diese Seite hat ein Karten-Widget: mit der Karte im Hintergrund siehst du zwei.</string>
     <string name="map_backdrop_remove_widget">Karten-Widget entfernen</string>
     <string name="apps_loading">Apps werden geladen…</string>
+    <string name="app_screen">App-Ansicht</string>
+    <string name="app_screen_help">Öffnet direkt den Equalizer, die Kamera oder eine andere Ansicht einer App</string>
+    <string name="app_screen_none">Diese App hat keine Ansichten, die sich öffnen lassen.</string>
+    <string name="app_screen_failed">Android hat das Öffnen dieser Ansicht nicht erlaubt.</string>
+    <string name="app_screen_rejected">Android hat das Öffnen von „%1$s“ nicht erlaubt.</string>
     <string name="min_version_text">Aktualisiere LiteDash, um weiterhin Autos und Verbesserungen zu bekommen.</string>
     <string name="whats_new">Neuigkeiten</string>
     <string name="whats_new_text">Finde dein Auto: Mit LiteDash Connect weiß dein Handy, wo du es abgestellt hast.</string>

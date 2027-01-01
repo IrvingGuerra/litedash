@@ -26,6 +26,8 @@
     <string name="weather_degrees">%1$d°</string>
     <string name="weather_range">%1$d° / %2$d°</string>
     <string name="page_n">Página %1$d</string>
+    <string name="page_previous">Página anterior</string>
+    <string name="page_next">Próxima página</string>
     <string name="page_add">Adicionar página</string>
     <string name="page_remove">Remover página</string>
     <string name="page_move_to">Mover para a página</string>
@@ -39,6 +41,11 @@
     <string name="map_backdrop_has_widget">Esta página tem um widget Mapa: com o mapa de fundo, você veria dois.</string>
     <string name="map_backdrop_remove_widget">Remover o widget Mapa</string>
     <string name="apps_loading">Carregando apps…</string>
+    <string name="app_screen">Tela de um app</string>
+    <string name="app_screen_help">Abre direto o equalizador, a câmera ou outra tela de um app</string>
+    <string name="app_screen_none">Este app não tem telas que possam ser abertas.</string>
+    <string name="app_screen_failed">O Android não deixou abrir esta tela.</string>
+    <string name="app_screen_rejected">O Android não deixou abrir “%1$s”.</string>
     <string name="min_version_text">Atualize o LiteDash para continuar recebendo carros e melhorias.</string>
     <string name="whats_new">Novidades</string>
     <string name="whats_new_text">Encontre seu carro: com o LiteDash Connect, seu celular sabe onde você o deixou.</string>

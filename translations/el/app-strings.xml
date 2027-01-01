@@ -32,6 +32,7 @@
     <string name="template_apply_title">Χρήση του «%1$s» σε αυτή τη σελίδα;</string>
     <string name="template_apply_message">Ό,τι τακτοποιήσατε σε αυτήν θα αφαιρεθεί.</string>
     <string name="template_apply_confirm">Χρήση</string>
+    <string name="template_applied">Η διάταξη εφαρμόστηκε: %1$s</string>
     <string name="template_center">Αυτοκίνητο στη μέση</string>
     <string name="template_side">Αυτοκίνητο στο πλάι</string>
     <string name="template_vertical">Κατακόρυφη</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Δεν υπάρχουν αποθηκευμένες διαδρομές ακόμα.</string>
     <string name="trips_export">Εξαγωγή σε CSV</string>
     <string name="trips_export_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου.</string>
+    <string name="fuel_price">Τιμή καυσίμου</string>
+    <string name="fuel_price_hint">Τιμή</string>
+    <string name="fuel_price_per_liter">ανά λίτρο</string>
+    <string name="fuel_price_per_gallon">ανά γαλόνι</string>
+    <string name="fuel_price_help">Το κόστος είναι κατά προσέγγιση: βασίζεται σε ό,τι διαβάζει ο σαρωτής. Με ντίζελ μπορεί να βγει μεγαλύτερο.</string>
+    <string name="cost_today">Σήμερα</string>
+    <string name="cost_week">Αυτή την εβδομάδα</string>
+    <string name="cost_month">Αυτόν τον μήνα</string>
     <string name="trip_hours">%1$s ώρ.</string>
     <string name="speed_from_gps">%1$s · από GPS</string>
     <string name="speed_from_obd">%1$s · από OBD</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Τηλέφωνο</string>
     <string name="bar_item_voice">Φωνή</string>
     <string name="bar_item_screen_off">Σβήσιμο οθόνης</string>
+    <string name="bar_item_pages">Βέλη σελίδας</string>
+    <string name="bar_pages_help">Αλλάζετε σελίδα με ένα πάτημα. Εμφανίζονται όταν η αρχική έχει δύο ή περισσότερες σελίδες.</string>
     <string name="bar_item_favorites">Οι αγαπημένες σας εφαρμογές</string>
     <string name="bar_item_settings">Ρυθμίσεις</string>
     <string name="bar_auto">Αυτόματα</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">Το αυτοκίνητο δεν απάντησε (%1$s)</string>
     <string name="own_unavailable">Η ερώτηση δεν στάλθηκε: ελέγξτε ότι ο σαρωτής είναι ακόμα συνδεδεμένος.</string>
     <string name="own_remove_question">Κατάργηση του «%1$s»;</string>
+    <string name="own_import">Εισαγωγή από Torque</string>
+    <string name="own_import_pick">Πατήστε όσες θέλετε να αποθηκεύσετε. Ελεύθερες θέσεις: %1$d</string>
+    <string name="own_import_none">Τίποτα από αυτή τη λίστα δεν μπορεί να χρησιμοποιηθεί εδώ.</string>
+    <string name="own_import_not_list">Αυτό το αρχείο δεν είναι λίστα του Torque.</string>
+    <string name="own_import_too_big">Αυτή η λίστα είναι πολύ μεγάλη.</string>
+    <string name="own_import_unreadable">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
+    <string name="own_import_no_picker">Αν δεν άνοιξε τίποτα, αυτή η οθόνη δεν έχει τρόπο επιλογής αρχείων.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d δεν είναι συμβατή</item>
+        <item quantity="other">%d δεν είναι συμβατές</item>
+    </plurals>
     <string name="cameras">Κάμερες</string>
     <string name="camera_help">Δείτε ζωντανά τις κάμερες της οθόνης σας. Τίποτα δεν εγγράφεται ούτε αποθηκεύεται.</string>
     <string name="camera_allow">Αποδοχή κάμερας</string>

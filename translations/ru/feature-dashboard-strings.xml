@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Настройки виджета</string>
     <string name="dashboard_move">Перенести на другую страницу</string>
     <string name="dashboard_resize">Изменить размер</string>
+    <string name="dashboard_nudge_move">Сдвиг</string>
+    <string name="dashboard_nudge_left">Переместить влево</string>
+    <string name="dashboard_nudge_up">Переместить вверх</string>
+    <string name="dashboard_nudge_down">Переместить вниз</string>
+    <string name="dashboard_nudge_right">Переместить вправо</string>
+    <string name="dashboard_nudge_width">Ширина</string>
+    <string name="dashboard_nudge_narrower">Уже</string>
+    <string name="dashboard_nudge_wider">Шире</string>
+    <string name="dashboard_nudge_height">Высота</string>
+    <string name="dashboard_nudge_shorter">Ниже</string>
+    <string name="dashboard_nudge_taller">Выше</string>
 </resources>

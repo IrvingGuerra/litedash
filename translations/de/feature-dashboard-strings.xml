@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Widget-Einstellungen</string>
     <string name="dashboard_move">Auf andere Seite verschieben</string>
     <string name="dashboard_resize">Größe ändern</string>
+    <string name="dashboard_nudge_move">Position</string>
+    <string name="dashboard_nudge_left">Nach links</string>
+    <string name="dashboard_nudge_up">Nach oben</string>
+    <string name="dashboard_nudge_down">Nach unten</string>
+    <string name="dashboard_nudge_right">Nach rechts</string>
+    <string name="dashboard_nudge_width">Breite</string>
+    <string name="dashboard_nudge_narrower">Schmaler</string>
+    <string name="dashboard_nudge_wider">Breiter</string>
+    <string name="dashboard_nudge_height">Höhe</string>
+    <string name="dashboard_nudge_shorter">Niedriger</string>
+    <string name="dashboard_nudge_taller">Höher</string>
 </resources>

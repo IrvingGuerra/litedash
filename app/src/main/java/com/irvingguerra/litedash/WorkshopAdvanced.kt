@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -46,9 +48,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.irvingguerra.litedash.core.ui.Button
+import com.irvingguerra.litedash.core.ui.Https
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.SwitchRow
+import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.Source
@@ -75,6 +79,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.DateFormat
+import java.text.NumberFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -276,6 +281,7 @@ internal fun TripsCard(d: Dependencies) {
     val units = d.prefs.units
     SettingsCard(stringResource(R.string.trips_title)) {
         SwitchRow(stringResource(R.string.trips_record), d.prefs.tripLog, { d.prefs.tripLog = it }, stringResource(R.string.trips_help))
+        if (d.prefs.tripLog || !loaded.isNullOrEmpty()) FuelPriceField(d.prefs, units.pricePerGallon, locale)
         val trips = loaded ?: return@SettingsCard
         if (trips.isEmpty()) {
             Label(stringResource(R.string.trips_none), Typography.small, c.textMuted)
@@ -290,8 +296,52 @@ internal fun TripsCard(d: Dependencies) {
             }
         }, primary = true)
         if (exportFailed) Label(stringResource(R.string.trips_export_failed), Typography.small, c.danger)
+        val price = fuelPriceFor(d.prefs.fuelPrice)
+        val money = remember(locale) { moneyFormat(locale) }
+        val costs = remember(trips, price, locale) { tripCosts(trips, price, System.currentTimeMillis(), locale) }
+        if (costs != null) CostTotals(costs, money)
         val dates = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
-        for (t in trips.take(30)) TripRow(t, dates, units, locale)
+        for (t in trips.take(30)) TripRow(t, dates, units, locale, t.cost(price)?.let(money::format))
+    }
+}
+
+/** Lo que cuesta la gasolina, por litro o por galón; se guarda por litro. Lo escrito se queda tal cual aunque aún no valga. */
+@Composable
+private fun FuelPriceField(prefs: Preferences, perGallon: Boolean, locale: java.util.Locale) {
+    val c = LocalColors.current
+    var text by remember(perGallon) { mutableStateOf(fuelPriceText(prefs.fuelPrice, perGallon, locale)) }
+    Label(stringResource(R.string.fuel_price), Typography.label, c.textMuted)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextInput(
+            text,
+            { t ->
+                val cut = t.take(PRICE_TEXT_MAX)
+                text = cut
+                prefs.fuelPrice = parseFuelPrice(cut, perGallon) ?: 0f
+            },
+            stringResource(R.string.fuel_price_hint),
+            Modifier.width(160.dp),
+            number = true,
+        )
+        Spacer(Modifier.width(12.dp))
+        Label(stringResource(if (perGallon) R.string.fuel_price_per_gallon else R.string.fuel_price_per_liter), Typography.body, c.text)
+    }
+    Label(stringResource(R.string.fuel_price_help), Typography.small, c.textMuted)
+}
+
+/** Lo más que se escribe en el campo del precio ("23500.999"). */
+private const val PRICE_TEXT_MAX = 9
+
+@Composable
+private fun CostTotals(costs: TripCosts, money: NumberFormat) {
+    val c = LocalColors.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for ((name, cost) in listOf(R.string.cost_today to costs.today, R.string.cost_week to costs.week, R.string.cost_month to costs.month)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Label(stringResource(name), Typography.small, c.textMuted, maxLines = 1)
+                Label(money.format(cost), Typography.subtitle, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -307,7 +357,7 @@ private fun writeCsv(context: Context, uri: Uri, text: String): Boolean = try {
 }
 
 @Composable
-private fun TripRow(t: TripSummary, dates: DateFormat, units: UnitChoice, locale: java.util.Locale) {
+private fun TripRow(t: TripSummary, dates: DateFormat, units: UnitChoice, locale: java.util.Locale, cost: String?) {
     val c = LocalColors.current
     val km = stringResource(R.string.value_with_unit, String.format(locale, "%.1f", if (units.miles) t.km.toMiles(true) else t.km), stringResource(if (units.miles) R.string.unit_mi else R.string.unit_km))
     val minutes = t.seconds / 60
@@ -318,6 +368,7 @@ private fun TripRow(t: TripSummary, dates: DateFormat, units: UnitChoice, locale
         if (t.maxRpm > 0f) add(stringResource(R.string.value_with_unit, String.format(locale, "%.0f", t.maxRpm), stringResource(R.string.unit_rpm)))
         t.maxCoolant?.let { add(sensorText(Signal.COOLANT, it, units, locale)) }
         t.kmPerLiter?.let { add(sensorText(Signal.CONSUMPTION, it, units, locale)) }
+        cost?.let { add(it) }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -460,7 +511,17 @@ private object CurrentTrip {
     suspend fun resume(store: TripStore): TripRecorder {
         readLeftOpen(store)
         val now = System.currentTimeMillis()
-        return trip?.takeIf { it.goesOn(now) } ?: TripRecorder(now).also { trip = it }
+        val elapsed = SystemClock.elapsedRealtime()
+        // La hora se corrigió durante la pausa: el de antes se recorre también en la lista (pero nunca hacia una hora imposible).
+        trip?.let {
+            if (!Https.clockLooksWrong(now) && it.syncClock(now, elapsed)) {
+                store.keepOpen(it.encode(), it.summary(), it.oldStarts)
+                tripsRevision.intValue++
+            }
+        }
+        val current = trip?.takeIf { it.goesOn(now) } ?: TripRecorder(now).also { trip = it }
+        current.syncClock(now, elapsed)
+        return current
     }
 }
 
@@ -492,15 +553,20 @@ fun TripRecorderEffect(d: Dependencies) {
     val trip = recorder ?: return
     LaunchedEffect(trip) {
         var kept = SystemClock.elapsedRealtime()
+        // El precio que ya traía si es la continuación de un viaje: vale mientras no haya uno puesto.
+        val ownPrice = trip.pricePerLiter
         while (true) {
             delay(1_000)
+            val wall = System.currentTimeMillis()
+            val now = SystemClock.elapsedRealtime()
+            val moved = trip.syncClock(wall, now)
+            trip.pricePerLiter = fuelPriceFor(d.prefs.fuelPrice) ?: ownPrice
             trip.add(
-                System.currentTimeMillis(),
+                wall,
                 d.bus.value(Signal.SPEED), d.bus.value(Signal.RPM), d.bus.value(Signal.COOLANT),
                 d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE),
             )
-            val now = SystemClock.elapsedRealtime()
-            if (now - kept >= TRIP_KEEP_MS) {
+            if (moved || now - kept >= TRIP_KEEP_MS) {
                 kept = now
                 store.keepOpen(trip.encode())
             }
@@ -511,8 +577,9 @@ fun TripRecorderEffect(d: Dependencies) {
         onDispose {
             val state = trip.encode()
             val summary = trip.summary()
+            val oldStarts = trip.oldStarts
             tripSaveScope.launch {
-                store.keepOpen(state, done = summary)
+                store.keepOpen(state, done = summary, oldStarts)
                 if (summary != null) tripsRevision.intValue++
             }
         }

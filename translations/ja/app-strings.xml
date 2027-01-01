@@ -32,6 +32,7 @@
     <string name="template_apply_title">このページで「%1$s」を使いますか？</string>
     <string name="template_apply_message">このページに並べたものは消えます。</string>
     <string name="template_apply_confirm">使う</string>
+    <string name="template_applied">レイアウトを適用しました：%1$s</string>
     <string name="template_center">車を中央に</string>
     <string name="template_side">車を横に</string>
     <string name="template_vertical">縦向き</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">保存された走行はまだありません。</string>
     <string name="trips_export">CSV にエクスポート</string>
     <string name="trips_export_failed">ファイルを保存できませんでした。</string>
+    <string name="fuel_price">燃料価格</string>
+    <string name="fuel_price_hint">価格</string>
+    <string name="fuel_price_per_liter">／リットル</string>
+    <string name="fuel_price_per_gallon">／ガロン</string>
+    <string name="fuel_price_help">費用はスキャナーが読み取った値から計算した目安です。ディーゼル車では高めに出ることがあります。</string>
+    <string name="cost_today">今日</string>
+    <string name="cost_week">今週</string>
+    <string name="cost_month">今月</string>
     <string name="trip_hours">%1$s 時間</string>
     <string name="speed_from_gps">%1$s · GPS より</string>
     <string name="speed_from_obd">%1$s · OBD より</string>
@@ -569,6 +578,8 @@
     <string name="bar_item_phone">電話</string>
     <string name="bar_item_voice">音声</string>
     <string name="bar_item_screen_off">画面を消す</string>
+    <string name="bar_item_pages">ページ切り替えの矢印</string>
+    <string name="bar_pages_help">タップでページを切り替えます。ホーム画面が 2 ページ以上あるときに表示されます。</string>
     <string name="bar_item_favorites">お気に入りのアプリ</string>
     <string name="bar_item_settings">設定</string>
     <string name="bar_auto">自動</string>
@@ -1090,6 +1101,16 @@
     <string name="own_silent">車が応答しませんでした（%1$s）</string>
     <string name="own_unavailable">問い合わせできませんでした。スキャナーがまだ接続されているか確認してください。</string>
     <string name="own_remove_question">「%1$s」を削除しますか？</string>
+    <string name="own_import">Torque から読み込む</string>
+    <string name="own_import_pick">保存したいものをタップしてください。空き：%1$d</string>
+    <string name="own_import_none">このリストにここで使えるものはありません。</string>
+    <string name="own_import_not_list">このファイルは Torque のリストではありません。</string>
+    <string name="own_import_too_big">このリストは大きすぎます。</string>
+    <string name="own_import_unreadable">ファイルを読み取れませんでした。</string>
+    <string name="own_import_no_picker">何も開かない場合、この機器にはファイルを選ぶ機能がありません。</string>
+    <plurals name="own_import_skipped">
+        <item quantity="other">%d 件は非対応です</item>
+    </plurals>
     <string name="cameras">カメラ</string>
     <string name="camera_help">ヘッドユニットのカメラをライブで見られます。録画も保存もしません。</string>
     <string name="camera_allow">カメラを許可</string>

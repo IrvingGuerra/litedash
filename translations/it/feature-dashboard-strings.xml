@@ -5,4 +5,15 @@
     <string name="dashboard_settings">Impostazioni widget</string>
     <string name="dashboard_move">Sposta in un\'altra pagina</string>
     <string name="dashboard_resize">Ridimensiona</string>
+    <string name="dashboard_nudge_move">Sposta</string>
+    <string name="dashboard_nudge_left">Sposta a sinistra</string>
+    <string name="dashboard_nudge_up">Sposta in alto</string>
+    <string name="dashboard_nudge_down">Sposta in basso</string>
+    <string name="dashboard_nudge_right">Sposta a destra</string>
+    <string name="dashboard_nudge_width">Largh.</string>
+    <string name="dashboard_nudge_narrower">Più stretto</string>
+    <string name="dashboard_nudge_wider">Più largo</string>
+    <string name="dashboard_nudge_height">Altezza</string>
+    <string name="dashboard_nudge_shorter">Più basso</string>
+    <string name="dashboard_nudge_taller">Più alto</string>
 </resources>

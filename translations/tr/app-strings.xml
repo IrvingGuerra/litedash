@@ -32,6 +32,7 @@
     <string name="template_apply_title">Bu sayfada “%1$s” kullanılsın mı?</string>
     <string name="template_apply_message">Üzerinde düzenlediğiniz her şey kaldırılır.</string>
     <string name="template_apply_confirm">Kullan</string>
+    <string name="template_applied">Düzen uygulandı: %1$s</string>
     <string name="template_center">Araba ortada</string>
     <string name="template_side">Araba yanda</string>
     <string name="template_vertical">Dikey</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Henüz kayıtlı yolculuk yok.</string>
     <string name="trips_export">CSV’ye aktar</string>
     <string name="trips_export_failed">Dosya kaydedilemedi.</string>
+    <string name="fuel_price">Yakıt fiyatı</string>
+    <string name="fuel_price_hint">Fiyat</string>
+    <string name="fuel_price_per_liter">litre başına</string>
+    <string name="fuel_price_per_gallon">galon başına</string>
+    <string name="fuel_price_help">Maliyet yaklaşıktır: tarayıcının okuduğu değerlerden hesaplanır. Dizelde olduğundan yüksek çıkabilir.</string>
+    <string name="cost_today">Bugün</string>
+    <string name="cost_week">Bu hafta</string>
+    <string name="cost_month">Bu ay</string>
     <string name="trip_hours">%1$s sa</string>
     <string name="speed_from_gps">%1$s · GPS’ten</string>
     <string name="speed_from_obd">%1$s · OBD’den</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Telefon</string>
     <string name="bar_item_voice">Sesli</string>
     <string name="bar_item_screen_off">Ekranı kapat</string>
+    <string name="bar_item_pages">Sayfa okları</string>
+    <string name="bar_pages_help">Tek dokunuşla sayfa değiştirin. Ana ekranınızda iki veya daha fazla sayfa olduğunda görünür.</string>
     <string name="bar_item_favorites">Favori uygulamalarınız</string>
     <string name="bar_item_settings">Ayarlar</string>
     <string name="bar_auto">Otomatik</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">Araba yanıt vermedi (%1$s)</string>
     <string name="own_unavailable">Sorulamadı: tarayıcının hâlâ bağlı olduğunu kontrol edin.</string>
     <string name="own_remove_question">“%1$s” kaldırılsın mı?</string>
+    <string name="own_import">Torque’tan içe aktar</string>
+    <string name="own_import_pick">Kaydetmek istediklerinize dokunun. Boş yer: %1$d</string>
+    <string name="own_import_none">Bu listedeki hiçbir şey burada kullanılamıyor.</string>
+    <string name="own_import_not_list">Bu dosya bir Torque listesi değil.</string>
+    <string name="own_import_too_big">Bu liste çok büyük.</string>
+    <string name="own_import_unreadable">Dosya okunamadı.</string>
+    <string name="own_import_no_picker">Hiçbir şey açılmadıysa bu ekranda dosya seçmenin bir yolu yok.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d tanesi uyumlu değil</item>
+        <item quantity="other">%d tanesi uyumlu değil</item>
+    </plurals>
     <string name="cameras">Kameralar</string>
     <string name="camera_help">Ünitenizin kameralarını canlı izleyin. Hiçbir şey kaydedilmez veya saklanmaz.</string>
     <string name="camera_allow">Kameraya izin ver</string>

@@ -5,4 +5,15 @@
     <string name="dashboard_settings">ตั้งค่าวิดเจ็ต</string>
     <string name="dashboard_move">ย้ายไปหน้าอื่น</string>
     <string name="dashboard_resize">ปรับขนาด</string>
+    <string name="dashboard_nudge_move">ย้าย</string>
+    <string name="dashboard_nudge_left">ย้ายไปทางซ้าย</string>
+    <string name="dashboard_nudge_up">ย้ายขึ้น</string>
+    <string name="dashboard_nudge_down">ย้ายลง</string>
+    <string name="dashboard_nudge_right">ย้ายไปทางขวา</string>
+    <string name="dashboard_nudge_width">กว้าง</string>
+    <string name="dashboard_nudge_narrower">แคบลง</string>
+    <string name="dashboard_nudge_wider">กว้างขึ้น</string>
+    <string name="dashboard_nudge_height">สูง</string>
+    <string name="dashboard_nudge_shorter">เตี้ยลง</string>
+    <string name="dashboard_nudge_taller">สูงขึ้น</string>
 </resources>

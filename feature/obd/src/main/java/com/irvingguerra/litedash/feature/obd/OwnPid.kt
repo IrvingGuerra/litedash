@@ -1,5 +1,8 @@
 package com.irvingguerra.litedash.feature.obd
 
+import java.net.URLDecoder
+import java.net.URLEncoder
+
 /**
  * Un dato propio del escáner: lo que el usuario sabe que su auto contesta y LiteDash no trae. [command] es la
  * pregunta en hex ("22F40D") y [formula] cómo se calcula con los bytes de la respuesta ("A-40").
@@ -34,6 +37,37 @@ fun ownProblem(p: OwnPid): OwnProblem? = when {
     ownCommand(p.command) == null -> OwnProblem.COMMAND
     !ownFormulaOk(p.formula) -> OwnProblem.FORMULA
     else -> null
+}
+
+/** La pregunta de [p] lista para mandar; null = no pasa la revisión y no se manda nada. Todo lo que sale al auto pasa por aquí. */
+internal fun ownReady(p: OwnPid): String? = if (ownProblem(p) == null) ownCommand(p.command) else null
+
+private const val OWN_SIGNAL = "own:"
+
+/**
+ * La señal del dato propio [name] en el bus y en el acomodo. El nombre va codificado (solo letras sin acento, números y
+ * `%+-_.*`): un «;» o un «=» tal cual partirían lo que guarda el medidor.
+ */
+fun ownSignal(name: String): String = OWN_SIGNAL + URLEncoder.encode(name, "UTF-8")
+
+/** El nombre del dato propio de [signal]; null si es una señal de las de siempre. */
+fun ownSignalName(signal: String): String? {
+    if (!signal.startsWith(OWN_SIGNAL)) return null
+    val name = signal.removePrefix(OWN_SIGNAL)
+    return runCatching { URLDecoder.decode(name, "UTF-8") }.getOrDefault(name)
+}
+
+/** [name], o con un número al final («Turbo 2») si ya está en [taken]; nunca pasa de [OWN_NAME_MAX]. */
+internal fun freeOwnName(name: String, taken: Set<String>): String {
+    if (name !in taken) return name
+    return generateSequence(2) { it + 1 }.map { n -> " $n".let { name.take(OWN_NAME_MAX - it.length).trimEnd() + it } }.first { it !in taken }
+}
+
+/** [saved] más los [chosen] que quepan; uno con el nombre de otro ya guardado entra con número, no lo pisa. */
+fun addOwnPids(saved: List<OwnPid>, chosen: List<OwnPid>): List<OwnPid> {
+    val all = saved.toMutableList()
+    for (p in chosen) if (p !in all && all.size < OWN_PIDS_MAX) all += p.copy(name = freeOwnName(p.name, all.mapTo(HashSet()) { it.name }))
+    return all
 }
 
 /** ¿Se entiende la fórmula [text] y se puede guardar? (sin los separadores del guardado: partirían el dato). */

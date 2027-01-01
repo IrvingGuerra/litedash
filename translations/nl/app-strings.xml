@@ -32,6 +32,7 @@
     <string name="template_apply_title">„%1$s” op deze pagina gebruiken?</string>
     <string name="template_apply_message">Wat je erop hebt geordend, wordt verwijderd.</string>
     <string name="template_apply_confirm">Gebruiken</string>
+    <string name="template_applied">Indeling toegepast: %1$s</string>
     <string name="template_center">Auto in het midden</string>
     <string name="template_side">Auto opzij</string>
     <string name="template_vertical">Staand</string>
@@ -59,6 +60,14 @@
     <string name="trips_none">Nog geen ritten bewaard.</string>
     <string name="trips_export">Exporteren naar CSV</string>
     <string name="trips_export_failed">Het bestand kon niet worden opgeslagen.</string>
+    <string name="fuel_price">Brandstofprijs</string>
+    <string name="fuel_price_hint">Prijs</string>
+    <string name="fuel_price_per_liter">per liter</string>
+    <string name="fuel_price_per_gallon">per gallon</string>
+    <string name="fuel_price_help">De kosten zijn bij benadering: ze komen uit wat de scanner leest. Bij diesel kunnen ze te hoog uitvallen.</string>
+    <string name="cost_today">Vandaag</string>
+    <string name="cost_week">Deze week</string>
+    <string name="cost_month">Deze maand</string>
     <string name="trip_hours">%1$s u</string>
     <string name="speed_from_gps">%1$s · via GPS</string>
     <string name="speed_from_obd">%1$s · via OBD</string>
@@ -574,6 +583,8 @@
     <string name="bar_item_phone">Telefoon</string>
     <string name="bar_item_voice">Spraak</string>
     <string name="bar_item_screen_off">Scherm uit</string>
+    <string name="bar_item_pages">Paginapijlen</string>
+    <string name="bar_pages_help">Wissel van pagina met één tik. Ze verschijnen als je startscherm twee of meer pagina\'s heeft.</string>
     <string name="bar_item_favorites">Je favoriete apps</string>
     <string name="bar_item_settings">Instellingen</string>
     <string name="bar_auto">Automatisch</string>
@@ -1099,6 +1110,17 @@
     <string name="own_silent">De auto antwoordde niet (%1$s)</string>
     <string name="own_unavailable">Opvragen mislukt: controleer of de scanner nog verbonden is.</string>
     <string name="own_remove_question">“%1$s” verwijderen?</string>
+    <string name="own_import">Importeren uit Torque</string>
+    <string name="own_import_pick">Tik op de metingen die je wilt opslaan. Vrije plaatsen: %1$d</string>
+    <string name="own_import_none">Niets uit die lijst is hier te gebruiken.</string>
+    <string name="own_import_not_list">Dat bestand is geen Torque-lijst.</string>
+    <string name="own_import_too_big">Die lijst is te groot.</string>
+    <string name="own_import_unreadable">Het bestand kon niet worden gelezen.</string>
+    <string name="own_import_no_picker">Als er niets openging, kun je op dit scherm geen bestanden kiezen.</string>
+    <plurals name="own_import_skipped">
+        <item quantity="one">%d is niet compatibel</item>
+        <item quantity="other">%d zijn niet compatibel</item>
+    </plurals>
     <string name="cameras">Camera\'s</string>
     <string name="camera_help">Bekijk de camera\'s van je autoradio live. Er wordt niets opgenomen of bewaard.</string>
     <string name="camera_allow">Camera toestaan</string>

@@ -1,10 +1,12 @@
 package com.irvingguerra.litedash.feature.apps
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -26,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -44,6 +47,22 @@ fun appOfKey(key: String): App? {
     val activity = key.substringAfter('/', "")
     return if (pkg.isEmpty() || activity.isEmpty()) null else App("", pkg, activity)
 }
+
+/**
+ * El nombre de una pantalla suelta: su etiqueta [label] si es propia; si repite la de su app ([appName]) o no tiene, su
+ * clase en palabras («EqualizerActivity» → «Equalizer»).
+ */
+fun screenName(label: String, appName: String, activity: String): String {
+    val own = label.trim()
+    if (own.isNotEmpty() && own != appName.trim() && own != activity) return own
+    val simple = activity.substringAfterLast('.').substringAfterLast('$')
+    return simple.removeSuffix("Activity").ifEmpty { simple }
+        .replace(WORD_BREAK, " ").trim().ifEmpty { simple }
+        .replaceFirstChar { it.titlecase(Locale.ROOT) }
+}
+
+/** Entre minúscula (o número) y mayúscula, al acabar unas siglas («EQSettings») y en los guiones bajos. */
+private val WORD_BREAK = Regex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_+")
 
 /** Un intento de abrir [app] que Android rechazó: qué falló ([error], la clase) y cuándo ([at], hora del reloj). */
 data class OpenFailure(val app: App, val error: String, val at: Long)
@@ -71,6 +90,19 @@ class AppRepository(context: Context) {
      * al volver a la vista).
      */
     var apps by mutableStateOf<List<App>?>(null)
+        private set
+
+    /**
+     * Las pantallas guardadas que no están en [apps] (sin ícono en el cajón), por su clave; null = ya no existe o no se
+     * deja abrir. Se llena sola con lo que pide [find].
+     */
+    var screens by mutableStateOf<Map<String, App?>>(emptyMap())
+        private set
+    /** Las que se están buscando, para no pedirlas en cada recomposición. Solo en el hilo principal. */
+    private val asking = HashSet<String>()
+
+    /** La pantalla suelta que Android no dejó abrir, para avisarlo en el inicio; null = nada que avisar. */
+    var rejectedScreen by mutableStateOf<App?>(null)
         private set
 
     // Instalar, quitar o actualizar una app: se olvidan sus íconos y se recarga la lista. Al actualizar Android manda
@@ -126,6 +158,9 @@ class AppRepository(context: Context) {
             // Sin lista (Android no contestó): se queda la de antes y se vuelve a leer en el siguiente aviso o al volver.
             val list = load() ?: return@launch
             if (list != apps) apps = list
+            // Las pantallas sueltas también: su app pudo cambiar, irse o volver. Con lo de antes puesto mientras (sin parpadeo).
+            val keys = screens.keys + asking
+            if (keys.isNotEmpty()) screens = screens + withContext(Dispatchers.IO) { keys.associateWith(::resolve) }
         }
     }
 
@@ -206,8 +241,80 @@ class AppRepository(context: Context) {
         return read.await()
     }
 
-    /** Busca una app por su [App.key] en la lista ya cargada. */
-    fun find(apps: List<App>, key: String) = apps.firstOrNull { it.key == key }
+    /**
+     * Busca una app por su [App.key] en la lista ya cargada; si no tiene ícono en el cajón, entre las pantallas sueltas
+     * ([screens]), que se leen una vez en segundo plano: null mientras llega o si no existe. En el hilo principal.
+     */
+    fun find(apps: List<App>, key: String): App? {
+        apps.firstOrNull { it.key == key }?.let { return it }
+        // Con la lista aún cargando no se sabe si es suelta.
+        if (this.apps == null) return null
+        val known = screens
+        if (key !in known && asking.add(key)) scope.launch {
+            val found = withContext(Dispatchers.IO) { resolve(key) }
+            // Si la lista se recargó mientras tanto, la suya es más nueva.
+            if (key !in screens) screens = screens + (key to found)
+            asking.remove(key)
+        }
+        return known[key]
+    }
+
+    /** La pantalla de [key], si existe y LiteDash la puede abrir. Fuera del hilo principal. */
+    private fun resolve(key: String): App? {
+        val saved = appOfKey(key) ?: return null
+        return runCatching { pm.getActivityInfo(saved.component, 0).takeIf(::canOpen)?.let(::screenOf) }.getOrNull()
+    }
+
+    /** ¿LiteDash puede abrir esta pantalla? Abierta a otras apps, habilitada y sin un permiso que no tengamos. */
+    private fun canOpen(info: ActivityInfo): Boolean {
+        if (!info.exported || info.packageName == ownPackage || !info.applicationInfo.enabled) return false
+        if (!info.permission.isNullOrEmpty() && appContext.checkSelfPermission(info.permission) != PackageManager.PERMISSION_GRANTED) return false
+        // Android 6 también entrega las que la app apagó después de instalarse.
+        return when (pm.getComponentEnabledSetting(ComponentName(info.packageName, info.name))) {
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> info.enabled
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            else -> false
+        }
+    }
+
+    private fun screenOf(info: ActivityInfo) = App(
+        screenName(info.loadLabel(pm).toString(), info.applicationInfo.loadLabel(pm).toString(), info.name),
+        info.packageName, info.name,
+    )
+
+    private fun activitiesOf(pkg: String): List<ActivityInfo> =
+        pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES).activities.orEmpty().asList()
+
+    /**
+     * Las apps con alguna pantalla que se pueda abrir, tengan ícono en el cajón o no: cada una con su actividad del cajón
+     * o, sin ella, la primera que se abre (de ahí sale su ícono). En Android 11+, solo las que LiteDash puede ver.
+     */
+    // Ver solo las declaradas en <queries> es a propósito (sin QUERY_ALL_PACKAGES).
+    @SuppressLint("QueryPermissionsNeeded")
+    suspend fun screenOwners(): List<App> {
+        val withIcon = apps.orEmpty().associateBy { it.pkg }
+        return withContext(Dispatchers.IO) {
+            val installed = runCatching { pm.getInstalledApplications(0) }.getOrDefault(emptyList())
+            // Paquete por paquete: pedir las actividades de todas juntas no cabe de un proceso a otro.
+            installed.mapNotNull { info ->
+                ensureActive()
+                runCatching {
+                    activitiesOf(info.packageName).firstOrNull(::canOpen)?.let { first ->
+                        App(info.loadLabel(pm).toString(), info.packageName, withIcon[info.packageName]?.activity ?: first.name)
+                    }
+                }.getOrNull()
+            }.sortedWith(compareBy(Collator.getInstance()) { it.name })
+        }
+    }
+
+    /** Las pantallas de [pkg] que se pueden abrir, por nombre; las que están en el cajón, con el nombre de ahí. */
+    suspend fun screensOf(pkg: String): List<App> {
+        val withIcon = apps.orEmpty().filter { it.pkg == pkg }.associateBy { it.activity }
+        return withContext(Dispatchers.IO) {
+            runCatching { activitiesOf(pkg).filter(::canOpen).map { withIcon[it.name] ?: screenOf(it) } }.getOrDefault(emptyList())
+                .sortedWith(compareBy(Collator.getInstance()) { it.name })
+        }
+    }
 
     /** Primera app instalada de [packages], en ese orden de preferencia. */
     fun firstOf(apps: List<App>, vararg packages: String) =
@@ -216,18 +323,36 @@ class AppRepository(context: Context) {
     /** Si devuelve true, ya abrió la app a su manera (p. ej. en pantalla dividida). */
     var opener: ((Context, Intent, String) -> Boolean)? = null
 
-    /** El último intento de abrir una app que falló, para el reporte; solo en memoria (sin aviso en pantalla). */
+    /** El último intento de abrir una app que falló, para el reporte; solo en memoria (en pantalla solo se avisa de las sueltas, [rejectedScreen]). */
     @Volatile var lastOpenFailure: OpenFailure? = null
         private set
 
     fun open(context: Context, app: App) {
-        val intent = Intent(Intent.ACTION_MAIN)
+        rejectedScreen = if (tryOpen(context, app) || !isScreen(app)) null else app
+    }
+
+    /** Quita el aviso de [rejectedScreen]. */
+    fun hideRejected() {
+        rejectedScreen = null
+    }
+
+    /** ¿Es una pantalla suelta (no está en el cajón)? Con la lista cargando aún no se sabe: false. */
+    private fun isScreen(app: App) = apps?.none { it.key == app.key } == true
+
+    /** Abre [app]; false si Android no dejó (queda en [lastOpenFailure]). */
+    fun tryOpen(context: Context, app: App): Boolean {
+        // Una pantalla suelta va solo con su nombre: Android 13+ rechaza una acción que ella no declara.
+        val bare = Intent().setComponent(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = if (isScreen(app)) bare else Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setComponent(app.component)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        if (opener?.invoke(context, intent, app.pkg) == true) return
-        runCatching { context.startActivity(intent) }
+        if (opener?.invoke(context, intent, app.pkg) == true) return true
+        return runCatching { context.startActivity(intent) }
+            // Con la lista aún cargando pudo ser una suelta: se intenta también como tal.
+            .recoverCatching { if (apps == null) context.startActivity(bare) else throw it }
             .onFailure { lastOpenFailure = OpenFailure(app, it.javaClass.simpleName, System.currentTimeMillis()) }
+            .isSuccess
     }
 
     /** La línea del reporte con el último fallo al abrir una app; null si no ha fallado ninguna en esta sesión. */
