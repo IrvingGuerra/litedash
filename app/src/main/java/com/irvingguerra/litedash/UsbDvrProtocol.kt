@@ -1,5 +1,7 @@
 package com.irvingguerra.litedash
 
+import java.util.Locale
+
 /**
  * Cómo se habla con las DVR USB que se ven como una memoria (1b3f:8301 y parecidas). En su raíz hay un archivo que la
  * cámara rellena en cada lectura: un cuadro JPEG o una respuesta. Las órdenes también son lecturas: su tamaño lleva el
@@ -107,6 +109,10 @@ internal class DvrCommand private constructor(val code: Int, val arg: Int = 0, v
         const val STATUS = 9
         const val VIDEOS = 5
 
+        /** Aviso con un pedazo de sonido; solo llega al ver un video. */
+        const val SOUND = 0x21
+        const val SEEK = 48
+
         /** Bit de la respuesta de [status] que dice que está grabando. */
         const val RECORDING_BIT = 0x02
 
@@ -117,6 +123,16 @@ internal class DvrCommand private constructor(val code: Int, val arg: Int = 0, v
             19, payload = byteArrayOf((year - 2000).toByte(), month.toByte(), day.toByte(), hour.toByte(), minute.toByte(), second.toByte()),
         )
         fun videos() = DvrCommand(VIDEOS)
+
+        /** Pide un cuadro en vivo: algunas cámaras no los mandan solas. Lleva la hora que se escribe encima. */
+        fun frame(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) = DvrCommand(
+            58, payload = String.format(Locale.US, "%02d-%02d-%02d %02d:%02d:%02d.10", year % 100, month, day, hour, minute, second).toByteArray(Charsets.US_ASCII),
+        )
+        fun play(id: Int) = DvrCommand(6, id)
+
+        /** Cierra el video que se está viendo; la grabación no se toca. */
+        fun stopPlaying() = DvrCommand(8)
+        fun seek(second: Int) = DvrCommand(SEEK, second)
         fun protect(id: Int, on: Boolean) = DvrCommand(if (on) 21 else 22, id)
     }
 }

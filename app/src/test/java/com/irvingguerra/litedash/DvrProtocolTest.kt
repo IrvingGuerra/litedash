@@ -81,4 +81,31 @@ class DvrProtocolTest {
         assertTrue(listOf("elene", "elen1", "ELEN2").all(DvrProtocol::isCameraFile))
         assertFalse(listOf("elen", "element", "zlog", "UCARDVR.APK").any(DvrProtocol::isCameraFile))
     }
+
+    @Test
+    fun asksForFramesAndPlaysVideos() {
+        val camera = FakeCamera()
+        camera.send(DvrCommand.frame(2027, 1, 1, 16, 56, 7), data)
+        camera.send(DvrCommand.play(300), data)
+        camera.send(DvrCommand.seek(75), data)
+        camera.send(DvrCommand.stopPlaying(), data)
+        assertEquals(listOf(58, 0, 0, 0) + "27-01-01 16:56:07.10".map { it.code }, camera.commands[0])
+        assertEquals(listOf(listOf(6, 0, 44, 1), listOf(48, 0, 75, 0), listOf(8, 0, 0, 0)), camera.commands.drop(1))
+    }
+
+    @Test
+    fun savedVideoKeepsItsColors() {
+        fun yuv(p: Long) = listOf(luma(p.toInt()), blueDifference(p.toInt()), redDifference(p.toInt())).map { it.toInt() and 0xFF }
+        assertEquals(listOf(235, 128, 128), yuv(0xFFFFFFFF))
+        assertEquals(listOf(16, 128, 128), yuv(0xFF000000))
+        assertEquals(listOf(82, 90, 240), yuv(0xFFFF0000))
+    }
+
+    @Test
+    fun theSameSoundReadTwicePlaysOnce() {
+        val sound = byteArrayOf(1, 2, 3)
+        assertEquals(true, repeatedSound(sound.copyOf(), sound))
+        assertEquals(false, repeatedSound(byteArrayOf(1, 2, 4), sound))
+        assertEquals(false, repeatedSound(ByteArray(3), ByteArray(3)))
+    }
 }

@@ -194,6 +194,8 @@ sealed interface Panel {
     data class CustomizeWidget(val tileId: String) : Panel
     /** Ajustes abiertos en Llantas (desde la vista de llantas o la pieza sin configurar). */
     data object TiresSettings : InSettings
+    /** Ajustes abiertos en Cámaras (desde su widget). */
+    data object CameraSettings : InSettings
     /** Ajustes abiertos en Celular, donde se vincula LiteDash Connect (desde «Controla la música desde tu celular»). */
     data object PhoneSettings : InSettings
 }
@@ -387,6 +389,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
+        TileTypes.CAMERA -> CameraTile(d, editing = actions.editing(), onOpen = { actions.onPanel(Panel.CameraSettings) })
         TileTypes.APP_WINDOW -> AppWindowTile(
             d, p.id, savedApp(d, loaded, p.data), editing = actions.editing(),
             onPick = { if (loaded != null) actions.onPanel(Panel.PickApp(p.id)) },
@@ -461,6 +464,7 @@ private fun Modifier.expandable(p: Tile, actions: TileActions) =
 fun moduleOff(d: Dependencies, type: String): Int? = when (type) {
     TileTypes.WORKSHOP, TileTypes.GAUGE -> R.string.module_obd.takeIf { !d.obdModule }
     TileTypes.TIRES -> R.string.module_tpms.takeIf { !d.hasTpmsSource }
+    TileTypes.CAMERA -> R.string.cameras.takeIf { !d.prefs.cameraModule }
     else -> null
 }
 
@@ -1260,6 +1264,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             Panel.AppsSettings -> SettingsSection.APPS
                             Panel.NavigationSettings -> SettingsSection.NAVIGATION
                             Panel.TiresSettings -> SettingsSection.TIRES
+                            Panel.CameraSettings -> SettingsSection.CAMERAS
                             Panel.PhoneSettings -> SettingsSection.PHONE
                             Panel.Language, Panel.Appearance -> SettingsSection.APPEARANCE
                             else -> SettingsSection.CAR

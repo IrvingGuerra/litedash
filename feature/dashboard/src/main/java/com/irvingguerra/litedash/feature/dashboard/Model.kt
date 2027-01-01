@@ -235,6 +235,8 @@ object TileTypes {
     const val PHONE_SCREEN = "phoneScreen"
     /** Otra app viva en una ventana libre de Android acomodada sobre el widget; su app va en `data` como en [APP]. */
     const val APP_WINDOW = "appWindow"
+    /** Una cámara o la DVR USB en vivo, la elegida en Ajustes → Cámaras. */
+    const val CAMERA = "camera"
     const val WEATHER = "weather"
     const val TRIP = "trip"
     const val SPEEDOMETER = "speedometer"

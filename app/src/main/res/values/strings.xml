@@ -936,6 +936,20 @@
     <string name="dvr_more">Ver más</string>
     <string name="dvr_keep">Archivar</string>
     <string name="dvr_release">Archivado</string>
+    <string name="dvr_opening">Abriendo el video…</string>
+    <string name="dvr_play">Ver</string>
+    <string name="dvr_save">Guardar</string>
+    <string name="dvr_close">Volver a en vivo</string>
+    <string name="dvr_back">−%1$d s</string>
+    <string name="dvr_forward">+%1$d s</string>
+    <string name="dvr_saving">Guardando… %1$s. Tarda lo mismo que dura el video.</string>
+    <string name="dvr_stop_saving">Terminar aquí</string>
+    <string name="dvr_saved">Video guardado en Movies/LiteDash.</string>
+    <string name="dvr_not_saved">No se pudo guardar el video.</string>
+    <string name="dvr_not_played">La DVR no abrió ese video. Intenta otra vez.</string>
+    <string name="tile_camera">Cámara</string>
+    <string name="tile_camera_help">Tu cámara o DVR en vivo. Tócala para abrir sus ajustes.</string>
+    <string name="camera_tile_open">Toca para elegir y permitir tu cámara</string>
     <!-- Llantas (TPMS) -->
     <string name="tires">Llantas</string>
     <string name="tile_tires">Llantas</string>
