@@ -230,46 +230,65 @@ internal fun CameraSettings(d: Dependencies, revision: Int) {
         allowed = granted()
         denied = !allowed
     }
+    val dvr by produceState<Boolean?>(null, revision) { value = withContext(Dispatchers.IO) { UsbDvr.connected(context) } }
+    val ids by produceState<List<String>?>(null, allowed) {
+        value = if (!allowed) emptyList() else withContext(Dispatchers.IO) {
+            runCatching { (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).cameraIdList.toList() }.getOrDefault(emptyList())
+        }
+    }
     SettingsCard(help = stringResource(R.string.camera_help)) {
-        if (!allowed) {
-            // Tras un «no», Android puede ya no enseñar su pregunta: se da en sus Ajustes.
-            Button(stringResource(R.string.camera_allow), { if (denied) openAppSettings(context) else ask.launch(Manifest.permission.CAMERA) }, primary = true)
-            return@SettingsCard
-        }
-        val ids by produceState<List<String>?>(null) {
-            value = withContext(Dispatchers.IO) {
-                runCatching { (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).cameraIdList.toList() }.getOrDefault(emptyList())
-            }
-        }
-        val all = ids ?: return@SettingsCard
-        if (all.isEmpty()) {
+        val all = listOfNotNull(CAMERA_USB_DVR.takeIf { dvr ?: return@SettingsCard }) + (ids ?: return@SettingsCard)
+        val id = d.prefs.cameraId.takeIf { it in all } ?: all.firstOrNull()
+        if (id == null && allowed) {
             Label(stringResource(R.string.camera_none), Typography.small, c.textMuted)
             return@SettingsCard
         }
-        val id = d.prefs.cameraId.takeIf { it in all } ?: all.first()
-        var state by remember(id) { mutableStateOf<LiveState>(LiveState.Opening) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (all.size > 1) {
-                Segmented(all.mapIndexed { i, each -> each to stringResource(R.string.camera_n, i + 1) }, id, { d.prefs.cameraId = it })
+            if (id != null && all.size > 1) {
+                Segmented(all.map { each -> each to cameraName(each, all) }, id, { d.prefs.cameraId = it })
             }
-            Button(stringResource(R.string.camera_turn), { d.prefs.cameraTurn = nextTurn(d.prefs.cameraTurn) })
+            if (id != null) Button(stringResource(R.string.camera_turn), { d.prefs.cameraTurn = nextTurn(d.prefs.cameraTurn) })
+            // Tras un «no», Android puede ya no enseñar su pregunta: se da en sus Ajustes.
+            if (!allowed) Button(stringResource(R.string.camera_allow), { if (denied) openAppSettings(context) else ask.launch(Manifest.permission.CAMERA) }, primary = id == null)
         }
         val turn = d.prefs.cameraTurn
-        val size = (state as? LiveState.On)?.size ?: LIVE_DEFAULT
-        val sideways = turn % 180 != 0
-        val aspect = if (sideways) size.height.toFloat() / size.width else size.width.toFloat() / size.height
-        // Entera a la vista, sin deslizar: en pantallas anchas y bajas manda el alto.
-        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value }
-        val tall = (window - LIVE_AROUND).coerceAtLeast(LIVE_MIN_HEIGHT)
-        Box(
-            Modifier.widthIn(max = (tall * aspect).dp).fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(Radius.inner)).background(Color.Black),
-            contentAlignment = Alignment.Center,
-        ) {
-            LiveView(id, turn) { state = it }
-            // Tapa el último cuadro de la cámara anterior.
-            if (state is LiveState.Failed) Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), contentAlignment = Alignment.Center) {
-                Label(stringResource(R.string.camera_failed), Typography.small, Color.White)
+        when (id) {
+            null -> Unit
+            CAMERA_USB_DVR -> if (DvrAccess()) {
+                CameraBox(turn, LIVE_DEFAULT, dvrMessage()) { DvrLive(turn) }
+                DvrControls(d)
             }
+            else -> {
+                var state by remember(id) { mutableStateOf<LiveState>(LiveState.Opening) }
+                val failed = if (state is LiveState.Failed) stringResource(R.string.camera_failed) else null
+                CameraBox(turn, (state as? LiveState.On)?.size ?: LIVE_DEFAULT, failed) { LiveView(id, turn) { state = it } }
+            }
+        }
+    }
+}
+
+/** La DVR USB entre las cámaras; las de Android se llaman con su número. */
+private const val CAMERA_USB_DVR = "usb_dvr"
+
+@Composable
+private fun cameraName(id: String, all: List<String>): String =
+    if (id == CAMERA_USB_DVR) stringResource(R.string.dvr_name) else stringResource(R.string.camera_n, all.filter { it != CAMERA_USB_DVR }.indexOf(id) + 1)
+
+/** El lugar de la imagen, con la forma de [size] ya girada; [message] la tapa (también el último cuadro de la anterior). */
+@Composable
+private fun CameraBox(turn: Int, size: Size, message: String?, image: @Composable () -> Unit) {
+    val sideways = turn % 180 != 0
+    val aspect = if (sideways) size.height.toFloat() / size.width else size.width.toFloat() / size.height
+    // Entera a la vista, sin deslizar: en pantallas anchas y bajas manda el alto.
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value }
+    val tall = (window - LIVE_AROUND).coerceAtLeast(LIVE_MIN_HEIGHT)
+    Box(
+        Modifier.widthIn(max = (tall * aspect).dp).fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(Radius.inner)).background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
+        image()
+        if (message != null) Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), contentAlignment = Alignment.Center) {
+            Label(message, Typography.small, Color.White)
         }
     }
 }
@@ -322,7 +341,7 @@ private fun LiveView(id: String, turn: Int, onState: (LiveState) -> Unit) {
 private fun TextureView.turnTo(turn: Int) = setTransform(turned(turn, width.toFloat(), height.toFloat()))
 
 /** La imagen girada [turn] grados dentro de una vista de [width] × [height], llenándola. */
-private fun turned(turn: Int, width: Float, height: Float): Matrix = Matrix().apply {
+internal fun turned(turn: Int, width: Float, height: Float): Matrix = Matrix().apply {
     if (turn == 0 || width <= 0f || height <= 0f) return@apply
     postRotate(turn.toFloat(), width / 2, height / 2)
     if (turn % 180 != 0) postScale(width / height, height / width, width / 2, height / 2)

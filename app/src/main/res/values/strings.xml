@@ -920,6 +920,22 @@
     <string name="camera_n">Cámara %1$d</string>
     <string name="camera_turn">Girar</string>
     <string name="camera_failed">No se pudo abrir. Otra app la está usando o no tiene señal.</string>
+    <string name="dvr_name">DVR USB</string>
+    <string name="dvr_allow">Permitir archivos</string>
+    <string name="dvr_permission">La DVR se lee como una memoria USB: falta el permiso de archivos.</string>
+    <string name="dvr_android">En este Android todavía no se puede ver la DVR USB.</string>
+    <string name="dvr_searching">Buscando la DVR…</string>
+    <string name="dvr_not_found">No se encontró la DVR. Revisa que esté bien conectada.</string>
+    <string name="dvr_no_image">La DVR está conectada, pero no manda imagen. Cierra su app e intenta otra vez.</string>
+    <string name="dvr_recording">Grabando en la tarjeta de la DVR</string>
+    <string name="dvr_not_recording">La DVR no está grabando. Revisa su tarjeta.</string>
+    <string name="dvr_clip">Duración de cada video</string>
+    <string name="dvr_minutes">%1$d min</string>
+    <string name="dvr_videos">Videos en su tarjeta</string>
+    <string name="dvr_no_videos">Todavía no hay videos.</string>
+    <string name="dvr_more">Ver más</string>
+    <string name="dvr_keep">Archivar</string>
+    <string name="dvr_release">Archivado</string>
     <!-- Llantas (TPMS) -->
     <string name="tires">Llantas</string>
     <string name="tile_tires">Llantas</string>
