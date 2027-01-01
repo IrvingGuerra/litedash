@@ -298,13 +298,39 @@ class Elm327(
     }
 
     /** Códigos de falla: "03" guardados, "07" pendientes, "0A" permanentes. */
-    fun troubleCodes(mode: String): List<String> = parseTroubleCodes(mode, command(mode, 5_000))
+    fun troubleCodes(mode: String): List<String> {
+        val lines = command(mode, 5_000)
+        val codes = parseTroubleCodes(mode, lines)
+        // Lo seguro de la primera respuesta se suma: la segunda pudo perder a alguna computadora.
+        return askedApart(mode, lines)?.let { (parseTroubleCodes(mode, it) + codes).distinct() } ?: codes
+    }
+
+    /**
+     * Si en [lines] se mezclaron las respuestas largas de dos computadoras, [cmd] otra vez con encabezados (dicen de
+     * quién es cada trama). null si no hizo falta o no se pudo. Solo entonces: los demás autos siguen como siempre.
+     */
+    private fun askedApart(cmd: String, lines: List<String>): List<String>? {
+        if (carMessages(lines)?.sure != false) return null
+        log("$cmd: respuestas mezcladas")
+        return try {
+            if (command("ATH1").any { it == "?" }) null else command(cmd, 5_000)
+        } catch (x: ObdException) {
+            if (x.kind != ObdError.ADAPTER_SILENT) throw x
+            resync()
+            null
+        } finally {
+            restoreOne("ATH0")
+        }
+    }
 
     /** Borra códigos y apaga la luz de falla (también reinicia los monitores). */
     fun clearCodes(): Boolean = afterHead("44", command("04", 5_000)) != null
 
     /** El número de serie del auto (17 caracteres), si lo da. */
-    fun vin(): String? = parseVin(command("0902", 5_000))
+    fun vin(): String? {
+        val lines = command("0902", 5_000)
+        return parseVin(lines) ?: askedApart("0902", lines)?.let(::parseVin)
+    }
 
     /** Voltaje en el conector OBD (la batería), medido por el adaptador. */
     fun voltage(): Float? = command("ATRV").firstOrNull()?.removeSuffix("V")?.toFloatOrNull()
@@ -350,10 +376,6 @@ private fun busy(text: CharSequence) = text.contains("SEARCHING") || text.contai
 /** Lo que dice el ELM cuando el auto no contesta (contacto apagado, protocolo que no sirve). */
 private fun carError(line: String) = CAR_ERRORS.any { it in line }
 private val CAR_ERRORS = listOf("NODATA", "UNABLE", "ERROR", "STOPPED", "BUSINIT", "BUSBUSY")
-
-/** El renglón con el largo de una respuesta en varias tramas ("00A") y el número de cada trama ("1:"). */
-private val MULTI_LENGTH = Regex("[0-9A-F]{3}")
-private val MULTI_INDEX = Regex("^[0-9A-F]:")
 
 /**
  * Los datos que siguen de [head] ("410C") en la respuesta. Lo normal: el renglón empieza con [head].
@@ -405,18 +427,17 @@ internal fun hexBytes(hex: String): IntArray? {
 
 /**
  * Respuesta de los modos 03/07/0A a códigos "P0301". En CAN viene primero cuántos códigos son
- * (con tres o más, en varias tramas: "00A", "0:4304…", "1:…"); en los protocolos viejos no: se
+ * (con tres o más, en varias tramas: [carMessages]); en los protocolos viejos no: se
  * nota en que los bytes son nones. Un clon que deja encabezados también se entiende.
  */
 internal fun parseTroubleCodes(mode: String, lines: List<String>): List<String> {
     val head = "%02X".format(mode.toInt(16) + 0x40)
-    val long = if (lines.any { MULTI_INDEX.containsMatchIn(it) }) {
-        lines.filterNot { MULTI_LENGTH.matches(it) }.joinToString("") { it.replace(MULTI_INDEX, "") }
-    } else joinHeadedFrames(lines)
-    if (long != null) {
-        // Una sola respuesta larga: el byte de cuenta dice cuántos pares valen (lo demás es relleno).
-        val bytes = long.substringAfter(head, "").let { hexBytes(it.dropLast(it.length % 2)) } ?: return emptyList()
-        return codesOf(bytes.drop(1).take((bytes.firstOrNull() ?: 0) * 2))
+    carMessages(lines)?.let { all ->
+        // CAN: el primer byte dice cuántos pares valen (lo demás es relleno).
+        return all.each.filter { it.startsWith(head) }.flatMap { message ->
+            val bytes = hexBytes(message.substring(head.length).let { it.dropLast(it.length % 2) }) ?: return@flatMap emptyList()
+            codesOf(bytes.drop(1).take((bytes.firstOrNull() ?: 0) * 2))
+        }.distinct()
     }
     return lines.flatMap { line ->
         val data = if (line.startsWith(head)) line.substring(head.length) else afterHead(head, listOf(line))
@@ -425,38 +446,21 @@ internal fun parseTroubleCodes(mode: String, lines: List<String>): List<String> 
     }.distinct()
 }
 
-/** Pares de bytes a códigos ("P0301"); los pares en cero son relleno. */
-private fun codesOf(bytes: List<Int>): List<String> = bytes.chunked(2).mapNotNull { pair ->
-    val a = pair[0]
-    val b = pair.getOrElse(1) { 0 }
+/** Pares de bytes a códigos ("P0301"); los pares en cero son relleno y uno a medias (trama perdida) no cuenta. */
+private fun codesOf(bytes: List<Int>): List<String> = bytes.chunked(2).filter { it.size == 2 }.mapNotNull { (a, b) ->
     if (a == 0 && b == 0) null else "%c%d%X%02X".format("PCBU"[a shr 6], (a shr 4) and 0x3, a and 0xF, b)
 }.distinct()
 
-/**
- * Una respuesta larga de un clon que deja encabezados CAN ("7E8 10 14 49 02…", "7E8 21 …"): sus
- * datos ya unidos (sin encabezado ni número de trama); null si no es eso.
- */
-internal fun joinHeadedFrames(lines: List<String>): String? {
-    for (size in CAN_HEADERS) {
-        // La primera trama viene llena (8 bytes): así un renglón normal sin encabezado no se confunde.
-        val first = lines.firstOrNull { it.length == size + 16 && it[size] == '1' } ?: continue
-        val total = first.substring(size + 1, size + 4).toIntOrNull(16) ?: continue
-        val data = StringBuilder(first.substring(size + 4))
-        for (line in lines) {
-            if (line !== first && line.length > size + 2 && line[size] == '2' && line.startsWith(first.substring(0, size))) data.append(line.substring(size + 2))
-        }
-        if (total > 0 && data.length >= total * 2) return data.substring(0, total * 2)
-    }
-    return null
-}
-
 private val VIN_CHARS = ('0'..'9') + ('A'..'Z') - setOf('I', 'O', 'Q')
 
-/** VIN del modo 09 PID 02: viene en varios renglones ("0:", "1:"…) o en uno. */
+/** VIN del modo 09 PID 02: viene en varias tramas o, en los protocolos viejos, en varios renglones "4902…". */
 internal fun parseVin(lines: List<String>): String? {
-    val joined = lines.filter { it.contains(':') || it.startsWith("49") }
-        .joinToString("") { it.substringAfter(':') }
-        .takeIf { "4902" in it } ?: joinHeadedFrames(lines) ?: return null
+    // Dos computadoras suelen dar el mismo: los renglones repetidos son uno.
+    val all = carMessages(lines.distinct()) ?: return vinOf(lines.filter { it.startsWith("49") }.joinToString(""))
+    return all.each.firstNotNullOfOrNull(::vinOf)
+}
+
+private fun vinOf(joined: String): String? {
     val start = joined.indexOf("4902")
     if (start < 0) return null
     // Después de "4902" viene un byte con el número de mensaje y luego los caracteres.
