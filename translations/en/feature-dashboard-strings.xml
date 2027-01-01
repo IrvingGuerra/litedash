@@ -7,4 +7,15 @@
     <string name="dashboard_settings">Widget settings</string>
     <string name="dashboard_move">Move to another page</string>
     <string name="dashboard_resize">Resize</string>
+    <string name="dashboard_nudge_move">Move</string>
+    <string name="dashboard_nudge_left">Move left</string>
+    <string name="dashboard_nudge_up">Move up</string>
+    <string name="dashboard_nudge_down">Move down</string>
+    <string name="dashboard_nudge_right">Move right</string>
+    <string name="dashboard_nudge_width">Width</string>
+    <string name="dashboard_nudge_narrower">Narrower</string>
+    <string name="dashboard_nudge_wider">Wider</string>
+    <string name="dashboard_nudge_height">Height</string>
+    <string name="dashboard_nudge_shorter">Shorter</string>
+    <string name="dashboard_nudge_taller">Taller</string>
 </resources>

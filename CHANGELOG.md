@@ -4,6 +4,23 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.27] - 2027-01-01
+
+### Agregado
+- **Flechas de página en la barra:** si tu inicio tiene dos páginas o más, cambias de página con un toque, sin deslizar. Se quitan en Ajustes → Inicio y apariencia → Barra.
+- **Acomodar sin arrastrar:** al acomodar el inicio, toca un widget y muévelo o cambia su tamaño con botones.
+- **Deshacer una plantilla:** si aplicas una y no te gusta, regresas a tu inicio de antes con un toque.
+- **Gasto en gasolina:** pon el precio y mira cuánto llevas hoy, esta semana, este mes y en cada viaje. Está en Taller → Viajes y horas, con «Registrar viajes» prendido. Es aproximado: sale de lo que lee el escáner.
+- **Buscador en Ajustes:** escribe lo que buscas y llega directo.
+- **Datos propios del escáner en el inicio:** ponlos en el widget Medidor. También puedes importar tu lista de Torque.
+- **Widget para abrir una pantalla de otra app**, por ejemplo su ecualizador.
+
+### Corregido
+- **Medidores:** ya no se quedan pegados en el último número al apagar el motor.
+- **Escáneres que se cortaban al conectar:** ahora LiteDash los saluda de otra forma y conectan.
+- **Ruta en un túnel:** ya no cambia sola por una ubicación imprecisa cuando se pierde el GPS.
+- **Fecha de los viajes:** se corrige sola si la pantalla arrancó con la hora atrasada.
+
 ## [1.15.26] - 2026-12-31
 
 ### Corregido

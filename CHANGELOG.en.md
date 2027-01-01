@@ -3,6 +3,23 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.27] - 2027-01-01
+
+### Added
+- **Page arrows in the bar:** if your home has two or more pages, switch pages with a tap, no swiping. Turn them off in Settings → Home & look → Bar.
+- **Arrange without dragging:** while arranging the home, tap a widget and move or resize it with buttons.
+- **Undo a template:** if you apply one and don't like it, go back to your previous home with a tap.
+- **Fuel spending:** enter the price and see how much you have spent today, this week, this month and on each trip. It is in Workshop → Trips and hours, with “Log trips” on. It is approximate: it comes from what the scanner reads.
+- **Search in Settings:** type what you need and go straight to it.
+- **Your own scanner data on the home:** put it in the Gauge widget. You can also import your Torque list.
+- **A widget that opens one screen of another app**, such as its equalizer.
+
+### Fixed
+- **Gauges:** they no longer stay stuck on the last number when you turn the engine off.
+- **Scanners that dropped while connecting:** LiteDash now greets them differently and they connect.
+- **Route in a tunnel:** it no longer changes on its own because of a rough location when GPS is lost.
+- **Trip dates:** they correct themselves if the screen started with its clock behind.
+
 ## [1.15.26] - 2026-12-31
 
 ### Fixed
