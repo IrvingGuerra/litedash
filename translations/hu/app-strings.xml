@@ -500,6 +500,7 @@
     <string name="code_pending">Függő</string>
     <string name="code_permanent">Állandó</string>
     <string name="obd_no_codes">Nincs hibakód</string>
+    <string name="obd_codes_silent">Az autó nem válaszolt</string>
     <string name="obd_clear">Kódok törlése</string>
     <string name="obd_clear_warning">A törlés lekapcsolja a lámpát, de semmit nem javít meg, és nullázza a monitorokat: néhány nap vezetés nélkül nem mennél át a vizsgán.</string>
     <string name="obd_clear_question">Törlöd a kódokat?</string>

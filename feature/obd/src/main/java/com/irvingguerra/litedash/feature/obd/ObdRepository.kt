@@ -94,7 +94,12 @@ data class EngineReport(
     val permanent: List<String>,
     val vin: String?,
     val voltage: Float?,
-)
+    /** ¿Se sabe de los códigos guardados? false = el auto no contestó: no se dice que no hay. */
+    val answered: Boolean = true,
+) {
+    /** Todos los códigos distintos; null si no se sabe (nadie contestó y no hay ninguno). */
+    val codes: List<String>? get() = (stored + pending + permanent).distinct().takeIf { answered || it.isNotEmpty() }
+}
 
 /** Nombres comunes de adaptadores ELM327 (para ponerlos primero en la lista). */
 private val OBD_NAMES = Regex("obd|elm|vlink|vgate|icar|obdlink|konnwei|v-link", RegexOption.IGNORE_CASE)
@@ -151,6 +156,9 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     /** El auto no da flujo de aire (MAF) ni gasto de gasolina, pero sí rpm y presión de admisión para estimarlo (reporte E48743). */
     val airNeedsEngineSize: Boolean
         get() = MAF_PID !in supported && FUEL_RATE_PID !in supported && MAP_PID in supported && RPM_PID in supported
+
+    /** El auto no da su voltaje: el del bus lo mide el adaptador, y uno barato se equivoca hasta medio volt. Se enseña, pero no avisa. */
+    val voltageFromAdapter: Boolean get() = VOLTAGE_PID !in supported
 
     /** El flujo de aire no lo da el auto: se estima con el tamaño del motor. */
     val airEstimated: Boolean get() = engineLiters > 0f && airNeedsEngineSize
@@ -694,14 +702,18 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     private var reading: Deferred<EngineReport?>? = null
 
     private suspend fun readReport(): EngineReport? = withElm("reporte") { e ->
+        val readiness = e.readiness()
+        val stored = e.storedCodes()
         EngineReport(
-            readiness = e.readiness(),
-            stored = e.troubleCodes("03"),
+            readiness = readiness,
+            stored = stored.orEmpty(),
             pending = e.troubleCodes("07"),
             // Lo que no todos los autos contestan: si no, se sigue sin eso.
             permanent = optional("0A", e) { e.troubleCodes("0A") } ?: emptyList(),
             vin = optional("VIN", e) { e.vin() },
             voltage = optional("ATRV", e) { e.voltage() },
+            // Los autos viejos pueden callar si no hay códigos: vale lo que dijo el motor de cuántos tiene.
+            answered = stored != null || readiness?.codeCount == 0,
         )
     }
 

@@ -171,6 +171,8 @@
     <string name="route_two_states_off">Quel luogo è in un\'altra regione e non ci sono autostrade offline per arrivarci: aprilo nella tua app di mappe.</string>
     <string name="guide_go">Vai</string>
     <string name="guide_end">Termina</string>
+    <string name="route_resume">Continuare il percorso?</string>
+    <string name="route_resume_go">Continua</string>
     <string name="guide_overview">Vedi percorso</string>
     <string name="guide_follow">Seguimi</string>
     <string name="guide_then">Poi</string>

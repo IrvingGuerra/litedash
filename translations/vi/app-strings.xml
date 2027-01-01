@@ -495,6 +495,7 @@
     <string name="code_pending">Chờ</string>
     <string name="code_permanent">Vĩnh viễn</string>
     <string name="obd_no_codes">Không có mã lỗi</string>
+    <string name="obd_codes_silent">Xe của bạn không phản hồi</string>
     <string name="obd_clear">Xóa mã lỗi</string>
     <string name="obd_clear_warning">Xóa mã sẽ tắt đèn báo nhưng không sửa được gì, và đặt lại các bộ giám sát: bạn sẽ không qua kiểm định cho đến khi chạy thêm vài ngày.</string>
     <string name="obd_clear_question">Xóa mã lỗi?</string>

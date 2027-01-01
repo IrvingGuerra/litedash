@@ -169,6 +169,8 @@
     <string name="route_two_states_off">Nơi đó thuộc tỉnh khác và không có đường cao tốc ngoại tuyến để đến đó: hãy mở trong ứng dụng bản đồ của bạn.</string>
     <string name="guide_go">Đi</string>
     <string name="guide_end">Kết thúc</string>
+    <string name="route_resume">Tiếp tục lộ trình?</string>
+    <string name="route_resume_go">Tiếp tục</string>
     <string name="guide_overview">Xem lộ trình</string>
     <string name="guide_follow">Theo dõi tôi</string>
     <string name="guide_then">Sau đó</string>

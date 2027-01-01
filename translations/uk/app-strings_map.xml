@@ -172,6 +172,8 @@
     <string name="route_two_states_off">Це місце в іншому регіоні, і офлайн-трас, щоб туди доїхати, немає: відкрийте місце у вашому застосунку карт.</string>
     <string name="guide_go">Поїхали</string>
     <string name="guide_end">Завершити</string>
+    <string name="route_resume">Продовжити маршрут?</string>
+    <string name="route_resume_go">Продовжити</string>
     <string name="guide_overview">Весь маршрут</string>
     <string name="guide_follow">Стежити за рухом</string>
     <string name="guide_then">Далі</string>

@@ -495,6 +495,7 @@
     <string name="code_pending">Tertunda</string>
     <string name="code_permanent">Permanen</string>
     <string name="obd_no_codes">Tidak ada kode kerusakan</string>
+    <string name="obd_codes_silent">Mobilmu tidak merespons</string>
     <string name="obd_clear">Hapus kode</string>
     <string name="obd_clear_warning">Menghapus kode mematikan lampu tapi tidak memperbaiki apa pun, dan mereset monitor: Anda tidak akan lolos uji emisi sampai berkendara beberapa hari.</string>
     <string name="obd_clear_question">Hapus kode?</string>

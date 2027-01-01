@@ -44,6 +44,9 @@ parser.add_argument("--dos-computadoras", action="store_true",
                     help="la caja contesta las páginas de PIDs antes que el motor (solo rpm, velocidad y temperatura)")
 parser.add_argument("--mixed-codes", action="store_true",
                     help="motor (4 códigos) y caja (4 códigos) contestan a la vez y sus tramas llegan revueltas")
+parser.add_argument("--silent-codes", action="store_true",
+                    help='a los códigos (03, 07, 0A) contesta "NO DATA", aunque el motor dice tener')
+parser.add_argument("--no-voltage", action="store_true", help="sin el PID 42: el voltaje lo mide el adaptador (ATRV, 11.5 V)")
 parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8" y el largo (ignora ATH0)')
 parser.add_argument("--drop-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas sin ">"')
 parser.add_argument("--late-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas con el ">" 3.5 s tarde')
@@ -152,6 +155,8 @@ VIN = {"wrangler": "1C4HJXDG5JW000123", "gc": "1C4RJFBG0LC000123", "renegade": "
 PIDS = {0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x21, 0x2F, 0x31, 0x33, 0x42, 0x46, 0x5C, 0x5E}
 if ARGS.sin_maf:
     PIDS -= {0x10, 0x5E}
+if ARGS.no_voltage:
+    PIDS -= {0x42}
 # Cuándo "arrancó el motor" (para el PID 1F, tiempo con el motor encendido).
 START = time.time()
 codes = {"03": ["P0420", "P0133"], "07": ["P0171"], "0A": []}
@@ -244,10 +249,12 @@ def reply(cmd, session):
     if cmd == "ATI":
         return "ELM327 v1.5"
     if cmd == "ATRV":
-        return "12.6V"
+        return "11.5V" if ARGS.no_voltage else "12.6V"
     if cmd.startswith("AT"):
         return "OK"
     if cmd in ("03", "07", "0A"):
+        if ARGS.silent_codes:
+            return "NO DATA"
         cs = codes[cmd]
         if ARGS.mixed_codes and cmd == "03" and cs:
             return mixed_codes(session.headers)

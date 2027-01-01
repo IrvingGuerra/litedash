@@ -75,7 +75,7 @@ fun TopCarData(d: Dependencies, onHours: () -> Unit, onClick: () -> Unit) {
                 }
                 // Solo conectado se pide al bus: sin conexión no hay qué leer.
                 val value = if (on) d.bus.watch(spec.signal) else null
-                CarDatum(spec, value, units, locale)
+                CarDatum(spec, value, units, locale, spec.warns(obd))
             }
         },
         modifier = Modifier.clip(RoundedCornerShape(Radius.inner)).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 4.dp),
@@ -109,11 +109,11 @@ fun TopCarData(d: Dependencies, onHours: () -> Unit, onClick: () -> Unit) {
 
 /** Un dato: ícono, número y unidad; fuera de rango, en rojo. */
 @Composable
-private fun CarDatum(spec: GaugeSpec, value: Float?, units: UnitChoice, locale: java.util.Locale) {
+private fun CarDatum(spec: GaugeSpec, value: Float?, units: UnitChoice, locale: java.util.Locale, warns: Boolean) {
     val unit = stringResource(spec.unit(units))
     // Los dos consumos se ven iguales: la etiqueta dice cuál es cuál.
     val tag = spec.tag?.takeIf { spec.signal in TAGGED_BESIDE }?.let { stringResource(it) }
-    TopDatum(spec.icon, value?.let { gaugeText(spec, it, units, locale) } ?: "—", if (tag != null) "$unit · $tag" else unit, value != null && spec.warning(value))
+    TopDatum(spec.icon, value?.let { gaugeText(spec, it, units, locale) } ?: "—", if (tag != null) "$unit · $tag" else unit, warns && value != null && spec.warning(value))
 }
 
 /** Lo que se ve de un dato en la barra; [hot] = en rojo. */

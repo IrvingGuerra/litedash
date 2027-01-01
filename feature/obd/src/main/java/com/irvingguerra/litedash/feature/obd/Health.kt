@@ -87,7 +87,8 @@ fun zoneOf(alert: EngineAlert): Zone = if (alert == EngineAlert.HOT) Zone.COOLIN
 /**
  * La salud de cada parte con lo que se sabe: el reporte del motor (códigos y luz de falla),
  * la alerta en vivo y los datos que la definen. Sin reporte ni datos, todo queda
- * [HealthLevel.UNKNOWN]; con reporte y sin nada, [HealthLevel.GOOD].
+ * [HealthLevel.UNKNOWN]; con reporte y sin nada, [HealthLevel.GOOD] (si el
+ * auto no contestó sus códigos, solo las partes con dato).
  */
 fun healthOf(report: EngineReport?, alert: EngineAlert?, coolantC: Float?, voltage: Float?, rpm: Float?): List<SystemHealth> {
     val stored = (report?.stored.orEmpty() + report?.permanent.orEmpty()).distinct()
@@ -107,7 +108,7 @@ fun healthOf(report: EngineReport?, alert: EngineAlert?, coolantC: Float?, volta
             pendingHere.isNotEmpty() || alertHere != null -> HealthLevel.WARN
             // La luz de falla sin códigos legibles: algo hay, y el motor es el sospechoso.
             zone == Zone.ENGINE && report?.readiness?.mil == true && stored.isEmpty() -> HealthLevel.WARN
-            report != null || value != null -> HealthLevel.GOOD
+            report?.codes != null || value != null -> HealthLevel.GOOD
             else -> HealthLevel.UNKNOWN
         }
         SystemHealth(zone, level, codes, pendingHere, alertHere, value)

@@ -500,6 +500,7 @@
     <string name="code_pending">In afwachting</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">Geen foutcodes</string>
+    <string name="obd_codes_silent">Je auto reageerde niet</string>
     <string name="obd_clear">Codes wissen</string>
     <string name="obd_clear_warning">Wissen zet het lampje uit maar repareert niets, en reset de monitors: je komt niet door een keuring tot je een paar dagen hebt gereden.</string>
     <string name="obd_clear_question">De codes wissen?</string>

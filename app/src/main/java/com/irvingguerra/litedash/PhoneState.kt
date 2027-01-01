@@ -54,7 +54,7 @@ private fun readState(d: Dependencies): PhoneCarState {
         pressure = tpms?.unit?.key,
         tripStartedAt = trip.startedAt,
         tripKm = if (trip.startedAt == 0L) null else tenths(trip.meters.toFloat() / 1000),
-        codes = report?.let { (it.stored + it.pending + it.permanent).distinct().size },
+        codes = report?.codes?.size,
         volts = obd?.let { d.bus.value(Signal.VOLTAGE) ?: report?.voltage }?.let(::tenths),
         coolant = obd?.let { d.bus.value(Signal.COOLANT) }?.roundToInt(),
         tires = tpms?.let { t ->

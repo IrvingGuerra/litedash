@@ -170,6 +170,8 @@
     <string name="route_two_states_off">यह जगह दूसरे राज्य में है और वहाँ पहुँचने के लिए ऑफ़लाइन हाईवे नहीं हैं: इसे अपने मैप ऐप में खोलें।</string>
     <string name="guide_go">चलें</string>
     <string name="guide_end">समाप्त करें</string>
+    <string name="route_resume">अपना रास्ता जारी रखें?</string>
+    <string name="route_resume_go">जारी रखें</string>
     <string name="guide_overview">रास्ता देखें</string>
     <string name="guide_follow">मुझे फ़ॉलो करें</string>
     <string name="guide_then">फिर</string>

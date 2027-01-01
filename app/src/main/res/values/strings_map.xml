@@ -189,6 +189,8 @@
     <string name="route_two_states_off">Ese lugar está en otro estado y no hay carreteras sin conexión para llegar: ábrelo en tu app de mapas.</string>
     <string name="guide_go">Ir</string>
     <string name="guide_end">Terminar</string>
+    <string name="route_resume">¿Seguir con tu ruta?</string>
+    <string name="route_resume_go">Seguir</string>
     <string name="guide_overview">Ver ruta</string>
     <string name="guide_follow">Seguirme</string>
     <string name="guide_then">Luego</string>

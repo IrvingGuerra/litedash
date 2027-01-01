@@ -510,6 +510,7 @@
     <string name="code_pending">Čekající</string>
     <string name="code_permanent">Trvalý</string>
     <string name="obd_no_codes">Žádné chybové kódy</string>
+    <string name="obd_codes_silent">Auto neodpovědělo</string>
     <string name="obd_clear">Smazat kódy</string>
     <string name="obd_clear_warning">Smazání zhasne kontrolku, ale nic neopraví a vynuluje monitory: STK neprojdeš, dokud pár dní nenajezdíš.</string>
     <string name="obd_clear_question">Smazat kódy?</string>

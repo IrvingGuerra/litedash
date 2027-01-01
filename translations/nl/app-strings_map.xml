@@ -170,6 +170,8 @@
     <string name="route_two_states_off">Die plek ligt in een andere provincie en er zijn geen offline snelwegen ernaartoe: open hem in je kaarten-app.</string>
     <string name="guide_go">Start</string>
     <string name="guide_end">Stoppen</string>
+    <string name="route_resume">Je route vervolgen?</string>
+    <string name="route_resume_go">Vervolgen</string>
     <string name="guide_overview">Route bekijken</string>
     <string name="guide_follow">Volg mij</string>
     <string name="guide_then">Daarna</string>

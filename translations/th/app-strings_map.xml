@@ -169,6 +169,8 @@
     <string name="route_two_states_off">สถานที่นี้อยู่ในจังหวัดอื่น และไม่มีทางหลวงแบบออฟไลน์ไปถึงที่นั่น เปิดในแอปแผนที่ของคุณ</string>
     <string name="guide_go">เริ่ม</string>
     <string name="guide_end">สิ้นสุด</string>
+    <string name="route_resume">ไปตามเส้นทางต่อไหม?</string>
+    <string name="route_resume_go">ไปต่อ</string>
     <string name="guide_overview">ดูเส้นทาง</string>
     <string name="guide_follow">ติดตามฉัน</string>
     <string name="guide_then">จากนั้น</string>

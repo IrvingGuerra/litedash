@@ -510,6 +510,7 @@
     <string name="code_pending">Oczekujący</string>
     <string name="code_permanent">Stały</string>
     <string name="obd_no_codes">Brak kodów błędów</string>
+    <string name="obd_codes_silent">Samochód nie odpowiedział</string>
     <string name="obd_clear">Usuń kody</string>
     <string name="obd_clear_warning">Usunięcie gasi kontrolkę, ale niczego nie naprawia i zeruje monitory: nie przejdziesz przeglądu, dopóki nie pojeździsz kilka dni.</string>
     <string name="obd_clear_question">Usunąć kody?</string>

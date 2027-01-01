@@ -62,6 +62,9 @@ internal class DriveSession(val to: SearchHit, route: Route) {
     /** Cuánto esperar al siguiente recálculo ([RECALC_GAPS_MS]): crece si salen la misma ruta o ninguna. */
     var recalcStep = 0
 
+    /** Cuándo se anotó por última vez para seguirla si se va la corriente (`SystemClock.elapsedRealtime`; 0 = no está anotada). */
+    var notedAt = 0L
+
     /** La hora de la última lectura atendida (dos ventanas pueden recibir la misma). */
     var lastFix = 0L
 
@@ -120,13 +123,20 @@ internal fun GuideEngine(d: Dependencies, session: DriveSession) {
                 return@collectLatest
             }
             session.overview = false
+            session.notedAt = 0L
+            UnfinishedRoute.forget(context)
             delay(session.closeInMs(SystemClock.elapsedRealtime()))
             if (Driving.session === session) Driving.session = null
         }
     }
     // Al terminar la guía, los almacenes de la vista Auto ya no sirven.
     DisposableEffect(session) {
-        onDispose { if (Driving.session !== session) forgetCarViewStores() }
+        onDispose {
+            if (Driving.session !== session) {
+                forgetCarViewStores()
+                UnfinishedRoute.forget(context)
+            }
+        }
     }
     // Con cada lectura del GPS: dónde vas en la ruta y, si te saliste, una ruta nueva desde donde estás (en la pantalla).
     // Se sigue la lectura sin esperar a que el inicio se vuelva a dibujar: con «Apagar pantalla» la guía sigue avanzando.
@@ -148,6 +158,10 @@ internal fun GuideEngine(d: Dependencies, session: DriveSession) {
             val decides = decidesRoute(p.provider == LocationManager.GPS_PROVIDER, d.trip.lastGpsAt, now)
             val s = session.guidance.update(p.latitude, p.longitude, accuracy, speedMps = speed, headingDeg = heading, timeMs = timeMs, decides = decides)
             session.state = s
+            if (!s.arrived && (session.notedAt == 0L || now - session.notedAt >= ROUTE_NOTE_MS)) {
+                session.notedAt = now
+                UnfinishedRoute.save(context, session.to, maxOf(System.currentTimeMillis(), p.time))
+            }
             if (!s.offRoute) session.recalcStep = 0
             // Una ruta en línea se rehace en el servidor de voluntarios: no más de uno cada [OnlineRoute.RECALC_GAP_MS].
             val gap = maxOf(RECALC_GAPS_MS[session.recalcStep], if (session.route.online) OnlineRoute.RECALC_GAP_MS else 0L)

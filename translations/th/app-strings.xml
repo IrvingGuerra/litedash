@@ -492,6 +492,7 @@
     <string name="code_pending">รอดำเนินการ</string>
     <string name="code_permanent">ถาวร</string>
     <string name="obd_no_codes">ไม่มีรหัสปัญหา</string>
+    <string name="obd_codes_silent">รถของคุณไม่ตอบสนอง</string>
     <string name="obd_clear">ล้างรหัส</string>
     <string name="obd_clear_warning">การล้างจะดับไฟเตือนแต่ไม่ได้ซ่อมอะไร และรีเซ็ตมอนิเตอร์: คุณจะผ่านการตรวจสภาพไม่ได้จนกว่าจะขับไปอีกหลายวัน</string>
     <string name="obd_clear_question">ล้างรหัสไหม</string>

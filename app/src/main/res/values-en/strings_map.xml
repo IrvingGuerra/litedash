@@ -187,6 +187,8 @@
     <string name="route_two_states_off">That place is in another state and there are no offline highways to get there: open it in your maps app.</string>
     <string name="guide_go">Go</string>
     <string name="guide_end">End</string>
+    <string name="route_resume">Continue your route?</string>
+    <string name="route_resume_go">Continue</string>
     <string name="guide_overview">See route</string>
     <string name="guide_follow">Follow me</string>
     <string name="guide_then">Then</string>

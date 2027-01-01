@@ -279,15 +279,18 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
     }
     val value = d.bus.watch(spec.signal)
     // Un toque cambia qué dato muestra.
-    SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onPick)
+    SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onPick, warns = spec.warns(obd))
 }
+
+/** ¿Este dato se pinta de advertencia? El voltaje que mide el adaptador, no. */
+internal fun GaugeSpec.warns(obd: ObdRepository?): Boolean = signal != Signal.VOLTAGE || obd?.voltageFromAdapter != true
 
 /**
  * La tarjeta de un medidor de [spec] con [value] en la unidad del bus (null = sin
  * lectura: "—"); la usan la pieza y la vista previa de Personalizar medidor.
  */
 @Composable
-fun SpecGaugeCard(spec: GaugeSpec, value: Float?, units: UnitChoice, look: GaugeLook, carColor: Color, onClick: (() -> Unit)? = null, note: String? = null) {
+fun SpecGaugeCard(spec: GaugeSpec, value: Float?, units: UnitChoice, look: GaugeLook, carColor: Color, onClick: (() -> Unit)? = null, note: String? = null, warns: Boolean = true) {
     val locale = currentLocale()
     val labels = remember(spec, units, locale) { List(spec.ticksFor(units) + 1) { spec.label(it, units, locale) } }
     GaugeCard(
@@ -301,7 +304,7 @@ fun SpecGaugeCard(spec: GaugeSpec, value: Float?, units: UnitChoice, look: Gauge
         carColor = carColor,
         labels = labels,
         redFrom = spec.redFrom(units),
-        warning = value != null && spec.warning(value),
+        warning = warns && value != null && spec.warning(value),
         onClick = onClick,
         title = stringResource(spec.name),
         // Los dos consumos se ven iguales: sin la etiqueta no sabrías cuál es cuál.

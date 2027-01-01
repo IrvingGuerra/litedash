@@ -172,6 +172,8 @@
     <string name="route_two_states_off">To miejsce jest w innym województwie i nie ma głównych dróg offline, którymi można tam dojechać: otwórz je w aplikacji z mapami.</string>
     <string name="guide_go">Start</string>
     <string name="guide_end">Zakończ</string>
+    <string name="route_resume">Kontynuować trasę?</string>
+    <string name="route_resume_go">Kontynuuj</string>
     <string name="guide_overview">Pokaż trasę</string>
     <string name="guide_follow">Śledź mnie</string>
     <string name="guide_then">Potem</string>

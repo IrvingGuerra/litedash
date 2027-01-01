@@ -18,6 +18,10 @@ class BackupRulesTest {
         assertEquals(1, excluded("backup_rules.xml", "spot.xml", "sharedpref"))
         assertEquals(2, excluded("data_extraction_rules.xml", "spot.xml", "sharedpref"))
         assertFalse("spot" in Backup.STORES)
+        // Ni a dónde ibas.
+        assertEquals(1, excluded("backup_rules.xml", "route.xml", "sharedpref"))
+        assertEquals(2, excluded("data_extraction_rules.xml", "route.xml", "sharedpref"))
+        assertFalse("route" in Backup.STORES)
     }
 
     /** «Ya se vieron prendidos» es del cable de esta pantalla: en otra sin cable sería de día toda la noche. */

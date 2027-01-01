@@ -170,6 +170,8 @@
     <string name="route_two_states_off">Αυτό το μέρος είναι σε άλλη περιφέρεια και δεν υπάρχουν αυτοκινητόδρομοι εκτός σύνδεσης για να φτάσετε εκεί: ανοίξτε το στην εφαρμογή χαρτών σας.</string>
     <string name="guide_go">Έναρξη</string>
     <string name="guide_end">Τέλος</string>
+    <string name="route_resume">Συνέχεια της διαδρομής;</string>
+    <string name="route_resume_go">Συνέχεια</string>
     <string name="guide_overview">Προβολή διαδρομής</string>
     <string name="guide_follow">Ακολούθησέ με</string>
     <string name="guide_then">Μετά</string>

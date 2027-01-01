@@ -505,6 +505,7 @@
     <string name="code_pending">În așteptare</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">Niciun cod de eroare</string>
+    <string name="obd_codes_silent">Mașina nu a răspuns</string>
     <string name="obd_clear">Șterge codurile</string>
     <string name="obd_clear_warning">Ștergerea stinge martorul, dar nu repară nimic și resetează monitoarele: nu vei trece o inspecție până nu conduci câteva zile.</string>
     <string name="obd_clear_question">Ștergi codurile?</string>

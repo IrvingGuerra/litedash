@@ -173,6 +173,8 @@
     <string name="route_two_states_off">Esse lugar fica em outro estado e não há rodovias offline para chegar lá: abra no seu app de mapas.</string>
     <string name="guide_go">Ir</string>
     <string name="guide_end">Encerrar</string>
+    <string name="route_resume">Continuar sua rota?</string>
+    <string name="route_resume_go">Continuar</string>
     <string name="guide_overview">Ver rota</string>
     <string name="guide_follow">Seguir minha posição</string>
     <string name="guide_then">Depois</string>

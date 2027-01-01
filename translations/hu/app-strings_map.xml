@@ -170,6 +170,8 @@
     <string name="route_two_states_off">Ez a hely másik megyében van, és offline nincs odavezető autópálya: nyisd meg a térképalkalmazásodban.</string>
     <string name="guide_go">Indulás</string>
     <string name="guide_end">Befejezés</string>
+    <string name="route_resume">Folytatod az útvonalat?</string>
+    <string name="route_resume_go">Folytatás</string>
     <string name="guide_overview">Útvonal megtekintése</string>
     <string name="guide_follow">Kövess</string>
     <string name="guide_then">Aztán</string>

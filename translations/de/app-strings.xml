@@ -500,6 +500,7 @@
     <string name="code_pending">Ausstehend</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">Keine Fehlercodes</string>
+    <string name="obd_codes_silent">Dein Auto hat nicht geantwortet</string>
     <string name="obd_clear">Codes löschen</string>
     <string name="obd_clear_warning">Löschen macht die Lampe aus, repariert aber nichts und setzt die Monitore zurück: durch die Prüfung kommst du erst nach ein paar Tagen Fahrt.</string>
     <string name="obd_clear_question">Codes löschen?</string>

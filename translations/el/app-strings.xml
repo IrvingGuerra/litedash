@@ -500,6 +500,7 @@
     <string name="code_pending">Σε εκκρεμότητα</string>
     <string name="code_permanent">Μόνιμος</string>
     <string name="obd_no_codes">Χωρίς κωδικούς βλαβών</string>
+    <string name="obd_codes_silent">Το αυτοκίνητο δεν απάντησε</string>
     <string name="obd_clear">Διαγραφή κωδικών</string>
     <string name="obd_clear_warning">Η διαγραφή σβήνει τη λυχνία αλλά δεν διορθώνει τίποτα και μηδενίζει τα monitor: δεν θα περάσετε έλεγχο μέχρι να οδηγήσετε μερικές μέρες.</string>
     <string name="obd_clear_question">Διαγραφή των κωδικών;</string>
