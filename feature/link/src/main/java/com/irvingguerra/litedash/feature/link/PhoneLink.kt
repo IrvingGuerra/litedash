@@ -98,8 +98,8 @@ data class PhoneSong(
  * locales (así lo encuentra también cuando el celular entra al hotspot de la pantalla).
  *
  * Cuándo busca lo decide [LinkSchedule]: con LiteDash al frente ([visible]) reintenta cada vez más espaciado
- * (5 s… hasta 1 min); en segundo plano solo oye el faro y los cambios de red. Con su panel abierto ([watch]) intenta cada 2 s. Sin celular vinculado y con el panel cerrado no deja
- * hilos, receptores ni sockets. Conectado, solo el hilo que lee (con su `ping`).
+ * (5 s… hasta 1 min); en segundo plano solo oye el faro y los cambios de red. Con su panel abierto ([watch]) intenta cada 2 s. Sin celular vinculado ni
+ * llave por vincular ([PendingKey]) y con el panel cerrado no deja hilos, receptores ni sockets. Conectado, solo el hilo que lee (con su `ping`).
  *
  * El estado se maneja en el hilo principal; la red, en sus hilos (uno por intento, el oído del faro y
  * los que tocan a los vecinos).
@@ -418,11 +418,11 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         connect()
     }
 
-    /** La llave del QR: provisional hasta que un saludo con ella termine bien. */
-    private var offered: ByteArray? = null
-    private var offeredAt = 0L
-    /** El código que se teclea en el celular en vez de leer el QR, y cuántos intentos fallidos lleva. */
+    /** La llave del QR: provisional hasta que un saludo con ella termine bien ([PendingKey]: sobrevive a cerrar el panel). */
+    private var offered: PendingKey? = null
+    /** El código que se teclea en el celular en vez de leer el QR, desde cuándo se enseña y cuántos intentos fallidos lleva. */
     private var pin: String? = null
+    private var pinAt = 0L
     private var pinFails = 0
 
     private var attempt: Attempt? = null
@@ -463,7 +463,24 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         wake()
     }
 
-    private val active get() = running && networkAllowed && (paired || watching)
+    private val active get() = running && networkAllowed && (paired || watching || pending != null)
+
+    /** La llave por vincular que sigue viva; null con celular vinculado. */
+    private val pending get() = offered?.takeIf { !paired && it.alive(SystemClock.elapsedRealtime()) }
+
+    init {
+        if (!paired) restorePending()
+    }
+
+    /** La llave por vincular que quedó guardada de otra vez (cuenta este arranque); la vencida se borra. */
+    private fun restorePending() {
+        val saved = store.getString(PENDING, null) ?: return
+        val bytes = runCatching { Base64.decode(saved) }.getOrNull()
+        offered = PendingKey.restored(bytes, store.getInt(PENDING_STARTS, 0), SystemClock.elapsedRealtime())
+        val edit = store.edit()
+        offered?.let { edit.putInt(PENDING_STARTS, it.starts) } ?: edit.remove(PENDING).remove(PENDING_STARTS)
+        edit.apply()
+    }
 
     /** LiteDash volvió al frente (onResume): si hay celular vinculado, lo busca. */
     fun start() {
@@ -497,7 +514,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     fun watch(on: Boolean) {
         watching = on && running
         main.removeCallbacks(tick)
-        if (watching) tick.run() else sync()
+        if (watching) return tick.run()
+        sync()
+        // El celular pudo leer el QR y aún no estar en la red: se le sigue buscando.
+        wake()
     }
 
     /** Olvida al celular (le avisa si hay conexión) y deja listo un QR con otra llave. */
@@ -507,7 +527,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     }
 
     /** Para "Enviar un reporte". */
-    fun describe(): String = "Celular: vinculado=${yes(paired)}, conectado=${yes(connected)}, red local permitida=${yes(networkAllowed)}, " +
+    fun describe(): String = "Celular: vinculado=${yes(paired)}, por vincular=${offered?.describe(SystemClock.elapsedRealtime()) ?: "no"}, conectado=${yes(connected)}, red local permitida=${yes(networkAllowed)}, " +
         "al frente=${yes(foreground)}, puerta de enlace=${lastGateways.ifEmpty { "—" }}, " +
         "última dirección=${store.getString(LAST_ADDRESS, null) ?: "—"}, " +
         "faro=${beaconed ?: if (earFailed) "sin puerto" else "—"}, " +
@@ -600,27 +620,33 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         route.gateway?.takeIf { route.isDefaultRoute && it is Inet4Address && !it.isAnyLocalAddress }?.hostAddress
     }
 
-    /** Con el panel abierto y sin celular: una llave nueva si no hay o si la del QR ya venció. */
+    /**
+     * Con el panel abierto y sin celular: una llave nueva solo si no hay o si ya venció (el celular pudo leer la que
+     * hay); el código que se teclea sí cambia cada [PIN_MS].
+     */
     private fun refreshPairing() {
         if (paired) {
             pairing = null
             return
         }
-        val now = SystemClock.elapsedRealtime()
-        if (offered != null && now - offeredAt < OFFER_MS) return
-        offer(ByteArray(LinkProtocol.KEY_BYTES).also(random::nextBytes))
+        val key = pending ?: return offer(ByteArray(LinkProtocol.KEY_BYTES).also(random::nextBytes))
+        if (pairing == null || SystemClock.elapsedRealtime() - pinAt >= PIN_MS) {
+            pinFails = 0
+            show(key.bytes, Spake2.newCode())
+        }
     }
 
     /** Pone [key] como la llave por vincular (la del QR), con un código nuevo para teclear. */
     private fun offer(key: ByteArray) {
-        offered = key
-        offeredAt = SystemClock.elapsedRealtime()
+        offered = PendingKey(key, SystemClock.elapsedRealtime())
+        store.edit().putString(PENDING, Base64.encode(key)).putInt(PENDING_STARTS, 0).apply()
         pinFails = 0
         show(key, Spake2.newCode())
     }
 
     private fun show(key: ByteArray, code: String) {
         pin = code
+        pinAt = SystemClock.elapsedRealtime()
         val info = screen()
         pairing = Pairing(LinkProtocol.qrText(screenId(), key, info.car, info.screen), LinkProtocol.code(key), code)
     }
@@ -642,7 +668,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         val key = offered ?: return
         if (++pinFails < PIN_TRIES) return
         pinFails = 0
-        show(key, Spake2.newCode())
+        show(key.bytes, Spake2.newCode())
     }
 
     /** La identidad de esta pantalla: 8 bytes al azar, fijos desde la primera vez. */
@@ -743,10 +769,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         if (attempt != null) beaconFresh = true else wake()
     }
 
-    /** La llave con la que toca intentar: la guardada o, con el panel abierto, la del QR. */
+    /** La llave con la que toca intentar: la guardada o la que está por vincular. */
     private fun currentKey(): ByteArray? {
         val stored = store.getString(KEY, null)
-        val key = if (stored != null) runCatching { Base64.decode(stored) }.getOrNull() else offered.takeIf { watching }
+        val key = if (stored != null) runCatching { Base64.decode(stored) }.getOrNull() else pending?.bytes
         return key?.takeIf { it.size == LinkProtocol.KEY_BYTES }
     }
 
@@ -786,7 +812,9 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
 
     /** Pide un intento: ya, o en cuanto se cumpla el espacio mínimo ([LinkSchedule]); nunca atrasa uno programado. */
     private fun wake() {
-        if (!active || attempt != null) return
+        // La llave por vincular pudo vencer desde el último aviso: se suelta lo que escuchaba.
+        if (!active) return sync()
+        if (attempt != null) return
         val wait = schedule.waitFor(SystemClock.elapsedRealtime())
         if (wait == 0L) connect() else retryIn(wait)
     }
@@ -839,7 +867,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
     private fun forget() {
         // El punto de «Encuentra tu auto» era para ese celular (§5p).
         onSpotOff?.invoke()
-        store.edit().remove(KEY).remove(PHONE_NAME).remove(PHONE_APP).remove(LAST_ADDRESS).apply()
+        store.edit().remove(KEY).remove(PHONE_NAME).remove(PHONE_APP).remove(LAST_ADDRESS).remove(PENDING).remove(PENDING_STARTS).apply()
         beaconed = null
         lastFound = null
         paired = false
@@ -860,7 +888,7 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         lastFound = how
         val edit = store.edit().putString(LAST_ADDRESS, address)
         // El saludo con la llave del QR terminó bien: desde ahora es la definitiva.
-        if (from.fresh) edit.putString(KEY, Base64.encode(from.key))
+        if (from.fresh) edit.putString(KEY, Base64.encode(from.key)).remove(PENDING).remove(PENDING_STARTS)
         edit.apply()
         if (from.fresh) {
             paired = true
@@ -931,6 +959,9 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         } else if (paired) {
             // Con celular vinculado y sin conexión: otro intento según [LinkSchedule] (también si nunca conectó en esta
             // red: Connect pudo no estar despierto todavía). Sin vincular, el panel marca el paso.
+            schedule.failed(foreground)?.let(::retryIn)
+        } else if (!watching && schedule.retries < PENDING_RETRIES) {
+            // Por vincular y con el panel cerrado: unos minutos; después bastan el faro, otra red o volver a LiteDash.
             schedule.failed(foreground)?.let(::retryIn)
         }
     }
@@ -1431,12 +1462,18 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Si hay un celular vinculado, leído del disco sin crear el enlace (sin vínculo, LiteDash ni lo arma). */
         fun isPaired(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(KEY)
 
+        /** Si hay a quién buscar: un celular vinculado o un QR que quizá ya leyó uno ([PendingKey]). */
+        fun expectsPhone(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).run { contains(KEY) || contains(PENDING) }
+
         /** La identidad de esta pantalla en el enlace, leída del disco sin crearlo; null si nunca se ha usado. */
         fun screenId(context: Context): String? = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SCREEN_ID, null)
 
         private const val PREFS = "link"
         private const val SCREEN_ID = "screen_id"
         private const val KEY = "key"
+        private const val PENDING = "pending_key"
+        private const val PENDING_STARTS = "pending_starts"
         private const val LAST_ADDRESS = "last_address"
         private const val PHONE_NAME = "phone_name"
         private const val PHONE_APP = "phone_app"
@@ -1477,8 +1514,10 @@ class PhoneLink(context: Context, private val screen: () -> ScreenInfo) {
         /** Carpeta aparte de las fotos de fondo: cada escritor limpia lo viejo de la suya sin tocar el otro paquete. */
         private const val WALL_FOLDER = "link-walls"
 
-        /** Lo que vive la llave de un QR sin vincular (Ajustes → Celular lo dice). */
-        const val OFFER_MS = 5 * 60_000L
+        /** Cada cuánto cambia el código de 6 dígitos con el panel abierto. */
+        private const val PIN_MS = 5 * 60_000L
+        /** Reintentos por tiempo de una llave por vincular sin el panel (unos 6 minutos). */
+        private const val PENDING_RETRIES = 10
         /** Intentos fallidos con el código antes de cambiarlo. */
         private const val PIN_TRIES = 3
         private const val WATCH_RETRY_MS = 2_000L

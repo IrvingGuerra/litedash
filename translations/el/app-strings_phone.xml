@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Άνοιγμα Wi-Fi</string>
     <string name="phone_open_hotspot">Άνοιγμα hotspot</string>
     <string name="phone_waiting">Αναμονή για το κινητό σας…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Κωδικός %1$s · λήγει σε %2$d λεπτό</item>
-        <item quantity="other">Κωδικός %1$s · λήγει σε %2$d λεπτά</item>
-    </plurals>
+    <string name="phone_link_digits">Κωδικός %1$s</string>
     <string name="phone_step_install">Εγκαταστήστε το LiteDash Connect και δημιουργήστε λογαριασμό</string>
     <string name="phone_step_tap">Πατήστε «Σύνδεση οθόνης»</string>
     <string name="phone_step_scan">Στρέψτε την κάμερα σε αυτόν τον κωδικό</string>

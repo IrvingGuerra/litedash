@@ -15,11 +15,7 @@
     <string name="phone_open_wifi">Deschide Wi-Fi</string>
     <string name="phone_open_hotspot">Deschide hotspot</string>
     <string name="phone_waiting">Se așteaptă telefonul…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Cod %1$s · expiră într-un minut</item>
-        <item quantity="few">Cod %1$s · expiră în %2$d minute</item>
-        <item quantity="other">Cod %1$s · expiră în %2$d de minute</item>
-    </plurals>
+    <string name="phone_link_digits">Cod %1$s</string>
     <string name="phone_step_install">Instalează LiteDash Connect și creează-ți contul</string>
     <string name="phone_step_tap">Atinge „Conectează ecranul”</string>
     <string name="phone_step_scan">Îndreaptă camera spre acest cod</string>

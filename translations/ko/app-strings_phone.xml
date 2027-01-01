@@ -15,9 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi 열기</string>
     <string name="phone_open_hotspot">핫스팟 열기</string>
     <string name="phone_waiting">휴대폰을 기다리는 중…</string>
-    <plurals name="phone_link_code">
-        <item quantity="other">코드 %1$s · %2$d분 후 만료</item>
-    </plurals>
+    <string name="phone_link_digits">코드 %1$s</string>
     <string name="phone_step_install">LiteDash Connect를 설치하고 계정을 만드세요</string>
     <string name="phone_step_tap">“내 화면 연결”을 탭하세요</string>
     <string name="phone_step_scan">카메라로 이 코드를 비추세요</string>

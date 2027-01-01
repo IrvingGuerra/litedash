@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi’yi aç</string>
     <string name="phone_open_hotspot">Erişim noktasını aç</string>
     <string name="phone_waiting">Telefonunuz bekleniyor…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Kod %1$s · %2$d dakika içinde sona erer</item>
-        <item quantity="other">Kod %1$s · %2$d dakika içinde sona erer</item>
-    </plurals>
+    <string name="phone_link_digits">Kod %1$s</string>
     <string name="phone_step_install">LiteDash Connect’i yükleyin ve hesabınızı oluşturun</string>
     <string name="phone_step_tap">“Ekranımı bağla”ya dokunun</string>
     <string name="phone_step_scan">Kamerayı bu koda doğrultun</string>

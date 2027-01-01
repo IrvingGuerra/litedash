@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Öppna Wi-Fi</string>
     <string name="phone_open_hotspot">Öppna hotspot</string>
     <string name="phone_waiting">Väntar på telefonen…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Kod %1$s · går ut om %2$d minut</item>
-        <item quantity="other">Kod %1$s · går ut om %2$d minuter</item>
-    </plurals>
+    <string name="phone_link_digits">Kod %1$s</string>
     <string name="phone_step_install">Installera LiteDash Connect och skapa ditt konto</string>
     <string name="phone_step_tap">Tryck på ”Länka min skärm”</string>
     <string name="phone_step_scan">Rikta kameran mot den här koden</string>

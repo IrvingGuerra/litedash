@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -215,7 +214,7 @@ private fun Steps(pairing: Pairing, modifier: Modifier) {
     Column(modifier) {
         StatusTitle(Mark.WARN, stringResource(R.string.phone_waiting))
         // Los dígitos separados: se comparan de un vistazo con los del celular.
-        Label(pluralStringResource(R.plurals.phone_link_code, OFFER_MINUTES, code.toList().joinToString(" "), OFFER_MINUTES), Typography.body, c.textMuted, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+        Label(stringResource(R.string.phone_link_digits, code.toList().joinToString(" ")), Typography.body, c.textMuted, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
         val steps = listOf(R.string.phone_step_install, R.string.phone_step_tap, R.string.phone_step_scan)
         steps.forEachIndexed { i, step ->
             if (i > 0) Divider()
@@ -373,5 +372,3 @@ private fun CheckRow(mark: Mark, title: String, detail: String, action: (@Compos
     }
 }
 
-/** Lo que vive el código del QR, en minutos (lo decide el enlace). */
-private val OFFER_MINUTES = (PhoneLink.OFFER_MS / 60_000).toInt()

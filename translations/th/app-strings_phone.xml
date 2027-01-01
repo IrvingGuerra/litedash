@@ -15,9 +15,7 @@
     <string name="phone_open_wifi">เปิด Wi-Fi</string>
     <string name="phone_open_hotspot">เปิดฮอตสปอต</string>
     <string name="phone_waiting">กำลังรอโทรศัพท์…</string>
-    <plurals name="phone_link_code">
-        <item quantity="other">รหัส %1$s · หมดอายุใน %2$d นาที</item>
-    </plurals>
+    <string name="phone_link_digits">รหัส %1$s</string>
     <string name="phone_step_install">ติดตั้ง LiteDash Connect และสร้างบัญชี</string>
     <string name="phone_step_tap">แตะ “เชื่อมหน้าจอของฉัน”</string>
     <string name="phone_step_scan">หันกล้องไปที่รหัสนี้</string>

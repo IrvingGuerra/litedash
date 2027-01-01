@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi खोलें</string>
     <string name="phone_open_hotspot">हॉटस्पॉट खोलें</string>
     <string name="phone_waiting">आपके फ़ोन का इंतज़ार…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">कोड %1$s · %2$d मिनट में खत्म</item>
-        <item quantity="other">कोड %1$s · %2$d मिनट में खत्म</item>
-    </plurals>
+    <string name="phone_link_digits">कोड %1$s</string>
     <string name="phone_step_install">LiteDash Connect इंस्टॉल करें और अकाउंट बनाएँ</string>
     <string name="phone_step_tap">“मेरी स्क्रीन जोड़ें” पर टैप करें</string>
     <string name="phone_step_scan">कैमरा इस कोड पर रखें</string>

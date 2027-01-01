@@ -15,9 +15,7 @@
     <string name="phone_open_wifi">Mở Wi-Fi</string>
     <string name="phone_open_hotspot">Mở điểm phát sóng</string>
     <string name="phone_waiting">Đang chờ điện thoại…</string>
-    <plurals name="phone_link_code">
-        <item quantity="other">Mã %1$s · hết hạn sau %2$d phút</item>
-    </plurals>
+    <string name="phone_link_digits">Mã %1$s</string>
     <string name="phone_step_install">Cài LiteDash Connect và tạo tài khoản</string>
     <string name="phone_step_tap">Nhấn “Liên kết màn hình”</string>
     <string name="phone_step_scan">Hướng camera vào mã này</string>

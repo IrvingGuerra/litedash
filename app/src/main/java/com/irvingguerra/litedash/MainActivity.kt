@@ -159,9 +159,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         inFront = true
         dependencies.music.cancelReturn()
-        // Al abrir LiteDash se busca al celular vinculado. Sin vínculo el enlace ni se arma (Ajustes → Celular lo arma
+        // Al abrir LiteDash se busca al celular vinculado (o por vincular). Sin ninguno el enlace ni se arma (Ajustes → Celular lo arma
         // para el QR); si ya existe, se le avisa igual.
-        if (PhoneLink.isPaired(this)) dependencies.phone.start() else (application as LiteDashApp).phoneIfCreated()?.start()
+        if (PhoneLink.expectsPhone(this)) dependencies.phone.start() else (application as LiteDashApp).phoneIfCreated()?.start()
         revision.intValue++
         refit()
     }
