@@ -57,6 +57,25 @@ class GuidanceTest {
     }
 
     @Test
+    fun networkFixesInATunnelDoNotTakeYouOffTheRoute() {
+        val g = Guidance(route)
+        g.update(lat0 + 0.5 * step, lon0)
+        // En el túnel la red te pone a ~210 m, con 60 m de error que no lo cubren: sigues donde ibas, las veces que sean.
+        repeat(6) {
+            val s = g.update(lat0 + 0.5 * step, lon0 - 0.002, 60f, decides = false)
+            assertFalse(s.offRoute)
+            assertEquals(lon0, s.lon, 1e-6)
+        }
+        // Uno de la red que cae en la ruta sí te avanza, como siempre.
+        assertEquals(atM[1], g.update(lat0 + step, lon0, 60f, decides = false).doneM, 1.0)
+        // Al salir, el GPS decide con las dos lecturas de siempre.
+        assertFalse(g.update(lat0 + 1.2 * step, lon0 - 0.002).offRoute)
+        assertTrue(g.update(lat0 + 1.2 * step, lon0 - 0.002).offRoute)
+        // Ya fuera, un punto de la red no te regresa a la ruta.
+        assertTrue(g.update(lat0 + 1.2 * step, lon0 - 0.002, 60f, decides = false).offRoute)
+    }
+
+    @Test
     fun aBadGpsFixDoesNotCountAsLeaving() {
         val g = Guidance(route)
         g.update(lat0 + 0.5 * step, lon0)

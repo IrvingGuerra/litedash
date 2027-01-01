@@ -55,11 +55,12 @@ class Guidance(val route: Route) {
     /**
      * Tu posición nueva ([lat], [lon]) con su precisión en metros ([accuracyM]), tu velocidad ([speedMps]), tu rumbo
      * ([headingDeg], grados desde el norte) y la hora de la lectura ([timeMs], de un reloj que no brinca); lo que no se
-     * sepa va en null y esa regla no aplica.
+     * sepa va en null y esa regla no aplica. Con [decides] = false (un punto de la red en un túnel) la lectura te puede
+     * avanzar sobre la ruta, pero no sacarte de ella.
      */
     fun update(
         lat: Double, lon: Double, accuracyM: Float? = null,
-        speedMps: Float? = null, headingDeg: Float? = null, timeMs: Long? = null,
+        speedMps: Float? = null, headingDeg: Float? = null, timeMs: Long? = null, decides: Boolean = true,
     ): GuidanceState {
         val p = route.points
         val n = route.pointCount
@@ -115,7 +116,11 @@ class Guidance(val route: Route) {
             headingAway(bestD, speedMps.toDouble(), angleBetween(headingDeg.toDouble(), bearing(p, best, best + 1)))
         val onRoute = bestD <= margin && !rejectedJump && !against
         // Una lectura muy imprecisa con la ruta dentro de su propio error no decide... salvo que se repita.
-        val vague = !onRoute && !rejectedJump && !against && isVague(bestD, accuracyM) && ++vagueCount < VAGUE_READINGS
+        val vague = !onRoute && !rejectedJump && if (decides) {
+            !against && isVague(bestD, accuracyM) && ++vagueCount < VAGUE_READINGS
+        } else {
+            offCount < OFF_ROUTE_READINGS
+        }
         when {
             onRoute -> {
                 offCount = 0
@@ -125,7 +130,7 @@ class Guidance(val route: Route) {
                 lastDoneM = bestAlong
                 if (timeMs != null) lastOnRouteAt = timeMs
             }
-            // Un brinco sin confirmar o una lectura imprecisa suelta no deciden nada: te quedas donde ibas.
+            // Un brinco sin confirmar o una lectura imprecisa suelta (o de la red) no deciden nada: te quedas donde ibas.
             vague || rejectedJump -> Unit
             else -> {
                 offCount++
