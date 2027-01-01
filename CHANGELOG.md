@@ -4,6 +4,12 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.30] - 2027-01-01
+
+### Agregado
+- **DVR USB (en prueba):** si tu DVR se conecta por USB y se ve como una memoria (las de la app «HD DVR»), LiteDash la enseña en vivo en Ajustes → Cámaras. También ves sus videos con sonido, los guardas en tu pantalla, los archivas y eliges cuánto dura cada uno. Por ahora solo en Android 10 o anterior. Cierra la app de la DVR antes de usarla.
+- **Widget Cámara:** tu cámara o DVR en vivo en el inicio. Avisa si la DVR no está grabando.
+
 ## [1.15.29] - 2027-01-01
 
 ### Agregado

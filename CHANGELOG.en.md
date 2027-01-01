@@ -3,6 +3,12 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.30] - 2027-01-01
+
+### Added
+- **USB DVR (in testing):** if your DVR plugs in over USB and shows up as a drive (the ones that use the "HD DVR" app), LiteDash shows it live in Settings → Cameras. You can also watch its videos with sound, save them to your head unit, keep them from being overwritten and choose how long each one is. For now, only on Android 10 or older. Close the DVR's own app before using it.
+- **Camera widget:** your camera or DVR live on your home screen. It warns you if the DVR isn't recording.
+
 ## [1.15.29] - 2027-01-01
 
 ### Added
