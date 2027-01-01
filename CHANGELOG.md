@@ -4,6 +4,15 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.29] - 2027-01-01
+
+### Agregado
+- **Canción del celular en pantallas TopWay:** con la música por Bluetooth, LiteDash lee el título y el artista de la app Bluetooth de la pantalla, aunque Android no los dé.
+- **Encuentra tu auto en más pantallas:** guarda el lugar en cuanto el auto se apaga también en NWD, Microntek, GLSX, XY y TopWay. Necesita LiteDash Connect conectado.
+
+### Corregido
+- **Waze o Maps solo abiertos:** su aviso de «En ejecución» ya no sale como si fuera la siguiente vuelta.
+
 ## [1.15.28] - 2027-01-01
 
 ### Agregado

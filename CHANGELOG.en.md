@@ -3,6 +3,15 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.29] - 2027-01-01
+
+### Added
+- **Phone song on TopWay screens:** with Bluetooth music, LiteDash reads the title and artist from the screen's own Bluetooth app, even when Android doesn't provide them.
+- **Find my car on more screens:** it saves the place as soon as the car turns off on NWD, Microntek, GLSX, XY and TopWay too. It needs LiteDash Connect connected.
+
+### Fixed
+- **Waze or Maps just open:** their “Running” notice no longer shows up as if it were the next turn.
+
 ## [1.15.28] - 2027-01-01
 
 ### Added
