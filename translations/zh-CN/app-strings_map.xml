@@ -169,6 +169,8 @@
     <string name="route_two_states_off">该地点在另一个省份，没有可到达那里的离线高速公路：请在你的地图应用中打开。</string>
     <string name="guide_go">出发</string>
     <string name="guide_end">结束</string>
+    <string name="route_resume">继续您的路线？</string>
+    <string name="route_resume_go">继续</string>
     <string name="guide_overview">查看路线</string>
     <string name="guide_follow">跟随我</string>
     <string name="guide_then">然后</string>

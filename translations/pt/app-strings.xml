@@ -502,6 +502,7 @@
     <string name="code_pending">Pendente</string>
     <string name="code_permanent">Permanente</string>
     <string name="obd_no_codes">Sem códigos de falha</string>
+    <string name="obd_codes_silent">Seu carro não respondeu</string>
     <string name="obd_clear">Apagar códigos</string>
     <string name="obd_clear_warning">Apagar desliga a luz de falha, mas não conserta nada, e reinicia os monitores: você não passará na inspeção até rodar alguns dias.</string>
     <string name="obd_clear_question">Apagar os códigos?</string>

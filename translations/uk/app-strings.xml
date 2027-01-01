@@ -510,6 +510,7 @@
     <string name="code_pending">Очікуваний</string>
     <string name="code_permanent">Постійний</string>
     <string name="obd_no_codes">Немає кодів несправностей</string>
+    <string name="obd_codes_silent">Автомобіль не відповів</string>
     <string name="obd_clear">Очистити коди</string>
     <string name="obd_clear_warning">Очищення вимикає індикатор, але не усуває несправність і скидає монітори: ви не пройдете техогляд, доки не поїздите кілька днів.</string>
     <string name="obd_clear_question">Очистити коди несправностей?</string>

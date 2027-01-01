@@ -500,6 +500,7 @@
     <string name="code_pending">Väntande</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">Inga felkoder</string>
+    <string name="obd_codes_silent">Bilen svarade inte</string>
     <string name="obd_clear">Radera koder</string>
     <string name="obd_clear_warning">Att radera släcker lampan men lagar inget, och nollställer övervakarna: du klarar inte en besiktning förrän du kört i några dagar.</string>
     <string name="obd_clear_question">Radera koderna?</string>

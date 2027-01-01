@@ -500,6 +500,7 @@
     <string name="code_pending">In attesa</string>
     <string name="code_permanent">Permanente</string>
     <string name="obd_no_codes">Nessun codice di errore</string>
+    <string name="obd_codes_silent">La tua auto non ha risposto</string>
     <string name="obd_clear">Cancella codici</string>
     <string name="obd_clear_warning">Cancellare spegne la spia ma non ripara nulla, e azzera i monitor: non passerai la revisione finché non guidi per qualche giorno.</string>
     <string name="obd_clear_question">Cancellare i codici?</string>

@@ -527,6 +527,7 @@
     <string name="code_pending">Pendiente</string>
     <string name="code_permanent">Permanente</string>
     <string name="obd_no_codes">Sin códigos de falla</string>
+    <string name="obd_codes_silent">Tu auto no dio respuesta</string>
     <string name="obd_clear">Borrar códigos</string>
     <string name="obd_clear_warning">Borrar apaga la luz de falla pero no arregla nada, y reinicia los monitores: la verificación no pasará hasta que manejes unos días.</string>
     <string name="obd_clear_question">¿Borrar los códigos?</string>

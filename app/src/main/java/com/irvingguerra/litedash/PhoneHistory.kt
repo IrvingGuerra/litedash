@@ -62,8 +62,8 @@ private suspend fun readHistory(d: Dependencies, since: Long): JSONObject {
         }
         if (wheels.length() > 0) history.put("tires", wheels)
     }
-    d.obdIfCreated()?.takeIf { d.obdModule }?.lastReport?.let { report ->
-        history.put("codes", JSONArray((report.stored + report.pending + report.permanent).distinct().take(HISTORY_CODES)))
+    d.obdIfCreated()?.takeIf { d.obdModule }?.lastReport?.codes?.let { codes ->
+        history.put("codes", JSONArray(codes.take(HISTORY_CODES)))
     }
     val reminders = d.reminders.all.sortedBy { it.date }.take(HISTORY_REMINDERS)
     if (reminders.isNotEmpty()) {

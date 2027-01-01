@@ -170,6 +170,8 @@
     <string name="route_two_states_off">Platsen ligger i ett annat län och det finns inga motorvägar offline dit: öppna den i din kartapp.</string>
     <string name="guide_go">Kör</string>
     <string name="guide_end">Avsluta</string>
+    <string name="route_resume">Fortsätta rutten?</string>
+    <string name="route_resume_go">Fortsätt</string>
     <string name="guide_overview">Visa rutt</string>
     <string name="guide_follow">Följ mig</string>
     <string name="guide_then">Sedan</string>

@@ -500,6 +500,7 @@
     <string name="code_pending">Bekleyen</string>
     <string name="code_permanent">Kalıcı</string>
     <string name="obd_no_codes">Arıza kodu yok</string>
+    <string name="obd_codes_silent">Araban yanıt vermedi</string>
     <string name="obd_clear">Kodları sil</string>
     <string name="obd_clear_warning">Silmek lambayı söndürür ama hiçbir şeyi düzeltmez ve monitörleri sıfırlar: birkaç gün araba kullanana kadar muayeneden geçemezsiniz.</string>
     <string name="obd_clear_question">Kodlar silinsin mi?</string>

@@ -332,10 +332,11 @@ class EngineAlertState {
  */
 @Composable
 fun EngineAlertBanner(d: Dependencies, state: EngineAlertState) {
-    if (rememberObd(d, d.prefs.engineAlerts)?.state != ObdState.ON) return
+    val obd = rememberObd(d, d.prefs.engineAlerts)
+    if (obd?.state != ObdState.ON) return
     val coolant = d.bus.watch(Signal.COOLANT)
     val voltage = d.bus.watch(Signal.VOLTAGE)
-    val alert = engineAlert(coolant, voltage, d.bus.watch(Signal.RPM))
+    val alert = engineAlert(coolant, voltage.takeUnless { obd.voltageFromAdapter }, d.bus.watch(Signal.RPM))
     var shown by state::shown
     var dismissed by state::dismissed
     // Una falla tiene que durar ([EngineAlert.holdMs]) antes de avisar; y para volver a
@@ -663,7 +664,9 @@ private fun CodesCard(obd: ObdRepository, scope: CoroutineScope, report: EngineR
                 r.permanent.map { code -> code to CodeKind.PERMANENT } +
                 r.pending.map { code -> code to CodeKind.PENDING })
                 .groupBy({ it.first }, { it.second }).toList()
-            if (codes.isEmpty()) {
+            if (r.codes == null) {
+                StatTile(stringResource(R.string.obd_codes), stringResource(R.string.obd_codes_silent), Modifier.fillMaxWidth(), valueColor = c.textMuted)
+            } else if (codes.isEmpty()) {
                 StatTile(stringResource(R.string.obd_codes), stringResource(R.string.obd_no_codes), Modifier.fillMaxWidth(), valueColor = c.good, dot = c.good)
             } else {
                 TileGrid(codes, minWidth = 280.dp, maxColumns = 2) { (code, kinds), modifier -> CodeTile(code, kinds, modifier) }

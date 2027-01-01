@@ -134,7 +134,7 @@ private fun rememberHealth(d: Dependencies, report: EngineReport?, connected: Bo
             val coolant = d.bus.value(Signal.COOLANT)
             val voltage = d.bus.value(Signal.VOLTAGE)
             val rpm = d.bus.value(Signal.RPM)
-            healthOf(report, engineAlert(coolant, voltage, rpm), coolant, voltage, rpm)
+            healthOf(report, engineAlert(coolant, voltage.takeUnless { d.obd.voltageFromAdapter }, rpm), coolant, voltage, rpm)
         }
     }
     return health.value
@@ -153,6 +153,7 @@ private fun Summary(d: Dependencies, health: List<SystemHealth>, report: EngineR
     val (text, color) = when {
         !connected -> stringResource(R.string.health_connect) to c.textMuted
         reading && !known -> stringResource(R.string.obd_reading) to c.textMuted
+        issues == 0 && report != null && report.codes == null -> stringResource(R.string.obd_codes_silent) to c.textMuted
         issues == 0 && known -> stringResource(R.string.health_all_good) to c.good
         issues > 0 -> pluralStringResource(R.plurals.health_issues, issues, issues) to (if (fault) c.danger else c.warning)
         else -> stringResource(R.string.health_unknown) to c.textMuted
@@ -235,7 +236,8 @@ private fun SystemTile(d: Dependencies, h: SystemHealth, report: EngineReport?, 
             HealthLevel.UNKNOWN -> c.textMuted
             else -> color
         },
-        dot = color,
+        // El voltaje del adaptador no avisa, pero tampoco asegura que esté bien.
+        dot = if (h.zone == Zone.BATTERY && h.level == HealthLevel.GOOD && d.obd.voltageFromAdapter) c.textMuted else color,
         detail = detail,
         detailColor = if (h.level == HealthLevel.WARN || h.level == HealthLevel.FAULT) color else c.textMuted,
         series = series,
@@ -273,9 +275,6 @@ internal fun zoneName(zone: Zone) = when (zone) {
     Zone.BODY -> R.string.zone_body
 }
 
-/** Los códigos distintos del reporte (guardados, pendientes y permanentes). */
-private fun EngineReport.codeCount() = (stored + pending + permanent).distinct().size
-
 /**
  * La pieza del inicio "Taller": encabezado con el estado (Todo bien, N avisos, Conectando…), el
  * anillo de salud (sistemas sin problema entre los conocidos) con "Salud del motor", y abajo, si
@@ -296,15 +295,18 @@ fun HealthTile(d: Dependencies, showCar: Boolean = true, onClick: () -> Unit) {
     val health = rememberHealth(d, report, connected)
     val issues = health.issues()
     val fault = health.any { it.level == HealthLevel.FAULT }
+    // El auto no contestó sus códigos: ni «Todo bien» ni el anillo lleno.
+    val silent = report != null && report.codes == null
     val known = report != null && health.any { it.level != HealthLevel.UNKNOWN }
     val (status, statusColor) = when {
         obd?.state == ObdState.CONNECTING -> stringResource(R.string.obd_connecting_short) to c.textMuted
         connected && issues > 0 -> pluralStringResource(R.plurals.health_issues, issues, issues) to (if (fault) c.danger else c.warning)
+        connected && silent -> stringResource(R.string.health_unknown) to c.textMuted
         connected && known -> stringResource(R.string.health_all_good) to c.good
         connected -> stringResource(R.string.obd_reading) to c.textMuted
         else -> stringResource(R.string.health_offline) to c.textMuted
     }
-    val systems = if (connected) health.filter { it.level != HealthLevel.UNKNOWN } else emptyList()
+    val systems = if (connected && (!silent || issues > 0)) health.filter { it.level != HealthLevel.UNKNOWN } else emptyList()
     val score = if (systems.isEmpty()) null else systems.count { it.level == HealthLevel.GOOD } / systems.size.toFloat()
     val scoreColor = when {
         score == null -> c.textMuted
@@ -312,9 +314,10 @@ fun HealthTile(d: Dependencies, showCar: Boolean = true, onClick: () -> Unit) {
         issues > 0 -> c.warning
         else -> c.good
     }
-    val codes = report?.codeCount()
+    val codes = report?.codes?.size
     val line = when {
         !connected -> stringResource(R.string.health_connect_short)
+        silent -> stringResource(R.string.obd_codes_silent)
         codes == null -> stringResource(R.string.obd_reading)
         codes == 0 -> stringResource(R.string.obd_no_codes)
         else -> pluralStringResource(R.plurals.health_codes, codes, codes)

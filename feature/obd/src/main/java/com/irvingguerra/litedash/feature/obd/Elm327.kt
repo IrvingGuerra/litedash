@@ -320,11 +320,17 @@ class Elm327(
     }
 
     /** Códigos de falla: "03" guardados, "07" pendientes, "0A" permanentes. */
-    fun troubleCodes(mode: String): List<String> {
+    fun troubleCodes(mode: String): List<String> = codesReply(mode).orEmpty()
+
+    /** Los guardados; null si nadie contestó (con «NO DATA» no se sabe si hay). */
+    fun storedCodes(): List<String>? = codesReply("03")
+
+    private fun codesReply(mode: String): List<String>? {
         val lines = command(mode, 5_000)
         val codes = parseTroubleCodes(mode, lines)
         // Lo seguro de la primera respuesta se suma: la segunda pudo perder a alguna computadora.
-        return askedApart(mode, lines)?.let { (parseTroubleCodes(mode, it) + codes).distinct() } ?: codes
+        val all = askedApart(mode, lines)?.let { (parseTroubleCodes(mode, it) + codes).distinct() } ?: codes
+        return all.takeIf { it.isNotEmpty() || answeredCodes(mode, lines) }
     }
 
     /**
@@ -468,7 +474,7 @@ internal fun supportBits(head: String, lines: List<String>): IntArray? {
 internal fun readinessOf(lines: List<String>): Readiness? {
     val replies = lines.mapNotNull { line -> afterHead("4101", listOf(line))?.let(::hexBytes)?.let(::parseReadiness) }
     val fullest = replies.maxByOrNull { it.monitors.size } ?: return null
-    return fullest.copy(mil = replies.any { it.mil })
+    return fullest.copy(mil = replies.any { it.mil }, codeCount = replies.sumOf { it.codeCount })
 }
 
 /** Largo (en hex) del encabezado CAN que algunos clones no quitan: 11 y 29 bits. */
@@ -498,6 +504,12 @@ internal fun parseTroubleCodes(mode: String, lines: List<String>): List<String> 
         val bytes = data?.let(::hexBytes) ?: return@flatMap emptyList()
         codesOf(if (bytes.size % 2 == 1) bytes.drop(1) else bytes.toList())
     }.distinct()
+}
+
+/** ¿Alguna computadora contestó al modo [mode], aunque sea sin códigos ("4300")? */
+internal fun answeredCodes(mode: String, lines: List<String>): Boolean {
+    val head = "%02X".format(mode.toInt(16) + 0x40)
+    return (carMessages(lines)?.each ?: lines).any { afterHead(head, listOf(it)) != null }
 }
 
 /** Pares de bytes a códigos ("P0301"); los pares en cero son relleno y uno a medias (trama perdida) no cuenta. */

@@ -497,6 +497,7 @@
     <string name="code_pending">पेंडिंग</string>
     <string name="code_permanent">स्थायी</string>
     <string name="obd_no_codes">कोई एरर कोड नहीं</string>
+    <string name="obd_codes_silent">आपकी कार ने जवाब नहीं दिया</string>
     <string name="obd_clear">कोड मिटाएँ</string>
     <string name="obd_clear_warning">मिटाने से लाइट बुझती है पर कुछ ठीक नहीं होता, और मॉनिटर रीसेट होते हैं: कुछ दिन गाड़ी चलाने तक आप जाँच पास नहीं करेंगे।</string>
     <string name="obd_clear_question">कोड मिटाएँ?</string>

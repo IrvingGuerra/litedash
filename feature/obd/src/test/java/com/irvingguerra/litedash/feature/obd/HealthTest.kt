@@ -36,6 +36,19 @@ class HealthTest {
         assertEquals(Zone.BATTERY, zoneOf("P0562"))
     }
 
+    /** «NO DATA» a los códigos no es «sin códigos»: nada sale como bueno solo por eso. */
+    @Test
+    fun silentCodesAreNotAllGood() {
+        val silent = report().copy(answered = false)
+        assertEquals(null, silent.codes)
+        val health = healthOf(silent, null, coolantC = 90f, voltage = null, rpm = null)
+        assertEquals(HealthLevel.GOOD, health.first { it.zone == Zone.COOLING }.level)
+        assertEquals(HealthLevel.UNKNOWN, health.first { it.zone == Zone.EXHAUST }.level)
+        // Si otro modo sí dio uno, se enseña.
+        assertEquals(listOf("P0171"), report(pending = listOf("P0171")).copy(answered = false).codes)
+        assertEquals(emptyList<String>(), report().codes)
+    }
+
     @Test
     fun `sin reporte ni datos no se sabe nada`() {
         val health = healthOf(null, null, null, null, null)

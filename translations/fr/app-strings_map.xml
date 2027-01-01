@@ -173,6 +173,8 @@
     <string name="route_two_states_off">Ce lieu se trouve dans une autre région et il n\'y a pas d\'autoroutes hors ligne pour y aller : ouvrez-le dans votre appli de cartes.</string>
     <string name="guide_go">Go</string>
     <string name="guide_end">Arrêter</string>
+    <string name="route_resume">Continuer votre itinéraire ?</string>
+    <string name="route_resume_go">Continuer</string>
     <string name="guide_overview">Voir l\'itinéraire</string>
     <string name="guide_follow">Me suivre</string>
     <string name="guide_then">Puis</string>

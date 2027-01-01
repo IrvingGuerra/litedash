@@ -1181,6 +1181,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                         if (calm && !d.prefs.dontAskHome && !isShortScreen()) HomePrompt(d.prefs, revision)
                                         EngineAlertBanner(d, engineAlert)
                                         TiresAlertBanner(d, actions.onTires, tiresAlert)
+                                        if (calm) UnfinishedRouteBanner(d, onGuide = ::showGuide)
                                         if (calm && !isShortScreen()) ReminderBanner(d.reminders)
                                         if (calm && !isShortScreen()) EngineServiceBanner(d)
                                         if (calm && !isShortScreen()) ServiceDistanceBanner(d)

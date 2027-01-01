@@ -502,6 +502,7 @@
     <string name="code_pending">En attente</string>
     <string name="code_permanent">Permanent</string>
     <string name="obd_no_codes">Aucun code défaut</string>
+    <string name="obd_codes_silent">Votre voiture n’a pas répondu</string>
     <string name="obd_clear">Effacer les codes</string>
     <string name="obd_clear_warning">Effacer éteint le voyant mais ne répare rien, et réinitialise les moniteurs : vous ne passerez pas un contrôle avant d\'avoir roulé quelques jours.</string>
     <string name="obd_clear_question">Effacer les codes ?</string>

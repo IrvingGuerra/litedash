@@ -171,6 +171,8 @@
     <string name="route_two_states_off">Locul acela e în alt județ și nu există drumuri principale offline până acolo: deschide-l în aplicația ta de hărți.</string>
     <string name="guide_go">Pornește</string>
     <string name="guide_end">Încheie</string>
+    <string name="route_resume">Continui traseul?</string>
+    <string name="route_resume_go">Continuă</string>
     <string name="guide_overview">Vezi traseul</string>
     <string name="guide_follow">Urmărește-mă</string>
     <string name="guide_then">Apoi</string>

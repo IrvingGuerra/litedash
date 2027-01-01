@@ -510,6 +510,7 @@
     <string name="code_pending">Ожидающий</string>
     <string name="code_permanent">Постоянный</string>
     <string name="obd_no_codes">Нет кодов ошибок</string>
+    <string name="obd_codes_silent">Автомобиль не ответил</string>
     <string name="obd_clear">Стереть коды</string>
     <string name="obd_clear_warning">Сброс гасит лампу, но ничего не чинит и обнуляет мониторы: техосмотр не пройти, пока не поездишь несколько дней.</string>
     <string name="obd_clear_question">Стереть коды?</string>

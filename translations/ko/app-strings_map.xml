@@ -169,6 +169,8 @@
     <string name="route_two_states_off">그곳은 다른 지역에 있고, 거기까지 가는 오프라인 고속도로가 없어요. 지도 앱에서 여세요.</string>
     <string name="guide_go">출발</string>
     <string name="guide_end">종료</string>
+    <string name="route_resume">경로를 계속할까요?</string>
+    <string name="route_resume_go">계속</string>
     <string name="guide_overview">경로 보기</string>
     <string name="guide_follow">내 위치 따라가기</string>
     <string name="guide_then">그다음</string>

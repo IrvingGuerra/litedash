@@ -170,6 +170,8 @@
     <string name="route_two_states_off">Dieser Ort liegt in einem anderen Bundesland, und offline gibt es keine Autobahnen dorthin: Öffne ihn in deiner Karten-App.</string>
     <string name="guide_go">Los</string>
     <string name="guide_end">Beenden</string>
+    <string name="route_resume">Route fortsetzen?</string>
+    <string name="route_resume_go">Fortsetzen</string>
     <string name="guide_overview">Route ansehen</string>
     <string name="guide_follow">Mir folgen</string>
     <string name="guide_then">Dann</string>

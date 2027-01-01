@@ -125,6 +125,17 @@ class Elm327Test {
         assertNull(supportBits("4100", listOf("NODATA")))
     }
 
+    @Test fun silenceToTheCodesIsNotNoCodes() {
+        for (reply in listOf("NO DATA\r\r>", "7F 03 11\r\r>", "?\r\r>")) assertNull(reply, Scripted { reply }.elm().storedCodes())
+        for (reply in listOf("43 00\r\r>", "4300\r4300\r\r>", "7E8 02 43 00\r\r>", "43 00 00 00 00 00 00\r\r>")) {
+            assertEquals(reply, emptyList<String>(), Scripted { reply }.elm().storedCodes())
+        }
+        assertEquals(listOf("P0420"), Scripted { "43010420\r\r>" }.elm().storedCodes())
+        // Cuántos dice tener el motor: los de todas las computadoras.
+        assertEquals(1, readinessOf(listOf("410100040000", "410181076504"))!!.codeCount)
+        assertEquals(0, readinessOf(listOf("410100040000", "410100076504"))!!.codeCount)
+    }
+
     @Test fun audit12A1_theFaultLightCountsFromAnyComputer() {
         // Como el RAV4 del E48743: la caja (luz apagada, un monitor) contesta antes que el motor (luz prendida).
         val both = readinessOf(listOf("410100040000", "410181076504"))!!

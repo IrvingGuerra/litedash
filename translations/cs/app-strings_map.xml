@@ -172,6 +172,8 @@
     <string name="route_two_states_off">To místo je v jiném kraji a offline k němu nevedou žádné dálnice: otevři ho v aplikaci s mapami.</string>
     <string name="guide_go">Jet</string>
     <string name="guide_end">Ukončit</string>
+    <string name="route_resume">Pokračovat v trase?</string>
+    <string name="route_resume_go">Pokračovat</string>
     <string name="guide_overview">Zobrazit trasu</string>
     <string name="guide_follow">Sledovat mě</string>
     <string name="guide_then">Potom</string>

@@ -169,6 +169,8 @@
     <string name="route_two_states_off">Tempat itu ada di provinsi lain dan tidak ada jalan raya offline untuk ke sana: buka di aplikasi peta Anda.</string>
     <string name="guide_go">Mulai</string>
     <string name="guide_end">Akhiri</string>
+    <string name="route_resume">Lanjutkan rute?</string>
+    <string name="route_resume_go">Lanjutkan</string>
     <string name="guide_overview">Lihat rute</string>
     <string name="guide_follow">Ikuti saya</string>
     <string name="guide_then">Lalu</string>
