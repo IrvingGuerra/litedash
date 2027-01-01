@@ -67,10 +67,13 @@ private const val ART_SIDE = 512
 /** Si en este tiempo no empieza a sonar (o no regresa, si se quedó sin audio), se da por perdido. */
 private const val LOAD_TIMEOUT_MS = 25_000L
 
-/** La radio que ya sonaba y se cortó (túnel, cambio de antena): se reintenta estas veces antes de mostrar el error. */
-private const val RADIO_RETRIES = 2
-private const val RADIO_RETRY_MS = 2_000L
-/** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta de reintentos empieza otra vez. */
+/** La radio que ya sonaba y se quedó sin señal (túnel, carretera) se sigue intentando este tiempo antes del error. */
+private const val RADIO_KEEP_MS = 5 * 60_000L
+/** Cuánto esperar antes de cada reintento; los demás, como el último. */
+private val RADIO_WAITS_MS = longArrayOf(2_000L, 2_000L, 5_000L, 10_000L)
+/** Conecta pero se corta enseguida estas veces seguidas: la falla es de la estación, no de la señal. */
+private const val RADIO_BRIEF_CUTS = 3
+/** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta empieza otra vez. */
 private const val RADIO_STEADY_MS = 30_000L
 
 /** Canciones seguidas que no se pueden tocar antes de parar y avisar (una memoria que falla no recorre toda la lista). */
@@ -114,6 +117,10 @@ object Player {
     private var ducked = false
     /** Se pausó por una llamada o un aviso: al terminar, sigue solo. */
     private var resumeAfterFocus = false
+    /** El corte de la radio que se está reintentando; null = no hay. */
+    private var cut: RadioCut? = null
+    /** La radio que se pausó por una llamada ya había sonado: al volver, también se insiste si no hay señal. */
+    private var resumeSounded = false
     /** Qué versión de la cola va cargándose (una carga vieja no debe pisar a la nueva). */
     @Volatile private var load = 0
     private var usbWatcher: BroadcastReceiver? = null
@@ -161,7 +168,9 @@ object Player {
         start(item)
     }
 
-    fun resume() {
+    fun resume() = resume(cut = null)
+
+    private fun resume(cut: RadioCut?) {
         val item = state.current ?: return
         // Ya suena o va cargando (arrancará solo al estar listo): otro play no la corta ni la reinicia.
         if (state.playing || state.buffering) return
@@ -170,7 +179,7 @@ object Player {
         // La radio en pausa se desconecta: play la vuelve a abrir (igual si se canceló la carga o falló).
         val p = player ?: run {
             update(playing = false, buffering = true)
-            return start(item)
+            return start(item, cut)
         }
         if (!requestFocus()) return noFocus()
         p.start()
@@ -312,8 +321,9 @@ object Player {
 
     private fun stopTimeout() = main.removeCallbacks(loadTimeout)
 
-    private fun start(item: Playable) {
+    private fun start(item: Playable, cut: RadioCut? = null) {
         val myLoad = ++load
+        this.cut = cut
         preparedDuration = -1L
         releaseAudio()
         if (item is Track) watchUsb() else unwatchUsb()
@@ -322,7 +332,7 @@ object Player {
         val known = shown?.takeIf { it.first.key == item.key && (it.second != null || it.third != null) }
         publishMetadata(item, known?.second, known?.third)
         PlaybackService.update(app)
-        if (item is Station) startStation(item, myLoad) else startMediaPlayer(item, myLoad)
+        if (item is Station) startStation(item, myLoad, cut) else startMediaPlayer(item, myLoad)
         // La carátula aparte (ver [art]): la carga del audio no espera a un logo lento.
         if (known != null && (item !is Track || lyricsRead == item.key)) return
         lyrics = null
@@ -351,24 +361,25 @@ object Player {
         }
     }
 
-    private fun startStation(item: Station, myLoad: Int, retry: Int = 0) =
-        if (item.isAac) startAac(item, myLoad, retry) else startMediaPlayer(item, myLoad, retry)
+    private fun startStation(item: Station, myLoad: Int, cut: RadioCut?) =
+        if (item.isAac) startAac(item, myLoad, cut) else startMediaPlayer(item, myLoad, cut)
 
     /**
      * La estación se cortó o no contestó. Si ya sonó (la red del auto va y viene), se reintenta ([retryAfterCut]) antes de
-     * mostrar el error: manejando, eso era tocar la pantalla. [soundedMs] = lo que sonó este intento (null = nada).
+     * mostrar el error: manejando, eso era tocar la pantalla. [last] = el corte que ya se venía reintentando. [soundedMs] = lo que sonó este intento (null = nada).
      */
-    private fun stationCut(item: Station, myLoad: Int, retry: Int, soundedMs: Long?, why: String, @StringRes error: Int = R.string.player_cannot_play) {
-        val again = retryAfterCut(retry, soundedMs)
-        Log.w("LiteDash", "Radio: $why${if (again != null) " (otra vez)" else ""}")
+    private fun stationCut(item: Station, myLoad: Int, last: RadioCut?, soundedMs: Long?, why: String, @StringRes error: Int = R.string.player_cannot_play) {
+        val again = retryAfterCut(last, soundedMs, SystemClock.uptimeMillis())
+        cut = again
+        Log.w("LiteDash", "Radio: $why${if (again != null) " (otra vez en ${again.waitMs / 1000} s)" else ""}")
         if (again == null) return fail(app.getString(error))
         releaseAudio()
         update(playing = false, buffering = true)
-        main.postDelayed({ if (myLoad == load) startStation(item, myLoad, again) }, RADIO_RETRY_MS)
+        main.postDelayed({ if (myLoad == load) startStation(item, myLoad, again) }, again.waitMs)
     }
 
     /** Radio AAC en vivo con el decodificador propio; si el flujo no es AAC, MediaPlayer. */
-    private fun startAac(item: Station, myLoad: Int, retry: Int) {
+    private fun startAac(item: Station, myLoad: Int, cut: RadioCut?) {
         if (!requestFocus()) return noFocus()
         // Lo que avise uno ya soltado no cuenta: puede ir otro intento.
         fun ifCurrent(stream: AacStream, block: () -> Unit) = main.post { if (myLoad == load && aac === stream) block() }
@@ -383,32 +394,32 @@ object Player {
             override fun onNotAac() {
                 ifCurrent(stream) {
                     aac = null
-                    startMediaPlayer(item, myLoad, retry)
+                    startMediaPlayer(item, myLoad, cut)
                 }
             }
             override fun onError(message: String, soundedMs: Long?) {
-                ifCurrent(stream) { stationCut(item, myLoad, retry, soundedMs, message) }
+                ifCurrent(stream) { stationCut(item, myLoad, cut, soundedMs, message) }
             }
         })
         aac = stream
         // Una vez que suena, quien nota el silencio es la espera de la red de [AacStream].
-        startTimeout { stationCut(item, myLoad, retry, null, "no contesta", R.string.player_timeout) }
+        startTimeout { stationCut(item, myLoad, cut, null, "no contesta", R.string.player_timeout) }
         if (ducked) stream.setVolume(DUCK_VOLUME)
         stream.start()
     }
 
-    private fun startMediaPlayer(item: Playable, myLoad: Int, retry: Int = 0) {
+    private fun startMediaPlayer(item: Playable, myLoad: Int, cut: RadioCut? = null) {
         val sounded = SoundClock()
         /** No se pudo abrir, tronó o se cortó. */
         fun lost(why: String) {
-            if (item is Station) return stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), why)
+            if (item is Station) return stationCut(item, myLoad, cut, sounded.ms(SystemClock.elapsedRealtime()), why)
             Log.w("LiteDash", "MediaPlayer: $why ${item.uri}")
             songBroken(myLoad, sounded.ms(SystemClock.elapsedRealtime()))
         }
         fun tooLate() {
             // Una memoria que no contesta tampoco daría la siguiente.
             if (item !is Station) return fail(app.getString(R.string.player_cannot_open_track))
-            stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), "no contesta", R.string.player_timeout)
+            stationCut(item, myLoad, cut, sounded.ms(SystemClock.elapsedRealtime()), "no contesta", R.string.player_timeout)
         }
         val p = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
@@ -603,13 +614,15 @@ object Player {
             AudioManager.AUDIOFOCUS_LOSS -> { pause(); abandonFocus() }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 val resumes = resumesAfterFocus(state)
+                val sounded = state.playing || cut != null
                 pause()
                 resumeAfterFocus = resumes
+                resumeSounded = sounded
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { player?.setVolume(DUCK_VOLUME, DUCK_VOLUME); aac?.setVolume(DUCK_VOLUME); ducked = true }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 unduck()
-                if (resumeAfterFocus) { resumeAfterFocus = false; resume() }
+                if (resumeAfterFocus) { resumeAfterFocus = false; resume(if (resumeSounded) RadioCut(SystemClock.uptimeMillis()) else null) }
             }
         }
     }
@@ -712,15 +725,24 @@ internal class SoundClock {
     fun ms(now: Long): Long? = if (begun) before + (since?.let { now - it } ?: 0) else null
 }
 
+/** Un corte de la radio: desde cuándo ([since], ms), cuántos intentos van y cuántos seguidos conectaron y se cortaron. */
+internal data class RadioCut(val since: Long, val tries: Int = 0, val brief: Int = 0) {
+    /** Cuánto esperar antes de este intento. */
+    val waitMs: Long get() = RADIO_WAITS_MS[(tries - 1).coerceIn(0, RADIO_WAITS_MS.lastIndex)]
+}
+
 /**
- * Qué reintento toca al cortarse la radio (1, 2…); null = ya no, se avisa. [retry] = los que lleva; [soundedMs] = lo que
- * sonó este intento (null = nada). Solo se insiste con una que ya sonó, y tras [RADIO_STEADY_MS] sonando se cuenta de cero:
- * tres túneles en todo un viaje no son una estación caída.
+ * El siguiente intento al cortarse la radio; null = ya no, se avisa. [last] = el corte que se venía reintentando;
+ * [soundedMs] = lo que sonó este intento (null = nada); [now] en ms. Solo se insiste con una que ya sonó. Sin señal, hasta
+ * [RADIO_KEEP_MS]; si conecta y se corta enseguida [RADIO_BRIEF_CUTS] veces seguidas, es la estación. Tras
+ * [RADIO_STEADY_MS] sonando se cuenta de cero: tres túneles en todo un viaje no son una estación caída.
  */
-internal fun retryAfterCut(retry: Int, soundedMs: Long?): Int? {
-    if (soundedMs == null && retry == 0) return null
-    val used = if (soundedMs != null && soundedMs >= RADIO_STEADY_MS) 0 else retry
-    return if (used < RADIO_RETRIES) used + 1 else null
+internal fun retryAfterCut(last: RadioCut?, soundedMs: Long?, now: Long): RadioCut? {
+    if (soundedMs == null && last == null) return null
+    val cut = last?.takeIf { soundedMs == null || soundedMs < RADIO_STEADY_MS } ?: RadioCut(now)
+    val brief = if (soundedMs == null) 0 else cut.brief + 1
+    if (brief >= RADIO_BRIEF_CUTS || now - cut.since >= RADIO_KEEP_MS) return null
+    return cut.copy(tries = cut.tries + 1, brief = brief)
 }
 
 /** ¿Se pasa a la siguiente tras [broken] canciones seguidas que no se pudieron tocar, en una lista de [songs]? */

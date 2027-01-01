@@ -30,19 +30,24 @@ class Audit1157PlayerTest {
 
     // —— 09-A5: tres cortes en un viaje no son una estación caída ——
 
+    private val later = RadioCut(since = 0, tries = 5, brief = 2)
+
     @Test
     fun audit09A5_soundingThirtySecondsStartsTheCountAgain() {
-        assertEquals(1, retryAfterCut(retry = 2, soundedMs = 30_000))
-        assertEquals(1, retryAfterCut(retry = 1, soundedMs = 3_600_000))
-        assertNull(retryAfterCut(retry = 2, soundedMs = 29_999))
+        assertEquals(RadioCut(since = 90_000, tries = 1, brief = 1), retryAfterCut(later, soundedMs = 30_000, now = 90_000))
+        assertEquals(RadioCut(since = 4_000_000, tries = 1, brief = 1), retryAfterCut(later, soundedMs = 3_600_000, now = 4_000_000))
+        assertNull(retryAfterCut(later, soundedMs = 29_999, now = 90_000))
     }
 
     @Test
     fun audit09A5_deadStationStillGivesUp() {
-        assertNull(retryAfterCut(retry = 0, soundedMs = null))
-        assertEquals(1, retryAfterCut(retry = 0, soundedMs = 5_000))
-        assertEquals(2, retryAfterCut(retry = 1, soundedMs = null))
-        assertNull(retryAfterCut(retry = 2, soundedMs = null))
+        // Nunca sonó: no se insiste.
+        assertNull(retryAfterCut(null, soundedMs = null, now = 0))
+        // Conecta y se corta siempre: al tercer corte se avisa, como antes.
+        val first = retryAfterCut(null, soundedMs = 5_000, now = 0)
+        val second = retryAfterCut(first, soundedMs = 5_000, now = 7_000)
+        assertEquals(2, second?.tries)
+        assertNull(retryAfterCut(second, soundedMs = 5_000, now = 14_000))
     }
 
     // —— 09-A6: una llamada mientras la radio conecta ——
