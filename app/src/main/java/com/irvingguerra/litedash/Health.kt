@@ -236,7 +236,8 @@ private fun SystemTile(d: Dependencies, h: SystemHealth, report: EngineReport?, 
             HealthLevel.UNKNOWN -> c.textMuted
             else -> color
         },
-        dot = color,
+        // El voltaje del adaptador no avisa, pero tampoco asegura que esté bien.
+        dot = if (h.zone == Zone.BATTERY && h.level == HealthLevel.GOOD && d.obd.voltageFromAdapter) c.textMuted else color,
         detail = detail,
         detailColor = if (h.level == HealthLevel.WARN || h.level == HealthLevel.FAULT) color else c.textMuted,
         series = series,
