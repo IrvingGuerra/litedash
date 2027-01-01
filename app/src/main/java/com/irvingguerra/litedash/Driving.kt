@@ -231,6 +231,19 @@ private val RECALC_GAPS_MS = longArrayOf(5_000L, 15_000L, 30_000L)
 internal fun reliableHeading(heading: Float?, speedMps: Float?, fixAgeMs: Long): Float? =
     heading?.takeIf { speedMps != null && speedMps >= HEADING_MIN_MPS && fixAgeMs in 0..HEADING_MAX_AGE_MS }
 
+/** Un avance medido entre dos puntos: a qué velocidad fue y cuándo terminó ([at], reloj de arranque). */
+internal data class Advance(val mps: Float, val at: Long)
+
+/**
+ * El rumbo [heading] para saber por qué calle vas (límite y radares sin ruta): como [reliableHeading], pero con la edad del
+ * punto por nuestro reloj ([gpsAgeMs]: algunas pantallas le ponen mal la hora) y, si el GPS no manda velocidad ([speedMps]
+ * null), con el último [advance] si fue hace no más de [ADVANCE_MAX_AGE_MS]. La guía no lo usa: ahí un rumbo dudoso puede
+ * sacarte de la ruta.
+ */
+internal fun headingNow(heading: Float?, speedMps: Float?, gpsAgeMs: Long, advance: Advance?, now: Long): Float? =
+    reliableHeading(heading, speedMps ?: advance?.takeIf { now - it.at <= ADVANCE_MAX_AGE_MS }?.mps, gpsAgeMs)
+
+private const val ADVANCE_MAX_AGE_MS = 10_000L
 private const val HEADING_MIN_MPS = 3f
 private const val HEADING_MAX_AGE_MS = 5_000L
 

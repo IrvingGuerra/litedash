@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash
 
 import android.content.Context
+import android.location.Location
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -129,6 +130,7 @@ internal class LimitFilter {
  * Busca el límite de la calle por la que vas con cada lectura del GPS (no prende el GPS: solo escucha mientras alguien lo
  * usa). Guiando sobre la ruta, el de la ruta; si no, en tus mapas bajados (a lo más una vez por segundo). Detenido (sin
  * rumbo) se queda el último: en un cruce la calle más cercana puede ser la otra. Con «Mostrar el límite» apagado, nada.
+ * Sin velocidad del GPS no se sabe si estás detenido: si ya te alejaste [LOOK_AGAIN_M], se busca aunque no haya rumbo.
  */
 @Composable
 internal fun SpeedLimitEngine(d: Dependencies) {
@@ -136,6 +138,7 @@ internal fun SpeedLimitEngine(d: Dependencies) {
     val context = LocalContext.current
     val packs = remember(context) { MapPacks.get(context) }
     val last = remember { longArrayOf(0L) }
+    val lookedAt = remember { arrayOfNulls<Location>(1) }
     // Se sigue la lectura sin esperar a que el inicio se vuelva a dibujar: con «Apagar pantalla» el límite se sigue
     // buscando (y el pitido avisando), como la guía.
     LaunchedEffect(on) {
@@ -149,8 +152,10 @@ internal fun SpeedLimitEngine(d: Dependencies) {
             if (now - last[0] < LOOK_GAP_MS) return@collect
             last[0] = now
             val speed = if (p.hasSpeed()) p.speed else null
-            val heading = reliableHeading(d.trip.bearing, speed, (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos) / 1_000_000)
-            if (heading == null && RoadLimit.kmh != null) return@collect
+            val heading = d.trip.headingNow()
+            val left = speed == null && p === d.trip.lastGps && (lookedAt[0]?.distanceTo(p) ?: 0f) > LOOK_AGAIN_M
+            if (heading == null && RoadLimit.kmh != null && !left) return@collect
+            lookedAt[0] = p
             if (packs.installed.none { it.contains(p.latitude, p.longitude) }) return@collect RoadLimit.heard(null, null)
             RoadLimit.heard(withContext(Dispatchers.IO) { packs.roadAt(p.latitude, p.longitude, heading) }, speed?.let { it * 3.6f })
         }
@@ -160,6 +165,9 @@ internal fun SpeedLimitEngine(d: Dependencies) {
 
 /** Cada cuánto se busca la calle (las lecturas del GPS llegan cada segundo o más seguido). */
 private const val LOOK_GAP_MS = 1_000L
+
+/** Sin velocidad ni rumbo: a más de esto de donde se buscó, el límite ya puede ser el de otra calle. */
+private const val LOOK_AGAIN_M = 100f
 
 /** Cuánto te pasas del límite antes de que el letrero se ponga rojo (o nunca). Se guarda su nombre. */
 internal enum class SpeedAlert(val kmh: Int, val mph: Int) {
