@@ -1016,21 +1016,28 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             }
             is ObdTarget.Usb -> return openUsb(t)
         }
-        return prepare(l) { it.open() }
+        return prepare(t, l) { it.open() }
     }
 
     /**
      * [l] queda como el pendiente (así [drop] lo corta aunque esté bloqueado), se abre con [open] y
      * se prepara el ELM327; si algo falla, se cierra.
      */
-    private suspend fun prepare(l: ElmLink, open: (ElmLink) -> Unit): Triple<ElmLink, Elm327, String> {
+    private suspend fun prepare(t: ObdTarget, l: ElmLink, open: (ElmLink) -> Unit): Triple<ElmLink, Elm327, String> {
         pending = l
         try {
             // Si [disconnect] llegó antes de guardarlo, ya no lo vio: se corta aquí.
             currentCoroutineContext().ensureActive()
             open(l)
             val e = Elm327(l, ::note)
-            return Triple(l, e, lock.withLock { e.init() })
+            val scanner = "${t.key} ${t.name}"
+            val version = try {
+                lock.withLock { e.init(reset = resetCuts.reset(scanner)) }
+            } finally {
+                // Un corte nuestro ([drop]) no es del escáner.
+                if (currentCoroutineContext().isActive && resetCuts.tried(scanner, e.cutAtHello)) note("se corta con ATZ: ya no se reinicia")
+            }
+            return Triple(l, e, version)
         } catch (x: Throwable) {
             closeQuietly(l)
             throw x
@@ -1051,7 +1058,7 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
             if (i > 0 && !manager.hasPermission(device)) continue
             for (baud in USB_BAUDS) {
                 try {
-                    return prepare(UsbLink(manager, device, baud)) {}
+                    return prepare(t, UsbLink(manager, device, baud)) {}
                 } catch (x: ObdException) {
                     if (x.kind == ObdError.CAR_SILENT) rememberCable(device.deviceName)
                     // Sin permiso o sin ser puerto serie, otra velocidad no lo arregla; y si el ELM ya contestó
@@ -1084,6 +1091,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         val saved = prefs.getString(KEY_BT_SOCKET, null) ?: return null
         return BtSocket.of(saved.substringAfter(' ')).takeIf { saved.substringBefore(' ') == t.address }
     }
+
+    private val resetCuts = ResetCuts({ prefs.getString(KEY_NO_RESET, null) }) { prefs.edit().putString(KEY_NO_RESET, it).apply() }
 
     private fun rememberSocket(t: ObdTarget.Bluetooth, used: BtSocket) {
         prefs.edit().putString(KEY_BT_SOCKET, "${t.address} ${used.key}").apply()
@@ -1118,6 +1127,8 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         /** Lo que se espera a un dato propio: una respuesta larga o de otro módulo tarda más que las del motor. */
         private const val OWN_TIMEOUT_MS = 5_000L
         private const val KEY_BT_SOCKET = "bt_socket"
+        /** El escáner que corta la conexión con "ATZ" ([ResetCuts]). */
+        private const val KEY_NO_RESET = "no_reset"
         /** El `deviceName` del último cable que contestó como ELM327 (Llantas no lo toma). */
         private const val KEY_USB_DEVICE = "usb_device"
         private const val ACTION_USB_PERMISSION = "com.irvingguerra.litedash.USB_PERMISSION"
