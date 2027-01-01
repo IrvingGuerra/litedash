@@ -178,6 +178,7 @@ internal object PrefKeys {
     const val CAMERA_MODULE = "camera_module"
     const val CAMERA_ID = "camera_id"
     const val CAMERA_TURN = "camera_turn"
+    const val DVR_MINUTES = "dvr_minutes"
     const val SPEED_UNITS = "speed_units"
     const val TEMP_UNITS = "temp_units"
 }
@@ -961,6 +962,9 @@ class Preferences(context: Context) {
 
     /** Giro de la imagen de la cámara, en grados (0, 90, 180, 270): cada pantalla monta las suyas distinto. */
     var cameraTurn by int(PrefKeys.CAMERA_TURN, 0)
+
+    /** Minutos de cada video de la DVR USB; 0 = los que ella traiga. */
+    var dvrMinutes by int(PrefKeys.DVR_MINUTES, 0)
 
     /** Aviso arriba del inicio cuando una llanta tiene problema. */
     var tiresBanner by bool(PrefKeys.TIRES_BANNER, true)

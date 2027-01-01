@@ -10,6 +10,7 @@ import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Size
@@ -20,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
@@ -29,7 +31,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -42,10 +47,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.irvingguerra.litedash.core.ui.Button
+import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Radius
@@ -230,46 +238,124 @@ internal fun CameraSettings(d: Dependencies, revision: Int) {
         allowed = granted()
         denied = !allowed
     }
-    SettingsCard(help = stringResource(R.string.camera_help)) {
-        if (!allowed) {
-            // Tras un «no», Android puede ya no enseñar su pregunta: se da en sus Ajustes.
-            Button(stringResource(R.string.camera_allow), { if (denied) openAppSettings(context) else ask.launch(Manifest.permission.CAMERA) }, primary = true)
-            return@SettingsCard
+    val dvr by produceState<Boolean?>(null, revision) { value = withContext(Dispatchers.IO) { UsbDvr.connected(context) } }
+    val ids by produceState<List<String>?>(null, allowed) {
+        value = if (!allowed) emptyList() else withContext(Dispatchers.IO) {
+            runCatching { (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).cameraIdList.toList() }.getOrDefault(emptyList())
         }
-        val ids by produceState<List<String>?>(null) {
-            value = withContext(Dispatchers.IO) {
-                runCatching { (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).cameraIdList.toList() }.getOrDefault(emptyList())
-            }
-        }
-        val all = ids ?: return@SettingsCard
-        if (all.isEmpty()) {
+    }
+    // Los videos de la DVR sí se guardan: con ella elegida no aplica «nada se guarda».
+    val onDvr = dvr == true && d.prefs.cameraId.let { it.isNullOrEmpty() || it == CAMERA_USB_DVR }
+    SettingsCard(help = if (onDvr) null else stringResource(R.string.camera_help)) {
+        val all = listOfNotNull(CAMERA_USB_DVR.takeIf { dvr ?: return@SettingsCard }) + (ids ?: return@SettingsCard)
+        val id = d.prefs.cameraId.takeIf { it in all } ?: all.firstOrNull()
+        if (id == null && allowed) {
             Label(stringResource(R.string.camera_none), Typography.small, c.textMuted)
             return@SettingsCard
         }
-        val id = d.prefs.cameraId.takeIf { it in all } ?: all.first()
-        var state by remember(id) { mutableStateOf<LiveState>(LiveState.Opening) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (all.size > 1) {
-                Segmented(all.mapIndexed { i, each -> each to stringResource(R.string.camera_n, i + 1) }, id, { d.prefs.cameraId = it })
+            if (id != null && all.size > 1) {
+                Segmented(all.map { each -> each to cameraName(each, all) }, id, { d.prefs.cameraId = it })
             }
-            Button(stringResource(R.string.camera_turn), { d.prefs.cameraTurn = nextTurn(d.prefs.cameraTurn) })
+            if (id != null) Button(stringResource(R.string.camera_turn), { d.prefs.cameraTurn = nextTurn(d.prefs.cameraTurn) })
+            // Tras un «no», Android puede ya no enseñar su pregunta: se da en sus Ajustes.
+            if (!allowed) Button(stringResource(R.string.camera_allow), { if (denied) openAppSettings(context) else ask.launch(Manifest.permission.CAMERA) }, primary = id == null)
         }
         val turn = d.prefs.cameraTurn
-        val size = (state as? LiveState.On)?.size ?: LIVE_DEFAULT
-        val sideways = turn % 180 != 0
-        val aspect = if (sideways) size.height.toFloat() / size.width else size.width.toFloat() / size.height
-        // Entera a la vista, sin deslizar: en pantallas anchas y bajas manda el alto.
-        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value }
-        val tall = (window - LIVE_AROUND).coerceAtLeast(LIVE_MIN_HEIGHT)
-        Box(
-            Modifier.widthIn(max = (tall * aspect).dp).fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(Radius.inner)).background(Color.Black),
-            contentAlignment = Alignment.Center,
-        ) {
-            LiveView(id, turn) { state = it }
-            // Tapa el último cuadro de la cámara anterior.
-            if (state is LiveState.Failed) Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), contentAlignment = Alignment.Center) {
-                Label(stringResource(R.string.camera_failed), Typography.small, Color.White)
+        when (id) {
+            null -> Unit
+            CAMERA_USB_DVR -> if (DvrAccess()) {
+                CameraBox(turn, LIVE_DEFAULT, dvrMessage()) { DvrLive(turn, d.prefs.dvrMinutes) }
+                DvrControls(d)
             }
+            else -> {
+                var state by remember(id) { mutableStateOf<LiveState>(LiveState.Opening) }
+                val failed = if (state is LiveState.Failed) stringResource(R.string.camera_failed) else null
+                CameraBox(turn, (state as? LiveState.On)?.size ?: LIVE_DEFAULT, failed) { LiveView(id, turn) { state = it } }
+            }
+        }
+    }
+}
+
+/**
+ * El widget Cámara: la elegida en Ajustes → Cámaras, en vivo mientras se ve. Si falta elegirla o un permiso, lo dice;
+ * al tocarlo se abren sus ajustes.
+ */
+@Composable
+internal fun CameraTile(d: Dependencies, editing: Boolean, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val turn = d.prefs.cameraTurn
+    // Al volver de Ajustes puede haber cambiado el permiso o lo conectado.
+    var revision by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        revision++
+        onPauseOrDispose { }
+    }
+    val chosen = d.prefs.cameraId
+    val id by produceState<String?>(null, chosen, revision) {
+        value = withContext(Dispatchers.IO) {
+            when {
+                chosen == CAMERA_USB_DVR || chosen.isNullOrEmpty() && UsbDvr.connected(context) -> CAMERA_USB_DVR.takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.R && UsbDvr.canRead(context) }
+                context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED -> null
+                else -> runCatching { (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).cameraIdList }.getOrNull()?.let { all -> chosen.takeIf { it in all } ?: all.firstOrNull() }
+            }
+        }
+    }
+    Card(Modifier.fillMaxSize(), onClick = onOpen) {
+        val shown = id
+        var state by remember(shown) { mutableStateOf<LiveState>(LiveState.Opening) }
+        val message = when {
+            editing -> stringResource(R.string.tile_camera)
+            shown == null -> stringResource(R.string.camera_tile_open)
+            shown == CAMERA_USB_DVR -> dvrMessage()
+            state is LiveState.Failed -> stringResource(R.string.camera_failed)
+            else -> null
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            val size = (state as? LiveState.On)?.size ?: LIVE_DEFAULT
+            val aspect = if (turn % 180 != 0) size.height.toFloat() / size.width else size.width.toFloat() / size.height
+            if (shown != null && !editing) BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(Modifier.aspectRatio(aspect, matchHeightConstraintsFirst = maxWidth / maxHeight > aspect)) {
+                    if (shown == CAMERA_USB_DVR) DvrLive(turn, d.prefs.dvrMinutes) else LiveView(shown, turn) { state = it }
+                }
+            }
+            if (message != null) Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), contentAlignment = Alignment.Center) {
+                Label(message, Typography.small.copy(textAlign = TextAlign.Center), Color.White, maxLines = 4)
+            }
+            if (message == null && shown == CAMERA_USB_DVR && UsbDvr.recording == false) {
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.7f)).padding(10.dp), contentAlignment = Alignment.Center) {
+                    Label(stringResource(R.string.dvr_not_recording), Typography.small.copy(textAlign = TextAlign.Center), Color.White, maxLines = 2)
+                }
+            }
+        }
+    }
+}
+
+/** Las vistas de cámara puestas, de la más vieja a la más nueva: una cámara solo se puede abrir una vez y la usa la última. */
+private val liveViews = mutableStateListOf<Any>()
+
+/** La DVR USB entre las cámaras; las de Android se llaman con su número. */
+private const val CAMERA_USB_DVR = "usb_dvr"
+
+@Composable
+private fun cameraName(id: String, all: List<String>): String =
+    if (id == CAMERA_USB_DVR) stringResource(R.string.dvr_name) else stringResource(R.string.camera_n, all.filter { it != CAMERA_USB_DVR }.indexOf(id) + 1)
+
+/** El lugar de la imagen, con la forma de [size] ya girada; [message] la tapa (también el último cuadro de la anterior). */
+@Composable
+private fun CameraBox(turn: Int, size: Size, message: String?, image: @Composable () -> Unit) {
+    val sideways = turn % 180 != 0
+    val aspect = if (sideways) size.height.toFloat() / size.width else size.width.toFloat() / size.height
+    // Entera a la vista, sin deslizar: en pantallas anchas y bajas manda el alto.
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value }
+    val tall = (window - LIVE_AROUND).coerceAtLeast(LIVE_MIN_HEIGHT)
+    Box(
+        Modifier.widthIn(max = (tall * aspect).dp).fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(Radius.inner)).background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
+        image()
+        if (message != null) Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), contentAlignment = Alignment.Center) {
+            Label(message, Typography.small, Color.White)
         }
     }
 }
@@ -280,8 +366,14 @@ private fun LiveView(id: String, turn: Int, onState: (LiveState) -> Unit) {
     val context = LocalContext.current
     var texture by remember { mutableStateOf<SurfaceTexture?>(null) }
     val camera = remember { arrayOfNulls<LiveCamera>(1) }
-    LifecycleStartEffect(id, texture) {
-        val live = texture?.let { surface -> LiveCamera(context, id, onState).also { it.open(surface) } }
+    val me = remember { Any() }
+    DisposableEffect(Unit) {
+        liveViews += me
+        onDispose { liveViews -= me }
+    }
+    val mine = liveViews.lastOrNull() === me
+    LifecycleStartEffect(id, texture, mine) {
+        val live = texture?.takeIf { mine }?.let { surface -> LiveCamera(context, id, onState).also { it.open(surface) } }
         camera[0] = live
         onStopOrDispose {
             camera[0] = null
@@ -322,7 +414,7 @@ private fun LiveView(id: String, turn: Int, onState: (LiveState) -> Unit) {
 private fun TextureView.turnTo(turn: Int) = setTransform(turned(turn, width.toFloat(), height.toFloat()))
 
 /** La imagen girada [turn] grados dentro de una vista de [width] × [height], llenándola. */
-private fun turned(turn: Int, width: Float, height: Float): Matrix = Matrix().apply {
+internal fun turned(turn: Int, width: Float, height: Float): Matrix = Matrix().apply {
     if (turn == 0 || width <= 0f || height <= 0f) return@apply
     postRotate(turn.toFloat(), width / 2, height / 2)
     if (turn % 180 != 0) postScale(width / height, height / width, width / 2, height / 2)
