@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi megnyitása</string>
     <string name="phone_open_hotspot">Hotspot megnyitása</string>
     <string name="phone_waiting">Várakozás a telefonra…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Kód: %1$s · %2$d perc múlva lejár</item>
-        <item quantity="other">Kód: %1$s · %2$d perc múlva lejár</item>
-    </plurals>
+    <string name="phone_link_digits">Kód: %1$s</string>
     <string name="phone_step_install">Telepítsd a LiteDash Connectet, és hozz létre fiókot</string>
     <string name="phone_step_tap">Koppints a „Kijelző összekapcsolása” gombra</string>
     <string name="phone_step_scan">Irányítsd a kamerát erre a kódra</string>

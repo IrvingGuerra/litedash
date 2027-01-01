@@ -15,10 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi openen</string>
     <string name="phone_open_hotspot">Hotspot openen</string>
     <string name="phone_waiting">Wachten op je telefoon…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Code %1$s · verloopt over %2$d minuut</item>
-        <item quantity="other">Code %1$s · verloopt over %2$d minuten</item>
-    </plurals>
+    <string name="phone_link_digits">Code %1$s</string>
     <string name="phone_step_install">Installeer LiteDash Connect en maak je account aan</string>
     <string name="phone_step_tap">Tik op “Mijn scherm koppelen”</string>
     <string name="phone_step_scan">Richt de camera op deze code</string>

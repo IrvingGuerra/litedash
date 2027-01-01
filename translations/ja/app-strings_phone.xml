@@ -15,9 +15,7 @@
     <string name="phone_open_wifi">Wi-Fi を開く</string>
     <string name="phone_open_hotspot">テザリングを開く</string>
     <string name="phone_waiting">スマホを待っています…</string>
-    <plurals name="phone_link_code">
-        <item quantity="other">コード %1$s · 有効期限 %2$d 分</item>
-    </plurals>
+    <string name="phone_link_digits">コード %1$s</string>
     <string name="phone_step_install">LiteDash Connect をインストールしてアカウントを作成</string>
     <string name="phone_step_tap">「画面をリンク」をタップ</string>
     <string name="phone_step_scan">このコードにカメラを向ける</string>

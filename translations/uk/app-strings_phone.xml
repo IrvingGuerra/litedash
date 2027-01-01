@@ -15,12 +15,7 @@
     <string name="phone_open_wifi">Відкрити Wi-Fi</string>
     <string name="phone_open_hotspot">Відкрити точку доступу</string>
     <string name="phone_waiting">Очікування телефона…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Код %1$s · спливає за %2$d хвилину</item>
-        <item quantity="few">Код %1$s · спливає за %2$d хвилини</item>
-        <item quantity="many">Код %1$s · спливає за %2$d хвилин</item>
-        <item quantity="other">Код %1$s · спливає за %2$d хвилини</item>
-    </plurals>
+    <string name="phone_link_digits">Код %1$s</string>
     <string name="phone_step_install">Встановіть LiteDash Connect і створіть акаунт</string>
     <string name="phone_step_tap">Натисніть «Прив’язати екран»</string>
     <string name="phone_step_scan">Наведіть камеру на цей код</string>

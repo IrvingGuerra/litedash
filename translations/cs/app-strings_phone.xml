@@ -15,12 +15,7 @@
     <string name="phone_open_wifi">Otevřít Wi-Fi</string>
     <string name="phone_open_hotspot">Otevřít hotspot</string>
     <string name="phone_waiting">Čekám na telefon…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Kód %1$s · vyprší za %2$d minutu</item>
-        <item quantity="few">Kód %1$s · vyprší za %2$d minuty</item>
-        <item quantity="many">Kód %1$s · vyprší za %2$d minuty</item>
-        <item quantity="other">Kód %1$s · vyprší za %2$d minut</item>
-    </plurals>
+    <string name="phone_link_digits">Kód %1$s</string>
     <string name="phone_step_install">Nainstaluj LiteDash Connect a vytvoř si účet</string>
     <string name="phone_step_tap">Klepni na „Propojit můj displej“</string>
     <string name="phone_step_scan">Namiř fotoaparát na tento kód</string>

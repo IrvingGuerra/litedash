@@ -17,10 +17,7 @@
     <string name="phone_open_wifi">Ouvrir le Wi-Fi</string>
     <string name="phone_open_hotspot">Ouvrir le point d\'accès</string>
     <string name="phone_waiting">En attente de votre téléphone…</string>
-    <plurals name="phone_link_code">
-        <item quantity="one">Code %1$s · expire dans %2$d minute</item>
-        <item quantity="other">Code %1$s · expire dans %2$d minutes</item>
-    </plurals>
+    <string name="phone_link_digits">Code %1$s</string>
     <string name="phone_step_install">Installez LiteDash Connect et créez votre compte</string>
     <string name="phone_step_tap">Touchez « Associer mon écran »</string>
     <string name="phone_step_scan">Pointez l\'appareil photo vers ce code</string>

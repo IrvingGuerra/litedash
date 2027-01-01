@@ -15,9 +15,7 @@
     <string name="phone_open_wifi">打开 Wi-Fi</string>
     <string name="phone_open_hotspot">打开热点</string>
     <string name="phone_waiting">正在等待手机…</string>
-    <plurals name="phone_link_code">
-        <item quantity="other">代码 %1$s · %2$d 分钟后过期</item>
-    </plurals>
+    <string name="phone_link_digits">代码 %1$s</string>
     <string name="phone_step_install">安装 LiteDash Connect 并创建账号</string>
     <string name="phone_step_tap">点按“关联我的屏幕”</string>
     <string name="phone_step_scan">用相机对准此代码</string>
