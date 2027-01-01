@@ -18,7 +18,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -62,10 +64,10 @@ data class PlayerState(
 /** La carátula para la sesión se reduce a la mitad mientras pase del doble de esto (queda en 1024 px por lado o menos). */
 private const val ART_SIDE = 512
 
-/** Si en este tiempo no empieza a sonar, se da por perdido (la radio puede no contestar). */
+/** Si en este tiempo no empieza a sonar (o no regresa, si se quedó sin audio), se da por perdido. */
 private const val LOAD_TIMEOUT_MS = 25_000L
 
-/** La radio AAC que ya sonaba y se cortó (túnel, cambio de antena): se reintenta estas veces antes de mostrar el error. */
+/** La radio que ya sonaba y se cortó (túnel, cambio de antena): se reintenta estas veces antes de mostrar el error. */
 private const val RADIO_RETRIES = 2
 private const val RADIO_RETRY_MS = 2_000L
 /** Si sonó al menos esto antes de cortarse, el corte es nuevo: la cuenta de reintentos empieza otra vez. */
@@ -190,6 +192,7 @@ object Player {
     }
 
     private fun releaseAudio() {
+        main.removeCallbacks(loadTimeout)
         player?.release()
         player = null
         aac?.stop()
@@ -260,8 +263,17 @@ object Player {
         PlaybackService.stop(app)
     }
 
-    /** La carga de ahora no sonó a tiempo (cada [start] vuelve a contar). */
-    private val loadTimeout = Runnable { if (state.buffering) fail(app.getString(R.string.player_timeout)) }
+    /** Qué hacer si se acaba el plazo ([startTimeout]); se quita en cuanto suena ([stopTimeout]) o se suelta el audio. */
+    private var onTimeout: () -> Unit = {}
+    private val loadTimeout = Runnable { onTimeout() }
+
+    private fun startTimeout(late: () -> Unit) {
+        stopTimeout()
+        onTimeout = late
+        main.postDelayed(loadTimeout, LOAD_TIMEOUT_MS)
+    }
+
+    private fun stopTimeout() = main.removeCallbacks(loadTimeout)
 
     private fun start(item: Playable) {
         val myLoad = ++load
@@ -273,10 +285,7 @@ object Player {
         val known = shown?.takeIf { it.first.key == item.key && (it.second != null || it.third != null) }
         publishMetadata(item, known?.second, known?.third)
         PlaybackService.update(app)
-        // Si en un rato no suena, se avisa (la radio puede no contestar nunca).
-        main.removeCallbacks(loadTimeout)
-        main.postDelayed(loadTimeout, LOAD_TIMEOUT_MS)
-        if (item is Station && item.isAac) startAac(item, myLoad) else startMediaPlayer(item, myLoad)
+        if (item is Station) startStation(item, myLoad) else startMediaPlayer(item, myLoad)
         // La carátula aparte (ver [art]): la carga del audio no espera a un logo lento.
         if (known != null && (item !is Track || lyricsRead == item.key)) return
         lyrics = null
@@ -305,35 +314,64 @@ object Player {
         }
     }
 
+    private fun startStation(item: Station, myLoad: Int, retry: Int = 0) =
+        if (item.isAac) startAac(item, myLoad, retry) else startMediaPlayer(item, myLoad, retry)
+
     /**
-     * Radio AAC en vivo con el decodificador propio; si el flujo no es AAC, MediaPlayer. Si ya sonó y se corta (la red del
-     * auto va y viene), se reintenta ([retryAfterCut]) antes de mostrar el error: manejando, eso era tocar la pantalla.
+     * La estación se cortó o no contestó. Si ya sonó (la red del auto va y viene), se reintenta ([retryAfterCut]) antes de
+     * mostrar el error: manejando, eso era tocar la pantalla. [soundedMs] = lo que sonó este intento (null = nada).
      */
-    private fun startAac(item: Station, myLoad: Int, retry: Int = 0) {
-        if (!requestFocus()) return noFocus()
-        aac = AacStream(app, item.url, object : AacStream.Listener {
-            override fun onStarted() {
-                main.post { if (myLoad == load) update(playing = true, buffering = false) }
-            }
-            override fun onNotAac() { main.post { if (myLoad == load) { aac = null; startMediaPlayer(item, myLoad) } } }
-            override fun onError(message: String, soundedMs: Long?) {
-                val again = retryAfterCut(retry, soundedMs)
-                main.post {
-                    if (myLoad != load) return@post
-                    Log.w("LiteDash", "Radio AAC: $message${if (again != null) " (otra vez)" else ""}")
-                    if (again == null) return@post fail(app.getString(R.string.player_cannot_play))
-                    aac = null
-                    update(playing = false, buffering = true)
-                    main.postDelayed({ if (myLoad == load) startAac(item, myLoad, again) }, RADIO_RETRY_MS)
-                }
-            }
-        }).also {
-            if (ducked) it.setVolume(DUCK_VOLUME)
-            it.start()
-        }
+    private fun stationCut(item: Station, myLoad: Int, retry: Int, soundedMs: Long?, why: String, @StringRes error: Int = R.string.player_cannot_play) {
+        val again = retryAfterCut(retry, soundedMs)
+        Log.w("LiteDash", "Radio: $why${if (again != null) " (otra vez)" else ""}")
+        if (again == null) return fail(app.getString(error))
+        releaseAudio()
+        update(playing = false, buffering = true)
+        main.postDelayed({ if (myLoad == load) startStation(item, myLoad, again) }, RADIO_RETRY_MS)
     }
 
-    private fun startMediaPlayer(item: Playable, myLoad: Int) {
+    /** Radio AAC en vivo con el decodificador propio; si el flujo no es AAC, MediaPlayer. */
+    private fun startAac(item: Station, myLoad: Int, retry: Int) {
+        if (!requestFocus()) return noFocus()
+        // Lo que avise uno ya soltado no cuenta: puede ir otro intento.
+        fun ifCurrent(stream: AacStream, block: () -> Unit) = main.post { if (myLoad == load && aac === stream) block() }
+        lateinit var stream: AacStream
+        stream = AacStream(app, item.url, object : AacStream.Listener {
+            override fun onStarted() {
+                ifCurrent(stream) {
+                    stopTimeout()
+                    update(playing = true, buffering = false)
+                }
+            }
+            override fun onNotAac() {
+                ifCurrent(stream) {
+                    aac = null
+                    startMediaPlayer(item, myLoad, retry)
+                }
+            }
+            override fun onError(message: String, soundedMs: Long?) {
+                ifCurrent(stream) { stationCut(item, myLoad, retry, soundedMs, message) }
+            }
+        })
+        aac = stream
+        // Una vez que suena, quien nota el silencio es la espera de la red de [AacStream].
+        startTimeout { stationCut(item, myLoad, retry, null, "no contesta", R.string.player_timeout) }
+        if (ducked) stream.setVolume(DUCK_VOLUME)
+        stream.start()
+    }
+
+    private fun startMediaPlayer(item: Playable, myLoad: Int, retry: Int = 0) {
+        val sounded = SoundClock()
+        /** No se pudo abrir, tronó o se cortó. */
+        fun lost(why: String) {
+            if (item is Station) return stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), why)
+            Log.w("LiteDash", "MediaPlayer: $why ${item.uri}")
+            fail(app.getString(R.string.player_cannot_open_track))
+        }
+        fun tooLate() {
+            if (item !is Station) return fail(app.getString(R.string.player_timeout))
+            stationCut(item, myLoad, retry, sounded.ms(SystemClock.elapsedRealtime()), "no contesta", R.string.player_timeout)
+        }
         val p = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             setOnPreparedListener {
@@ -343,6 +381,8 @@ object Player {
                     preparedDuration = it.duration.toLong()
                     shown?.let { (i, art, tags) -> publishMetadata(i, art, tags) }
                 }
+                stopTimeout()
+                sounded.started(SystemClock.elapsedRealtime())
                 if (requestFocus()) {
                     it.start()
                     update(playing = true, buffering = false)
@@ -350,16 +390,24 @@ object Player {
                     noFocus()
                 }
             }
-            setOnCompletionListener { if (myLoad == load && state.current is Track) next() }
+            // Una estación en vivo no se acaba: si «terminó», la red o el servidor la cortó.
+            setOnCompletionListener { if (myLoad == load) { if (item is Station) lost("se cortó") else next() } }
             setOnSeekCompleteListener { if (myLoad == load) publishState() }
             setOnErrorListener { _, what, extra ->
-                if (myLoad == load) { Log.w("LiteDash", "MediaPlayer: $what/$extra ${item.uri}"); fail(cannotPlay(item)) }
+                if (myLoad == load) lost("$what/$extra")
                 true
             }
             setOnInfoListener { _, what, _ ->
                 if (myLoad == load) when (what) {
-                    MediaPlayer.MEDIA_INFO_BUFFERING_START -> update(buffering = true)
-                    MediaPlayer.MEDIA_INFO_BUFFERING_END -> update(buffering = false)
+                    MediaPlayer.MEDIA_INFO_BUFFERING_START -> {
+                        update(buffering = true)
+                        // Se quedó sin audio a media estación: también tiene plazo.
+                        if (sounded.stalled(SystemClock.elapsedRealtime()) && item is Station) startTimeout(::tooLate)
+                    }
+                    MediaPlayer.MEDIA_INFO_BUFFERING_END -> {
+                        if (sounded.resumed(SystemClock.elapsedRealtime())) stopTimeout()
+                        update(buffering = false)
+                    }
                 }
                 false
             }
@@ -367,19 +415,17 @@ object Player {
         // La navegación sigue hablando: la canción que empieza (la siguiente) también va baja.
         if (ducked) p.setVolume(DUCK_VOLUME, DUCK_VOLUME)
         player = p
+        startTimeout(::tooLate)
         io.execute {
             try {
                 p.setDataSource(app, item.uri)
                 p.prepareAsync()
             } catch (x: Exception) {
-                main.post { if (myLoad == load) { Log.w("LiteDash", "MediaPlayer: ${x.message}"); fail(cannotPlay(item)) } }
+                // Si ya se soltó (se acabó el plazo y va otro intento), su falla no cuenta.
+                main.post { if (myLoad == load && player === p) lost(x.message ?: x.javaClass.simpleName) }
             }
         }
     }
-
-    /** Lo que se dice cuando no suena: una canción de la memoria no se abrió; una estación, quizá la red. */
-    private fun cannotPlay(item: Playable) =
-        app.getString(if (item is Track) R.string.player_cannot_open_track else R.string.player_cannot_play)
 
     /** No se pudo: se suelta el audio (play lo vuelve a intentar) y se avisa. */
     private fun fail(message: String) {
@@ -598,8 +644,36 @@ object Player {
     }
 }
 
+/** Cuánto sonó de verdad una estación: las pausas para rellenar no cuentan (como en [AacStream]). Horas de reloj en ms. */
+internal class SoundClock {
+    private var before = 0L
+    private var since: Long? = null
+    private var begun = false
+
+    fun started(now: Long) {
+        begun = true
+        since = now
+    }
+
+    /** Se quedó sin audio; false si aún no empezaba a sonar (es la carga de siempre). */
+    fun stalled(now: Long): Boolean {
+        since?.let { before += now - it }
+        since = null
+        return begun
+    }
+
+    /** Volvió a sonar; false si aún no empezaba. */
+    fun resumed(now: Long): Boolean {
+        if (begun && since == null) since = now
+        return begun
+    }
+
+    /** null = nunca sonó. */
+    fun ms(now: Long): Long? = if (begun) before + (since?.let { now - it } ?: 0) else null
+}
+
 /**
- * Qué reintento toca al cortarse la radio AAC (1, 2…); null = ya no, se avisa. [retry] = los que lleva; [soundedMs] = lo que
+ * Qué reintento toca al cortarse la radio (1, 2…); null = ya no, se avisa. [retry] = los que lleva; [soundedMs] = lo que
  * sonó este intento (null = nada). Solo se insiste con una que ya sonó, y tras [RADIO_STEADY_MS] sonando se cuenta de cero:
  * tres túneles en todo un viaje no son una estación caída.
  */
