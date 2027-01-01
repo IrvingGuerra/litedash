@@ -412,7 +412,7 @@
     <string name="brightness_only_litedash">Лише в LiteDash</string>
     <string name="brightness_all_apps">В усіх застосунках</string>
     <string name="brightness_permission">Бракує дозволу: надайте LiteDash право «Зміна системних налаштувань».</string>
-    <string name="car_home_help">На головному екрані обертайте авто пальцем. Натискання відкриє його на весь екран (або його шини, якщо це вибрано в розділі «Шини»).</string>
+    <string name="car_home_help">На головному екрані обертайте авто пальцем. Натискання відкриє його на весь екран.</string>
     <string name="car_spin">Обертати автоматично</string>
     <string name="car_stage">Виставковий подіум</string>
     <string name="car_stage_help">Ставить авто на круглу підставку, як в автосалоні.</string>

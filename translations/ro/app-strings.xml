@@ -409,7 +409,7 @@
     <string name="brightness_only_litedash">Doar în LiteDash</string>
     <string name="brightness_all_apps">În toate aplicațiile</string>
     <string name="brightness_permission">Lipsește permisiunea: permite „Modificarea setărilor sistemului” pentru LiteDash.</string>
-    <string name="car_home_help">Pe ecranul principal, rotește mașina cu degetul. O atingere o arată mare (sau anvelopele, dacă ai ales asta la Anvelope).</string>
+    <string name="car_home_help">Pe ecranul principal, rotește mașina cu degetul. O atingere o arată mare.</string>
     <string name="car_spin">Se rotește singură</string>
     <string name="car_stage">Platformă de expunere</string>
     <string name="car_stage_help">Așază mașina pe o bază rotundă, ca la o reprezentanță auto.</string>

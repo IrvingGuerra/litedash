@@ -403,7 +403,7 @@
     <string name="brightness_only_litedash">Hanya di LiteDash</string>
     <string name="brightness_all_apps">Di semua aplikasi</string>
     <string name="brightness_permission">Izin belum ada: izinkan \"Ubah setelan sistem\" untuk LiteDash.</string>
-    <string name="car_home_help">Di beranda, putar mobil dengan jari Anda. Sekali ketuk menampilkannya besar (atau bannya, jika Anda memilihnya di Ban).</string>
+    <string name="car_home_help">Di beranda, putar mobil dengan jari Anda. Sekali ketuk menampilkannya besar.</string>
     <string name="car_spin">Berputar sendiri</string>
     <string name="car_stage">Panggung pamer</string>
     <string name="car_stage_help">Menaruh mobil di atas alas bundar, seperti di diler mobil.</string>

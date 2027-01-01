@@ -412,7 +412,7 @@
     <string name="brightness_only_litedash">Tylko w LiteDash</string>
     <string name="brightness_all_apps">We wszystkich aplikacjach</string>
     <string name="brightness_permission">Brak uprawnienia: zezwól LiteDash na „Modyfikowanie ustawień systemu”.</string>
-    <string name="car_home_help">Na ekranie głównym obracaj auto palcem. Dotknięcie pokazuje je w dużym rozmiarze (lub jego opony, jeśli tak ustawiono w Oponach).</string>
+    <string name="car_home_help">Na ekranie głównym obracaj auto palcem. Dotknięcie pokazuje je w dużym rozmiarze.</string>
     <string name="car_spin">Obracaj się samo</string>
     <string name="car_stage">Podest wystawowy</string>
     <string name="car_stage_help">Stawia auto na okrągłej podstawie, jak w salonie samochodowym.</string>

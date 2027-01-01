@@ -403,7 +403,7 @@
     <string name="brightness_only_litedash">Chỉ trong LiteDash</string>
     <string name="brightness_all_apps">Trong mọi ứng dụng</string>
     <string name="brightness_permission">Thiếu quyền: hãy cho phép \"Sửa đổi cài đặt hệ thống\" cho LiteDash.</string>
-    <string name="car_home_help">Trên màn hình chính, xoay xe bằng ngón tay. Nhấn để xem lớn (hoặc xem lốp, nếu bạn đã chọn trong Lốp).</string>
+    <string name="car_home_help">Trên màn hình chính, xoay xe bằng ngón tay. Nhấn để xem lớn.</string>
     <string name="car_spin">Tự xoay</string>
     <string name="car_stage">Bục trưng bày</string>
     <string name="car_stage_help">Đặt xe lên một bệ tròn, như ở đại lý xe.</string>
