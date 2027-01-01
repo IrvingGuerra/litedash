@@ -185,6 +185,33 @@ class Elm327Test {
         }
     }
 
+    @Test fun aLongSearchIsNoticedOnceWithoutCuttingIt() {
+        // Motor recién apagado: "SEARCHING..." y a los 6 s no conecta. A los 3 s se avisa (los medidores se vacían) y se
+        // sigue esperando: cortarlo interrumpe a un auto K-line que sí va a contestar.
+        val off = timedElm { if (it == "010D") listOf(0L to "SEARCHING...", 6_000L to "\rUNABLE TO CONNECT\r>") else null }
+        val at = mutableListOf<Long>()
+        assertNull(off.elm().pid(0x0D) { at += off.clock })
+        assertEquals(listOf(3_000L), at)
+        assertEquals(listOf("010D"), off.sent)
+        val slow = timedElm { if (it == "010D") listOf(0L to "BUS INIT: ...", 4_000L to "OK\r41 0D 3C\r>") else null }
+        var notices = 0
+        assertArrayEquals(intArrayOf(0x3C), slow.elm().pid(0x0D) { notices++ })
+        assertEquals(1, notices)
+    }
+
+    @Test fun quickSearchesAndSilentAdaptersAreNotNoticed() {
+        // Buscar poco no vacía nada; un clon que no manda su ">" tampoco (ese dato falta solo, como siempre).
+        val quick = timedElm { if (it == "010D") listOf(0L to "SEARCHING...\r", 2_500L to "41 0D 3C\r>") else null }
+        assertArrayEquals(intArrayOf(0x3C), quick.elm().pid(0x0D) { fail() })
+        val mute = timedElm { if (it == "010D") listOf(10L to "41 0D 3C\r") else null }
+        try {
+            mute.elm().pid(0x0D) { throw AssertionError("aviso de más") }
+            fail()
+        } catch (x: ObdException) {
+            assertEquals(ObdError.ADAPTER_SILENT, x.kind)
+        }
+    }
+
     @Test fun comando_sin_respuesta_expira_con_su_tipo() {
         val e = Scripted { null }.elm()
         try {

@@ -40,9 +40,10 @@ class Elm327(
     /**
      * Respuesta del adaptador ya en mayúsculas y sin espacios, renglón por renglón. Si el adaptador avisa que busca
      * el protocolo o inicia el bus ("SEARCHING...", "BUS INIT"), el plazo crece a [BUSY_TIMEOUT_MS]: un auto K-line
-     * tarda varios segundos y cortarlo con otra orden lo interrumpe.
+     * tarda varios segundos y cortarlo con otra orden lo interrumpe. Si pasado [timeoutMs] sigue buscando, avisa una vez
+     * con [onSearching] (en este hilo) y sigue esperando.
      */
-    fun command(cmd: String, timeoutMs: Long = 3_000): List<String> {
+    fun command(cmd: String, timeoutMs: Long = 3_000, onSearching: (() -> Unit)? = null): List<String> {
         // Lo que haya quedado de un comando que expiró (su ">" tardío) se tira: si no, el
         // siguiente leería esa respuesta y todas quedarían desfasadas.
         while (link.input.available() > 0) link.input.read()
@@ -51,10 +52,18 @@ class Elm327(
         val text = StringBuilder()
         val start = now()
         var deadline = start + timeoutMs
+        var notice = onSearching
         while (true) {
-            val left = deadline - now()
+            val t = now()
+            val left = deadline - t
             if (left <= 0) throw ObdException(ObdError.ADAPTER_SILENT, "sin respuesta a $cmd")
-            val b = link.next(left) ?: continue
+            // Plazo crecido y el normal ya pasó: sigue buscando al auto.
+            val untilNotice = start + timeoutMs - t
+            if (notice != null && untilNotice <= 0) {
+                notice()
+                notice = null
+            }
+            val b = link.next(if (notice != null) minOf(left, untilNotice) else left) ?: continue
             if (b < 0) throw ObdException(ObdError.CONNECTION_LOST, "se cerró en $cmd")
             val c = b.toChar()
             if (c == '>') break
@@ -107,11 +116,12 @@ class Elm327(
     /**
      * Datos del modo 01 para [pid] (sin el "41 PID"); null si el auto no lo da ("NO DATA", "?", "STOPPED"…).
      * Si llegó la respuesta de OTRO PID, la entrada quedó desfasada (un ">" tardío): se descarta y se resincroniza.
+     * [onSearching]: el adaptador lleva rato buscando al auto (ver [command]).
      */
-    fun pid(pid: Int): IntArray? {
+    fun pid(pid: Int, onSearching: (() -> Unit)? = null): IntArray? {
         retryRestore()
         val head = "41%02X".format(pid)
-        val lines = command("01%02X".format(pid))
+        val lines = command("01%02X".format(pid), onSearching = onSearching)
         afterHead(head, lines)?.let { return hexBytes(it) }
         // Con o sin encabezados que el clon no quitó ("7E8 06 41 0C…").
         if (afterHead("41", lines) != null) resync()

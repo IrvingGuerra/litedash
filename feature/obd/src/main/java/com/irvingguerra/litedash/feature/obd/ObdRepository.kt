@@ -903,6 +903,14 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         /** Veces seguidas que ATRV no contestó: a la segunda se deja de pedir en esta conexión (cada una espera 3 s). */
         private var voltageSilent = 0
 
+        /**
+         * El adaptador sigue buscando al auto (motor recién apagado): [signals] se vacían ya. Con varios datos la vuelta
+         * puede tardar un minuto en acabar y los medidores se quedaban con la última velocidad y rpm.
+         */
+        private fun blank(signals: List<String>) {
+            scope.launch(Dispatchers.Main) { for (signal in signals) bus.publish(signal, null, Source.OBD) }
+        }
+
         /** ATRV que no contesta: sin valor y sin contar falla (ni anotarlo cada 2 s); si se perdió el adaptador, sí corta. */
         private fun optionalVoltage(e: Elm327): Float? {
             if (voltageSilent >= 2) return null
@@ -948,7 +956,24 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
                 if (slow) lastSlow = now
                 // Se leen todos y se publican juntos: un solo salto al hilo principal por vuelta.
                 val values = mutableListOf<Pair<String, Float?>>()
-                for (p in pids) if (p.fast || slow) values += p.signal to lock.withLock { guard.ask { e.pid(p.code) } }?.let(p.decode)
+                for (p in pids) if (p.fast || slow) {
+                    var lost = false
+                    val value = lock.withLock {
+                        guard.ask {
+                            e.pid(p.code) {
+                                lost = true
+                                blank(pids.map { it.signal } + derived.map { it.signal } + if (estimateAir) listOf(Signal.MAF) else emptyList())
+                            }
+                        }
+                    }?.let(p.decode)
+                    // Lo leído antes de perder al auto ya es viejo: no se publica al acabar la vuelta ni sirve para calcular.
+                    if (lost) {
+                        for (i in values.indices) values[i] = values[i].first to null
+                        last.clear()
+                        smoothed.clear()
+                    }
+                    values += p.signal to value
+                }
                 // Solo cuenta lo que contesta el auto (no el voltaje del adaptador, que da aunque el contacto esté apagado).
                 if (values.isNotEmpty() && silence.lap(now, values.any { it.second != null })) note("sin datos del auto")
                 // Si el voltaje es lo único que se lee, su falla cuenta (así se nota la caída). Con PIDs, no: hay clones que

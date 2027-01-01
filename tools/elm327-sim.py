@@ -15,12 +15,14 @@ Auto (OBD)) como el módulo de su marca: ver MODULES; con --sin-tpms no la da.
 Para reproducir clones malos (solo en las consultas del modo 01, así la preparación sale siempre):
   --drop-prompt 0.05   omite el ">" en esa fracción de respuestas (LiteDash espera 3 s y resincroniza con ATI)
   --late-prompt 0.05   manda el ">" 3.5 s tarde en esa fracción (pasado el plazo: desfasa la siguiente)
+  --engine-off FILE    mientras exista FILE el auto no contesta: "SEARCHING..." y a los 6 s "UNABLE TO CONNECT"
   --no-data 0D,0C      esos PIDs contestan "NO DATA" aunque el auto diga que los tiene
 
     python3 tools/elm327-sim.py --drop-prompt 0.05 --no-data 0F
 """
 import argparse
 import math
+import os
 import random
 import socketserver
 import time
@@ -43,6 +45,7 @@ parser.add_argument("--encabezados", action="store_true", help='modo 01 con "7E8
 parser.add_argument("--drop-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas sin ">"')
 parser.add_argument("--late-prompt", type=float, default=0.0, metavar="F", help='fracción de respuestas con el ">" 3.5 s tarde')
 parser.add_argument("--no-data", default="", metavar="PID,…", help='PIDs (hex) que contestan "NO DATA"')
+parser.add_argument("--engine-off", metavar="FILE", help="mientras exista FILE, el auto está apagado (busca 6 s y no conecta)")
 ARGS = parser.parse_args()
 
 HOT = ARGS.caliente
@@ -53,6 +56,8 @@ HEADERS = ARGS.encabezados
 NO_DATA = {int(p, 16) for p in ARGS.no_data.split(",") if p.strip()}
 # Lo que tarda el ">" tardío: más que el plazo de LiteDash (3 s).
 LATE_PROMPT_S = 3.5
+# Lo que busca el adaptador a un auto apagado antes de rendirse.
+SEARCH_S = 6
 # El protocolo elegido (ATSP): "0"/"6" = el motor ("7" en el Renegade: 29 bits, encabezado DB33F1); "B" = la red de
 # carrocería del Renegade (ahí el motor no contesta).
 ENGINE_PROTO = "7" if ARGS.jeep == "renegade" else "6"
@@ -289,6 +294,12 @@ class Handler(socketserver.BaseRequestHandler):
                 line, buf = buf.split(b"\r", 1)
                 cmd = line.decode(errors="ignore").strip()
                 if not cmd:
+                    continue
+                if ARGS.engine_off and os.path.exists(ARGS.engine_off) and not cmd.upper().startswith("AT"):
+                    print(cmd, "-> apagado")
+                    self.request.sendall(b"SEARCHING...")
+                    time.sleep(SEARCH_S)
+                    self.request.sendall(b"\rUNABLE TO CONNECT\r\r>")
                     continue
                 out = reply(cmd, session)
                 prompt = prompt_fate(cmd)
