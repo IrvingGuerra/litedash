@@ -327,6 +327,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         releasedAt = SystemClock.elapsedRealtime()
         // Al volver (quizá horas después y en otro lugar), el rumbo no se calcula desde el punto de antes.
         courseFrom = null
+        advance = null
         bus.publish(Signal.SPEED, null, Source.GPS)
     }
 
@@ -430,6 +431,20 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
     /** Donde se midió el último rumbo calculado con el avance (para cuando el GPS no da uno confiable). */
     private var courseFrom: Location? = null
 
+    /** Yendo sin velocidad del GPS: cuándo se tomó [courseFrom] y el último avance ([Advance]), por nuestro reloj de llegada. */
+    private var courseAt = 0L
+    private var advance: Advance? = null
+
+    /**
+     * Hacia dónde vas ahora mismo, para saber por qué calle; null = detenido o no se sabe. Sirve también sin velocidad del
+     * GPS y con la hora del punto mal puesta ([headingNow]).
+     */
+    internal fun headingNow(): Float? {
+        val now = SystemClock.elapsedRealtime()
+        val gpsAge = if (lastGpsAt == 0L) Long.MAX_VALUE else now - lastGpsAt
+        return headingNow(bearing, lastGps?.takeIf { it.hasSpeed() }?.speed, gpsAge, advance, now)
+    }
+
     /**
      * Hacia dónde vas: el rumbo del GPS si es confiable; si no lo trae o viene impreciso (algunas pantallas mandan 0°),
      * el del avance entre lecturas (a partir de [COURSE_METERS]). Así el mapa siempre mira hacia adelante, como Waze.
@@ -448,15 +463,19 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
      */
     private fun courseWithoutSpeed(l: Location): Float? {
         val from = courseFrom
+        val now = SystemClock.elapsedRealtime()
         return when (courseStep(from?.distanceTo(l), l.accuracy, from?.elapsedRealtimeNanos ?: 0L, l.elapsedRealtimeNanos)) {
             CourseStep.START_OVER -> {
                 courseFrom = l.takeIf { it.accuracy <= COURSE_ACCURACY }
+                courseAt = now
                 null
             }
             CourseStep.WAIT -> null
             CourseStep.TURN -> {
+                advance = Advance(from!!.distanceTo(l) * 1_000f / (now - courseAt).coerceAtLeast(1L), now)
                 courseFrom = l
-                (from!!.bearingTo(l) + 360f) % 360f
+                courseAt = now
+                (from.bearingTo(l) + 360f) % 360f
             }
         }
     }

@@ -17,4 +17,24 @@ class DrivingHeadingTest {
         assertNull(reliableHeading(90f, speedMps = 8f, fixAgeMs = 60_000))
         assertNull(reliableHeading(null, speedMps = 8f, fixAgeMs = 500))
     }
+
+    /** Falla 7 de la auditoría del 2026-12-31: sin velocidad del GPS el límite se quedaba pegado y los radares callaban. */
+    @Test
+    fun withoutGpsSpeedTheAdvanceTellsYouAreMoving() {
+        val now = 100_000L
+        assertEquals(90f, headingNow(90f, null, 500, Advance(8f, now - 3_000), now)!!, 0f)
+        // Estacionado: nunca avanzó, avanzó apenas o ya hace rato.
+        assertNull(headingNow(90f, null, 500, null, now))
+        assertNull(headingNow(90f, null, 500, Advance(1f, now), now))
+        assertNull(headingNow(90f, null, 500, Advance(8f, now - 11_000), now))
+        // El GPS ya no da puntos.
+        assertNull(headingNow(90f, null, 6_000, Advance(8f, now - 6_000), now))
+    }
+
+    @Test
+    fun theSpeedOfTheGpsWinsOverTheAdvance() {
+        val now = 100_000L
+        assertEquals(90f, headingNow(90f, 8f, 500, null, now)!!, 0f)
+        assertNull(headingNow(90f, 0f, 500, Advance(8f, now), now))
+    }
 }

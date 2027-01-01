@@ -211,9 +211,7 @@ internal fun FreeCameraVoice(d: Dependencies) {
             val now = SystemClock.elapsedRealtime()
             if (now - last < CAMERA_LOOK_MS) return@collect
             last = now
-            val speed = if (p.hasSpeed()) p.speed else null
-            val age = (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos) / 1_000_000
-            val heading = reliableHeading(d.trip.bearing, speed, age) ?: return@collect
+            val heading = d.trip.headingNow() ?: return@collect
             val lat = p.latitude
             val lon = p.longitude
             val q = at
