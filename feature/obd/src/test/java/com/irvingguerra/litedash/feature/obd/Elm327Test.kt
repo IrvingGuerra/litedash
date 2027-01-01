@@ -163,6 +163,39 @@ class Elm327Test {
         assertEquals("", link.elm().init())
     }
 
+    @Test fun aScannerThatHangsUpOnResetIsGreetedWithoutIt() {
+        // Wi-Fi barato: cierra la conexión con "ATZ". Dos veces y ya no se le reinicia; los demás siguen con ATZ.
+        var saved: String? = null
+        val cuts = ResetCuts({ saved }) { saved = it }
+        fun connect(scanner: String, hangsUpOn: String?): List<String> {
+            val link = timedElm { null }
+            val closing = object : ElmLink by link {
+                override fun next(waitMs: Long) = if (link.sent.lastOrNull() == hangsUpOn) -1 else link.next(waitMs)
+            }
+            val e = Elm327(closing, now = { link.clock })
+            try {
+                e.init(reset = cuts.reset(scanner))
+            } catch (x: ObdException) {
+                assertEquals(ObdError.CONNECTION_LOST, x.kind)
+            }
+            cuts.tried(scanner, e.cutAtHello)
+            return link.sent
+        }
+        assertEquals(listOf("ATZ"), connect("wifi a", "ATZ"))
+        // Uno que sí conecta entre medio borra la cuenta: un corte suelto no dice nada del escáner.
+        assertEquals("ATZ", connect("wifi a", null).first())
+        assertEquals(listOf("ATZ"), connect("wifi a", "ATZ"))
+        assertEquals(listOf("ATZ"), connect("wifi a", "ATZ"))
+        assertEquals(listOf("ATI", "ATD", "ATE0"), connect("wifi a", "ATZ").take(3))
+        assertEquals("ATZ", connect("wifi b", null).first())
+        // Si tampoco aguanta sin reiniciar, no era eso: se vuelve a lo de siempre.
+        assertEquals(listOf("ATI"), connect("wifi a", "ATI"))
+        assertEquals("ATZ", connect("wifi a", null).first())
+        // Un corte más adelante (el auto se apagó a media preparación) no cuenta.
+        repeat(3) { connect("wifi a", "ATE0") }
+        assertEquals("ATZ", connect("wifi a", null).first())
+    }
+
     @Test fun primer_0100_desfasado_se_pregunta_otra_vez() {
         // Llegó un "OK" viejo en vez de la respuesta: antes era "el auto no contesta".
         var n = 0

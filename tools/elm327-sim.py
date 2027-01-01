@@ -10,6 +10,7 @@ pendiente y datos en vivo que cambian (velocidad, rpm, temperatura, gasolina, tu
 Para probar las alertas: --caliente (motor a 112 °C) y --sin-carga (alternador sin cargar,
 12.2 V con el motor andando). También contesta la presión de llantas de fábrica (Llantas →
 Auto (OBD)) como el módulo de su marca: ver MODULES; con --sin-tpms no la da.
+--reset-drops: como los escáneres Wi-Fi baratos que cortan la conexión al recibir ATZ.
 --encabezados: como los clones que ignoran ATH0, el modo 01 llega con "7E8" y el largo.
 
 Para reproducir clones malos (solo en las consultas del modo 01, así la preparación sale siempre):
@@ -34,6 +35,7 @@ parser.add_argument("--sin-carga", action="store_true", help="alternador sin car
 parser.add_argument("--sin-tpms", action="store_true", help="sin presión de llantas de fábrica")
 parser.add_argument("--jeep", choices=["wrangler", "gc", "renegade"],
                     help="un Jeep (VIN 1C4…) con su módulo de llantas (740; el Renegade en la red B, 18DAC7F1) en vez del Lancer")
+parser.add_argument("--reset-drops", action="store_true", help="corta la conexión al recibir ATZ")
 parser.add_argument("--sin-maf", action="store_true", help="sin flujo de aire (10) ni gasto de gasolina (5E)")
 parser.add_argument("--dos-computadoras", action="store_true",
                     help="la caja contesta las páginas de PIDs antes que el motor (solo rpm, velocidad y temperatura)")
@@ -290,6 +292,9 @@ class Handler(socketserver.BaseRequestHandler):
                 cmd = line.decode(errors="ignore").strip()
                 if not cmd:
                     continue
+                if ARGS.reset_drops and cmd.upper() == "ATZ":
+                    print("ATZ -> corte")
+                    return
                 out = reply(cmd, session)
                 prompt = prompt_fate(cmd)
                 print(cmd, "->", out.replace("\r", " | "), "" if prompt == "ok" else "[" + prompt + "]")

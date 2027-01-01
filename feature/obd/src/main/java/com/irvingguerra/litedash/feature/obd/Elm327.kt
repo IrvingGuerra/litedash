@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.obd
 
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -68,22 +69,28 @@ class Elm327(
 
     /**
      * Prepara el adaptador: reinicia, sin eco ni espacios, protocolo automático, y
-     * despierta la computadora del auto. Devuelve la versión del adaptador.
+     * despierta la computadora del auto. Devuelve la versión del adaptador. Sin [reset] no se reinicia: pide la versión
+     * ("ATI") y regresa todo a lo de fábrica ("ATD"); es para los que cortan la conexión al reiniciarse ([ResetCuts]).
      */
-    fun init(): String {
+    fun init(reset: Boolean = true): String {
         // La respuesta llega sin espacios ("ELM327V1.5"): se le regresa el suyo para mostrarla.
         // Hay clones que no contestan al reinicio y sí a lo demás: sin versión, se sigue.
+        val hello = if (reset) "ATZ" else "ATI"
         val version = try {
-            command("ATZ", 4_000).lastOrNull()?.replace("ELM327V", "ELM327 v") ?: ""
-        } catch (x: ObdException) {
-            if (x.kind != ObdError.ADAPTER_SILENT) throw x
-            log("ATZ sin respuesta")
+            command(hello, 4_000).lastOrNull()?.replace("ELM327V", "ELM327 v") ?: ""
+        } catch (x: IOException) {
+            if (x !is ObdException || x.kind != ObdError.ADAPTER_SILENT) {
+                cutAtHello = true
+                throw x
+            }
+            log("$hello sin respuesta")
             // Hay clones lentos que mandan su versión (y su ">") después: se espera un poco más a que se callen y
             // se resincroniza; si no, ese ">" tardío cerraría ATE0 y cada orden leería la respuesta de la anterior.
             settle(ATZ_GRACE_MS, ATZ_GRACE_MS + SETTLE_MAX_MS)
             resync()
             ""
         }
+        if (!reset) command("ATD")
         for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0")) command(c)
         // La primera consulta busca el protocolo del auto (puede tardar unos segundos).
         var probe = command("0100", 10_000)
@@ -99,6 +106,10 @@ class Elm327(
         if (probe.none { it.contains("4100") }) throw ObdException(ObdError.CAR_SILENT, probe.firstOrNull() ?: "sin respuesta")
         return version
     }
+
+    /** La conexión se cerró en la primera orden de [init]. */
+    var cutAtHello = false
+        private set
 
     /** Lo que contestó el auto al primer "0100" (para los reportes). */
     var firstReply: List<String> = emptyList()
@@ -355,6 +366,38 @@ internal fun parseModuleReply(request: String, lines: List<String>): IntArray? {
 internal fun joinedReply(lines: List<String>): String = lines
     .filterNot { MULTI_LENGTH.matches(it) }
     .joinToString("") { it.replace(MULTI_INDEX, "") }
+
+/**
+ * Los escáneres que cortan la conexión al recibir "ATZ" (Wi-Fi baratos): LiteDash repetía lo mismo en cada intento y no
+ * conectaba nunca. Tras [LIMIT] cortes seguidos ahí, a ese ([saved]) ya no se le reinicia. Si tampoco aguanta sin
+ * reiniciar, se olvida y se vuelve a lo de siempre.
+ */
+internal class ResetCuts(private val saved: () -> String?, private val save: (String?) -> Unit) {
+    private var last: String? = null
+    private var cuts = 0
+
+    /** ¿Se reinicia a [scanner] al conectar? */
+    fun reset(scanner: String) = saved() != scanner
+
+    /** Terminó un intento con [scanner]: [cut] = se cerró en la primera orden. Devuelve true si justo ahora se aprendió. */
+    fun tried(scanner: String, cut: Boolean): Boolean {
+        if (!cut || scanner != last) cuts = 0
+        last = scanner
+        if (!cut) return false
+        if (!reset(scanner)) {
+            save(null)
+            return false
+        }
+        if (++cuts < LIMIT) return false
+        cuts = 0
+        save(scanner)
+        return true
+    }
+
+    private companion object {
+        const val LIMIT = 2
+    }
+}
 
 /** Resincronizar: silencio que basta para dar la entrada por limpia, lo más que se espera ese silencio y el plazo del "ATI". */
 private const val QUIET_MS = 150L
