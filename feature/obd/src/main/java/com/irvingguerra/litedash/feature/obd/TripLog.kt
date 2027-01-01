@@ -1,7 +1,9 @@
 package com.irvingguerra.litedash.feature.obd
 
 import android.content.Context
+import android.util.Log
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,6 +46,12 @@ data class TripSummary(
 
 /** Un hueco más largo que esto entre lecturas no se cuenta (el adaptador se calló). */
 private const val MAX_GAP_MS = 5_000L
+
+/**
+ * Si los datos vuelven antes de esto es el mismo viaje: el escáner se cayó (con Bluetooth inestable tarda
+ * [ObdTiming.FLAKY_PAUSE_MS] en reintentar), la pantalla se reinició al dar marcha o se cargó gasolina.
+ */
+private const val TRIP_RESUME_MS = 10 * 60_000L
 
 /** Lo mínimo para guardarlo como viaje (prender el auto un momento no cuenta). */
 private const val MIN_SECONDS = 60
@@ -113,6 +121,36 @@ class TripRecorder(private val start: Long) {
             maxCoolant = maxCoolant,
             liters = liters.takeIf { hasFuel },
         )
+    }
+
+    /** ¿Lo que llegue a [now] sigue siendo este viaje? Con el reloj atrasado no se sabe: es otro. */
+    fun goesOn(now: Long): Boolean = now - last in 0..TRIP_RESUME_MS
+
+    /** Cómo va, en un renglón, para seguirlo si LiteDash o la pantalla se reinician ([decode]). */
+    fun encode(): String =
+        listOf(start, last, seconds, movingSeconds, km, maxKmh, maxRpm, maxCoolant ?: "", if (hasFuel) liters else "").joinToString(",")
+
+    companion object {
+        /** El viaje de [line]; null si no se entiende (un archivo a medias). */
+        fun decode(line: String): TripRecorder? {
+            val f = line.trim().split(',')
+            if (f.size != 9) return null
+            fun number(i: Int) = f[i].toFloatOrNull()?.takeIf { it.isFinite() }
+            val start = f[0].toLongOrNull() ?: return null
+            return TripRecorder(start).apply {
+                last = f[1].toLongOrNull()?.takeIf { it >= start } ?: return null
+                seconds = number(2) ?: return null
+                movingSeconds = number(3) ?: return null
+                km = number(4) ?: return null
+                maxKmh = number(5) ?: return null
+                maxRpm = number(6) ?: return null
+                maxCoolant = number(7)
+                number(8)?.let {
+                    liters = it
+                    hasFuel = true
+                }
+            }
+        }
     }
 }
 
@@ -196,29 +234,69 @@ fun rangeKm(fuelPercent: Float?, tankLiters: Float, kmPerLiter: Float?): Float? 
 }
 
 /**
- * Los viajes guardados, en un CSV chico dentro de la app (los últimos [KEEP]). Todo pasa
+ * Los viajes guardados, en un CSV chico dentro de la app (los últimos [KEEP]), y el que va en curso
+ * (`trips.csv.open`: muchas pantallas pierden la corriente con la llave, sin avisar). Todo pasa
  * en [Dispatchers.IO]: leer y escribir el archivo no debe trabar la pantalla.
  */
 class TripStore internal constructor(private val file: File) {
     constructor(context: Context) : this(File(context.filesDir, "trips.csv"))
+
+    private val open = File(file.path + ".open")
 
     /** Del más nuevo al más viejo. */
     suspend fun all(): List<TripSummary> = withContext(Dispatchers.IO) { readAll() }
 
     /**
      * Se escribe a un temporal y luego se le cambia el nombre (de un golpe): el viaje se guarda justo al apagar el
-     * auto y, si la corriente se va a media escritura, los viajes de antes siguen completos.
+     * auto y, si la corriente se va a media escritura, los viajes de antes siguen completos. Si [trip] ya estaba (siguió
+     * tras una pausa), se cambia por como va ahora.
      */
     suspend fun add(trip: TripSummary) = withContext(Dispatchers.IO) {
+        disk.withLock { put(trip) }
+    }
+
+    /** Anota el viaje en curso ([TripRecorder.encode]) por si la corriente se va; [done] = se pausó o terminó: a la lista. */
+    suspend fun keepOpen(state: String, done: TripSummary? = null) = withContext(Dispatchers.IO) {
         disk.withLock {
-            val kept = (readAll().reversed() + trip).takeLast(KEEP)
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText((listOf(HEADER) + kept.map { it.toCsv() }).joinToString("\n", postfix = "\n"))
-            if (!tmp.renameTo(file)) {
-                file.writeText(tmp.readText())
-                tmp.delete()
-            }
+            // Primero cómo va: si la corriente se va entre los dos, [leftOpen] termina de guardarlo.
+            tryWrite { write(open, state) }
+            if (done != null) tryWrite { put(done) }
         }
+    }
+
+    /** Al abrir LiteDash: el viaje que quedó en curso, ya en la lista (si los datos vuelven pronto, sigue); null = ninguno. */
+    suspend fun leftOpen(): TripRecorder? = withContext(Dispatchers.IO) {
+        disk.withLock {
+            val left = runCatching { open.readText() }.getOrNull()?.let(TripRecorder::decode)
+            left?.summary()?.let { trip -> tryWrite { put(trip) } }
+            left
+        }
+    }
+
+    private fun put(trip: TripSummary) {
+        val kept = (readAll().reversed().filter { it.start != trip.start } + trip).takeLast(KEEP)
+        write(file, (listOf(HEADER) + kept.map { it.toCsv() }).joinToString("\n", postfix = "\n"))
+    }
+
+    /** De un golpe y hasta el disco: sin [java.io.FileDescriptor.sync], un corte de corriente puede dejarlo vacío. */
+    private fun write(to: File, text: String) {
+        val tmp = File(to.path + ".tmp")
+        tmp.outputStream().use {
+            it.write(text.toByteArray())
+            it.fd.sync()
+        }
+        if (!tmp.renameTo(to)) {
+            to.writeText(text)
+            tmp.delete()
+        }
+    }
+
+    /** Sin espacio (o con la memoria fallando) no se guarda, pero LiteDash sigue. */
+    private inline fun tryWrite(block: () -> Unit) = try {
+        block()
+    } catch (e: IOException) {
+        Log.w("Trips", "no se pudo guardar el viaje", e)
+        Unit
     }
 
     /** El archivo para exportar, tal cual (con encabezados en inglés). */

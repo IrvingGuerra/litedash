@@ -70,6 +70,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.DateFormat
@@ -437,14 +439,44 @@ private fun tripSignals(d: Dependencies): List<String> =
  */
 private val tripSaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+/** Cada cuánto se anota el viaje en curso: es lo más que se pierde si la pantalla se queda sin corriente. */
+private const val TRIP_KEEP_MS = 30_000L
+
+/** El viaje que se graba: vive con el proceso, así sigue siendo el mismo si el escáner se cae un momento. */
+private object CurrentTrip {
+    private var trip: TripRecorder? = null
+    private val reading = Mutex()
+    private var read = false
+
+    /** Una vez por proceso: el que quedó a medias la vez pasada pasa a la lista. */
+    suspend fun readLeftOpen(store: TripStore) = reading.withLock {
+        if (read) return@withLock
+        trip = store.leftOpen()
+        read = true
+        if (trip != null) tripsRevision.intValue++
+    }
+
+    /** El de antes si sigue siendo el mismo viaje ([TripRecorder.goesOn]); si no, uno nuevo. */
+    suspend fun resume(store: TripStore): TripRecorder {
+        readLeftOpen(store)
+        val now = System.currentTimeMillis()
+        return trip?.takeIf { it.goesOn(now) } ?: TripRecorder(now).also { trip = it }
+    }
+}
+
 /**
  * Graba el viaje mientras el OBD esté conectado y "Registrar viajes" prendido: una lectura
  * por segundo; al desconectarse o al apagar el auto (el adaptador sigue conectado pero el auto no contesta:
- * [ObdRepository.carSilent]) se guarda el resumen, y al volver los datos empieza otro. Vive en el inicio,
+ * [ObdRepository.carSilent]) se guarda el resumen; al volver los datos sigue el mismo viaje si fue pronto
+ * ([TripRecorder.goesOn]) y si no empieza otro. Mientras, se anota cada [TRIP_KEEP_MS]. Vive en el inicio,
  * como las alertas, así sigue grabando con Waze o la música al frente.
  */
 @Composable
 fun TripRecorderEffect(d: Dependencies) {
+    val context = LocalContext.current
+    val store = remember { TripStore(context.applicationContext) }
+    val recording = d.prefs.tripLog && d.obdModule
+    LaunchedEffect(recording) { if (recording) CurrentTrip.readLeftOpen(store) }
     val obd = rememberObd(d, d.prefs.tripLog)
     if (obd?.state != ObdState.ON) return
     val silent = obd.carSilent
@@ -456,27 +488,32 @@ fun TripRecorderEffect(d: Dependencies) {
         onDispose { for (s in signals) d.bus.unwant(s) }
     }
     if (silent) return
-    val context = LocalContext.current
-    val recorder = remember { TripRecorder(System.currentTimeMillis()) }
-    LaunchedEffect(recorder) {
+    val recorder by produceState<TripRecorder?>(null) { value = CurrentTrip.resume(store) }
+    val trip = recorder ?: return
+    LaunchedEffect(trip) {
+        var kept = SystemClock.elapsedRealtime()
         while (true) {
             delay(1_000)
-            recorder.add(
+            trip.add(
                 System.currentTimeMillis(),
                 d.bus.value(Signal.SPEED), d.bus.value(Signal.RPM), d.bus.value(Signal.COOLANT),
                 d.bus.value(Signal.MAF), d.bus.value(Signal.FUEL_RATE),
             )
+            val now = SystemClock.elapsedRealtime()
+            if (now - kept >= TRIP_KEEP_MS) {
+                kept = now
+                store.keepOpen(trip.encode())
+            }
         }
     }
     // Al desconectarse (o salir de LiteDash del todo) se guarda lo que se juntó.
-    DisposableEffect(recorder) {
+    DisposableEffect(trip) {
         onDispose {
-            recorder.summary()?.let { trip ->
-                val store = TripStore(context.applicationContext)
-                tripSaveScope.launch {
-                    store.add(trip)
-                    tripsRevision.intValue++
-                }
+            val state = trip.encode()
+            val summary = trip.summary()
+            tripSaveScope.launch {
+                store.keepOpen(state, done = summary)
+                if (summary != null) tripsRevision.intValue++
             }
         }
     }
