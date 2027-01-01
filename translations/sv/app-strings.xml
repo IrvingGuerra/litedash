@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Bara i LiteDash</string>
     <string name="brightness_all_apps">I alla appar</string>
     <string name="brightness_permission">Behörighet saknas: tillåt \"Ändra systeminställningar\" för LiteDash.</string>
-    <string name="car_home_help">Snurra bilen med fingret på startskärmen. Ett tryck visar den stor (eller dess däck, om du valde det i Däck).</string>
+    <string name="car_home_help">Snurra bilen med fingret på startskärmen. Ett tryck visar den stor.</string>
     <string name="car_spin">Snurra av sig själv</string>
     <string name="car_stage">Utställningsplattform</string>
     <string name="car_stage_help">Ställer bilen på en rund sockel, som hos en bilhandlare.</string>

@@ -403,7 +403,7 @@
     <string name="brightness_only_litedash">LiteDash에서만</string>
     <string name="brightness_all_apps">모든 앱에서</string>
     <string name="brightness_permission">권한 없음: LiteDash에 \"시스템 설정 수정\"을 허용하세요.</string>
-    <string name="car_home_help">홈 화면에서 손가락으로 차를 돌려 보세요. 탭하면 크게 보여요(타이어에서 선택했다면 타이어를 보여 줘요).</string>
+    <string name="car_home_help">홈 화면에서 손가락으로 차를 돌려 보세요. 탭하면 크게 보여요.</string>
     <string name="car_spin">자동으로 회전</string>
     <string name="car_stage">전시대</string>
     <string name="car_stage_help">대리점 전시장처럼 차를 둥근 받침대 위에 올립니다.</string>

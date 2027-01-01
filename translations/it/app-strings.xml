@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Solo in LiteDash</string>
     <string name="brightness_all_apps">In tutte le app</string>
     <string name="brightness_permission">Manca un permesso: consenti \"Modifica impostazioni di sistema\" a LiteDash.</string>
-    <string name="car_home_help">Nella Home, ruota l\'auto con il dito. Un tocco la mostra in grande (o le sue gomme, se l\'hai scelto in Gomme).</string>
+    <string name="car_home_help">Nella Home, ruota l\'auto con il dito. Un tocco la mostra in grande.</string>
     <string name="car_spin">Gira da solo</string>
     <string name="car_stage">Pedana espositiva</string>
     <string name="car_stage_help">Mette l\'auto su una base rotonda, come in concessionaria.</string>

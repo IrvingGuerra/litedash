@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Μόνο στο LiteDash</string>
     <string name="brightness_all_apps">Σε όλες τις εφαρμογές</string>
     <string name="brightness_permission">Λείπει άδεια: επιτρέψτε την «Τροποποίηση ρυθμίσεων συστήματος» για το LiteDash.</string>
-    <string name="car_home_help">Στην αρχική, περιστρέψτε το αυτοκίνητο με το δάχτυλο. Ένα πάτημα το δείχνει μεγάλο (ή τα ελαστικά του, αν το επιλέξατε στα Ελαστικά).</string>
+    <string name="car_home_help">Στην αρχική, περιστρέψτε το αυτοκίνητο με το δάχτυλο. Ένα πάτημα το δείχνει μεγάλο.</string>
     <string name="car_spin">Περιστροφή μόνο του</string>
     <string name="car_stage">Πλατφόρμα έκθεσης</string>
     <string name="car_stage_help">Τοποθετεί το αυτοκίνητο σε στρογγυλή βάση, όπως σε αντιπροσωπεία.</string>

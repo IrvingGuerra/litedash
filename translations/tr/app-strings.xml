@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Yalnızca LiteDash’te</string>
     <string name="brightness_all_apps">Tüm uygulamalarda</string>
     <string name="brightness_permission">İzin eksik: LiteDash için \"Sistem ayarlarını değiştir\"e izin verin.</string>
-    <string name="car_home_help">Ana ekranda arabayı parmağınızla döndürün. Dokunuş onu büyük gösterir (veya Lastikler’de seçtiyseniz lastiklerini).</string>
+    <string name="car_home_help">Ana ekranda arabayı parmağınızla döndürün. Dokunuş onu büyük gösterir.</string>
     <string name="car_spin">Kendi kendine dön</string>
     <string name="car_stage">Sergi platformu</string>
     <string name="car_stage_help">Aracı bir bayideki gibi yuvarlak bir kaidenin üzerine koyar.</string>

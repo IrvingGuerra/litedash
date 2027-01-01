@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Alleen in LiteDash</string>
     <string name="brightness_all_apps">In alle apps</string>
     <string name="brightness_permission">Toestemming ontbreekt: sta \"Systeeminstellingen wijzigen\" toe voor LiteDash.</string>
-    <string name="car_home_help">Draai de auto op het startscherm met je vinger. Eén tik toont hem groot (of zijn banden, als je dat in Banden koos).</string>
+    <string name="car_home_help">Draai de auto op het startscherm met je vinger. Eén tik toont hem groot.</string>
     <string name="car_spin">Vanzelf draaien</string>
     <string name="car_stage">Presentatieplateau</string>
     <string name="car_stage_help">Zet de auto op een rond plateau, zoals bij een dealer.</string>

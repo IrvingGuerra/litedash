@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Nur in LiteDash</string>
     <string name="brightness_all_apps">In allen Apps</string>
     <string name="brightness_permission">Berechtigung fehlt: erlaube LiteDash \"Systemeinstellungen ändern\".</string>
-    <string name="car_home_help">Dreh das Auto auf dem Startbildschirm mit dem Finger. Ein Tipp zeigt es groß (oder seine Reifen, wenn du das unter Reifen gewählt hast).</string>
+    <string name="car_home_help">Dreh das Auto auf dem Startbildschirm mit dem Finger. Ein Tipp zeigt es groß.</string>
     <string name="car_spin">Von selbst drehen</string>
     <string name="car_stage">Ausstellungsplattform</string>
     <string name="car_stage_help">Stellt das Auto auf einen runden Sockel wie im Autohaus.</string>

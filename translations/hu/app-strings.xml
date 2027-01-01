@@ -406,7 +406,7 @@
     <string name="brightness_only_litedash">Csak a LiteDash-ben</string>
     <string name="brightness_all_apps">Minden alkalmazásban</string>
     <string name="brightness_permission">Hiányzó engedély: engedélyezd a „Rendszerbeállítások módosítása” opciót a LiteDash-nek.</string>
-    <string name="car_home_help">A kezdőképernyőn forgasd az autót az ujjaddal. Egy koppintás nagyban mutatja (vagy a gumijait, ha a Gumiknál ezt választottad).</string>
+    <string name="car_home_help">A kezdőképernyőn forgasd az autót az ujjaddal. Egy koppintás nagyban mutatja.</string>
     <string name="car_spin">Magától forog</string>
     <string name="car_stage">Kiállítási emelvény</string>
     <string name="car_stage_help">Kerek talapzatra állítja az autót, mint egy autószalonban.</string>

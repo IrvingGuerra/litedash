@@ -412,7 +412,7 @@
     <string name="brightness_only_litedash">Только в LiteDash</string>
     <string name="brightness_all_apps">Во всех приложениях</string>
     <string name="brightness_permission">Нет разрешения: разреши LiteDash «Изменение системных настроек».</string>
-    <string name="car_home_help">На главном экране крути машину пальцем. Нажатие покажет её крупно (или её шины, если так выбрано в «Шинах»).</string>
+    <string name="car_home_help">На главном экране крути машину пальцем. Нажатие покажет её крупно.</string>
     <string name="car_spin">Вращаться самому</string>
     <string name="car_stage">Выставочный подиум</string>
     <string name="car_stage_help">Ставит машину на круглую подставку, как в автосалоне.</string>

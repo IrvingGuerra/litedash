@@ -403,7 +403,7 @@
     <string name="brightness_only_litedash">仅在 LiteDash 中</string>
     <string name="brightness_all_apps">所有应用</string>
     <string name="brightness_permission">缺少权限：请允许 LiteDash“修改系统设置”。</string>
-    <string name="car_home_help">在主屏幕上用手指旋转车辆。点一下放大显示（如果在“轮胎”中选择了，则显示轮胎）。</string>
+    <string name="car_home_help">在主屏幕上用手指旋转车辆。点一下放大显示。</string>
     <string name="car_spin">自动旋转</string>
     <string name="car_stage">展示台</string>
     <string name="car_stage_help">把车辆放在圆形展台上，就像在汽车经销店里一样。</string>
