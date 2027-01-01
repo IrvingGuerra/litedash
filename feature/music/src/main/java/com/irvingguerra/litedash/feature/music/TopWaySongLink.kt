@@ -44,7 +44,8 @@ internal class TopWaySongLink private constructor(
             close()
             return left
         }
-        if (song.moving) {
+        // Solo si avanzó: en pausa los avisos siguen llegando cada segundo, y no deben alargar la espera.
+        if (song.advanced) {
             main.removeCallbacks(still)
             main.postDelayed(still, TopWaySong.STILL_MS)
         }
@@ -91,6 +92,10 @@ internal class TopWaySong {
     var moving = false
         private set
 
+    /** El último aviso movió el avance. */
+    var advanced = false
+        private set
+
     /** No hay canción: el celular no está (o aún no llega ningún aviso). */
     val none: Boolean get() = title.isEmpty()
 
@@ -109,6 +114,7 @@ internal class TopWaySong {
         title = newTitle
         artist = newArtist
         progress = at
+        advanced = moved
         val started = moved && !moving
         if (moved) moving = true
         if (!moving || sameSong && !started && now - toldAt < RENEW_MS) return null
@@ -128,6 +134,7 @@ internal class TopWaySong {
         artist = ""
         progress = null
         moving = false
+        advanced = false
     }
 
     private fun meta(playing: Boolean) =

@@ -39,6 +39,17 @@ class TopWaySongTest {
         assertEquals(meta("One", true), song.read(notice("One", 3_000), 6_000))
     }
 
+    /** En pausa los avisos siguen llegando iguales: ninguno cuenta como avance (si no, la pausa nunca se notaba). */
+    @Test fun repeatedNoticesWhilePausedDoNotAdvance() {
+        song.read(notice("One", 1_000), 0)
+        song.read(notice("One", 2_000), 1_000)
+        assertTrue(song.advanced)
+        for (s in 2L..4L) {
+            song.read(notice("One", 2_000), s * 1_000)
+            assertFalse(song.advanced)
+        }
+    }
+
     @Test fun nextSongIsToldAtOnce() {
         song.read(notice("One", 1_000), 0)
         song.read(notice("One", 2_000), 1_000)
