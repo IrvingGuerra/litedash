@@ -39,7 +39,7 @@ internal fun rememberOwnPids(d: Dependencies): List<OwnPid> {
  * pide al auto nada más mientras se ve; si ya lo quitaron de Taller, queda su nombre con «—».
  */
 @Composable
-internal fun OwnGaugeTile(d: Dependencies, signal: String, name: String, look: GaugeLook, onPick: () -> Unit, onWorkshop: () -> Unit) {
+internal fun OwnGaugeTile(d: Dependencies, signal: String, name: String, look: GaugeLook, onPick: () -> Unit, onWorkshop: () -> Unit, onOpen: () -> Unit) {
     val state = rememberObd(d)?.state
     val own = rememberOwnPids(d).firstOrNull { it.name == name }
     val on = state == ObdState.ON
@@ -51,7 +51,7 @@ internal fun OwnGaugeTile(d: Dependencies, signal: String, name: String, look: G
         else -> stringResource(R.string.gauge_no_obd)
     }
     val number = if (own != null && value != null) ownGaugeText(own, value, currentLocale()) else NO_SPEED
-    OwnGaugeCard(name, number, own?.unit.orEmpty(), look, d.prefs.carColor, note, onClick = if (on || own == null) onPick else onWorkshop)
+    OwnGaugeCard(name, number, own?.unit.orEmpty(), look, d.prefs.carColor, note, onClick = if (own == null) onPick else if (on) onOpen else onWorkshop)
 }
 
 /** El nombre arriba, el número tan grande como quepa y su unidad. */

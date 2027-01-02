@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -15,6 +16,12 @@ class OptionsPanelTest {
         for (type in WIDGET_OPTIONS) assertEquals(Panel.CustomizeWidget("a"), optionsPanelOf(type, "a"))
         // Solo los medidores abren el panel del medidor.
         for (type in listOf(TileTypes.SPEEDOMETER, TileTypes.GAUGE)) assertEquals(Panel.CustomizeGauge("a"), optionsPanelOf(type, "a"))
+    }
+
+    @Test
+    fun whatOpensBigWithATapAlsoHasOptions() {
+        // «Personalizar» junto al widget en grande lleva lo mismo que su engrane: nunca vacío.
+        for (type in BIG_WIDGETS) assertNotNull(optionsPanelOf(type, "a"))
     }
 
     @Test

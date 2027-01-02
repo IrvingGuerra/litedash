@@ -104,6 +104,7 @@ import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Radius
+import com.irvingguerra.litedash.core.ui.LocalWidgetPreview
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.ui.rememberHolidaySeason
 import com.irvingguerra.litedash.core.ui.blockTouches
@@ -148,7 +149,7 @@ import kotlin.math.roundToInt
  * Lo que se ve en grande sobre el tablero, a pantalla completa (la barra de apps se queda): crece desde su widget
  * (o desde el centro, si se abrió con la barra o el volante).
  */
-enum class Expanded { MEDIA, MAP, PHONE }
+enum class Expanded { MEDIA, MAP, PHONE, WIDGET }
 
 /** Qué panel está abierto encima del inicio (uno a la vez). */
 sealed interface Panel {
@@ -335,33 +336,13 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
                 .onGloballyPositioned { actions.onCarBounds(p.id, it.boundsInRoot()) }
                 // Mientras crece o se ve sola, la de la pieza se esconde (si no, se ve doble).
                 .graphicsLayer { alpha = if (actions.carHidden(p.id)) 0f else 1f }
-            val content = @Composable { onTires: (() -> Unit)? ->
-                HeroTile(
-                    d,
-                    p,
-                    car,
+            val piece = @Composable {
+                HomeHero(
+                    d, p, car,
                     // Una imagen sin foto abre su panel para elegirla; lo demás crece.
                     onClick = { if (p.type == TileTypes.IMAGE && ImageData.name(p.data).isEmpty()) actions.onPanel(Panel.CustomizeImage(p.id)) else actions.onCarOnly(p) },
-                    modifier = Modifier.fillMaxSize(),
-                    onTires = onTires,
+                    onTires = actions.onTires, modifier = hero, pills = !actions.editing(),
                 )
-            }
-            val piece = @Composable {
-                // Las llantas junto a cada rueda en la carretera y en el auto 3D (si ya se sabe dónde pisan
-                // y así se eligió); si no, en las esquinas. En una pieza chica las cuatro pastillas
-                // taparían todo: ahí solo la pieza Llantas o el aviso. Sin llantas no hace falta medir la pieza.
-                // Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
-                if (d.hasTpmsSource && showsTires(d, p) && WidgetFlags.carriesTires(p.type, p.data)) BoxWithConstraints(hero) {
-                    val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
-                    // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
-                    if (p.type == TileTypes.CAR && wheels) LaunchedEffect(car) { d.cars.fetchWheels(car) }
-                    val pills = maxWidth >= PILLS_MIN_WIDTH && maxHeight >= PILLS_MIN_HEIGHT && !actions.editing()
-                    val onWheels = p.type == TileTypes.ROAD || p.type == TileTypes.CAR && wheels && car?.wheels != null
-                    if (onWheels) content(actions.onTires.takeIf { pills }) else {
-                        content(null)
-                        if (pills) TirePills(d, actions.onTires)
-                    }
-                } else Box(hero) { content(null) }
             }
             // El auto 3D o la carretera con la tarjeta de los demás widgets detrás, si así se eligió (sobre el mapa de
             // fondo no se confunde con tu posición, D#119). La tarjeta se queda en su lugar mientras el auto crece.
@@ -392,7 +373,10 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
             artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
         )
-        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data), centered = WidgetFlags.clockCentered(p.data))
+        // Un toque los abre en grande, con sus opciones a la mano ([BigWidget]).
+        in BIG_WIDGETS -> Box(
+            Modifier.expandable(p, actions).clickable(interactionSource = null, indication = null) { actions.onExpand(Expanded.WIDGET, p) },
+        ) { SimpleTile(d, p, actions) }
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.CAMERA -> CameraTile(d, editing = actions.editing(), onOpen = { actions.onPanel(Panel.CameraSettings) })
@@ -402,12 +386,6 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
         )
         TileTypes.WEATHER -> WeatherTile(d.weather, days = p.flag(WidgetFlags.DAYS), range = p.flag(WidgetFlags.RANGE))
         TileTypes.TRIP -> TripTile(d, time = p.flag(WidgetFlags.TIME), average = p.flag(WidgetFlags.AVERAGE), heading = p.flag(WidgetFlags.HEADING), service = p.flag(WidgetFlags.SERVICE))
-        TileTypes.SPEEDOMETER -> SpeedometerTile(d, remember(p.data) { GaugeLook.parse(p.data) })
-        TileTypes.GAUGE -> GaugeTile(
-            d, signalOf(p.data), remember(p.data) { GaugeLook.parse(p.data) },
-            onPick = { actions.onPanel(Panel.PickGauge(p.id)) },
-            onWorkshop = { actions.onPanel(Panel.Workshop) },
-        )
         TileTypes.WORKSHOP -> HealthTile(d, showCar = p.flag(WidgetFlags.CAR)) { actions.onPanel(Panel.Workshop) }
         TileTypes.THEME -> ThemeTile(d.prefs)
         // Sin app de Android Auto / CarPlay: sus ajustes, para elegirla.
@@ -457,9 +435,30 @@ private fun savedApp(d: Dependencies, loaded: List<App>?, data: String): App? = 
     if (loaded == null) appOfKey(key) else d.apps.find(loaded, key) ?: appOfKey(key).takeIf { key !in d.apps.screens }
 }
 
+/** Los widgets que un toque abre en grande tal cual son, con sus opciones al lado ([BigWidget]). */
+internal val BIG_WIDGETS = setOf(TileTypes.CLOCK, TileTypes.SPEEDOMETER, TileTypes.GAUGE)
+
+/** Un widget de [BIG_WIDGETS], igual en el inicio y en grande. */
+@Composable
+internal fun SimpleTile(d: Dependencies, p: Tile, actions: TileActions) {
+    when (p.type) {
+        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data), centered = WidgetFlags.clockCentered(p.data))
+        TileTypes.SPEEDOMETER -> SpeedometerTile(d, remember(p.data) { GaugeLook.parse(p.data) })
+        TileTypes.GAUGE -> GaugeTile(
+            d, signalOf(p.data), remember(p.data) { GaugeLook.parse(p.data) },
+            onPick = { actions.onPanel(Panel.PickGauge(p.id)) },
+            onWorkshop = { actions.onPanel(Panel.Workshop) },
+            onOpen = { actions.onExpand(Expanded.WIDGET, p) },
+        )
+    }
+}
+
 /** Llena la pieza y avisa dónde está: de ahí crece al verse en grande ([Expanded]). */
-private fun Modifier.expandable(p: Tile, actions: TileActions) =
-    fillMaxSize().onGloballyPositioned { actions.onCarBounds(p.id, it.boundsInRoot()) }
+@Composable
+private fun Modifier.expandable(p: Tile, actions: TileActions): Modifier =
+    // La vista previa de sus opciones no es su lugar en el inicio: al cerrar se encogería hacia allá.
+    if (LocalWidgetPreview.current) fillMaxSize()
+    else fillMaxSize().onGloballyPositioned { actions.onCarBounds(p.id, it.boundsInRoot()) }
 
 /**
  * El módulo apagado del que depende una pieza (su nombre), o null si se puede ver: el Taller y
@@ -591,6 +590,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // El auto en grande con sus opciones al lado («Personalizar») y, si las llantas se abrieron desde «Tu auto», esa
     // pieza: así las dos vistas se cambian entre sí arriba ([BigCarViews]) y la siguiente vez abre la última.
     var carStudio by remember { mutableStateOf(false) }
+    var carTab by remember { mutableStateOf(CarTab.LOOK) }
+    // Las opciones del widget en grande ([BigWidget]), abiertas a su lado.
+    var widgetOptions by remember { mutableStateOf(false) }
     var tiresOfCar by remember { mutableStateOf<Tile?>(null) }
     fun openTires(from: Tile? = null) {
         tiresOfCar = from
@@ -633,6 +635,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         carLayer.open = false
         editing = false
         if (expandedShown == null) expandedFrom = from
+        widgetOptions = false
         expanded = what
     }
     // La pantalla Música en [tab] (null = la de lo que suena); [browse] la abre en la biblioteca y [from] es el
@@ -835,6 +838,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             tiresLayer.open -> tiresLayer.open = false
             carLayer.open && carStudio -> carStudio = false
             carLayer.open -> carLayer.open = false
+            expanded == Expanded.WIDGET && widgetOptions -> widgetOptions = false
             expanded != null -> expanded = null
             else -> editing = false
         }
@@ -876,7 +880,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 // En la vista previa de las opciones del widget no: ahí se está personalizando.
                 if (panel == null && !editing) {
                     if (what == Expanded.MEDIA) openMedia(if (tile.type == TileTypes.RADIO) MediaTab.RADIO else MediaTab.MUSIC, from = tile)
-                    else expand(Expanded.MAP, tile)
+                    else expand(what, tile)
                 }
             },
         )
@@ -1167,6 +1171,16 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                             browse = mediaBrowse,
                                             // Sin la barra de arriba, la pastilla de la guía va en su encabezado (flotando taparía sus botones).
                                             guide = guidePill.takeIf { !showTime },
+                                            // El widget que se tocó o, si se llegó por la barra, el primero de la página.
+                                            onOptions = run {
+                                                val type = if (mediaTab == MediaTab.RADIO) TileTypes.RADIO else TileTypes.MUSIC
+                                                val tiles = d.dashboard.shown.filter { it.type == type }
+                                                (tiles.firstOrNull { it.id == expandedFrom?.id } ?: tiles.firstOrNull())?.let { t -> { panel = Panel.CustomizeWidget(t.id) } }
+                                            },
+                                        )
+                                        Expanded.WIDGET -> BigWidget(
+                                            d, expandedFrom?.id, widgetOptions, { widgetOptions = it }, close, actions, Modifier.padding(6.dp),
+                                            guide = guidePill.takeIf { !showTime },
                                         )
                                         Expanded.MAP -> {
                                             val app = externalMapApp(d, apps)
@@ -1340,7 +1354,11 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         SpeedLimitEngine(d)
         FreeCameraVoice(d)
 
-        val big = bigTile
+        // En «En el inicio», el widget tal como está guardado: así se ve cada cambio (y ahí se queda al salir de esa parte).
+        val savedCar = bigTile?.takeIf { it.isCar }?.let { d.dashboard.tile(it.id) }?.takeIf { it.isCar }
+        val asHome = carStudio && carTab == CarTab.HOME && savedCar != null
+        LaunchedEffect(asHome, savedCar) { if (asHome) bigTile = savedCar }
+        val big = if (asHome) savedCar else bigTile
         if (carLayer.shown && panel == null && big != null) {
             // «Tu auto» lleva arriba sus botones (la imagen, no) y, con «Personalizar», sus opciones al lado.
             val isCar = big.isCar
@@ -1350,7 +1368,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 onTap = { if (carStudio) carStudio = false else carLayer.open = false }, onReady = { carLayer.ready = true },
                 // La carretera (y el auto desde arriba, si la lleva) enseña arriba la velocidad: siempre debajo de los botones.
                 top = if (isCar && (carStudio || big.carView == CarView.ROAD || big.carView == CarView.TOP && WidgetFlags.carSpeed(big.data))) CAR_BAR_HEIGHT else 0.dp,
-                side = if (isCar && carStudio) { m -> CarLookPanel(d, car, m) } else null,
+                asHome = asHome,
+                side = if (isCar && carStudio) { m -> CarLookPanel(d, savedCar ?: big, carTab, { carTab = it }, m) } else null,
             )
             // Con la guía, su pastilla arriba (como en la música en grande); el resto de la pantalla sigue cerrando el auto.
             if (!isCar && guidePill != null) Box(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 12.dp, start = 16.dp, end = 16.dp)) { guidePill() }
@@ -1361,8 +1380,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { guidePill?.invoke() }
-                // La vista que se elija se queda en el widget; las llantas, para la siguiente vez que se toque.
-                BigCarViews(
+                // La vista que se elija se queda en el widget; las llantas, para la siguiente vez que se toque. En «En el
+                // inicio» la vista se elige entre sus opciones.
+                if (!asHome) BigCarViews(
                     d, big, big.carView, { bigTile = showCarAs(big, it) },
                     onTires = {
                         d.prefs.carTap = CarTap.TIRES
@@ -1691,9 +1711,6 @@ private fun statusBarHiddenHeight(): Dp {
     return with(density) { (always - now).coerceAtLeast(0).toDp() }
 }
 
-/** Tamaño mínimo de la pieza del auto o imagen para ponerle las pastillas de llantas en sus esquinas. */
-private val PILLS_MIN_WIDTH = 220.dp
-private val PILLS_MIN_HEIGHT = 160.dp
 
 /** Lo más que el auto en grande espera a estar pintado antes de crecer, lo que tarda en crecer y en regresar. */
 /** El lugar de los botones del auto en grande, arriba: con sus opciones abiertas, el auto y ellas empiezan debajo (solo, el auto no los toca). */

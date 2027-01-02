@@ -255,8 +255,8 @@ private const val RANGE_LOW_KM = 50f
  * elegir; sin adaptador lleva al Taller; si el auto no da ese dato, lo dice.
  */
 @Composable
-fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Unit, onWorkshop: () -> Unit) {
-    ownSignalName(signal)?.let { return OwnGaugeTile(d, signal, it, look, onPick, onWorkshop) }
+fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Unit, onWorkshop: () -> Unit, onOpen: () -> Unit) {
+    ownSignalName(signal)?.let { return OwnGaugeTile(d, signal, it, look, onPick, onWorkshop, onOpen) }
     val spec = gaugeOf(signal)
         ?: return ShortcutTile(Icons.plus, stringResource(R.string.tile_gauge), stringResource(R.string.gauge_pick), onPick)
     // Con un adaptador ya guardado, se reconecta solo (sin abrir el Taller).
@@ -278,8 +278,8 @@ fun GaugeTile(d: Dependencies, signal: String, look: GaugeLook, onPick: () -> Un
         return SpecGaugeCard(spec, null, d.prefs.units, look, d.prefs.carColor, onClick = onWorkshop, note = stringResource(R.string.gauge_range_no_tank))
     }
     val value = d.bus.watch(spec.signal)
-    // Un toque cambia qué dato muestra.
-    SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onPick, warns = spec.warns(obd))
+    // Un toque lo abre en grande (ahí se personaliza y se cambia su dato).
+    SpecGaugeCard(spec, value, d.prefs.units, look, d.prefs.carColor, onClick = onOpen, warns = spec.warns(obd))
 }
 
 /** ¿Este dato se pinta de advertencia? El voltaje que mide el adaptador, no. */

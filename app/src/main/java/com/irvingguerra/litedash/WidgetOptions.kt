@@ -298,7 +298,7 @@ private fun FlagRow(d: Dependencies, tile: Tile, key: String, title: Int) {
 
 /** Las opciones de cada tipo de widget. */
 @Composable
-private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPickApp: () -> Unit, onPickWidget: () -> Unit, onSound: () -> Unit) {
+internal fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App> = emptyList(), onPickApp: () -> Unit = {}, onPickWidget: () -> Unit = {}, onSound: () -> Unit = {}) {
     val c = LocalColors.current
     when (tile.type) {
         TileTypes.CLOCK -> {

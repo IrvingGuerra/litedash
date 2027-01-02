@@ -60,6 +60,8 @@ fun MusicExpanded(
     startBrowsing: Boolean = false,
     /** La letra de lo que toca el reproductor propio (un `.lrc` junto a la canción); null = no hay. */
     lyrics: Lyrics? = null,
+    /** Las opciones del widget Música (null = sin engrane). */
+    onOptions: (() -> Unit)? = null,
     browser: @Composable (onPicked: () -> Unit) -> Unit,
 ) {
     val song = repo.song
@@ -88,6 +90,7 @@ fun MusicExpanded(
                 else Spacer(Modifier.size(48.dp))
             }
             if (files) HeaderButton(if (library) Icons.music else Icons.list) { browsing = !browsing }
+            if (onOptions != null) HeaderButton(Icons.settings, onOptions)
             val app = song?.pkg?.ifEmpty { null } ?: repo.modeApp
             if (app != null && !repo.isOwn(app)) HeaderButton(Icons.openExternal) { repo.openApp() }
         }

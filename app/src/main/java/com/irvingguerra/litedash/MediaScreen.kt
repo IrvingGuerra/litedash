@@ -45,6 +45,8 @@ fun MediaScreen(
     browse: Boolean = false,
     /** La pastilla de la guía, entre las pestañas y cerrar (null = nada). */
     guide: (@Composable () -> Unit)? = null,
+    /** Las opciones del widget de esta pestaña (null = no hay uno en la página). */
+    onOptions: (() -> Unit)? = null,
 ) {
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -58,9 +60,9 @@ fun MediaScreen(
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when (tab) {
-                MediaTab.MUSIC -> MusicExpanded(d.music, startBrowsing = browse, lyrics = Player.lyrics, browser = { picked -> PlayerBrowser(PlayerSource.USB, picked, Modifier.fillMaxSize()) })
+                MediaTab.MUSIC -> MusicExpanded(d.music, startBrowsing = browse, lyrics = Player.lyrics, onOptions = onOptions, browser = { picked -> PlayerBrowser(PlayerSource.USB, picked, Modifier.fillMaxSize()) })
                 MediaTab.RADIO -> RadioExpanded(
-                    d.music, onSettings = onRadioSettings,
+                    d.music, onSettings = onRadioSettings, onOptions = onOptions,
                     browser = if (d.music.radioInternet) { picked ->
                         // La distancia a cada estación en la unidad elegida (Inicio y apariencia → Unidades).
                         val miles = d.prefs.units.miles

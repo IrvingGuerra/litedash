@@ -38,6 +38,8 @@ fun RadioExpanded(
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     browser: (@Composable (onPicked: () -> Unit) -> Unit)? = null,
+    /** Las opciones del widget Radio (null = sin engrane). */
+    onOptions: (() -> Unit)? = null,
 ) {
     val c = LocalColors.current
     val song = repo.radio.song
@@ -51,6 +53,7 @@ fun RadioExpanded(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Label(stringResource(R.string.radio).uppercase(), Typography.label, c.textMuted, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 4.dp))
             if (canBrowse) HeaderButton(if (browsing) Icons.radio else Icons.list) { browsing = !browsing }
+            if (onOptions != null) HeaderButton(Icons.settings, onOptions)
             if (!internet && repo.sourceApps[SourceKind.RADIO] != null) HeaderButton(Icons.openExternal) { repo.openRadioApp() }
         }
         Spacer(Modifier.height(12.dp))

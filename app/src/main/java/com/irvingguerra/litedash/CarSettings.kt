@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -65,6 +66,7 @@ import com.irvingguerra.litedash.core.ui.raised
 import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
+import com.irvingguerra.litedash.feature.dashboard.Tile
 import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
 import com.irvingguerra.litedash.feature.car.FactoryCar
@@ -197,17 +199,32 @@ private fun CarPicture(prefs: Preferences, cars: CarRepository, pkg: CarPackage?
 }
 
 /**
- * La apariencia del auto junto al auto en grande (tocar el auto del inicio → «Personalizar»): lo mismo de Ajustes → Tu
- * auto. El catálogo no se pide aquí: se usa el que ya se haya leído (sin él, el acabado sale si el auto ya lo trae).
+ * Las opciones de «Tu auto» junto al auto en grande (tocar el auto del inicio → «Personalizar»), en sus dos partes
+ * ([CarTab]). [tile] es su widget.
  */
 @Composable
-internal fun CarLookPanel(d: Dependencies, pkg: CarPackage?, modifier: Modifier) {
+internal fun CarLookPanel(d: Dependencies, tile: Tile, tab: CarTab, onTab: (CarTab) -> Unit, modifier: Modifier) {
     Card(modifier.blockTouches()) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) { CarLook(d.prefs, d.cars, pkg, pkg?.let { d.cars.knownEntry(it.id) }, brief = true) }
+        Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            CarTabs(tab, onTab)
+            key(tab) {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) { if (tab == CarTab.LOOK) CarLookOptions(d) else CarHomeOptions(d, tile) }
+            }
+        }
     }
+}
+
+/**
+ * Cómo es tu auto, lo mismo de Ajustes → Tu auto. El catálogo no se pide aquí: se usa el que ya se haya leído (sin él, el
+ * acabado sale si el auto ya lo trae).
+ */
+@Composable
+internal fun ColumnScope.CarLookOptions(d: Dependencies) {
+    val pkg = d.cars.pkg(d.prefs.carModel)
+    CarLook(d.prefs, d.cars, pkg, pkg?.let { d.cars.knownEntry(it.id) }, brief = true)
 }
 
 /**

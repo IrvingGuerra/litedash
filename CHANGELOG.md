@@ -4,6 +4,14 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Cambiado
+- **Opciones a un toque:** ya no hace falta dejar presionado para cambiar cómo se ve un widget.
+- **Tu auto:** «Personalizar» ahora tiene dos partes: «Tu auto» (color, acabado…) y «En el inicio» (vista, tarjeta, presión de las llantas). Son las mismas si entras desde Acomodar tu inicio.
+- **Velocímetro, medidores y hora:** al tocarlos se abren en grande, con «Personalizar» arriba. El dato de un medidor se cambia ahí.
+- **Música y radio en grande:** un botón nuevo lleva a las opciones de ese widget.
+
 ## [1.15.31] - 2027-01-02
 
 ### Agregado

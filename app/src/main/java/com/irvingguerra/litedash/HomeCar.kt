@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Icons
+import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Typography
@@ -124,6 +126,35 @@ fun HeroTile(
     }
 }
 
+/**
+ * [HeroTile] como va en el inicio: con las llantas junto a cada rueda en la carretera y en el auto 3D (si ya se sabe dónde
+ * pisan y así se eligió); si no, en las esquinas. En un widget chico las cuatro pastillas taparían todo: ahí solo el widget
+ * Llantas o el aviso. Cada carretera y auto dice si las lleva (su ajuste); si no lo tiene, lo de Ajustes → Llantas.
+ * [pills] = false las esconde (al acomodar).
+ */
+@Composable
+fun HomeHero(
+    d: Dependencies, tile: Tile, pkg: CarPackage?, onClick: () -> Unit, onTires: () -> Unit, modifier: Modifier = Modifier,
+    pills: Boolean = true, onReady: (() -> Unit)? = null,
+) {
+    // Sin llantas no hace falta medir el widget.
+    if (!d.hasTpmsSource || !showsTires(d, tile) || !WidgetFlags.carriesTires(tile.type, tile.data)) {
+        return Box(modifier) { HeroTile(d, tile, pkg, onClick, Modifier.fillMaxSize(), onReady) }
+    }
+    BoxWithConstraints(modifier) {
+        val wheels = d.prefs.tiresOnCar != TiresOnCar.CORNERS
+        // Dónde pisa cada rueda: un archivo chico aparte del paquete, se pide la primera vez.
+        if (tile.type == TileTypes.CAR && wheels) LaunchedEffect(pkg) { d.cars.fetchWheels(pkg) }
+        val fits = pills && maxWidth >= PILLS_MIN_WIDTH && maxHeight >= PILLS_MIN_HEIGHT
+        val onWheels = tile.type == TileTypes.ROAD || tile.type == TileTypes.CAR && wheels && pkg?.wheels != null
+        HeroTile(d, tile, pkg, onClick, Modifier.fillMaxSize(), onReady, onTires.takeIf { fits && onWheels })
+        if (fits && !onWheels) TirePills(d, onTires)
+    }
+}
+
+/** Tamaño mínimo de la pieza del auto o imagen para ponerle las pastillas de llantas en sus esquinas. */
+private val PILLS_MIN_WIDTH = 220.dp
+private val PILLS_MIN_HEIGHT = 160.dp
 /** Cuánto del alto ocupa el auto con los faros prendidos: lo de arriba es para el haz. */
 private const val LIT_CAR_SHARE = 0.72f
 /** Lo mismo con la velocidad adelante y sin el haz: le basta con menos lugar. */
@@ -184,7 +215,7 @@ private fun CarFromAbove(d: Dependencies, lights: Boolean, speed: Boolean, onCli
  * 0 (en su pieza) a 1 (completo) y se lee solo al dibujar: la animación no
  * vuelve a armar nada. El auto se pinta una vez al tamaño final y la GPU lo escala. [top] deja lugar arriba para
  * botones. Con [side] (las opciones del auto), el auto se queda con la mitad de la pantalla y ellas con la otra (al lado
- * acostada, abajo de pie): se ve el cambio mientras se edita.
+ * acostada, abajo de pie): se ve el cambio mientras se edita. [asHome]: con sus llantas y su tarjeta, como va en el inicio.
  */
 @Composable
 fun CarOnly(
@@ -197,6 +228,7 @@ fun CarOnly(
     onTap: () -> Unit,
     onReady: () -> Unit,
     top: Dp = 0.dp,
+    asHome: Boolean = false,
     side: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -247,7 +279,12 @@ fun CarOnly(
                     }
                 },
         ) {
-            HeroTile(d, tile, pkg, onClick = onTap, onReady = onReady)
+            val piece = @Composable { HomeHero(d, tile, pkg, onTap, onTap, Modifier.fillMaxSize(), onReady = onReady) }
+            when {
+                !asHome -> HeroTile(d, tile, pkg, onClick = onTap, onReady = onReady)
+                WidgetFlags.carCard(tile.data) -> Card(Modifier.fillMaxSize()) { piece() }
+                else -> piece()
+            }
         }
         if (side != null) {
             val box = if (wide) full.copy(left = full.center.x + gap / 2) else full.copy(top = to.bottom + gap)

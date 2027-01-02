@@ -3,6 +3,14 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **Options one tap away:** no more touch and hold to change how a widget looks.
+- **Your car:** "Customize" now has two parts: "Your car" (color, finish…) and "On the home screen" (view, card, tire pressure). They are the same when you come from Arrange your home.
+- **Speedometer, gauges and clock:** tap them to open them big, with "Customize" at the top. That is also where you change what a gauge shows.
+- **Music and radio, full size:** a new button takes you to that widget's options.
+
 ## [1.15.31] - 2027-01-02
 
 ### Added
