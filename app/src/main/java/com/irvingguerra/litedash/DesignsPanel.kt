@@ -117,7 +117,7 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 // El Diseño Navidad aparece en cuanto empieza su temporada (p. ej. al ponerse la hora).
                 val season = rememberHolidaySeason()
-                val designs = remember(season) { galleryDesigns() }
+                val designs = remember(season) { galleryDesigns(using = prefs.design) }
                 val columns = if (grid.vertical || maxWidth < THREE_COLUMNS) 2 else 3
                 val gap = 16.dp
                 // Un pelo menos: con el ancho justo, el redondeo a pixeles mandaba al último al renglón de abajo.

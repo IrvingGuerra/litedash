@@ -100,7 +100,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
 
         /** De quién es el haz de [d]: suyo o, con un tono que trae el fondo de otro Diseño (Mosaico), el de ese. */
         private fun hazeOf(d: Design): String =
-            if (d.wallpaper == null || designOf(d.id)?.wallpaper == d.wallpaper) d.id else DESIGNS.firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
+            if (d.wallpaper == null || designOf(d.id)?.wallpaper == d.wallpaper) d.id else (DESIGNS + RETIRED_DESIGNS).firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
 
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(

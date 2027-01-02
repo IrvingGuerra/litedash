@@ -33,11 +33,11 @@ class DesignsTest {
     @Test
     fun designsWithTheirOwnLayoutsAndClassicFirst() {
         assertEquals(
-            listOf("classic", "simple", "route", "graphite", "cloud", "track", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("classic", "simple", "route", "track", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
-        assertEquals(listOf("cloud" to ThemeMode.LIGHT, "boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
+        assertEquals(listOf("boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
         assertEquals(listOf("boardwalk"), DESIGNS.filter { it.stage != null }.map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (Columna se queda sin Diseño y Bosque solo lo
         // usa el de Navidad, que va aparte: las páginas que ya las tienen se siguen armando con ellas; la de Arena es
@@ -45,7 +45,7 @@ class DesignsTest {
         assertEquals(DESIGN_TEMPLATES.filter { t -> DESIGNS.any { it.template == t } }, DESIGNS.map { it.template })
         assertEquals(
             listOf(Template.DESIGN_COLUMN, Template.DESIGN_FOREST),
-            DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
+            DESIGN_TEMPLATES.filter { t -> (DESIGNS + RETIRED_DESIGNS).none { it.template == t } },
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
         assertEquals("classic", FACTORY_DESIGN.id)
@@ -63,6 +63,20 @@ class DesignsTest {
         assertEquals("navidad-bosque-hd", themedWallpaper(HOLIDAY_DESIGN.wallpaper!!, dark = true))
         assertEquals("navidad-nieve-hd", themedWallpaper(HOLIDAY_DESIGN.wallpaper!!, dark = false))
         assertEquals(3, HOLIDAY_DESIGN.carColors().toSet().size)
+    }
+
+    /** Los retirados no se ofrecen, pero a quien trae uno puesto no se le quita ni se le cambia de nombre. */
+    @Test
+    fun retiredDesignsStayOnlyForWhoeverUsesThem() {
+        val november = Calendar.getInstance().apply { clear(); set(2026, Calendar.NOVEMBER, 30, 12, 0) }
+        assertEquals(listOf("graphite", "cloud", "neon", "emerald"), RETIRED_DESIGNS.map { it.id })
+        for (d in RETIRED_DESIGNS) {
+            assertEquals(d, designOf(d.id))
+            assertTrue(DESIGNS.none { it.id == d.id })
+            assertEquals(DESIGNS + d, galleryDesigns(november, using = d.id))
+            assertTrue(d.matches(d.over(mine, ownCar = false), ownCar = false))
+        }
+        assertEquals(DESIGNS, galleryDesigns(november, using = "track"))
     }
 
     @Test
@@ -325,7 +339,7 @@ class DesignsTest {
         val new = listOf("zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
         // Ninguno cae al fondo liso del tema ni se parece a otro (Ruta lleva el mapa).
         for (d in new) assertTrue(d.id, DesignColors.of(d, dark = false).let { it.base != it.ui.background })
-        val all = DESIGNS.filter { it.wallpaper != null }
+        val all = (DESIGNS + RETIRED_DESIGNS).filter { it.wallpaper != null }
         assertEquals(all.size, all.map(::haze).toSet().size)
         // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
         val mosaic = designOf("mosaic")!!

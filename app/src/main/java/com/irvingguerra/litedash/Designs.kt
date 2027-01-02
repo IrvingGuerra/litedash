@@ -117,15 +117,6 @@ val DESIGNS = listOf(
         tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
     ),
     Design(
-        "graphite", R.string.design_graphite, R.string.design_graphite_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
-        wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4), tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
-    ),
-    Design(
-        "cloud", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT,
-        wallpaper = "nube-dunas", carColor = Color(0xFFF4F6F8), accent = Color(0xFFFF9F0A),
-        tones = tones(0xFF0A84FF, 0xFFFF375F, 0xFF30B37A), fixedTheme = true,
-    ),
-    Design(
         "track", R.string.design_track, R.string.design_track_tagline, Template.DESIGN_TRACK, ThemeMode.DARK,
         wallpaper = "pista-ocaso", carColor = Color(0xFFA3141D), cardOpacity = glass(0.5f), accent = Color(0xFFFF453A),
         // El mapa grafito de su galería («Como mi interfaz» sin color de tarjetas tomaría el rojo de la interfaz).
@@ -136,23 +127,6 @@ val DESIGNS = listOf(
             Tone(Color(0xFFFFD60A), carColor = Color(0xFFD9A400)),
             Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
         ),
-    ),
-    Design(
-        "neon", R.string.design_neon, R.string.design_neon_tagline, Template.DESIGN_NEON, ThemeMode.DARK,
-        wallpaper = "neon-luna", carColor = Color(0xFF1D2026), cardColor = Color(0xFF7A3FE0), accent = Color(0xFFFF4F9A),
-        mapPalette = MapPalettes.INTERFACE,
-        tones = listOf(
-            Tone(Color(0xFF35E0FF), cardColor = Color(0xFF1466C8)),
-            Tone(Color(0xFFB6FF4F), cardColor = Color(0xFF0F7A5A)),
-            Tone(Color(0xFFFFB224), cardColor = Color(0xFFB3261E)),
-        ),
-    ),
-    // Esmeralda, para lucir el vidrio: puro cristal sobre la aurora verde (de día, la niebla del valle), con muchas
-    // tarjetas. (Sus fondos se llaman `cristal-…`: así nació y ya estaban en el sitio.)
-    Design(
-        "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
-        wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),
-        mapPalette = MapPalettes.INTERFACE,
     ),
     // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba, las tarjetas, el arco).
     Design(
@@ -251,13 +225,47 @@ val HOLIDAY_DESIGN = Design(
     tones = listOf(Tone(Color(0xFFE8B84A), carColor = Color(0xFFC9A227)), Tone(Color(0xFF4FBF7A), carColor = Color(0xFF1F6B45))),
 )
 
-/** Los Diseños que ofrece la galería [now] (hoy): los de siempre y, en temporada, el de Navidad. */
-fun galleryDesigns(now: Calendar = Calendar.getInstance()): List<Design> = if (holidaySeason(now)) DESIGNS + HOLIDAY_DESIGN else DESIGNS
+/**
+ * Los que ya no se ofrecen porque se parecían a otros (Grafito a Route, Nube a Clásico, Neón a Aro y Malecón; Esmeralda
+ * era solo un color). Quien tiene uno puesto lo conserva, y sus fondos y colores los siguen usando los tonos de Mosaico.
+ */
+val RETIRED_DESIGNS = listOf(
+    Design(
+        "graphite", R.string.design_graphite, R.string.design_graphite_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
+        wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4), tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
+    ),
+    Design(
+        "cloud", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT,
+        wallpaper = "nube-dunas", carColor = Color(0xFFF4F6F8), accent = Color(0xFFFF9F0A),
+        tones = tones(0xFF0A84FF, 0xFFFF375F, 0xFF30B37A), fixedTheme = true,
+    ),
+    Design(
+        "neon", R.string.design_neon, R.string.design_neon_tagline, Template.DESIGN_NEON, ThemeMode.DARK,
+        wallpaper = "neon-luna", carColor = Color(0xFF1D2026), cardColor = Color(0xFF7A3FE0), accent = Color(0xFFFF4F9A),
+        mapPalette = MapPalettes.INTERFACE,
+        tones = listOf(
+            Tone(Color(0xFF35E0FF), cardColor = Color(0xFF1466C8)),
+            Tone(Color(0xFFB6FF4F), cardColor = Color(0xFF0F7A5A)),
+            Tone(Color(0xFFFFB224), cardColor = Color(0xFFB3261E)),
+        ),
+    ),
+    // Esmeralda, para lucir el vidrio: puro cristal sobre la aurora verde (de día, la niebla del valle), con muchas
+    // tarjetas. (Sus fondos se llaman `cristal-…`: así nació y ya estaban en el sitio.)
+    Design(
+        "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
+        wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),
+        mapPalette = MapPalettes.INTERFACE,
+    ),
+)
+
+/** Los Diseños que ofrece la galería [now] (hoy): los de siempre, el retirado que traes puesto ([using]) y, en temporada, el de Navidad. */
+fun galleryDesigns(now: Calendar = Calendar.getInstance(), using: String? = null): List<Design> =
+    DESIGNS + RETIRED_DESIGNS.filter { it.id == using } + if (holidaySeason(now)) listOf(HOLIDAY_DESIGN) else emptyList()
 
 /** El Diseño con que arrancan las instalaciones nuevas. */
 val FACTORY_DESIGN = DESIGNS.first()
 
-fun designOf(id: String?): Design? = (DESIGNS + HOLIDAY_DESIGN).firstOrNull { it.id == id }
+fun designOf(id: String?): Design? = (DESIGNS + RETIRED_DESIGNS + HOLIDAY_DESIGN).firstOrNull { it.id == id }
 
 /** ¿Es la primera vez que se abre LiteDash ([sawWelcome] y [hasDock] se guardan desde el primer arranque)? */
 internal fun isFreshInstall(sawWelcome: Boolean, hasDock: Boolean) = !sawWelcome && !hasDock

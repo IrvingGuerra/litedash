@@ -256,7 +256,7 @@ private val DESIGN_GAP = 12.dp
 private val DESIGN_NAME = 30.dp
 private val DESIGN_MIN = 120.dp
 /** Cuántos Diseños por fila se prueban (además de todos en una). */
-private val DESIGN_COLUMNS = listOf(2, 3, 4, 6, 7)
+private val DESIGN_COLUMNS = listOf(2, 3, 4, 5, 6, 7)
 
 /**
  * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Simple de fábrica). Tocar uno lo aplica a la página
@@ -300,7 +300,7 @@ internal fun designFit(w: Dp, h: Dp, ratio: Float): Pair<Int, Dp> {
         val byWidth = (w - DESIGN_GAP * (columns - 1)) / columns - 1.dp
         val byHeight = ((h - DESIGN_GAP * (rows - 1)) / rows - pad - DESIGN_NAME) * ratio + pad
         columns to minOf(byWidth, byHeight)
-    }.maxBy { it.second.value }
+    }.maxBy { it.second.value } // Del mismo ancho, con menos columnas: filas parejas.
     // Si ni así salen de buen tamaño (pantalla muy baja), todos en una fila del alto que hay, que se desliza.
     return if (width >= DESIGN_MIN) columns to width
     else DESIGNS.size to ((h - pad - DESIGN_NAME) * ratio + pad).coerceAtLeast(DESIGN_MIN)
