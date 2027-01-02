@@ -98,9 +98,8 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             return DesignColors(ui, base, a, b, map, car, glass, fill)
         }
 
-        /** De quién es el haz de [d]: suyo o, con un tono que trae el fondo de otro Diseño (Mosaico), el de ese. */
-        private fun hazeOf(d: Design): String =
-            if (d.wallpaper == null || designOf(d.id)?.wallpaper == d.wallpaper) d.id else (DESIGNS + RETIRED_DESIGNS).firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
+        /** De quién es el haz de [d]: el de su Diseño o, con un tono que trae su propio fondo (Mosaico), el de ese fondo. */
+        private fun hazeOf(d: Design): String = d.wallpaper?.takeIf { it in HAZE } ?: d.id
 
         /** El haz de los que van en claro y en oscuro con foto, cuando se enseñan en claro. */
         private val HAZE_DAY = mapOf(
@@ -120,7 +119,10 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             "neon" to Triple(Color(0xFF110E28), Color(0xFF55186E), Color(0xFF0D3657)),
             "emerald" to Triple(Color(0xFF061014), Color(0xFF0E4A44), Color(0xFF12303A)),
             "zenith" to Triple(Color(0xFF101720), Color(0xFF1E2E42), Color(0xFF2A4361)),
-            "mosaic" to Triple(Color(0xFF3D1B1B), Color(0xFF9D4A3E), Color(0xFF582723)),
+            "mosaic" to Triple(Color(0xFF2A1224), Color(0xFF7A2236), Color(0xFF5A1620)),
+            "nube-noche" to Triple(Color(0xFF232B3A), Color(0xFF3F4A4C), Color(0xFF34548C)),
+            "bosque-luz" to Triple(Color(0xFF0B2A1C), Color(0xFF14603F), Color(0xFF17524A)),
+            "neon-orbes" to Triple(Color(0xFF2A1A55), Color(0xFF8A2A9E), Color(0xFF1B6E92)),
             "ring" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "boardwalk" to Triple(Color(0xFF311A57), Color(0xFFB55190), Color(0xFF4A2A7E)),
             "cockpit" to Triple(Color(0xFF241A1C), Color(0xFF453042), Color(0xFF5C3D2E)),

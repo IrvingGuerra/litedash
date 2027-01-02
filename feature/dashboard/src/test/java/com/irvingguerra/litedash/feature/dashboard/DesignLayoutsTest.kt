@@ -145,7 +145,7 @@ class DesignLayoutsTest {
         fun music(t: Template) = t.layout(Grid(13, 7)).single { it.type == TileTypes.MUSIC }.data
         assertEquals("", music(Template.DESIGN_CLASSIC))
         assertEquals("controls=minimal;backdrop=off", music(Template.DESIGN_SIMPLE))
-        assertEquals("controls=minimal", music(Template.DESIGN_ROUTE))
+        assertEquals("controls=minimal;backdrop=full", music(Template.DESIGN_ROUTE))
         assertEquals("backdrop=off", music(Template.DESIGN_ZENITH))
         assertEquals("backdrop=full", music(Template.DESIGN_RING))
     }

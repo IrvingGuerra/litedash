@@ -133,6 +133,7 @@
     <string name="option_cover">Cover</string>
     <string name="option_cover_alone">On its own</string>
     <string name="option_cover_framed">With background</string>
+    <string name="option_cover_framed_help">If it would be too small, it fills the widget.</string>
     <string name="option_cover_full">Fills the widget</string>
     <string name="option_controls">Button style</string>
     <string name="option_controls_classic">Classic</string>
@@ -212,7 +213,7 @@
     <string name="design_zenith">Zenith</string>
     <string name="design_zenith_tagline">Your car from above, full size, next to your map.</string>
     <string name="design_mosaic">Mosaic</string>
-    <string name="design_mosaic_tagline">All in cards, over the sunset.</string>
+    <string name="design_mosaic_tagline">Glass cards, with everything in view.</string>
     <string name="design_ring">Ring</string>
     <string name="design_ring_tagline">A huge speedometer in the middle, the rest at its sides.</string>
     <string name="design_boardwalk">Boardwalk</string>

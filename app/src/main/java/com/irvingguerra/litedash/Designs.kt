@@ -140,13 +140,14 @@ val DESIGNS = listOf(
     ),
     Design(
         "mosaic", R.string.design_mosaic, R.string.design_mosaic_tagline, Template.DESIGN_MOSAIC, ThemeMode.DARK,
-        wallpaper = "pista-ocaso", carColor = Color(0xFFC9CED4), cardOpacity = glass(0.25f), accent = Color(0xFFFF5A4F),
-        mapPalette = MapPalettes.INTERFACE, barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
-        // Cada tono con el paisaje de su color: el vidrio toma lo que tiene atrás.
+        wallpaper = "pista-estela", carColor = Color(0xFFF4F6F8), cardOpacity = glass(0.1f), accent = Color(0xFFFF5A4F),
+        // El mapa no es de vidrio: en gris, como el de los principales, para que el color lo ponga el fondo.
+        mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+        // Cada tono con las luces de su color: el vidrio toma lo que tiene atrás.
         tones = listOf(
-            Tone(Color(0xFF4CA8FF), wallpaper = "grafito-cielo"),
-            Tone(Color(0xFF3DDBB4), wallpaper = "cristal-aurora"),
-            Tone(Color(0xFFB07CFF), wallpaper = "neon-luna"),
+            Tone(Color(0xFF4CA8FF), wallpaper = "nube-noche"),
+            Tone(Color(0xFF3DDBB4), wallpaper = "bosque-luz"),
+            Tone(Color(0xFFB07CFF), wallpaper = "neon-orbes"),
         ),
     ),
     // El velocímetro enorme de arco fino, liso y sin foto: el número es lo único que pesa.

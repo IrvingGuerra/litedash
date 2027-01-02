@@ -211,10 +211,13 @@ internal fun MediaTile(
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
         if (tinted && !bareCover && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
-        // Con piel de vidrio (o si así se eligió) y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
-        val bleed = song?.takeIf { artwork && !bareCover && it.artwork != null && (fullCover || LocalCardLook.current.style.see) && !LocalPlainCard.current }
+        // Con piel de vidrio, si así se eligió, o si en su cuadro quedaría muy chica (Irving, 2027-01-01), la carátula
+        // llena la tarjeta ([CoverBleed]). La radio, no: ahí son logos.
+        val cover = song?.takeIf { artwork && !bareCover && it.artwork != null && !LocalPlainCard.current }
+        val always = fullCover || LocalCardLook.current.style.see
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
+            val fills = always || tinted && coverIsTiny(maxWidth - TilePadding * 2, maxHeight - TilePadding * 2)
+            if (cover != null && fills && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(cover, label, skip, text, controls)
             BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
                 val tall = maxHeight > 150.dp
                 // La etiqueta solo si deja lugar al título, el subtítulo y la barra.
@@ -250,7 +253,7 @@ internal fun MediaTile(
                         controls(Modifier.align(Alignment.CenterHorizontally).padding(top = top), !skip)
                     }
                 }
-                if (artwork && !tall && maxHeight >= STACKED_MIN_HEIGHT && maxWidth < STACKED_MAX_WIDTH) return@BoxWithConstraints stacked(8.dp)
+                if (artwork && !tall && coverIsTiny(maxWidth, maxHeight)) return@BoxWithConstraints stacked(8.dp)
                 // Angosta (la fila de abajo en 7"): solo play/pausa, para que el título se lea.
                 val compact = !skip || !tall && maxWidth < 400.dp
                 // Carátula cuadrada con esquinas, dentro de la tarjeta: se achica a lo que deje libre el título (y los
@@ -306,6 +309,9 @@ private val ARTWORK_ROW_MIN = 52.dp
 /** Desde este alto y hasta este ancho, el widget pone los botones abajo del título (ver [MediaTile]). */
 private val STACKED_MIN_HEIGHT = 116.dp
 private val STACKED_MAX_WIDTH = 320.dp
+
+/** ¿Mediana y angosta? Ahí la carátula va en [ARTWORK_ROW_MIN], junto al título. Medidas sin el margen. */
+internal fun coverIsTiny(width: Dp, height: Dp): Boolean = height >= STACKED_MIN_HEIGHT && height <= 150.dp && width < STACKED_MAX_WIDTH
 
 /** En grande: ancha desde aquí (carátula a un lado); arriba solo si queda de [ARTWORK_ABOVE_MIN] o más; si no, chica junto al título. */
 private val WIDE_MIN = 480.dp

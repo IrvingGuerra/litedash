@@ -341,9 +341,9 @@ class DesignsTest {
         for (d in new) assertTrue(d.id, DesignColors.of(d, dark = false).let { it.base != it.ui.background })
         val all = (DESIGNS + RETIRED_DESIGNS).filter { it.wallpaper != null }
         assertEquals(all.size, all.map(::haze).toSet().size)
-        // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
+        // Un tono con su propio fondo lleva los colores de ese fondo; con el mismo fondo, los del Diseño.
         val mosaic = designOf("mosaic")!!
-        assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
+        assertEquals(mosaic.variants.size, mosaic.variants.map(::haze).toSet().size)
         assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
         // Cenit va en claro y en oscuro: en la galería se enseña como se vería ahora.
         for (dark in listOf(false, true)) assertEquals(dark, DesignColors.of(designOf("zenith")!!, dark).ui.dark)

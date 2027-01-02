@@ -134,6 +134,7 @@
     <string name="option_cover">Carátula</string>
     <string name="option_cover_alone">Sola</string>
     <string name="option_cover_framed">Con fondo</string>
+    <string name="option_cover_framed_help">Si queda muy chica, llena el widget.</string>
     <string name="option_cover_full">Llena el widget</string>
     <string name="option_controls">Estilo de los botones</string>
     <string name="option_controls_classic">Clásico</string>
@@ -213,7 +214,7 @@
     <string name="design_zenith">Cenit</string>
     <string name="design_zenith_tagline">Tu auto desde arriba, a lo grande, junto a tu mapa.</string>
     <string name="design_mosaic">Mosaico</string>
-    <string name="design_mosaic_tagline">Todo en tarjetas, con el atardecer.</string>
+    <string name="design_mosaic_tagline">Tarjetas de cristal, con todo a la vista.</string>
     <string name="design_ring">Aro</string>
     <string name="design_ring_tagline">Un velocímetro enorme al centro y lo demás a los lados.</string>
     <string name="design_boardwalk">Malecón</string>

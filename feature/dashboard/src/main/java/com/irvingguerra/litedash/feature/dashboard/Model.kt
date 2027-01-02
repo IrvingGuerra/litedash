@@ -486,8 +486,7 @@ private fun route(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
         val type = widgets[i]
         val data = when (type) {
             TileTypes.SPEEDOMETER -> ROUTE_SPEED
-            // Con la carátula llenando la tarjeta, en esta columna angosta no caben anterior y siguiente.
-            TileTypes.MUSIC -> MINIMAL_MUSIC
+            TileTypes.MUSIC -> COVER_MINIMAL_MUSIC
             else -> ""
         }
         return Tile("$type-${i + 1}", type, left, top, right - left, bottom - top, data)
@@ -523,8 +522,10 @@ private fun route(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
 private const val BARE_MUSIC = "controls=minimal;backdrop=off"
 /** La carátula sola y play en su círculo. */
 private const val ALONE_MUSIC = "backdrop=off"
-/** La carátula llena el widget, con play en su círculo. */
+/** La carátula llena el widget, con play en su círculo… */
 private const val COVER_MUSIC = "backdrop=full"
+/** …o sin él. */
+private const val COVER_MINIMAL_MUSIC = "controls=minimal;backdrop=full"
 /** La carátula de fábrica y los botones sin círculo. */
 private const val MINIMAL_MUSIC = "controls=minimal"
 

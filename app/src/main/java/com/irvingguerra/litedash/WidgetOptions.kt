@@ -161,6 +161,7 @@ private fun CoverRow(d: Dependencies, tile: Tile) {
         if (glass && stored.isEmpty()) WidgetFlags.BACKDROP_FULL else stored,
         { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.BACKDROP, it.ifEmpty { null })) },
     )
+    if (!glass && stored.isEmpty()) Label(stringResource(R.string.option_cover_framed_help), Typography.small, LocalColors.current.textMuted, maxLines = 2)
 }
 
 /** La app que eligió el widget (lo de antes del primer ";", si no es una opción), o null. */
