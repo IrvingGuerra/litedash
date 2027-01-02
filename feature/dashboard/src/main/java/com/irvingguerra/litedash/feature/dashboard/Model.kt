@@ -591,6 +591,9 @@ private const val THIN_GAUGE = "style=thin"
 private const val ROUND_MUSIC = "shape=round"
 private const val CLOCK_HANDS = "face=hands;greeting=off"
 
+/** La hora protagonista, al centro de su widget (Horizonte). */
+private const val CLOCK_CENTER = "align=center"
+
 /**
  * Simple en pantallas anchas, en la cuadrícula fina: tres columnas iguales de todo el alto (en celdas de plantilla una
  * salía más ancha); lo que sobra de dividir entre tres va a la música. null = no cabe así (de pie o angosta): va [layout].
@@ -621,9 +624,9 @@ internal fun List<Tile>.withTires(on: Boolean, other: String = TileTypes.ROAD): 
 }
 
 /**
- * Malecón en pantallas anchas, medido en la cuadrícula fina con las proporciones con que lo dejó Irving (2026-12-25):
- * columnas laterales del 27 %, partidas a la mitad, y la música en el 22 % de abajo; en celdas de plantilla esas medidas
- * no salen. null = no cabe así (de pie o angosta): va el acomodo de [layout].
+ * Malecón en pantallas anchas, medido en la cuadrícula fina: tu auto con el ocaso atrás y, a los lados, la hora y la
+ * velocidad sin tarjeta; solo el mapa y la música la llevan, para que se vea el paisaje. null = no cabe así (de pie o
+ * angosta): va el acomodo de [layout].
  */
 private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): List<Tile>? {
     val cols = c.columns
@@ -634,15 +637,15 @@ private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): Lis
     val low = maxOf(2, (rows * 0.22 + 0.5).toInt())
     val mid = cols - side * 2
     val list = mutableListOf<Tile>()
-    fun place(type: String, col: Int, row: Int, width: Int, height: Int, data: String = "") {
-        if (!skip(type)) list += Tile("$type-${list.size}", type, col, row, width, height, data)
+    fun place(type: String, col: Int, row: Int, width: Int, height: Int, data: String = "", plain: Boolean = false) {
+        if (!skip(type)) list += Tile("$type-${list.size}", type, col, row, width, height, data, plain)
     }
-    place(TileTypes.CLOCK, 0, 0, side, top)
+    // Sin el mapa, la hora se queda con toda la columna.
+    place(TileTypes.CLOCK, 0, 0, side, if (skip(TileTypes.MAP)) rows else top, "greeting=off", plain = true)
     place(TileTypes.MAP, 0, top, side, rows - top)
     place(hero, side, 0, mid, rows - low)
     place(TileTypes.MUSIC, side, rows - low, mid, low, "waves=wave")
-    place(TileTypes.WEATHER, cols - side, 0, side, top)
-    place(TileTypes.SPEEDOMETER, cols - side, top, side, rows - top, "rim=neon;numbers=1")
+    place(TileTypes.SPEEDOMETER, cols - side, 0, side, rows, "rim=neon;numbers=1", plain = true)
     return list
 }
 
@@ -1163,9 +1166,10 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val map = rnd(rows * 0.3)
                 place(TileTypes.CAR, 0, 0, cols, car)
                 val half = cols / 2
-                mapOr(TileTypes.CLOCK, 0, car, half, map)
-                place(TileTypes.SPEEDOMETER, half, car, cols - half, map, gauge, plain = true)
-                place(TileTypes.MUSIC, 0, car + map, cols, rows - car - map, "waves=wave")
+                // El mapa, de lado a lado bajo el auto: su reflejo se pierde detrás (antes se encimaba con la velocidad).
+                mapOr(TileTypes.CLOCK, 0, car, cols, map)
+                place(TileTypes.MUSIC, 0, car + map, cols - half, rows - car - map, "waves=wave")
+                place(TileTypes.SPEEDOMETER, cols - half, car + map, half, rows - car - map, gauge, plain = true)
             } else {
                 // Pantalla chica (las anchas van con [boardwalkFine]): arriba solo tu auto; abajo la franja del juego:
                 // minimapa, música y velocidad.
@@ -1185,14 +1189,14 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 // La hora llena todo lo de arriba (antes dejaba un hueco en medio); abajo clima y velocidad digital
                 // lado a lado, como la franja de la ancha, y la música.
                 val half = cols / 2
-                place(TileTypes.CLOCK, 0, 0, cols, rows - 4, plain = true)
+                place(TileTypes.CLOCK, 0, 0, cols, rows - 4, CLOCK_CENTER, plain = true)
                 place(TileTypes.WEATHER, 0, rows - 4, half, 2)
                 place(TileTypes.SPEEDOMETER, half, rows - 4, cols - half, 2, "style=digital")
                 place(TileTypes.MUSIC, 0, rows - 2, cols, 2, BARE_MUSIC)
             } else {
                 // La hora, enorme y sin tarjeta, sola sobre el paisaje (sin auto); abajo una franja baja con lo demás.
                 val low = if (rows >= 5) 2 else 1
-                place(TileTypes.CLOCK, 0, 0, cols, rows - low, plain = true)
+                place(TileTypes.CLOCK, 0, 0, cols, rows - low, CLOCK_CENTER, plain = true)
                 val third = cols / 3
                 place(TileTypes.WEATHER, 0, rows - low, third, low)
                 place(TileTypes.MUSIC, third, rows - low, cols - third * 2, low, BARE_MUSIC)

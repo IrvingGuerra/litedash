@@ -392,7 +392,7 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
             artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
         )
-        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data))
+        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data), centered = WidgetFlags.clockCentered(p.data))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.CAMERA -> CameraTile(d, editing = actions.editing(), onOpen = { actions.onPanel(Panel.CameraSettings) })

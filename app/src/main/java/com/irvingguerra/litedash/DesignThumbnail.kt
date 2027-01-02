@@ -250,9 +250,12 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
             for (i in 0 until 12) drawLine(c.text.copy(alpha = 0.7f), polar(i * 30f, rad * 0.92f, r.center), polar(i * 30f, rad * 0.82f, r.center), rad * 0.03f)
             drawClockHands(rad, 10, 9, c, r.center)
         } else {
-            val fs = min(inner.height * 0.5f, inner.width * 0.24f)
-            label(text, "12:30", Offset(inner.left, inner.center.y - fs * 0.75f), fs, c.text)
-            bar(inner.left, inner.center.y + fs * 0.55f, inner.width * 0.5f, fs * 0.16f, c.textMuted)
+            val centered = WidgetFlags.clockCentered(t.data)
+            val fs = min(inner.height * (if (centered) 0.62f else 0.5f), inner.width * (if (centered) 0.32f else 0.24f))
+            // «12:30» mide unas 2.4 letras de ancho.
+            label(text, "12:30", Offset(if (centered) inner.center.x - fs * 1.2f else inner.left, inner.center.y - fs * 0.75f), fs, c.text)
+            val line = if (centered) fs * 1.4f else inner.width * 0.5f
+            bar(if (centered) inner.center.x - line / 2 else inner.left, inner.center.y + fs * 0.55f, line, fs * (if (centered) 0.08f else 0.16f), c.textMuted)
         }
         TileTypes.WEATHER -> drawWeather(inner, k, text)
         TileTypes.TRIP -> {

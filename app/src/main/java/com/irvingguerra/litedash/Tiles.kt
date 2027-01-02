@@ -238,7 +238,7 @@ fun BigTime(clock: Clock, style: TextStyle) {
 }
 
 @Composable
-fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true, hands: Boolean = false) {
+fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true, hands: Boolean = false, centered: Boolean = false) {
     val c = LocalColors.current
     val clock = rememberClock()
     val hello = greeting(driverName)
@@ -250,7 +250,7 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
     if (hands) return CardOrBare(Modifier.fillMaxSize()) { HandsClock(clock, hello, shownDate, current) }
     val fontScale = LocalDensity.current.fontScale
     CardOrBare(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.CenterStart) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart) {
             // El reloj crece con la pieza: en 1 fila es discreto, en 2 o más es protagonista; lo limita lo que
             // quepa a lo ancho (con la a.m./p.m.) y a lo alto (con la fecha y el clima), para que nunca se corte.
             val tall = maxHeight > 120.dp
@@ -269,15 +269,18 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
             val withWeather = hasWeather &&
                 if (tall) room(pill = true) >= CLOCK_MIN_FONT * CLOCK_LINE else maxWidth.value - corner.value >= width(CLOCK_MIN_FONT)
             val timeWidth = if (withWeather && !tall) maxWidth - corner else maxWidth
-            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = if (maxHeight > CLOCK_HUGE_FROM) 220f else 104f, extraChars = extra)
+            // Al centro y con alto de sobra, la hora manda en la página: llena lo que haya.
+            val huge = maxHeight > CLOCK_HUGE_FROM
+            val share = if (centered && huge) 0.66f else if (tall) 0.42f else 0.5f
+            val fits = fitFont(clock.time, timeWidth, maxHeight, share, min = CLOCK_MIN_FONT, max = if (!huge) 104f else if (centered) 400f else 220f, extraChars = extra)
             // Que la hora, la fecha y la píldora quepan juntas a lo alto (sin bajar de la letra más chica)…
             var size = minOf(fits, room(withWeather && tall) / CLOCK_LINE / fontScale).coerceAtLeast(CLOCK_MIN_FONT / fontScale)
             // …y a lo ancho con la a.m./p.m. a su tamaño real (con letra chica pesa más de lo que supone fitFont).
             while (size * fontScale > CLOCK_MIN_FONT && width(size * fontScale) > timeWidth.value) size -= 1f
             if (withWeather && !tall) Box(Modifier.align(Alignment.TopEnd)) { WeatherChip(current!!) }
-            Column {
+            Column(horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
                 BigTime(clock, Typography.clock.copy(fontSize = size.sp))
-                if (line.isNotEmpty()) Label(line, Typography.body, c.textMuted, maxLines = 1)
+                if (line.isNotEmpty()) Label(line, if (centered && huge) Typography.subtitle else Typography.body, c.textMuted, maxLines = 1)
                 if (withWeather && tall) Box(
                     Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50)).background(c.surfaceHigh).padding(horizontal = 12.dp, vertical = 4.dp),
                 ) { WeatherChip(current!!) }

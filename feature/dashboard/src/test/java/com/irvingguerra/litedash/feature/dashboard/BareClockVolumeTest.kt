@@ -27,11 +27,10 @@ class BareClockVolumeTest {
 
     @Test
     fun templatesPutClockAndVolumeWithoutCard() {
-        // Con tarjeta a propósito (plain = false explícito en Model.kt): la hora de Mosaico y de Malecón (en vidrio, como
-        // las demás tarjetas del Diseño).
+        // Con tarjeta a propósito (plain = false explícito en Model.kt): la hora de Mosaico (en vidrio, como las demás
+        // tarjetas del Diseño).
         val carded = setOf(
             Template.DESIGN_MOSAIC to TileTypes.CLOCK,
-            Template.DESIGN_BOARDWALK to TileTypes.CLOCK,
         )
         for (t in Template.entries) for (g in listOf(Grid(37, 12), Grid(20, 37))) {
             t.layout(g).filter { it.type in BARE_BY_DEFAULT && (t to it.type) !in carded }.forEach { assertTrue("$t ${it.type}", it.plain) }

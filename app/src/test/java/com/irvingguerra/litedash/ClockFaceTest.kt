@@ -16,6 +16,8 @@ class ClockFaceTest {
     fun numbersAndCardAreTheFactoryChoice() {
         assertEquals(false, WidgetFlags.clockHands("date=off"))
         assertEquals(true, WidgetFlags.clockHands("date=off;face=hands"))
+        assertEquals(false, WidgetFlags.clockCentered("date=off"))
+        assertEquals(true, WidgetFlags.clockCentered("align=center;date=off"))
         assertEquals(false, WidgetFlags.round("backdrop=full"))
         assertEquals(true, WidgetFlags.round("shape=round"))
     }

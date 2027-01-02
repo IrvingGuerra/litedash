@@ -119,18 +119,6 @@ val DESIGNS = listOf(
         accent = Color(0xFF2F7BFF), mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
         tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
     ),
-    Design(
-        "track", R.string.design_track, R.string.design_track_tagline, Template.DESIGN_TRACK, ThemeMode.DARK,
-        wallpaper = "pista-ocaso", carColor = Color(0xFFA3141D), cardOpacity = glass(0.5f), accent = Color(0xFFFF453A),
-        // El mapa grafito de su galería («Como mi interfaz» sin color de tarjetas tomaría el rojo de la interfaz).
-        mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22,
-        // Cada tono trae su auto: en Pista el auto va del color de la interfaz.
-        tones = listOf(
-            Tone(Color(0xFF3D8BFF), carColor = Color(0xFF1F4FA8)),
-            Tone(Color(0xFFFFD60A), carColor = Color(0xFFD9A400)),
-            Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
-        ),
-    ),
     // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba junto al mapa, las tarjetas, el arco).
     Design(
         "zenith", R.string.design_zenith, R.string.design_zenith_tagline, Template.DESIGN_ZENITH, ThemeMode.SUN,
@@ -235,8 +223,8 @@ val HOLIDAY_DESIGN = Design(
 )
 
 /**
- * Los que ya no se ofrecen porque se parecían a otros (Grafito a Route, Nube a Clásico, Neón a Aro y Malecón; Esmeralda
- * era solo un color). Quien tiene uno puesto lo conserva, y sus fondos y colores los siguen usando los tonos de Mosaico.
+ * Los que ya no se ofrecen porque se parecían a otros (Grafito a Route, Nube a Clásico, Neón a Aro y Malecón, Pista a
+ * Cabina y Aro; Esmeralda era solo un color). Quien tiene uno puesto lo conserva, y sus fondos y colores los siguen usando los tonos de Mosaico.
  */
 val RETIRED_DESIGNS = listOf(
     Design(
@@ -260,6 +248,18 @@ val RETIRED_DESIGNS = listOf(
     ),
     // Esmeralda, para lucir el vidrio: puro cristal sobre la aurora verde (de día, la niebla del valle), con muchas
     // tarjetas. (Sus fondos se llaman `cristal-…`: así nació y ya estaban en el sitio.)
+    Design(
+        "track", R.string.design_track, R.string.design_track_tagline, Template.DESIGN_TRACK, ThemeMode.DARK,
+        wallpaper = "pista-ocaso", carColor = Color(0xFFA3141D), cardOpacity = glass(0.5f), accent = Color(0xFFFF453A),
+        // El mapa grafito de su galería («Como mi interfaz» sin color de tarjetas tomaría el rojo de la interfaz).
+        mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22,
+        // Cada tono trae su auto: en Pista el auto va del color de la interfaz.
+        tones = listOf(
+            Tone(Color(0xFF3D8BFF), carColor = Color(0xFF1F4FA8)),
+            Tone(Color(0xFFFFD60A), carColor = Color(0xFFD9A400)),
+            Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
+        ),
+    ),
     Design(
         "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
         wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),

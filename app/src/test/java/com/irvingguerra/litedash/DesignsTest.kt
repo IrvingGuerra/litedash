@@ -33,7 +33,7 @@ class DesignsTest {
     @Test
     fun designsWithTheirOwnLayoutsAndClassicFirst() {
         assertEquals(
-            listOf("classic", "simple", "route", "track", "zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon"),
+            listOf("classic", "simple", "route", "zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
@@ -69,14 +69,14 @@ class DesignsTest {
     @Test
     fun retiredDesignsStayOnlyForWhoeverUsesThem() {
         val november = Calendar.getInstance().apply { clear(); set(2026, Calendar.NOVEMBER, 30, 12, 0) }
-        assertEquals(listOf("graphite", "cloud", "neon", "emerald"), RETIRED_DESIGNS.map { it.id })
+        assertEquals(listOf("graphite", "cloud", "neon", "track", "emerald"), RETIRED_DESIGNS.map { it.id })
         for (d in RETIRED_DESIGNS) {
             assertEquals(d, designOf(d.id))
             assertTrue(DESIGNS.none { it.id == d.id })
             assertEquals(DESIGNS + d, galleryDesigns(november, using = d.id))
             assertTrue(d.matches(d.over(mine, ownCar = false), ownCar = false))
         }
-        assertEquals(DESIGNS, galleryDesigns(november, using = "track"))
+        assertEquals(DESIGNS, galleryDesigns(november, using = "zenith"))
     }
 
     @Test

@@ -89,6 +89,12 @@ object WidgetFlags {
     const val FACE_HANDS = "hands"
 
     fun clockHands(data: String) = value(data, FACE) == FACE_HANDS
+
+    /** Hora en números: al centro del widget ("align=center"). De fábrica, a la izquierda: no se escribe. */
+    const val ALIGN = "align"
+    const val ALIGN_CENTER = "center"
+
+    fun clockCentered(data: String) = value(data, ALIGN) == ALIGN_CENTER
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -297,6 +303,8 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
     when (tile.type) {
         TileTypes.CLOCK -> {
             ChoiceRow(d, tile, R.string.option_face, WidgetFlags.FACE, "" to R.string.option_face_numbers, WidgetFlags.FACE_HANDS to R.string.option_face_hands)
+            // Las manecillas siempre van al centro.
+            if (!WidgetFlags.clockHands(tile.data)) ChoiceRow(d, tile, R.string.bar_place, WidgetFlags.ALIGN, "" to R.string.split_left, WidgetFlags.ALIGN_CENTER to R.string.road_speed_center)
             // Sin el módulo Clima no hay nada que mostrar: el renglón no sale.
             if (d.weather.enabled) {
                 FlagRow(d, tile, WidgetFlags.WEATHER, R.string.clock_show_weather)
