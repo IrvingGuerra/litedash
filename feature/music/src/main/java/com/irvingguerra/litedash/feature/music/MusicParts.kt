@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
+import com.irvingguerra.litedash.core.ui.Disc
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
@@ -53,7 +52,6 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.LocalCardLook
-import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.Typography
@@ -208,7 +206,7 @@ internal fun MediaTile(
     // opciones del widget ("solo play/pausa"), no se desliza.
     val swipe = Modifier.horizontalSwipe(onNext.takeIf { skip && permission && check == null }, onPrevious)
     Card(modifier.fillMaxSize().then(swipe), onClick = onOpen.takeIf { permission }) {
-        if (!permission) return@Card NoPermission(repo, icon, title, explain)
+        if (!permission) return@Card if (disc != null) RoundNoPermission(repo, icon, title, explain) else NoPermission(repo, icon, title, explain)
         if (check != null) {
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
@@ -374,6 +372,26 @@ private fun NoPermission(repo: MusicRepository, icon: ImageVector, title: String
             Label(explain, Typography.small, c.textMuted, maxLines = 2)
         }
         Button(stringResource(R.string.enable), { repo.requestPermission() }, primary = true)
+    }
+}
+
+/** [NoPermission] en el círculo de [RoundPlayer]; la explicación, solo si cabe. */
+@Composable
+private fun RoundNoPermission(repo: MusicRepository, icon: ImageVector, title: String, explain: String) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
+        val size = minOf(maxWidth, maxHeight)
+        Disc(Modifier.size(size)) {
+            Column(
+                Modifier.width(size * 0.76f), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val c = LocalColors.current
+                Icon(icon, c.accent, 28.dp)
+                Label(title, Typography.subtitle, maxLines = 1)
+                if (size >= 240.dp) Label(explain, Typography.small, c.textMuted, maxLines = 2)
+                Button(stringResource(R.string.enable), { repo.requestPermission() }, primary = true)
+            }
+        }
     }
 }
 

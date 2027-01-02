@@ -52,6 +52,7 @@ import com.irvingguerra.litedash.core.ui.Card
 import com.irvingguerra.litedash.core.ui.Colors
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
@@ -990,8 +991,10 @@ private fun Segments(p: GaugeParts, modifier: Modifier, count: Int, wedge: Boole
 private fun CompactGauge(number: String, unit: String, tag: String, title: String, arc: Boolean, p: GaugeParts, width: Dp, height: Dp) {
     val c = LocalColors.current
     val ramp = c.fillRamp(p)
+    // Digital sin tarjeta: solo el número, al centro; el arco quedaba suelto en la otra orilla.
+    val alone = arc && p.look.style == GaugeStyle.DIGITAL && LocalPlainCard.current
     val ringSide = (height * 0.92f).coerceAtMost(72.dp)
-    val arcWidth = if (arc) minOf(width * 0.42f, height * 2.4f) else 0.dp
+    val arcWidth = if (arc && !alone) minOf(width * 0.42f, height * 2.4f) else 0.dp
     val textWidth = width - (if (arc) arcWidth + 12.dp else ringSide + 12.dp)
     // Lo que quepa a lo alto y a lo ancho (unos 0.62 del tamaño de letra por carácter, más la unidad).
     val numberSize = minOf(height.value * 0.54f, textWidth.value / ((number.length + 1) * 0.62f)).coerceIn(16f, 50f)
@@ -1001,7 +1004,7 @@ private fun CompactGauge(number: String, unit: String, tag: String, title: Strin
             val stroke = size.minDimension * 0.13f
             ArcBox(Offset(stroke / 2, stroke / 2), Size(size.width - stroke, size.height - stroke), stroke)
         })
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), horizontalAlignment = if (alone) Alignment.CenterHorizontally else Alignment.Start) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // El nombre cede su lugar: la nota (Sin OBD, Conectando…) siempre se lee.
                 if (title.isNotEmpty()) Label(title.uppercase(currentLocale()), Typography.label, c.textMuted, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
@@ -1013,7 +1016,7 @@ private fun CompactGauge(number: String, unit: String, tag: String, title: Strin
             }
         }
         // Medio círculo que llena el ancho, apoyado abajo.
-        if (arc) Spacer(Modifier.width(arcWidth).fillMaxHeight().fillArc(180f, 180f, p, ramp, c.surfaceHigh) {
+        if (arc && !alone) Spacer(Modifier.width(arcWidth).fillMaxHeight().fillArc(180f, 180f, p, ramp, c.surfaceHigh) {
             val stroke = (size.height * 0.1f).coerceIn(4.dp.toPx(), 7.dp.toPx())
             val r = minOf(size.width / 2, size.height - stroke) - stroke / 2
             val center = Offset(size.width / 2, size.height - stroke / 2)
