@@ -470,7 +470,7 @@ private fun NextTurn(d: Dependencies, modifier: Modifier, shown: Boolean = true)
 private val COMPACT_HEIGHT = 120.dp
 
 /** Desde este ancho, sin permiso de ubicación el botón que lo pide lleva su nombre. */
-private val ALLOW_WIDTH = 300.dp
+private val ALLOW_WIDTH = 260.dp
 
 /** Con Casa o Trabajo guardados, desde este alto el botón con nombre cabe arriba de ellos. */
 private val ALLOW_ABOVE_PLACES = 180.dp
@@ -537,8 +537,8 @@ private fun LiveMap(
             return@BoxWithConstraints
         }
         // De viaje, la calle donde vas va debajo de tu flecha (estilo Tesla); detenido o con el mapa movido, abajo a la izquierda.
-        // En un mapa angosto con Casa o Trabajo ([lift]), también detenido: en la esquina quedaba encima de tu flecha.
-        val streetUnder = overlay && (camera.driving || lift > 0.dp) && centered && route == null && pin == null
+        // Donde en la esquina quedaría encima de tu flecha, también detenido.
+        val streetUnder = overlay && (camera.driving || streetHitsArrow(maxWidth, maxHeight, lift)) && centered && route == null && pin == null
         // Angosto, los créditos ocupan dos renglones a lo ancho: lo de la izquierda va arriba de ellos y sin el estado.
         val narrow = maxWidth < NARROW_MAP
         val tall = maxHeight >= STATUS_HEIGHT
@@ -788,6 +788,9 @@ private val STREET_APART = 580.dp
 
 /** Lo que dejan libre a cada lado el letrero del límite y la brújula. */
 private val STREET_SIDES = 60.dp
+
+/** En un mapa de [width] × [height] la calle de la esquina tocaría tu flecha: angosto y subida ([lift]), o bajito. */
+internal fun streetHitsArrow(width: Dp, height: Dp, lift: Dp): Boolean = lift > 0.dp || (width < STREET_APART && height < STATUS_HEIGHT)
 
 /** Lo más ancha que va la calle en un mapa de [width], sin llegar al letrero del límite ni a la brújula. */
 internal fun streetWidth(width: Dp): Dp = minOf(STREET_PILL_MAX, width - STREET_SIDES * 2).coerceAtLeast(80.dp)

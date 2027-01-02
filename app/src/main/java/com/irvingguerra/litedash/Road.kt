@@ -215,7 +215,7 @@ fun RoadView(
         if (!obdOn && !gps) {
             // Con la velocidad al centro, el botón va debajo de ella.
             Box(Modifier.align(Alignment.TopCenter).padding(top = if (look.speed == RoadSpeed.CENTER) height * 0.34f else 16.dp)) {
-                Button(stringResource(R.string.tap_to_enable), ask, primary = true)
+                Button(stringResource(R.string.map_allow_location), ask, primary = true)
             }
         }
     }
@@ -236,7 +236,7 @@ internal fun LiveSpeed(d: Dependencies, big: Float, modifier: Modifier = Modifie
         val silent = shown == null && d.trip.speedSilent
         Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), modifier = Modifier.alignByBaseline(), maxLines = 1)
         Label(speedUnit(miles), Typography.body, LocalColors.current.textMuted, modifier = Modifier.alignByBaseline().padding(start = 8.dp), maxLines = 1)
-    } else Box(modifier) { Button(stringResource(R.string.tap_to_enable), ask, primary = true) }
+    } else Box(modifier) { Button(stringResource(R.string.map_allow_location), ask, primary = true) }
 }
 
 /** Las máscaras que desvanecen la carretera hacia las cuatro orillas (no dependen de nada). */

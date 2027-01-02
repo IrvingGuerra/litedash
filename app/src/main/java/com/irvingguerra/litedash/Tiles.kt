@@ -489,7 +489,9 @@ private fun Places(app: App?, home: String?, work: String?, onPlace: (String) ->
     // Angosta con atajos: el mapa y los botones (ellos dicen a dónde); el título, si cabe.
     // Muy angosta: sin mapa, para que "Casa" y "Trabajo" no se corten.
     val withMap = !hasPlaces || width - thumb >= 180.dp
-    val withTitle = !hasPlaces || width - thumb >= 360.dp
+    // Sin atajos y angosta, solo el mapa: el título quedaba en «…».
+    val withTitle = width - thumb >= if (hasPlaces) 360.dp else TITLE_ROOM
+    if (!hasPlaces && !withTitle) return MapArt(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.inner)))
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         if (withMap) MapArt(Modifier.size(thumb).clip(RoundedCornerShape(Radius.inner)))
         if (withTitle) Box(Modifier.weight(1f).padding(horizontal = 12.dp)) { title() }
@@ -497,6 +499,9 @@ private fun Places(app: App?, home: String?, work: String?, onPlace: (String) ->
         Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { places() }
     }
 }
+
+/** Junto al mapa dibujado, con menos de esto el título no se lee. */
+private val TITLE_ROOM = 120.dp
 
 /**
  * Un mapa sugerido: calles y una ruta del color de la interfaz que llega a su pin. Dibujado, así que

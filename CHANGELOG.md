@@ -4,6 +4,25 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- **Diseños nuevos:** Clásico, con tu auto al centro y lo que más usas abajo; Simple, con tu mapa, tu música y tu auto en tres columnas; y Esfera, con la música y la hora en círculos.
+- **Auto de fábrica nuevo:** más realista, en el color que elijas.
+- **Tu auto, un solo widget:** elige verlo en 3D, en carretera o desde arriba. También puede pasar solo a Carretera cuando avanzas.
+- **Reloj de manecillas y hora al centro:** opciones nuevas del widget Hora.
+- **Música a tu gusto:** widget redondo, portada sola, con fondo o que llena el widget, y botones minimalistas.
+- **Medidor «Arco fino»:** un estilo nuevo para cualquier medidor.
+
+### Cambiado
+- **Route, Cenit, Aro, Mosaico, Malecón, Cabina y Horizonte rediseñados:** más limpios y cada uno distinto. Si ya usas uno, tu inicio no cambia hasta que lo vuelvas a elegir.
+- **Menos Diseños repetidos:** Grafito, Nube, Neón, Pista y Esmeralda ya no salen en la lista. Si usas uno, lo conservas.
+- **Claro y oscuro:** Clásico, Simple, Route y otros cambian solos con el día y la noche.
+
+### Corregido
+- **Mapa chico:** el nombre de la calle ya no se encima con Casa, Trabajo ni tu flecha.
+- **Sin permiso de ubicación:** el botón dice qué activa y el título del mapa ya no se corta.
+
 ## [1.15.30] - 2027-01-01
 
 ### Agregado

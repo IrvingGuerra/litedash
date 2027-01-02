@@ -128,6 +128,8 @@ class DesignsTest {
             val colors = design.carColors()
             assertEquals(3, colors.toSet().size)
             assertEquals(design.carColor, colors.first())
+            // Blanco y plata, uno junto al otro, parecían el mismo.
+            assertTrue(!(CarColors[0] in colors && CarColors[1] in colors))
         }
     }
 

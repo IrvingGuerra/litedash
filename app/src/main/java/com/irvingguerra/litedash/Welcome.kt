@@ -420,7 +420,14 @@ private fun CarStep(prefs: Preferences, revision: Int, short: Boolean, release: 
 
 /** Tres colores para tu auto que van con el Diseño: el suyo, su realce (si tiene) y uno neutro. */
 internal fun Design.carColors(): List<Color> =
-    (listOfNotNull(carColor, accent, if (theme == ThemeMode.LIGHT || bare) CarColors[1] else CarColors[3]) + CarColors).distinct().take(3)
+    (listOfNotNull(carColor, accent, neutralCar()) + CarColors).distinct().take(3)
+
+/** El neutro de [carColors]: gris si el del Diseño ya es blanco o plata (juntos no se distinguían). */
+private fun Design.neutralCar(): Color = when {
+    carColor in CarColors.take(2) -> CarColors[2]
+    theme == ThemeMode.LIGHT || bare -> CarColors[1]
+    else -> CarColors[3]
+}
 
 /**
  * Pide ser la pantalla de inicio: el diálogo del sistema (Android 10+) y, si la

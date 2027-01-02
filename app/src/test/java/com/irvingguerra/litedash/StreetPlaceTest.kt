@@ -2,6 +2,7 @@ package com.irvingguerra.litedash
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,6 +15,15 @@ class StreetPlaceTest {
         assertEquals(116.dp, clear)
         assertTrue(297.dp * 0.6f + 20.dp + 30.dp > 297.dp - clear)
         assertEquals(209.dp, streetWidth(329.dp))
+    }
+
+    @Test
+    fun streetGoesWithTheArrowWhereTheCornerWouldTouchIt() {
+        assertTrue(streetHitsArrow(329.dp, 297.dp, 44.dp))
+        // Clásico en una superancha: mapa bajito.
+        assertTrue(streetHitsArrow(430.dp, 190.dp, 0.dp))
+        assertFalse(streetHitsArrow(430.dp, 400.dp, 0.dp))
+        assertFalse(streetHitsArrow(900.dp, 190.dp, 0.dp))
     }
 
     @Test
