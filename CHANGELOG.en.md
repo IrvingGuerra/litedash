@@ -21,6 +21,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVe
 ### Fixed
 - **Small map:** the street name no longer overlaps Home, Work or your arrow.
 - **No location permission:** the button says what it turns on, and the map's title is no longer cut off.
+- With glass cards and a light background photo, the date at the top could end up the same gray as the photo when LiteDash opened. The background is also read only once now and takes less memory.
 
 ## [1.15.30] - 2027-01-01
 

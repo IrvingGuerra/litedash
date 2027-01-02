@@ -22,6 +22,7 @@ Todos los cambios que nota quien usa LiteDash. Formato
 ### Corregido
 - **Mapa chico:** el nombre de la calle ya no se encima con Casa, Trabajo ni tu flecha.
 - **Sin permiso de ubicación:** el botón dice qué activa y el título del mapa ya no se corta.
+- Con tarjetas de vidrio y una foto de fondo clara, la fecha de arriba podía quedar del mismo gris que la foto al abrir LiteDash. Además, el fondo ya se lee una sola vez y ocupa menos memoria.
 
 ## [1.15.30] - 2027-01-01
 

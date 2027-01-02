@@ -195,6 +195,9 @@ private class SavedImage(
      */
     val lock = Mutex()
 
+    /** Uno a la vez la lee; los demás esperan y usan la misma. */
+    val reading = Mutex()
+
     fun bump() {
         version++
         onBump(this)
@@ -463,9 +466,13 @@ private fun rememberImage(target: SavedImage): LoadedImage {
     val revision = target.version
     val cached = target.revision == revision
     val loaded by produceState(if (cached) LoadedImage(target.image, true) else LoadedImage(null, false), target, revision) {
-        if (target.revision != revision) {
-            target.image = withContext(Dispatchers.IO) { target.read(context) }
-            target.revision = revision
+        // De una en una: el fondo lo piden a la vez el inicio y sus tarjetas de vidrio, y leerlo dos veces dejaba dos copias
+        // en memoria y los colores de la barra de arriba sacados de la que ya no era (la fecha salía gris sobre gris).
+        target.reading.withLock {
+            if (target.revision != revision) {
+                target.image = withContext(Dispatchers.IO) { target.read(context) }
+                target.revision = revision
+            }
         }
         value = LoadedImage(target.image, loaded = true)
     }
