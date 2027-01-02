@@ -30,8 +30,8 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /**
- * Un Diseño: lo que pone de un toque. [template] es su acomodo (con el velocímetro de su estilo y, en Ruta, el mapa de
- * fondo); [wallpaper] el fondo de litedash.dev (null = no se toca o, con [bare], liso: los colores del tema, sin foto); lo demás, lo de toda la app. [carColor] solo se pone
+ * Un Diseño: lo que pone de un toque. [template] es su acomodo (con el velocímetro
+ * de su estilo); [wallpaper] el fondo de litedash.dev (null = no se toca o, con [bare], liso: los colores del tema, sin foto); lo demás, lo de toda la app. [carColor] solo se pone
  * si no se eligió un modelo del catálogo (ese es tu auto de verdad).
  */
 @Immutable
@@ -97,14 +97,21 @@ private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
 val DESIGNS = listOf(
     // Tu auto blanco en la carretera, grande y al centro, con tu velocidad; abajo, tus widgets en fila.
     Design(
-        "avenue", R.string.design_avenue, R.string.design_avenue_tagline, Template.DESIGN_AVENUE, ThemeMode.LIGHT,
+        "classic", R.string.design_classic, R.string.design_classic_tagline, Template.DESIGN_CLASSIC, ThemeMode.LIGHT,
         wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
         accent = Color(0xFF2F7BFF), barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
         tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
     ),
     // Mucho blanco y una sola cosa por columna: el mapa, la música y tu auto (con Llantas, sus presiones).
     Design(
-        "canvas", R.string.design_canvas, R.string.design_canvas_tagline, Template.DESIGN_CANVAS, ThemeMode.LIGHT,
+        "simple", R.string.design_simple, R.string.design_simple_tagline, Template.DESIGN_SIMPLE, ThemeMode.LIGHT,
+        wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
+        accent = Color(0xFF2F7BFF), barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+        tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
+    ),
+    // El mapa grande, para manejar con él a la vista; a un lado, lo que se mira de reojo.
+    Design(
+        "route", R.string.design_route, R.string.design_route_tagline, Template.DESIGN_ROUTE, ThemeMode.LIGHT,
         wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
         accent = Color(0xFF2F7BFF), barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
         tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
@@ -129,11 +136,6 @@ val DESIGNS = listOf(
             Tone(Color(0xFFFFD60A), carColor = Color(0xFFD9A400)),
             Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
         ),
-    ),
-    Design(
-        "route", R.string.design_route, R.string.design_route_tagline, Template.DESIGN_ROUTE, ThemeMode.SUN,
-        wallpaper = null, carColor = Color(0xFF2457A6), accent = Color(0xFF4CC9FF),
-        tones = tones(0xFF34D399, 0xFFFF9F0A, 0xFFFF6B8B),
     ),
     Design(
         "neon", R.string.design_neon, R.string.design_neon_tagline, Template.DESIGN_NEON, ThemeMode.DARK,

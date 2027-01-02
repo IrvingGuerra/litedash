@@ -50,24 +50,24 @@ class DesignLayoutsTest {
         }
     }
 
-    /** Lienzo: tres columnas iguales de todo el alto; la tercera, las llantas o (sin Llantas) la carretera. */
+    /** Simple: tres columnas iguales de todo el alto; la tercera, las llantas o (sin Llantas) la carretera. */
     @Test
-    fun avenueFillsTheScreenAndNeverLeavesAGap() {
+    fun classicFillsTheScreenAndNeverLeavesAGap() {
         for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 11), Grid(16, 9), Grid(15, 25), Grid(21, 10))) for (tires in listOf(true, false)) {
-            val tiles = Template.DESIGN_AVENUE.tiles(c, skip = { it == TileTypes.TIRES && !tires })
+            val tiles = Template.DESIGN_CLASSIC.tiles(c, skip = { it == TileTypes.TIRES && !tires })
             assertEquals(TileTypes.ROAD, tiles.first().type)
             assertEquals("${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
             assertTrue(tiles.all { tiles.fits(it, c) })
             assertEquals(tiles.map { it.type }, tiles.map { it.type }.distinct())
         }
-        val off = Template.DESIGN_AVENUE.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
+        val off = Template.DESIGN_CLASSIC.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
         assertEquals(listOf(TileTypes.ROAD, TileTypes.MAP, TileTypes.MUSIC, TileTypes.TIRES, TileTypes.WEATHER), off.withTires(on = true, TileTypes.TRIP).map { it.type })
     }
 
     @Test
-    fun canvasHasThreeEvenColumns() {
+    fun simpleHasThreeEvenColumns() {
         for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 8), Grid(32, 18), Grid(27, 15))) for (tires in listOf(true, false)) {
-            val tiles = Template.DESIGN_CANVAS.tiles(c, skip = { it == TileTypes.TIRES && !tires })
+            val tiles = Template.DESIGN_SIMPLE.tiles(c, skip = { it == TileTypes.TIRES && !tires })
             assertEquals(listOf(TileTypes.MAP, TileTypes.MUSIC, if (tires) TileTypes.TIRES else TileTypes.ROAD), tiles.map { it.type })
             assertEquals("${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
             assertTrue(tiles.all { it.height == c.rows && tiles.fits(it, c) })
@@ -76,8 +76,8 @@ class DesignLayoutsTest {
     }
 
     @Test
-    fun canvasSwapsTheRoadAndTheTiresWithTheirModule() {
-        val road = Template.DESIGN_CANVAS.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
+    fun simpleSwapsTheRoadAndTheTiresWithTheirModule() {
+        val road = Template.DESIGN_SIMPLE.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
         val tires = road.withTires(on = true)
         assertEquals(listOf(TileTypes.MAP, TileTypes.MUSIC, TileTypes.TIRES), tires.map { it.type })
         assertEquals(road, tires.withTires(on = false))
@@ -92,8 +92,8 @@ class DesignLayoutsTest {
         for (t in DESIGN_TEMPLATES) for (c in grids) {
             val tiles = t.layout(c, skip = noObd)
             for (tile in tiles) assertTrue("$t ${c.key}: $tile", tiles.fits(tile, c))
-            // Ruta: el mapa de fondo es el hueco. Horizonte acostado deja el paisaje libre a propósito.
-            val gapOnPurpose = t == Template.DESIGN_ROUTE || (t == Template.DESIGN_HORIZON && !c.vertical)
+            // Horizonte acostado deja el paisaje libre a propósito.
+            val gapOnPurpose = t == Template.DESIGN_HORIZON && !c.vertical
             if (!gapOnPurpose) assertEquals("$t ${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
             // Horizonte tiene la hora de protagonista; Pista, la carretera.
             val main = setOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.ROAD, TileTypes.TIRES)
@@ -136,31 +136,44 @@ class DesignLayoutsTest {
     }
 
     @Test
-    fun routePutsTheMapBehind() {
-        assertTrue(Template.DESIGN_ROUTE.mapBackground)
-        assertTrue(DESIGN_TEMPLATES.filter { it != Template.DESIGN_ROUTE }.none { it.mapBackground })
-        // Sin widget Mapa encima del mapa de fondo.
-        for (c in grids) assertTrue(Template.DESIGN_ROUTE.layout(c).none { it.type == TileTypes.MAP })
+    fun routeIsABigMapWithAColumnBeside() {
+        assertTrue(DESIGN_TEMPLATES.none { it.mapBackground })
+        for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 8), Grid(20, 11), Grid(15, 25))) for (tires in listOf(true, false)) {
+            val tiles = Template.DESIGN_ROUTE.tiles(c, skip = { it == TileTypes.TIRES && !tires })
+            val map = tiles.single { it.type == TileTypes.MAP }
+            assertTrue("${c.key}: el mapa es más de la mitad", map.width * map.height * 2 > c.columns * c.rows)
+            assertEquals("${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            assertTrue(tiles.all { tiles.fits(it, c) })
+            assertEquals(tiles.size, tiles.map { it.type }.distinct().size)
+        }
+        // Al prender Llantas, toman el lugar del viaje.
+        val off = Template.DESIGN_ROUTE.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
+        assertEquals(
+            listOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.MUSIC, TileTypes.TIRES, TileTypes.WEATHER),
+            off.withTires(on = true, TileTypes.TRIP).map { it.type },
+        )
+        // Sin mapas, tu auto en la carretera.
+        assertEquals(TileTypes.ROAD, Template.DESIGN_ROUTE.tiles(Grid(26, 14), skip = { it == TileTypes.MAP }).first().type)
     }
 
     private companion object {
         val EXPECTED = mapOf(
-        "DESIGN_AVENUE 13x7" to "road@0,0,13x4 map@0,4,3x3 music@3,4,3x3 tires@6,4,3x3 weather@9,4,4x3",
-        "DESIGN_AVENUE 19x6" to "road@0,0,19x4 map@0,4,4x2 music@4,4,5x2 tires@9,4,5x2 weather@14,4,5x2",
-        "DESIGN_AVENUE 7x11" to "road@0,0,7x5 map@0,5,3x3 music@3,5,4x3 tires@0,8,3x3 weather@3,8,4x3",
-        "DESIGN_AVENUE 10x4" to "road@0,0,10x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,4x2",
-        "DESIGN_AVENUE 12x4" to "road@0,0,12x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,3x2 weather@9,2,3x2",
-        "DESIGN_AVENUE 10x5" to "road@0,0,10x3 map@0,3,3x2 music@3,3,3x2 tires@6,3,4x2",
-        "DESIGN_AVENUE 16x9" to "road@0,0,16x6 map@0,6,4x3 music@4,6,4x3 tires@8,6,4x3 weather@12,6,4x3",
-        "DESIGN_AVENUE 6x9" to "road@0,0,6x4 map@0,4,3x2 music@3,4,3x2 tires@0,6,3x3 weather@3,6,3x3",
-        "DESIGN_CANVAS 13x7" to "map@0,0,4x7 music@4,0,5x7 tires@9,0,4x7",
-        "DESIGN_CANVAS 19x6" to "map@0,0,6x6 music@6,0,7x6 tires@13,0,6x6",
-        "DESIGN_CANVAS 7x11" to "map@0,0,7x5 music@0,5,3x6 tires@3,5,4x6",
-        "DESIGN_CANVAS 10x4" to "map@0,0,3x4 music@3,0,4x4 tires@7,0,3x4",
-        "DESIGN_CANVAS 12x4" to "map@0,0,4x4 music@4,0,4x4 tires@8,0,4x4",
-        "DESIGN_CANVAS 10x5" to "map@0,0,3x5 music@3,0,4x5 tires@7,0,3x5",
-        "DESIGN_CANVAS 16x9" to "map@0,0,5x9 music@5,0,6x9 tires@11,0,5x9",
-        "DESIGN_CANVAS 6x9" to "map@0,0,6x4 music@0,4,3x5 tires@3,4,3x5",
+        "DESIGN_CLASSIC 13x7" to "road@0,0,13x4 map@0,4,3x3 music@3,4,3x3 tires@6,4,3x3 weather@9,4,4x3",
+        "DESIGN_CLASSIC 19x6" to "road@0,0,19x4 map@0,4,4x2 music@4,4,5x2 tires@9,4,5x2 weather@14,4,5x2",
+        "DESIGN_CLASSIC 7x11" to "road@0,0,7x5 map@0,5,3x3 music@3,5,4x3 tires@0,8,3x3 weather@3,8,4x3",
+        "DESIGN_CLASSIC 10x4" to "road@0,0,10x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,4x2",
+        "DESIGN_CLASSIC 12x4" to "road@0,0,12x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,3x2 weather@9,2,3x2",
+        "DESIGN_CLASSIC 10x5" to "road@0,0,10x3 map@0,3,3x2 music@3,3,3x2 tires@6,3,4x2",
+        "DESIGN_CLASSIC 16x9" to "road@0,0,16x6 map@0,6,4x3 music@4,6,4x3 tires@8,6,4x3 weather@12,6,4x3",
+        "DESIGN_CLASSIC 6x9" to "road@0,0,6x4 map@0,4,3x2 music@3,4,3x2 tires@0,6,3x3 weather@3,6,3x3",
+        "DESIGN_SIMPLE 13x7" to "map@0,0,4x7 music@4,0,5x7 tires@9,0,4x7",
+        "DESIGN_SIMPLE 19x6" to "map@0,0,6x6 music@6,0,7x6 tires@13,0,6x6",
+        "DESIGN_SIMPLE 7x11" to "map@0,0,7x5 music@0,5,3x6 tires@3,5,4x6",
+        "DESIGN_SIMPLE 10x4" to "map@0,0,3x4 music@3,0,4x4 tires@7,0,3x4",
+        "DESIGN_SIMPLE 12x4" to "map@0,0,4x4 music@4,0,4x4 tires@8,0,4x4",
+        "DESIGN_SIMPLE 10x5" to "map@0,0,3x5 music@3,0,4x5 tires@7,0,3x5",
+        "DESIGN_SIMPLE 16x9" to "map@0,0,5x9 music@5,0,6x9 tires@11,0,5x9",
+        "DESIGN_SIMPLE 6x9" to "map@0,0,6x4 music@0,4,3x5 tires@3,4,3x5",
         "DESIGN_GRAPHITE 13x7" to "map@0,0,9x7 music@9,0,4x4 speedometer@9,4,4x2 weather@9,6,4x1",
         "DESIGN_GRAPHITE 19x6" to "map@0,0,10x6 music@10,0,5x6 speedometer@15,0,4x3 weather@15,3,4x3",
         "DESIGN_GRAPHITE 7x11" to "map@0,0,7x6 music@0,6,7x1 car@0,7,4x4 speedometer@4,7,3x2 weather@4,9,3x2",
@@ -185,14 +198,14 @@ class DesignLayoutsTest {
         "DESIGN_TRACK 10x5" to "road@0,0,3x3 trip@0,3,3x2 speedometer@3,0,4x5p map@7,0,3x3 music@7,3,3x2",
         "DESIGN_TRACK 16x9" to "road@0,0,5x7 trip@0,7,5x2 speedometer@5,0,6x7p weather@5,7,6x2 map@11,0,5x7 music@11,7,5x2",
         "DESIGN_TRACK 6x9" to "speedometer@0,0,6x4p road@0,4,6x3 map@0,7,3x2 music@3,7,3x1 trip@3,8,3x1",
-        "DESIGN_ROUTE 13x7" to "car@0,0,5x5 music@0,5,5x2 weather@10,0,3x2 speedometer@10,5,3x2",
-        "DESIGN_ROUTE 19x6" to "car@0,0,7x4 music@0,4,7x2 weather@15,0,4x2 speedometer@15,4,4x2",
-        "DESIGN_ROUTE 7x11" to "car@0,7,4x4 weather@4,7,3x2 music@4,9,3x1 speedometer@4,10,3x1",
-        "DESIGN_ROUTE 10x4" to "car@0,0,5x3 music@0,3,4x1",
-        "DESIGN_ROUTE 12x4" to "car@0,0,5x3 music@0,3,5x1",
-        "DESIGN_ROUTE 10x5" to "car@0,0,5x4 music@0,4,4x1",
-        "DESIGN_ROUTE 16x9" to "car@0,0,6x7 music@0,7,6x2 weather@12,0,4x2 speedometer@12,7,4x2",
-        "DESIGN_ROUTE 6x9" to "car@0,5,3x4 weather@3,5,3x2 music@3,7,3x1 speedometer@3,8,3x1",
+        "DESIGN_ROUTE 13x7" to "map@4,0,9x7 speedometer@0,0,4x1 music@0,1,4x2 tires@0,3,4x2 weather@0,5,4x2",
+        "DESIGN_ROUTE 19x6" to "map@5,0,14x6 speedometer@0,0,5x1 music@0,1,5x2 tires@0,3,5x1 weather@0,4,5x2",
+        "DESIGN_ROUTE 7x11" to "map@0,0,7x6 speedometer@0,6,3x2 music@3,6,4x2 tires@0,8,3x3 weather@3,8,4x3",
+        "DESIGN_ROUTE 10x4" to "map@3,0,7x4 speedometer@0,0,3x2 music@0,2,3x2",
+        "DESIGN_ROUTE 12x4" to "map@3,0,9x4 speedometer@0,0,3x2 music@0,2,3x2",
+        "DESIGN_ROUTE 10x5" to "map@3,0,7x5 speedometer@0,0,3x1 music@0,1,3x2 tires@0,3,3x2",
+        "DESIGN_ROUTE 16x9" to "map@4,0,12x9 speedometer@0,0,4x2 music@0,2,4x2 tires@0,4,4x2 weather@0,6,4x3",
+        "DESIGN_ROUTE 6x9" to "map@0,0,6x5 speedometer@0,5,3x2 music@3,5,3x2 tires@0,7,3x2 weather@3,7,3x2",
         "DESIGN_COLUMN 13x7" to "music@0,0,5x2 map@0,2,5x3 weather@0,5,5x2 car@5,0,8x7",
         "DESIGN_COLUMN 19x6" to "music@0,0,6x2 map@0,2,6x4 car@6,0,9x6 speedometer@15,0,4x3 weather@15,3,4x3",
         "DESIGN_COLUMN 7x11" to "car@0,0,7x3 map@0,3,7x4 music@0,7,7x2 speedometer@0,9,3x2 weather@3,9,4x2",

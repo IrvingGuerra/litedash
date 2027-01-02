@@ -43,7 +43,6 @@ import com.irvingguerra.litedash.feature.car.FactoryView
 import com.irvingguerra.litedash.feature.car.drawFactoryCar
 import com.irvingguerra.litedash.feature.car.rememberFactoryCar
 import com.irvingguerra.litedash.feature.dashboard.cardless
-import com.irvingguerra.litedash.feature.dashboard.mapBackground
 import com.irvingguerra.litedash.feature.dashboard.tiles
 import com.irvingguerra.litedash.feature.map.MapLook
 import com.irvingguerra.litedash.feature.map.MapPalette
@@ -103,8 +102,9 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
             // Liso, sin foto: el fondo claro del tema.
-            "avenue" to Triple(Color(0xFFEFF1F4), Color(0xFFFAFBFC), Color(0xFFE6EAEF)),
-            "canvas" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
+            "classic" to Triple(Color(0xFFEFF1F4), Color(0xFFFAFBFC), Color(0xFFE6EAEF)),
+            "simple" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
+            "route" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "graphite" to Triple(Color(0xFF111418), Color(0xFF3B352A), Color(0xFF1E2733)),
             "cloud" to Triple(Color(0xFFEDF0F3), Color(0xFFFFFDF8), Color(0xFFD9E1E9)),
             "track" to Triple(Color(0xFF100C0E), Color(0xFF2B1418), Color(0xFF5A0F1A)),
@@ -122,7 +122,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
 }
 
 /**
- * La miniatura de un Diseño en esta pantalla ([grid]): su fondo (su foto; sin internet, el haz de sus colores; en Ruta, el mapa), sus
+ * La miniatura de un Diseño en esta pantalla ([grid]): su fondo (su foto; sin internet, el haz de sus colores), sus
  * tarjetas con su piel y, en cada una, un dibujo sencillo de su widget (mapa con calles y ruta, el auto, el velocímetro,
  * la música, la hora, el clima). Lo de un módulo apagado no sale ([DashboardState.hidden]; se lee aquí para que cambie
  * al prenderlo o apagarlo).
@@ -137,7 +137,7 @@ internal fun DesignThumbnail(design: Design, grid: Grid, dashboard: DashboardSta
     val photo by produceState<ImageBitmap?>(null, design.wallpaper) {
         value = design.wallpaper?.let { wallpaperThumb(context, currentWallpaper(it)) }
     }
-    Thumbnail(grid, tiles, colors, photo, design.template.mapBackground, modifier)
+    Thumbnail(grid, tiles, colors, photo, onMap = false, modifier)
 }
 
 /**

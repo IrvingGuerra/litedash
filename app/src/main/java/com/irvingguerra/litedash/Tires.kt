@@ -807,7 +807,7 @@ fun TiresTile(d: Dependencies, showCar: Boolean, onOpen: () -> Unit, onSettings:
             val short = maxWidth < 280.dp
             when {
                 !showCar -> TiresSmall(d, header = header, short = short, rich = roomy)
-                // Columna alta (Lienzo): el auto la llena y las presiones van sueltas, sin tarjetas. Con refacción, la vista completa.
+                // Columna alta (Simple): el auto la llena y las presiones van sueltas, sin tarjetas. Con refacción, la vista completa.
                 maxWidth >= 260.dp && maxHeight > maxWidth * 1.2f && Wheel.SPARE !in d.tpms.shownWheels() -> TiresColumn(d, Modifier.fillMaxSize())
                 maxWidth >= 300.dp && maxHeight >= 200.dp -> TiresView(d, compact = maxHeight < 330.dp, onWheel = { onOpen() }, Modifier.fillMaxSize())
                 roomy -> TiresMedium(d, tall = maxHeight > maxWidth * 1.3f, header = header, short = short)

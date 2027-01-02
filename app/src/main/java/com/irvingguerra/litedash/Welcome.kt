@@ -259,7 +259,7 @@ private val DESIGN_MIN = 120.dp
 private val DESIGN_COLUMNS = listOf(2, 3, 4, 6, 7)
 
 /**
- * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Lienzo de fábrica). Tocar uno lo aplica a la página
+ * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Simple de fábrica). Tocar uno lo aplica a la página
  * como en el panel Diseños, sin su aviso de «Deshacer» (aquí basta con tocar otro). Se elige cuántos van por fila
  * ([DESIGN_COLUMNS] o todos; los de la última fila, centrados) para que quepan todos sin desplazar y lo más grandes posible; en pantallas muy bajas, una
  * fila que se desliza.

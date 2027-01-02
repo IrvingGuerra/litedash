@@ -31,9 +31,9 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun designsWithTheirOwnLayoutsAndCanvasFirst() {
+    fun designsWithTheirOwnLayoutsAndClassicFirst() {
         assertEquals(
-            listOf("avenue", "canvas", "graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("classic", "simple", "route", "graphite", "cloud", "track", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
@@ -48,10 +48,10 @@ class DesignsTest {
             DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
-        assertEquals("avenue", FACTORY_DESIGN.id)
-        // Todos con su fondo de litedash.dev menos Lienzo (liso) y Ruta (su fondo es el mapa).
-        assertEquals(listOf("avenue", "canvas", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
-        assertEquals(listOf("avenue", "canvas"), DESIGNS.filter { it.bare }.map { it.id })
+        assertEquals("classic", FACTORY_DESIGN.id)
+        // Todos con su fondo de litedash.dev menos los tres principales (lisos).
+        assertEquals(listOf("classic", "simple", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("classic", "simple", "route"), DESIGNS.filter { it.bare }.map { it.id })
     }
 
     @Test
@@ -84,20 +84,20 @@ class DesignsTest {
         assertEquals(factory, graphite.over(factory, ownCar = false))
     }
 
-    /** Lienzo quita el auto del mapa, respeta a quien lo prende después y lo regresa al pasar a otro Diseño. */
+    /** Simple quita el auto del mapa, respeta a quien lo prende después y lo regresa al pasar a otro Diseño. */
     @Test
-    fun canvasHidesTheMapCarUntilYouWantIt() {
+    fun simpleHidesTheMapCarUntilYouWantIt() {
         fun car(l: DesignLook) = MapLook.parse(l.mapLook.orEmpty()).car
-        val canvas = designOf("canvas")!!
+        val simple = designOf("simple")!!
         val cloud = designOf("cloud")!!
         val start = factory.copy(mapLook = MapLook(car = true).encode())
-        val (on, kept) = canvas.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        val (on, kept) = simple.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
         assertEquals(false, car(on))
         assertEquals(kept, DesignKept.decode(kept.encode()))
-        assertEquals(true, car(cloud.overKeeping(on, ownCar = true, keepSun = true, current = canvas, kept = kept).first))
-        // Lo prendes con Lienzo puesto y cambias de tono: se queda.
+        assertEquals(true, car(cloud.overKeeping(on, ownCar = true, keepSun = true, current = simple, kept = kept).first))
+        // Lo prendes con Simple puesto y cambias de tono: se queda.
         val mine = on.copy(mapLook = MapLook.parse(on.mapLook.orEmpty()).copy(car = true).encode())
-        assertEquals(true, car(canvas.variants[1].overKeeping(mine, ownCar = true, keepSun = true, current = canvas, kept = kept).first))
+        assertEquals(true, car(simple.variants[1].overKeeping(mine, ownCar = true, keepSun = true, current = simple, kept = kept).first))
     }
 
     @Test
@@ -214,9 +214,8 @@ class DesignsTest {
             // En la bienvenida, el tema del Diseño tal cual.
             assertEquals(design.theme, design.over(sun, ownCar = false, keepSun = false).theme)
         }
-        // Un tema fijo sí lo cambia el Diseño (y Ruta pone «Día y noche»).
+        // Un tema fijo sí lo cambia el Diseño.
         assertEquals(ThemeMode.DARK, designOf("graphite")!!.over(mine, ownCar = false).theme)
-        assertEquals(ThemeMode.SUN, designOf("route")!!.over(mine, ownCar = false).theme)
         // Deshacer regresa el tema de antes aunque no haya cambiado.
         val page = PageSnapshot(0, Grid(40, 13), "", PageBackground.WALLPAPER, null)
         assertEquals(sun, DesignUndo.decode(DesignUndo("cloud", sun, page, "").encode())!!.look)

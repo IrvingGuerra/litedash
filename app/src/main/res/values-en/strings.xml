@@ -189,10 +189,10 @@
     <string name="design_new_page">New page</string>
     <string name="design_with_changes">With your changes</string>
     <string name="design_applied">Design applied: %1$s</string>
-    <string name="design_avenue">Avenue</string>
-    <string name="design_avenue_tagline">Your car front and center, with what you use most below.</string>
-    <string name="design_canvas">Canvas</string>
-    <string name="design_canvas_tagline">Bright and roomy: your map, your music and your car.</string>
+    <string name="design_classic">Classic</string>
+    <string name="design_classic_tagline">Your car front and center, with what you use most below.</string>
+    <string name="design_simple">Simple</string>
+    <string name="design_simple_tagline">Bright and roomy: your map, your music and your car.</string>
     <string name="design_graphite">Graphite</string>
     <string name="design_graphite_tagline">Dark and refined.</string>
     <string name="design_cloud">Cloud</string>
@@ -200,7 +200,7 @@
     <string name="design_track">Track</string>
     <string name="design_track_tagline">Sporty, black and red.</string>
     <string name="design_route">Route</string>
-    <string name="design_route_tagline">The map is the page.</string>
+    <string name="design_route_tagline">A big map, with your speed, music and tires beside it.</string>
     <string name="design_neon">Neon</string>
     <string name="design_neon_tagline">Night mode with a glow.</string>
     <string name="design_emerald">Emerald</string>
