@@ -101,9 +101,9 @@ class DesignsTest {
     }
 
     @Test
-    fun aNewInstallStartsLightWithTheBarBelow() {
+    fun aNewInstallFollowsDayAndNightWithTheBarBelow() {
         val look = FACTORY_DESIGN.over(factory, ownCar = false, keepSun = false)
-        assertEquals(ThemeMode.LIGHT, look.theme)
+        assertEquals(ThemeMode.SUN, look.theme)
         assertEquals(BarStyle.FULL to BarPosition.BOTTOM, look.barStyle to look.barPosition)
         assertTrue(FACTORY_DESIGN.matches(look, ownCar = false))
     }
@@ -321,15 +321,38 @@ class DesignsTest {
 
     @Test
     fun audit04A12_everyNewDesignHasItsOwnColorsWithoutInternet() {
-        fun haze(d: Design) = DesignColors.of(d).let { listOf(it.base, it.glowA, it.glowB) }
+        fun haze(d: Design) = DesignColors.of(d, dark = false).let { listOf(it.base, it.glowA, it.glowB) }
         val new = listOf("zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
         // Ninguno cae al fondo liso del tema ni se parece a otro (Ruta lleva el mapa).
-        for (d in new) assertTrue(d.id, DesignColors.of(d).let { it.base != it.ui.background })
+        for (d in new) assertTrue(d.id, DesignColors.of(d, dark = false).let { it.base != it.ui.background })
         val all = DESIGNS.filter { it.wallpaper != null }
         assertEquals(all.size, all.map(::haze).toSet().size)
         // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
         val mosaic = designOf("mosaic")!!
         assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
         assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
+    }
+
+    /** Los principales van en claro y en oscuro: el tema que elijas después no cuenta como cambio tuyo ni se pierde. */
+    @Test
+    fun mainDesignsWorkInLightAndDark() {
+        for (id in listOf("classic", "simple", "route")) {
+            val design = designOf(id)!!
+            val (look, kept) = design.overKeeping(factory, ownCar = false, keepSun = true, current = null, kept = DesignKept())
+            assertEquals(ThemeMode.SUN, look.theme)
+            for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+                val chosen = look.copy(theme = theme)
+                assertTrue(design.matches(chosen, ownCar = false))
+                // Otro tono del mismo Diseño conserva tu claro u oscuro.
+                assertEquals(theme, design.variants[1].overKeeping(chosen, ownCar = false, keepSun = true, current = design, kept = kept).first.theme)
+            }
+            // «Día y noche» lo puso el Diseño: el que sigue trae su propio tema.
+            val stored = DesignKept.decode(kept.encode())
+            assertEquals(ThemeMode.DARK, designOf("graphite")!!.overKeeping(look, ownCar = false, keepSun = true, current = design, kept = stored).first.theme)
+            // Si ya lo usabas, se queda.
+            val mySun = factory.copy(theme = ThemeMode.SUN)
+            val (again, keptSun) = design.overKeeping(mySun, ownCar = false, keepSun = true, current = null, kept = DesignKept())
+            assertEquals(ThemeMode.SUN, designOf("graphite")!!.overKeeping(again, ownCar = false, keepSun = true, current = design, kept = keptSun).first.theme)
+        }
     }
 }

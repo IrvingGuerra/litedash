@@ -236,7 +236,7 @@ internal fun DesignCard(
                 Label(stringResource(design.name), Typography.subtitle, maxLines = 1, modifier = Modifier.weight(1f, fill = !brief))
                 // Sus colores de un vistazo: fondo, tarjetas, realce y auto.
                 if (!brief) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (color in remember(shown) { DesignColors.of(shown).swatches }) {
+                    for (color in remember(shown, c.dark) { DesignColors.of(shown, c.dark).swatches }) {
                         Box(Modifier.size(12.dp).clip(CircleShape).background(color).border(1.dp, c.text.copy(alpha = 0.2f), CircleShape))
                     }
                 }

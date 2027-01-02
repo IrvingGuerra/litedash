@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.Colors
+import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.MIN_OPACITY
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.themeColors
@@ -70,9 +71,11 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
     val swatches get() = listOf(base, ui.surface, ui.accent, car)
 
     companion object {
-        fun of(d: Design): DesignColors {
+        /** [dark] = la app va en oscuro: los lisos se enseñan como se verían ahora. */
+        fun of(d: Design, dark: Boolean): DesignColors {
             val map = MapLook(style = d.mapStyle, palette = d.mapPalette, custom = d.mapColor)
-            return of(d.theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, HAZE[hazeOf(d)])
+            val theme = if (!d.bare) d.theme else if (dark) ThemeMode.DARK else ThemeMode.LIGHT
+            return of(theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, HAZE[hazeOf(d)].takeUnless { d.bare && dark })
         }
 
         /** Los de un Diseño tuyo: lo que guardó de toda la app (sin haz propio: sin foto, el fondo del tema). */
@@ -101,7 +104,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
 
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
-            // Liso, sin foto: el fondo claro del tema.
+            // Lisos, sin foto: el fondo claro del tema (en oscuro, el del tema).
             "classic" to Triple(Color(0xFFEFF1F4), Color(0xFFFAFBFC), Color(0xFFE6EAEF)),
             "simple" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "route" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
@@ -131,7 +134,8 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
 internal fun DesignThumbnail(design: Design, grid: Grid, dashboard: DashboardState, modifier: Modifier = Modifier) {
     val off = TileSpecs.map { it.type }.filter(dashboard.hidden)
     val tiles = remember(design, grid, off) { design.template.tiles(grid, skip = { it in off }) }
-    val colors = remember(design) { DesignColors.of(design) }
+    val dark = LocalColors.current.dark
+    val colors = remember(design, dark) { DesignColors.of(design, dark) }
     // Su foto de verdad (la miniatura del sitio, 1–7 KB, se baja una vez); sin internet, el haz de sus colores.
     val context = LocalContext.current
     val photo by produceState<ImageBitmap?>(null, design.wallpaper) {
