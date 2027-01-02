@@ -591,7 +591,7 @@ private const val THIN_GAUGE = "style=thin"
 private const val ROUND_MUSIC = "shape=round"
 private const val CLOCK_HANDS = "face=hands;greeting=off"
 
-/** La hora protagonista, al centro de su widget (Horizonte). */
+/** La hora protagonista, al centro de su widget (Horizonte y Malecón). */
 private const val CLOCK_CENTER = "align=center"
 
 /**
@@ -624,9 +624,9 @@ internal fun List<Tile>.withTires(on: Boolean, other: String = TileTypes.ROAD): 
 }
 
 /**
- * Malecón en pantallas anchas, medido en la cuadrícula fina: tu auto con el ocaso atrás y, a los lados, la hora y la
- * velocidad sin tarjeta; solo el mapa y la música la llevan, para que se vea el paisaje. null = no cabe así (de pie o
- * angosta): va el acomodo de [layout].
+ * Malecón en pantallas anchas, medido en la cuadrícula fina: tu auto con el ocaso atrás y los dos lados en espejo
+ * (Irving: con solo la velocidad a la derecha se sentía descuadrado): arriba la hora y la velocidad sin tarjeta; abajo el
+ * mapa y el clima, con tarjetas iguales. null = no cabe así (de pie o angosta): va el acomodo de [layout].
  */
 private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): List<Tile>? {
     val cols = c.columns
@@ -641,11 +641,14 @@ private fun boardwalkFine(c: Grid, hero: String, skip: (String) -> Boolean): Lis
         if (!skip(type)) list += Tile("$type-${list.size}", type, col, row, width, height, data, plain)
     }
     // Sin el mapa, la hora se queda con toda la columna.
-    place(TileTypes.CLOCK, 0, 0, side, if (skip(TileTypes.MAP)) rows else top, "greeting=off", plain = true)
+    place(TileTypes.CLOCK, 0, 0, side, if (skip(TileTypes.MAP)) rows else top, "$CLOCK_CENTER;greeting=off", plain = true)
     place(TileTypes.MAP, 0, top, side, rows - top)
     place(hero, side, 0, mid, rows - low)
     place(TileTypes.MUSIC, side, rows - low, mid, low, "waves=wave")
-    place(TileTypes.SPEEDOMETER, cols - side, 0, side, rows, "rim=neon;numbers=1", plain = true)
+    // Sin Clima, el viaje toma su lugar: los dos lados siguen iguales.
+    val partner = listOf(TileTypes.WEATHER, TileTypes.TRIP).firstOrNull { !skip(it) }
+    place(TileTypes.SPEEDOMETER, cols - side, 0, side, if (partner == null) rows else top, "rim=neon;numbers=1", plain = true)
+    if (partner != null) place(partner, cols - side, top, side, rows - top)
     return list
 }
 

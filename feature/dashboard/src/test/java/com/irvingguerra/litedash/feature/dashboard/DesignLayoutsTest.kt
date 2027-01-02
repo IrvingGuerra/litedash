@@ -27,17 +27,17 @@ class DesignLayoutsTest {
         }
     }
 
-    /** Lo que se ve de verdad en pantallas anchas: tu auto al centro y solo el mapa y la música con tarjeta, en celdas finas. */
+    /** Lo que se ve de verdad en pantallas anchas: tu auto al centro y los dos lados en espejo, en celdas finas. */
     @Test
     fun boardwalkOnWideScreensKeepsItsProportions() {
         val expected = mapOf(
-            "26x14" to "clock@0,0,7x7p map@0,7,7x7 car@7,0,12x11 music@7,11,12x3 speedometer@19,0,7x14p",
-            "38x12" to "clock@0,0,10x6p map@0,6,10x6 car@10,0,18x9 music@10,9,18x3 speedometer@28,0,10x12p",
-            "20x8" to "clock@0,0,5x4p map@0,4,5x4 car@5,0,10x6 music@5,6,10x2 speedometer@15,0,5x8p",
-            "24x8" to "clock@0,0,6x4p map@0,4,6x4 car@6,0,12x6 music@6,6,12x2 speedometer@18,0,6x8p",
-            "20x10" to "clock@0,0,5x5p map@0,5,5x5 car@5,0,10x8 music@5,8,10x2 speedometer@15,0,5x10p",
-            "32x18" to "clock@0,0,9x9p map@0,9,9x9 car@9,0,14x14 music@9,14,14x4 speedometer@23,0,9x18p",
-            "27x15" to "clock@0,0,7x7p map@0,7,7x8 car@7,0,13x12 music@7,12,13x3 speedometer@20,0,7x15p",
+            "26x14" to "clock@0,0,7x7p map@0,7,7x7 car@7,0,12x11 music@7,11,12x3 speedometer@19,0,7x7p weather@19,7,7x7",
+            "38x12" to "clock@0,0,10x6p map@0,6,10x6 car@10,0,18x9 music@10,9,18x3 speedometer@28,0,10x6p weather@28,6,10x6",
+            "20x8" to "clock@0,0,5x4p map@0,4,5x4 car@5,0,10x6 music@5,6,10x2 speedometer@15,0,5x4p weather@15,4,5x4",
+            "24x8" to "clock@0,0,6x4p map@0,4,6x4 car@6,0,12x6 music@6,6,12x2 speedometer@18,0,6x4p weather@18,4,6x4",
+            "20x10" to "clock@0,0,5x5p map@0,5,5x5 car@5,0,10x8 music@5,8,10x2 speedometer@15,0,5x5p weather@15,5,5x5",
+            "32x18" to "clock@0,0,9x9p map@0,9,9x9 car@9,0,14x14 music@9,14,14x4 speedometer@23,0,9x9p weather@23,9,9x9",
+            "27x15" to "clock@0,0,7x7p map@0,7,7x8 car@7,0,13x12 music@7,12,13x3 speedometer@20,0,7x7p weather@20,7,7x8",
         )
         for ((key, layout) in expected) {
             val c = parseGrid(key)!!
@@ -45,6 +45,13 @@ class DesignLayoutsTest {
             assertEquals(key, layout, describe(tiles))
             for (tile in tiles) assertTrue("$key: $tile", tiles.fits(tile, c))
             assertEquals("$key con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            // Los dos lados, en espejo; también sin Clima (entra el viaje).
+            for (off in listOf("", TileTypes.WEATHER)) {
+                val sides = Template.DESIGN_BOARDWALK.tiles(c, skip = { it == off || noObd(it) }).filter { it.type != TileTypes.CAR && it.type != TileTypes.MUSIC }
+                val (left, right) = sides.partition { it.col == 0 }
+                assertEquals(key, left.map { listOf(it.row, it.width, it.height, it.plain) }, right.map { listOf(it.row, it.width, it.height, it.plain) })
+            }
+            assertEquals("align=center;greeting=off", tiles.single { it.type == TileTypes.CLOCK }.data)
             assertEquals("waves=wave", tiles.single { it.type == TileTypes.MUSIC }.data)
             assertEquals("rim=neon;numbers=1", tiles.single { it.type == TileTypes.SPEEDOMETER }.data)
         }
