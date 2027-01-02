@@ -112,6 +112,8 @@
     <string name="car_view">Car view</string>
     <string name="car_view_3d">3D</string>
     <string name="car_view_top">From above</string>
+    <string name="car_auto_road">Switch to Road when moving</string>
+    <string name="car_auto_road_help">Switches on its own at this speed and goes back when you stop.</string>
     <string name="car_lights">Headlights on</string>
     <string name="car_card_help">The same card as your other widgets, with the look you chose. On the map background, the car won\'t blend in with your position.</string>
     <string name="clock_show_weather">Show the weather</string>

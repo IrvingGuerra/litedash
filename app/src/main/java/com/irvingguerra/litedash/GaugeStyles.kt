@@ -296,6 +296,8 @@ data class RoadLook(
     val card: Boolean = false,
     /** Los faros de la vista desde arriba ([WidgetFlags.LIGHTS]): aquí no se ven, pero no se pierden al cambiar de vista. */
     val lights: Boolean = false,
+    /** Desde qué velocidad el auto pasa solo a esta vista ([WidgetFlags.ROAD_AT]): tampoco se pierde. */
+    val roadAt: RoadAt? = null,
 ) {
     fun encode(): String = (
         listOf(gauge.encode()) + listOfNotNull(
@@ -303,6 +305,7 @@ data class RoadLook(
             tires?.let { TileTires.encode(it) },
             "${WidgetFlags.CARD}=${WidgetFlags.CARD_ON}".takeIf { card },
             "${WidgetFlags.LIGHTS}=${WidgetFlags.LIGHTS_ON}".takeIf { lights },
+            roadAt?.let { "${WidgetFlags.ROAD_AT}=${it.kmh}" },
             // Vacío ("trip=") = sin datos del viaje.
             trip.takeIf { it != DEFAULT_TRIP }?.let { t -> "$TRIP=" + RoadTrip.entries.filter { it in t }.joinToString(",") { it.stored } },
         )
@@ -325,6 +328,7 @@ data class RoadLook(
                 tires = TileTires.parse(data),
                 card = WidgetFlags.carCard(data),
                 lights = WidgetFlags.carLights(data),
+                roadAt = RoadAt.parse(data),
             )
         }
     }

@@ -323,7 +323,9 @@ class TileActions(
 
 /** Cada tipo de pieza dibujado según su tipo. */
 @Composable
-fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, revision: Int, actions: TileActions) {
+fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage?, revision: Int, actions: TileActions) {
+    // «Tu auto» puede pasar solo a la carretera al avanzar: de aquí en adelante, la vista que toca.
+    val p = tile.autoRoad?.let { rememberMovingCar(d, tile, it) } ?: tile
     val context = LocalContext.current
     val apps = loaded.orEmpty()
     when (p.type) {
@@ -593,8 +595,9 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         tiresOfCar = from
         tiresLayer.open = true
     }
-    // «Tu auto» en otra vista: se queda así en el inicio.
-    fun showCarAs(tile: Tile, view: CarView): Tile = tile.seenAs(view).also { d.dashboard.replace(it) }
+    // «Tu auto» en otra vista: se queda así en el inicio, salvo que cambie solo con la velocidad (ahí es solo por ahora).
+    fun showCarAs(tile: Tile, view: CarView): Tile =
+        tile.seenAs(view).also { if (d.dashboard.tile(it.id)?.autoRoad == null) d.dashboard.replace(it) }
     LaunchedEffect(carLayer.open) { if (!carLayer.open) carStudio = false }
     // Cambio directo entre las dos vistas en grande, sin animación propia: la que llega tapa a la otra (las llantas
     // se funden encima del auto; el auto aparece de golpe debajo de las llantas, que se van) y la tapada se quita.

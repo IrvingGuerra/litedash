@@ -114,6 +114,9 @@ object WidgetFlags {
     /** Si el auto [data] visto desde arriba lleva los faros prendidos ([LIGHTS]). */
     fun carLights(data: String) = value(data, LIGHTS) == LIGHTS_ON
 
+    /** Desde qué velocidad «Tu auto» pasa solo a la carretera ("road_at=20", [RoadAt]). De fábrica nunca: no se escribe. */
+    const val ROAD_AT = "road_at"
+
     /** Si el auto 3D o la carretera [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
 

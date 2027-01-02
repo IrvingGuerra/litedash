@@ -113,6 +113,8 @@
     <string name="car_view">Vista del auto</string>
     <string name="car_view_3d">En 3D</string>
     <string name="car_view_top">Desde arriba</string>
+    <string name="car_auto_road">Pasar a Carretera al avanzar</string>
+    <string name="car_auto_road_help">Cambia solo al llegar a esta velocidad y regresa cuando te detienes.</string>
     <string name="car_lights">Faros prendidos</string>
     <string name="car_card_help">La misma tarjeta de los demás widgets, con el aspecto que elegiste. Sobre el mapa de fondo, el auto no se confunde con tu posición.</string>
     <string name="clock_show_weather">Mostrar el clima</string>

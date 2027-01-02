@@ -41,6 +41,7 @@ fun CustomizeCarPanel(d: Dependencies, tileId: String, close: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             CarViewPicker(d, tile)
+            AutoRoadOption(d, tile)
             if (WidgetFlags.carFromAbove(tile.data)) SwitchRow(
                 stringResource(R.string.car_lights),
                 WidgetFlags.carLights(tile.data),
