@@ -192,13 +192,17 @@ class DashboardState(private val store: DashboardStore) {
         onLayoutsChanged()
     }
 
-    /** Llantas se prendió o se apagó ([on]): en las páginas de Lienzo su tercera columna cambia con ella ([withTires]). */
+    /** Llantas se prendió o se apagó ([on]): en las páginas de Avenida y de Lienzo su lugar cambia con ella ([withTires]). */
     fun tiresChanged(on: Boolean) {
         val c = grid ?: return
         for (p in 0 until pageCount) {
-            if (store.template(p) != Template.DESIGN_CANVAS) continue
+            val other = when (store.template(p)) {
+                Template.DESIGN_AVENUE -> TileTypes.TRIP
+                Template.DESIGN_CANVAS -> TileTypes.ROAD
+                else -> continue
+            }
             val before = if (p == page) tiles else pageTiles.getOrPut(p) { load(c, p) }
-            val after = before.withTires(on)
+            val after = before.withTires(on, other)
             if (after == before) continue
             if (p == page) change(after) else {
                 pageTiles[p] = after
@@ -402,6 +406,12 @@ class DashboardState(private val store: DashboardStore) {
 
     /** Cambia los datos de una pieza. */
     fun setData(id: String, data: String) = changeData(mapOf(id to data))
+
+    /** Cambia una pieza por [tile] (mismo id), en su lugar. */
+    fun replace(tile: Tile) {
+        val after = tiles.map { if (it.id == tile.id) tile else it }
+        if (after != tiles) change(after)
+    }
 
     /** Cambia los datos de varias piezas ([updates]: id → datos) con una sola escritura (ninguna si nada cambia). */
     fun changeData(updates: Map<String, String>) {

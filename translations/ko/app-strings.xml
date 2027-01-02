@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">보라에서 파랑</string>
     <string name="gauge_color_cyan">네온 시안</string>
     <string name="gauge_customize">게이지 맞춤 설정</string>
-    <string name="road_customize">도로 맞춤 설정</string>
     <string name="car_customize">차 맞춤 설정</string>
     <string name="car_card">카드 배경</string>
     <string name="car_view">차량 보기</string>
@@ -598,8 +597,6 @@
     <string name="tab_permissions">권한</string>
     <string name="tab_updates">업데이트</string>
     <string name="tab_about">정보</string>
-    <string name="tile_car_help">3D로 보는 내 차. 손가락으로 돌리고 탭하면 크게 보여요</string>
-    <string name="tile_road_help">도로 위의 내 차와 속도(OBD 또는 GPS), 주행 거리, 타이어</string>
     <string name="tile_image_help">브랜드 로고 같은 내 사진. 없으면 LiteDash 로고</string>
     <string name="image_title">위젯 이미지</string>
     <string name="image_help">갤러리에서 고르세요. 이미지 위젯마다 따로 설정돼요. LiteDash에는 브랜드 로고가 포함되어 있지 않아요.</string>

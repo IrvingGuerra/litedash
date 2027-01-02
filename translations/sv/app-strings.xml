@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Lila till blå</string>
     <string name="gauge_color_cyan">Neoncyan</string>
     <string name="gauge_customize">Anpassa mätare</string>
-    <string name="road_customize">Anpassa väg</string>
     <string name="car_customize">Anpassa bil</string>
     <string name="car_card">Kortbakgrund</string>
     <string name="car_view">Bilvy</string>
@@ -603,8 +602,6 @@
     <string name="tab_permissions">Behörigheter</string>
     <string name="tab_updates">Uppdateringar</string>
     <string name="tab_about">Om</string>
-    <string name="tile_car_help">Din bil i 3D; snurra den med fingret och tryck för att göra den stor</string>
-    <string name="tile_road_help">Din bil på vägen med hastighet (OBD eller GPS), resans sträcka och dina däck</string>
     <string name="tile_image_help">Ett eget foto, som ditt märkes logga; utan, LiteDash-loggan</string>
     <string name="image_title">Widgetbild</string>
     <string name="image_help">Välj den från galleriet: varje bildwidget har sin egen. LiteDash innehåller inga märkesloggor.</string>

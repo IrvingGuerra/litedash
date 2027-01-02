@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Paars naar blauw</string>
     <string name="gauge_color_cyan">Neoncyaan</string>
     <string name="gauge_customize">Meter aanpassen</string>
-    <string name="road_customize">Weg aanpassen</string>
     <string name="car_customize">Auto aanpassen</string>
     <string name="car_card">Kaartachtergrond</string>
     <string name="car_view">Autoweergave</string>
@@ -603,8 +602,6 @@
     <string name="tab_permissions">Rechten</string>
     <string name="tab_updates">Updates</string>
     <string name="tab_about">Over</string>
-    <string name="tile_car_help">Je auto in 3D; draai hem met je vinger en tik om hem groot te maken</string>
-    <string name="tile_road_help">Je auto op de weg met je snelheid (OBD of GPS), ritafstand en je banden</string>
     <string name="tile_image_help">Een eigen foto, zoals het logo van je merk; zonder, het LiteDash-logo</string>
     <string name="image_title">Widgetafbeelding</string>
     <string name="image_help">Kies hem uit je galerij: elke afbeeldingswidget heeft zijn eigen. LiteDash bevat geen merklogo\'s.</string>

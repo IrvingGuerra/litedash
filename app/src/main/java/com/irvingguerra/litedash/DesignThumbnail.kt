@@ -103,6 +103,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
             // Liso, sin foto: el fondo claro del tema.
+            "avenue" to Triple(Color(0xFFEFF1F4), Color(0xFFFAFBFC), Color(0xFFE6EAEF)),
             "canvas" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "graphite" to Triple(Color(0xFF111418), Color(0xFF3B352A), Color(0xFF1E2733)),
             "cloud" to Triple(Color(0xFFEDF0F3), Color(0xFFFFFDF8), Color(0xFFD9E1E9)),
@@ -221,7 +222,7 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
     when (t.type) {
         TileTypes.MAP -> drawMap(r.deflate(size.width * 0.002f), k, route = r.width > size.width * 0.2f, round = true)
         TileTypes.CAR -> cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
-        TileTypes.ROAD -> drawRoad(inner, k, text, cars.rear)
+        TileTypes.ROAD -> drawRoad(inner, t.data, k, text, cars.rear)
         TileTypes.SPEEDOMETER, TileTypes.GAUGE -> drawGauge(inner, t.data, k, text)
         TileTypes.MUSIC -> drawMusic(inner, k, WidgetFlags.minimalControls(t.data))
         TileTypes.RADIO -> {
@@ -329,12 +330,14 @@ private fun DrawScope.drawMap(r: Rect, k: DesignColors, route: Boolean, round: B
 }
 
 /** La carretera: tu velocidad arriba y tu auto de espaldas entre las rayas del carril. */
-private fun DrawScope.drawRoad(r: Rect, k: DesignColors, text: TextMeasurer, car: ImageBitmap?) {
+private fun DrawScope.drawRoad(r: Rect, data: String, k: DesignColors, text: TextMeasurer, car: ImageBitmap?) {
     val px = min(r.height * 0.16f, r.width * 0.3f)
-    label(text, "48", r.topLeft, px, k.ui.text)
+    label(text, "48", if (RoadLook.parse(data).speed == RoadSpeed.CENTER) Offset(r.center.x - px * 0.6f, r.top) else r.topLeft, px, k.ui.text)
     val top = r.top + r.height * 0.3f
+    // En un widget muy ancho, la carretera que le queda al auto (como la de verdad).
+    val road = min(r.width, r.height * 2f)
     for (side in listOf(-1f, 1f)) drawLine(
-        k.ui.textMuted.copy(alpha = 0.5f), Offset(r.center.x + side * r.width * 0.06f, top), Offset(r.center.x + side * r.width * 0.46f, r.bottom),
+        k.ui.textMuted.copy(alpha = 0.5f), Offset(r.center.x + side * road * 0.06f, top), Offset(r.center.x + side * road * 0.46f, r.bottom),
         size.width * 0.003f, cap = StrokeCap.Round,
     )
     if (car != null) drawCar(Rect(r.left, r.top + r.height * 0.5f, r.right, r.bottom), car, FactoryView.REAR)

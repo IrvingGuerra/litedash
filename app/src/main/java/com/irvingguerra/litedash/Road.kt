@@ -182,6 +182,11 @@ fun RoadView(
                 Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
                 Label(speedUnit(miles), Typography.small, c.textMuted, maxLines = 1)
             }
+            // Al centro, arriba del auto: el número grande y su unidad debajo.
+            RoadSpeed.CENTER -> Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
+                Label(speedUnit(miles), Typography.small, c.textMuted, maxLines = 1)
+            }
             // El velocímetro de siempre (el mismo de la pieza), sin tarjeta, arriba a la izquierda.
             RoadSpeed.GAUGE -> Box(Modifier.padding(8.dp).width(minOf(maxWidth * 0.36f, height * 0.6f)).height(height * 0.5f)) {
                 CompositionLocalProvider(LocalPlainCard provides true) {
@@ -208,7 +213,8 @@ fun RoadView(
             }
         }
         if (!obdOn && !gps) {
-            Box(Modifier.align(Alignment.TopCenter).padding(top = 16.dp)) {
+            // Con la velocidad al centro, el botón va debajo de ella.
+            Box(Modifier.align(Alignment.TopCenter).padding(top = if (look.speed == RoadSpeed.CENTER) height * 0.34f else 16.dp)) {
                 Button(stringResource(R.string.tap_to_enable), ask, primary = true)
             }
         }
@@ -251,8 +257,9 @@ private fun DrawScope.drawRoad(paint: RoadPaint, lines: Color, phase: Float, eff
     val h = size.height
     val horizon = h * HORIZON
     val center = w / 2
-    // Media carretera a la altura de abajo: casi todo el ancho.
-    val halfNear = w * 0.62f
+    // Media carretera a la altura de abajo: casi todo el ancho; en un widget muy ancho, la que le queda al auto (que se
+    // mide por el alto).
+    val halfNear = minOf(w * 0.62f, h * 1.24f)
     fun y(z: Float) = horizon + (h - horizon) * NEAR_M / z
     fun half(z: Float) = halfNear * NEAR_M / z
 

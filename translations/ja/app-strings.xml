@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">紫から青</string>
     <string name="gauge_color_cyan">ネオンシアン</string>
     <string name="gauge_customize">メーターをカスタマイズ</string>
-    <string name="road_customize">道路をカスタマイズ</string>
     <string name="car_customize">車をカスタマイズ</string>
     <string name="car_card">カードの背景</string>
     <string name="car_view">車の表示</string>
@@ -598,8 +597,6 @@
     <string name="tab_permissions">権限</string>
     <string name="tab_updates">アップデート</string>
     <string name="tab_about">情報</string>
-    <string name="tile_car_help">3D のあなたの車。指で回転、タップで大きく表示</string>
-    <string name="tile_road_help">道路上のあなたの車と、速度（OBD または GPS）、走行距離、タイヤ</string>
     <string name="tile_image_help">ブランドロゴなど自分の写真。未設定の場合は LiteDash のロゴ</string>
     <string name="image_title">ウィジェットの画像</string>
     <string name="image_help">ギャラリーから選んでください。画像ウィジェットごとに別々の画像を設定できます。LiteDash にブランドロゴは含まれていません。</string>

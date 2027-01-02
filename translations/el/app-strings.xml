@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Μωβ προς μπλε</string>
     <string name="gauge_color_cyan">Κυανό νέον</string>
     <string name="gauge_customize">Προσαρμογή οργάνου</string>
-    <string name="road_customize">Προσαρμογή δρόμου</string>
     <string name="car_customize">Προσαρμογή αυτοκινήτου</string>
     <string name="car_card">Φόντο κάρτας</string>
     <string name="car_view">Προβολή αυτοκινήτου</string>
@@ -603,8 +602,6 @@
     <string name="tab_permissions">Άδειες</string>
     <string name="tab_updates">Ενημερώσεις</string>
     <string name="tab_about">Σχετικά</string>
-    <string name="tile_car_help">Το αυτοκίνητό σας σε 3D· περιστρέψτε το με το δάχτυλο και πατήστε για να μεγαλώσει</string>
-    <string name="tile_road_help">Το αυτοκίνητό σας στον δρόμο με την ταχύτητα (OBD ή GPS), την απόσταση διαδρομής και τα ελαστικά σας</string>
     <string name="tile_image_help">Μια δική σας φωτογραφία, όπως το λογότυπο της μάρκας σας· χωρίς αυτήν, το λογότυπο LiteDash</string>
     <string name="image_title">Εικόνα widget</string>
     <string name="image_help">Επιλέξτε την από τη συλλογή σας: κάθε widget εικόνας έχει τη δική του. Το LiteDash δεν περιέχει λογότυπα μαρκών.</string>

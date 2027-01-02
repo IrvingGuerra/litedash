@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Fialová do modré</string>
     <string name="gauge_color_cyan">Neonová azurová</string>
     <string name="gauge_customize">Upravit budík</string>
-    <string name="road_customize">Upravit silnici</string>
     <string name="car_customize">Upravit auto</string>
     <string name="car_card">Pozadí karty</string>
     <string name="car_view">Pohled na auto</string>
@@ -613,8 +612,6 @@
     <string name="tab_permissions">Oprávnění</string>
     <string name="tab_updates">Aktualizace</string>
     <string name="tab_about">O aplikaci</string>
-    <string name="tile_car_help">Tvoje auto ve 3D; otáčej ho prstem a klepnutím ho zvětšíš</string>
-    <string name="tile_road_help">Tvoje auto na silnici s rychlostí (OBD nebo GPS), ujetou vzdáleností a pneumatikami</string>
     <string name="tile_image_help">Tvoje fotka, třeba logo tvé značky; bez ní logo LiteDash</string>
     <string name="image_title">Obrázek widgetu</string>
     <string name="image_help">Vyber ho z galerie: každý widget obrázku má vlastní. LiteDash neobsahuje loga značek.</string>

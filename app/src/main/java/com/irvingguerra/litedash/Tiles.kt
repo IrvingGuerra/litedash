@@ -87,8 +87,9 @@ import kotlinx.coroutines.delay
 data class TileSpec(val type: String, val name: Int, val limits: SizeLimits, val initialSize: Pair<Int, Int>, val detail: Int? = null)
 
 val TileSpecs = listOf(
-    TileSpec(TileTypes.CAR, R.string.tile_car, SizeLimits(4, 4), 10 to 6, R.string.tile_car_help),
-    TileSpec(TileTypes.ROAD, R.string.tile_road, SizeLimits(4, 4), 10 to 6, R.string.tile_road_help),
+    TileSpec(TileTypes.CAR, R.string.your_car, SizeLimits(4, 4), 10 to 6, R.string.car_widget_help),
+    // La vista en carretera del mismo widget ([CarView]): no se ofrece aparte.
+    TileSpec(TileTypes.ROAD, R.string.your_car, SizeLimits(4, 4), 10 to 6, R.string.car_widget_help),
     TileSpec(TileTypes.IMAGE, R.string.tile_image, SizeLimits(4, 2), 6 to 4, R.string.tile_image_help),
     TileSpec(TileTypes.MUSIC, R.string.tile_music, SizeLimits(6, 2), 8 to 2, R.string.tile_music_help),
     TileSpec(TileTypes.RADIO, R.string.tile_radio, SizeLimits(6, 2), 8 to 2, R.string.tile_radio_help),

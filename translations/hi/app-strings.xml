@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">बैंगनी से नीला</string>
     <string name="gauge_color_cyan">नियॉन सियान</string>
     <string name="gauge_customize">गेज बदलें</string>
-    <string name="road_customize">सड़क बदलें</string>
     <string name="car_customize">कार बदलें</string>
     <string name="car_card">कार्ड बैकग्राउंड</string>
     <string name="car_view">कार का दृश्य</string>
@@ -600,8 +599,6 @@
     <string name="tab_permissions">अनुमतियाँ</string>
     <string name="tab_updates">अपडेट</string>
     <string name="tab_about">जानकारी</string>
-    <string name="tile_car_help">3D में आपकी कार; उँगली से घुमाएँ और बड़ा करने के लिए टैप करें</string>
-    <string name="tile_road_help">सड़क पर आपकी कार, स्पीड (OBD या GPS), सफ़र की दूरी और टायर के साथ</string>
     <string name="tile_image_help">आपकी कोई फ़ोटो, जैसे आपके ब्रांड का लोगो; न हो तो LiteDash लोगो</string>
     <string name="image_title">विजेट की इमेज</string>
     <string name="image_help">इसे गैलरी से चुनें: हर इमेज विजेट की अपनी होती है। LiteDash में ब्रांड के लोगो शामिल नहीं हैं।</string>

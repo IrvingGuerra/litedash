@@ -105,7 +105,8 @@
     <string name="gauge_color_purple">Purple to blue</string>
     <string name="gauge_color_cyan">Neon cyan</string>
     <string name="gauge_customize">Customize gauge</string>
-    <string name="road_customize">Customize road</string>
+    <string name="car_widget_help">Your car in 3D, on the road with your speed, or from above. Tap to enlarge.</string>
+    <string name="car_pick_model">Pick my 3D car</string>
     <string name="car_customize">Customize car</string>
     <string name="car_card">Card background</string>
     <string name="car_view">Car view</string>
@@ -186,6 +187,8 @@
     <string name="design_new_page">New page</string>
     <string name="design_with_changes">With your changes</string>
     <string name="design_applied">Design applied: %1$s</string>
+    <string name="design_avenue">Avenue</string>
+    <string name="design_avenue_tagline">Your car front and center, with what you use most below.</string>
     <string name="design_canvas">Canvas</string>
     <string name="design_canvas_tagline">Bright and roomy: your map, your music and your car.</string>
     <string name="design_graphite">Graphite</string>
@@ -644,8 +647,6 @@
     <string name="tab_updates">Updates</string>
     <string name="tab_about">About</string>
     <string name="tab_report_problem">Report a problem</string>
-    <string name="tile_car_help">Your car in 3D; spin it with your finger and tap to make it big</string>
-    <string name="tile_road_help">Your car on the road with your speed (OBD or GPS), trip distance and your tires</string>
     <string name="tile_image_help">A photo of yours, like your brand\'s logo; without one, the LiteDash logo</string>
     <string name="image_title">Widget image</string>
     <string name="image_help">Pick it from your gallery: each image widget has its own. LiteDash doesn\'t include brand logos.</string>

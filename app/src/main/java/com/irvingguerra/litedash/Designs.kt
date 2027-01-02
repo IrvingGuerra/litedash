@@ -95,6 +95,13 @@ private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
 
 /** Los Diseños en el orden de su galería; el primero es el de fábrica. Todos gratis. */
 val DESIGNS = listOf(
+    // Tu auto blanco en la carretera, grande y al centro, con tu velocidad; abajo, tus widgets en fila.
+    Design(
+        "avenue", R.string.design_avenue, R.string.design_avenue_tagline, Template.DESIGN_AVENUE, ThemeMode.LIGHT,
+        wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
+        accent = Color(0xFF2F7BFF), barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+        tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
+    ),
     // Mucho blanco y una sola cosa por columna: el mapa, la música y tu auto (con Llantas, sus presiones).
     Design(
         "canvas", R.string.design_canvas, R.string.design_canvas_tagline, Template.DESIGN_CANVAS, ThemeMode.LIGHT,

@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Fiolet do niebieskiego</string>
     <string name="gauge_color_cyan">Neonowy cyjan</string>
     <string name="gauge_customize">Dostosuj wskaźnik</string>
-    <string name="road_customize">Dostosuj drogę</string>
     <string name="car_customize">Dostosuj auto</string>
     <string name="car_card">Tło karty</string>
     <string name="car_view">Widok auta</string>
@@ -613,8 +612,6 @@
     <string name="tab_permissions">Uprawnienia</string>
     <string name="tab_updates">Aktualizacje</string>
     <string name="tab_about">O aplikacji</string>
-    <string name="tile_car_help">Twoje auto w 3D; obracaj je palcem i dotknij, by powiększyć</string>
-    <string name="tile_road_help">Twoje auto na drodze z prędkością (OBD lub GPS), dystansem trasy i oponami</string>
     <string name="tile_image_help">Twoje zdjęcie, np. logo marki; bez niego logo LiteDash</string>
     <string name="image_title">Obraz widżetu</string>
     <string name="image_help">Wybierz go z galerii: każdy widżet obrazu ma własny. LiteDash nie zawiera logo marek.</string>

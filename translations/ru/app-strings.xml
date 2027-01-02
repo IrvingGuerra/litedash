@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">От фиолетового к синему</string>
     <string name="gauge_color_cyan">Неоновый голубой</string>
     <string name="gauge_customize">Настроить прибор</string>
-    <string name="road_customize">Настроить дорогу</string>
     <string name="car_customize">Настроить машину</string>
     <string name="car_card">Фон карточки</string>
     <string name="car_view">Вид машины</string>
@@ -613,8 +612,6 @@
     <string name="tab_permissions">Разрешения</string>
     <string name="tab_updates">Обновления</string>
     <string name="tab_about">О программе</string>
-    <string name="tile_car_help">Твоя машина в 3D; крути её пальцем и нажми, чтобы увеличить</string>
-    <string name="tile_road_help">Твоя машина на дороге со скоростью (OBD или GPS), расстоянием поездки и шинами</string>
     <string name="tile_image_help">Твоё фото, например логотип марки; без него — логотип LiteDash</string>
     <string name="image_title">Изображение виджета</string>
     <string name="image_help">Выбери из галереи: у каждого виджета-изображения своё. LiteDash не содержит логотипов марок.</string>

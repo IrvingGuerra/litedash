@@ -106,7 +106,8 @@
     <string name="gauge_color_purple">Morado a azul</string>
     <string name="gauge_color_cyan">Cian neón</string>
     <string name="gauge_customize">Personalizar medidor</string>
-    <string name="road_customize">Personalizar carretera</string>
+    <string name="car_widget_help">Tu auto en 3D, en carretera con la velocidad o desde arriba. Un toque lo agranda.</string>
+    <string name="car_pick_model">Elegir mi auto 3D</string>
     <string name="car_customize">Personalizar auto</string>
     <string name="car_card">Fondo de tarjeta</string>
     <string name="car_view">Vista del auto</string>
@@ -187,6 +188,8 @@
     <string name="design_new_page">Nueva página</string>
     <string name="design_with_changes">Con tus cambios</string>
     <string name="design_applied">Diseño aplicado: %1$s</string>
+    <string name="design_avenue">Avenida</string>
+    <string name="design_avenue_tagline">Tu auto al centro, en la carretera, y abajo lo que más usas.</string>
     <string name="design_canvas">Lienzo</string>
     <string name="design_canvas_tagline">Claro y amplio: tu mapa, tu música y tu auto.</string>
     <string name="design_graphite">Grafito</string>
@@ -653,8 +656,6 @@
     <string name="tab_updates">Actualizaciones</string>
     <string name="tab_about">Acerca de</string>
     <string name="tab_report_problem">Reportar un problema</string>
-    <string name="tile_car_help">Tu auto en 3D; gíralo con el dedo y un toque lo agranda</string>
-    <string name="tile_road_help">Tu auto en carretera con la velocidad (OBD o GPS), los km del viaje y tus llantas</string>
     <string name="tile_image_help">Una foto tuya, como el logo de tu marca; sin foto, el logo de LiteDash</string>
     <string name="image_title">Imagen del widget</string>
     <string name="image_help">Elígela de tu galería: cada widget de imagen tiene la suya. LiteDash no trae logos de marcas.</string>

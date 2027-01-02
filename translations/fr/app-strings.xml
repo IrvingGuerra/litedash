@@ -105,7 +105,6 @@
     <string name="gauge_color_purple">Violet à bleu</string>
     <string name="gauge_color_cyan">Cyan néon</string>
     <string name="gauge_customize">Personnaliser la jauge</string>
-    <string name="road_customize">Personnaliser la route</string>
     <string name="car_customize">Personnaliser la voiture</string>
     <string name="car_card">Fond de carte</string>
     <string name="car_view">Vue de la voiture</string>
@@ -599,8 +598,6 @@
     <string name="module_tpms">Pneus</string>
     <string name="tab_permissions">Autorisations</string>
     <string name="tab_updates">Mises à jour</string>
-    <string name="tile_car_help">Votre voiture en 3D ; faites-la tourner du doigt et touchez pour l\'agrandir</string>
-    <string name="tile_road_help">Votre voiture sur la route avec votre vitesse (OBD ou GPS), la distance du trajet et vos pneus</string>
     <string name="tile_image_help">Une de vos photos, comme le logo de votre marque ; sans photo, le logo LiteDash</string>
     <string name="image_title">Image du widget</string>
     <string name="image_help">Choisissez-la dans votre galerie : chaque widget Image a la sienne. LiteDash n\'inclut pas de logos de marque.</string>

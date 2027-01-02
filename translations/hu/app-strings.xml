@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Lilából kékbe</string>
     <string name="gauge_color_cyan">Neon cián</string>
     <string name="gauge_customize">Műszer testreszabása</string>
-    <string name="road_customize">Út testreszabása</string>
     <string name="car_customize">Autó testreszabása</string>
     <string name="car_card">Kártya háttér</string>
     <string name="car_view">Autónézet</string>
@@ -603,8 +602,6 @@
     <string name="tab_permissions">Engedélyek</string>
     <string name="tab_updates">Frissítések</string>
     <string name="tab_about">Névjegy</string>
-    <string name="tile_car_help">Az autód 3D-ben; forgasd az ujjaddal, és koppints a nagyításhoz</string>
-    <string name="tile_road_help">Az autód az úton a sebességeddel (OBD vagy GPS), az út hosszával és a gumikkal</string>
     <string name="tile_image_help">Saját fotó, például a márkád logója; ha nincs, a LiteDash logó</string>
     <string name="image_title">Widget képe</string>
     <string name="image_help">Válaszd ki a galériából: minden kép widgetnek saját képe van. A LiteDash nem tartalmaz márkalogókat.</string>

@@ -33,7 +33,7 @@ class DesignsTest {
     @Test
     fun designsWithTheirOwnLayoutsAndCanvasFirst() {
         assertEquals(
-            listOf("canvas", "graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("avenue", "canvas", "graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
@@ -48,10 +48,10 @@ class DesignsTest {
             DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
-        assertEquals("canvas", FACTORY_DESIGN.id)
+        assertEquals("avenue", FACTORY_DESIGN.id)
         // Todos con su fondo de litedash.dev menos Lienzo (liso) y Ruta (su fondo es el mapa).
-        assertEquals(listOf("canvas", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
-        assertEquals(listOf("canvas"), DESIGNS.filter { it.bare }.map { it.id })
+        assertEquals(listOf("avenue", "canvas", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("avenue", "canvas"), DESIGNS.filter { it.bare }.map { it.id })
     }
 
     @Test

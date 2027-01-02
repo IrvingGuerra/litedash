@@ -52,6 +52,19 @@ class DesignLayoutsTest {
 
     /** Lienzo: tres columnas iguales de todo el alto; la tercera, las llantas o (sin Llantas) la carretera. */
     @Test
+    fun avenueFillsTheScreenAndNeverLeavesAGap() {
+        for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 11), Grid(16, 9), Grid(15, 25), Grid(21, 10))) for (tires in listOf(true, false)) {
+            val tiles = Template.DESIGN_AVENUE.tiles(c, skip = { it == TileTypes.TIRES && !tires })
+            assertEquals(TileTypes.ROAD, tiles.first().type)
+            assertEquals("${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            assertTrue(tiles.all { tiles.fits(it, c) })
+            assertEquals(tiles.map { it.type }, tiles.map { it.type }.distinct())
+        }
+        val off = Template.DESIGN_AVENUE.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
+        assertEquals(listOf(TileTypes.ROAD, TileTypes.MAP, TileTypes.MUSIC, TileTypes.TIRES, TileTypes.WEATHER), off.withTires(on = true, TileTypes.TRIP).map { it.type })
+    }
+
+    @Test
     fun canvasHasThreeEvenColumns() {
         for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 8), Grid(32, 18), Grid(27, 15))) for (tires in listOf(true, false)) {
             val tiles = Template.DESIGN_CANVAS.tiles(c, skip = { it == TileTypes.TIRES && !tires })
@@ -132,6 +145,14 @@ class DesignLayoutsTest {
 
     private companion object {
         val EXPECTED = mapOf(
+        "DESIGN_AVENUE 13x7" to "road@0,0,13x4 map@0,4,3x3 music@3,4,3x3 tires@6,4,3x3 weather@9,4,4x3",
+        "DESIGN_AVENUE 19x6" to "road@0,0,19x4 map@0,4,4x2 music@4,4,5x2 tires@9,4,5x2 weather@14,4,5x2",
+        "DESIGN_AVENUE 7x11" to "road@0,0,7x5 map@0,5,3x3 music@3,5,4x3 tires@0,8,3x3 weather@3,8,4x3",
+        "DESIGN_AVENUE 10x4" to "road@0,0,10x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,4x2",
+        "DESIGN_AVENUE 12x4" to "road@0,0,12x2 map@0,2,3x2 music@3,2,3x2 tires@6,2,3x2 weather@9,2,3x2",
+        "DESIGN_AVENUE 10x5" to "road@0,0,10x3 map@0,3,3x2 music@3,3,3x2 tires@6,3,4x2",
+        "DESIGN_AVENUE 16x9" to "road@0,0,16x6 map@0,6,4x3 music@4,6,4x3 tires@8,6,4x3 weather@12,6,4x3",
+        "DESIGN_AVENUE 6x9" to "road@0,0,6x4 map@0,4,3x2 music@3,4,3x2 tires@0,6,3x3 weather@3,6,3x3",
         "DESIGN_CANVAS 13x7" to "map@0,0,4x7 music@4,0,5x7 tires@9,0,4x7",
         "DESIGN_CANVAS 19x6" to "map@0,0,6x6 music@6,0,7x6 tires@13,0,6x6",
         "DESIGN_CANVAS 7x11" to "map@0,0,7x5 music@0,5,3x6 tires@3,5,4x6",

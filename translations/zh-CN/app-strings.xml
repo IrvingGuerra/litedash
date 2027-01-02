@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">紫到蓝</string>
     <string name="gauge_color_cyan">霓虹青</string>
     <string name="gauge_customize">自定义仪表</string>
-    <string name="road_customize">自定义道路</string>
     <string name="car_customize">自定义车辆</string>
     <string name="car_card">卡片背景</string>
     <string name="car_view">车辆视图</string>
@@ -598,8 +597,6 @@
     <string name="tab_permissions">权限</string>
     <string name="tab_updates">更新</string>
     <string name="tab_about">关于</string>
-    <string name="tile_car_help">你的 3D 车辆；用手指旋转，点按放大</string>
-    <string name="tile_road_help">你的车行驶在道路上，显示车速（OBD 或 GPS）、行程距离和轮胎</string>
     <string name="tile_image_help">你自己的照片，比如品牌标志；不选则显示 LiteDash 标志</string>
     <string name="image_title">小组件图片</string>
     <string name="image_help">从图库选择：每个图片小组件各有一张。LiteDash 不内置品牌标志。</string>

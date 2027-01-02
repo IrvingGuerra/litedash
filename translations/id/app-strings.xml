@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Ungu ke biru</string>
     <string name="gauge_color_cyan">Sian neon</string>
     <string name="gauge_customize">Sesuaikan gauge</string>
-    <string name="road_customize">Sesuaikan jalan</string>
     <string name="car_customize">Sesuaikan mobil</string>
     <string name="car_card">Latar kartu</string>
     <string name="car_view">Tampilan mobil</string>
@@ -598,8 +597,6 @@
     <string name="tab_permissions">Izin</string>
     <string name="tab_updates">Pembaruan</string>
     <string name="tab_about">Tentang</string>
-    <string name="tile_car_help">Mobil Anda dalam 3D; putar dengan jari dan ketuk untuk memperbesar</string>
-    <string name="tile_road_help">Mobil Anda di jalan dengan kecepatan (OBD atau GPS), jarak perjalanan, dan ban Anda</string>
     <string name="tile_image_help">Foto Anda sendiri, misalnya logo merek Anda; tanpa itu, logo LiteDash</string>
     <string name="image_title">Gambar widget</string>
     <string name="image_help">Pilih dari galeri Anda: tiap widget gambar punya gambarnya sendiri. LiteDash tidak menyertakan logo merek.</string>

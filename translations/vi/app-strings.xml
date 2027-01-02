@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Tím sang xanh</string>
     <string name="gauge_color_cyan">Xanh neon</string>
     <string name="gauge_customize">Tùy chỉnh đồng hồ</string>
-    <string name="road_customize">Tùy chỉnh đường</string>
     <string name="car_customize">Tùy chỉnh xe</string>
     <string name="car_card">Nền thẻ</string>
     <string name="car_view">Góc nhìn xe</string>
@@ -598,8 +597,6 @@
     <string name="tab_permissions">Quyền</string>
     <string name="tab_updates">Cập nhật</string>
     <string name="tab_about">Giới thiệu</string>
-    <string name="tile_car_help">Xe của bạn dạng 3D; xoay bằng ngón tay và nhấn để xem lớn</string>
-    <string name="tile_road_help">Xe của bạn trên đường với tốc độ (OBD hoặc GPS), quãng đường chuyến đi và lốp xe</string>
     <string name="tile_image_help">Ảnh của bạn, như logo hãng xe; nếu không có, dùng logo LiteDash</string>
     <string name="image_title">Ảnh tiện ích</string>
     <string name="image_help">Chọn từ thư viện: mỗi tiện ích ảnh có ảnh riêng. LiteDash không kèm logo hãng xe.</string>

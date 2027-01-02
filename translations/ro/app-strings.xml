@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Mov spre albastru</string>
     <string name="gauge_color_cyan">Cyan neon</string>
     <string name="gauge_customize">Personalizează indicatorul</string>
-    <string name="road_customize">Personalizează drumul</string>
     <string name="car_customize">Personalizează mașina</string>
     <string name="car_card">Fundal de card</string>
     <string name="car_view">Vederea mașinii</string>
@@ -608,8 +607,6 @@
     <string name="tab_permissions">Permisiuni</string>
     <string name="tab_updates">Actualizări</string>
     <string name="tab_about">Despre</string>
-    <string name="tile_car_help">Mașina ta în 3D; rotește-o cu degetul și atinge ca s-o mărești</string>
-    <string name="tile_road_help">Mașina ta pe drum, cu viteza (OBD sau GPS), distanța călătoriei și anvelopele</string>
     <string name="tile_image_help">O fotografie a ta, cum ar fi sigla mărcii; fără ea, sigla LiteDash</string>
     <string name="image_title">Imaginea widgetului</string>
     <string name="image_help">Alege-o din galerie: fiecare widget de imagine o are pe a lui. LiteDash nu include sigle de mărci.</string>

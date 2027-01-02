@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Від фіолетового до синього</string>
     <string name="gauge_color_cyan">Неоновий блакитний</string>
     <string name="gauge_customize">Налаштувати прилад</string>
-    <string name="road_customize">Налаштувати дорогу</string>
     <string name="car_customize">Налаштувати авто</string>
     <string name="car_card">Фон картки</string>
     <string name="car_view">Вигляд авто</string>
@@ -613,8 +612,6 @@
     <string name="tab_permissions">Дозволи</string>
     <string name="tab_updates">Оновлення</string>
     <string name="tab_about">Про застосунок</string>
-    <string name="tile_car_help">Ваше авто в 3D; обертайте його пальцем і натисніть, щоб відкрити великим</string>
-    <string name="tile_road_help">Ваше авто на дорозі зі швидкістю (OBD або GPS), відстанню поїздки та шинами</string>
     <string name="tile_image_help">Ваше фото, наприклад логотип марки; без нього — логотип LiteDash</string>
     <string name="image_title">Зображення віджета</string>
     <string name="image_help">Виберіть у галереї: кожен віджет-зображення має власне фото. LiteDash не містить логотипів автовиробників.</string>

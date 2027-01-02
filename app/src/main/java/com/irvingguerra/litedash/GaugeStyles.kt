@@ -234,11 +234,12 @@ private const val MAX_KMH = "maxkmh"
 private const val LEGACY_MAX = "max"
 
 /**
- * Cómo va la velocidad en la carretera: solo el número (de fábrica), como velocímetro u oculta
+ * Cómo va la velocidad en la carretera: solo el número (de fábrica), el número al centro, como velocímetro u oculta
  * (para quien ya tiene el widget Velocímetro aparte). [title] = su opción cuando se ve.
  */
 enum class RoadSpeed(val stored: String, val title: Int?) {
     TEXT("text", R.string.road_speed_text),
+    CENTER("center", R.string.road_speed_center),
     GAUGE("gauge", R.string.road_speed_gauge),
     HIDDEN("hidden", null),
 }
@@ -293,12 +294,15 @@ data class RoadLook(
     val tires: Boolean? = null,
     /** Con la tarjeta de los demás widgets detrás ([WidgetFlags.CARD], como el auto 3D; D#119). De fábrica, sin ella. */
     val card: Boolean = false,
+    /** Los faros de la vista desde arriba ([WidgetFlags.LIGHTS]): aquí no se ven, pero no se pierden al cambiar de vista. */
+    val lights: Boolean = false,
 ) {
     fun encode(): String = (
         listOf(gauge.encode()) + listOfNotNull(
             speed.takeIf { it != RoadSpeed.TEXT }?.let { "$SPEED=${it.stored}" },
             tires?.let { TileTires.encode(it) },
             "${WidgetFlags.CARD}=${WidgetFlags.CARD_ON}".takeIf { card },
+            "${WidgetFlags.LIGHTS}=${WidgetFlags.LIGHTS_ON}".takeIf { lights },
             // Vacío ("trip=") = sin datos del viaje.
             trip.takeIf { it != DEFAULT_TRIP }?.let { t -> "$TRIP=" + RoadTrip.entries.filter { it in t }.joinToString(",") { it.stored } },
         )
@@ -320,6 +324,7 @@ data class RoadLook(
                     ?: DEFAULT_TRIP,
                 tires = TileTires.parse(data),
                 card = WidgetFlags.carCard(data),
+                lights = WidgetFlags.carLights(data),
             )
         }
     }

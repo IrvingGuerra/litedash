@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">Mor-mavi</string>
     <string name="gauge_color_cyan">Neon turkuaz</string>
     <string name="gauge_customize">Göstergeyi özelleştir</string>
-    <string name="road_customize">Yolu özelleştir</string>
     <string name="car_customize">Arabayı özelleştir</string>
     <string name="car_card">Kart arka planı</string>
     <string name="car_view">Araç görünümü</string>
@@ -603,8 +602,6 @@
     <string name="tab_permissions">İzinler</string>
     <string name="tab_updates">Güncellemeler</string>
     <string name="tab_about">Hakkında</string>
-    <string name="tile_car_help">Arabanız 3D; parmağınızla döndürün ve büyütmek için dokunun</string>
-    <string name="tile_road_help">Arabanız yolda, hızınız (OBD veya GPS), yolculuk mesafesi ve lastiklerinizle</string>
     <string name="tile_image_help">Kendi fotoğrafınız, markanızın logosu gibi; yoksa LiteDash logosu</string>
     <string name="image_title">Widget görseli</string>
     <string name="image_help">Galerinizden seçin: her görsel widget’ının kendi görseli vardır. LiteDash marka logoları içermez.</string>

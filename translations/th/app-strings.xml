@@ -103,7 +103,6 @@
     <string name="gauge_color_purple">ม่วงไปน้ำเงิน</string>
     <string name="gauge_color_cyan">ฟ้านีออน</string>
     <string name="gauge_customize">ปรับแต่งมาตรวัด</string>
-    <string name="road_customize">ปรับแต่งถนน</string>
     <string name="car_customize">ปรับแต่งรถ</string>
     <string name="car_card">พื้นหลังการ์ด</string>
     <string name="car_view">มุมมองรถ</string>
@@ -595,8 +594,6 @@
     <string name="tab_permissions">สิทธิ์</string>
     <string name="tab_updates">อัปเดต</string>
     <string name="tab_about">เกี่ยวกับ</string>
-    <string name="tile_car_help">รถของคุณแบบ 3D หมุนด้วยนิ้วและแตะเพื่อขยาย</string>
-    <string name="tile_road_help">รถของคุณบนถนน พร้อมความเร็ว (OBD หรือ GPS) ระยะทาง และยาง</string>
     <string name="tile_image_help">รูปของคุณ เช่น โลโก้ยี่ห้อรถ ถ้าไม่มีจะใช้โลโก้ LiteDash</string>
     <string name="image_title">รูปของวิดเจ็ต</string>
     <string name="image_help">เลือกจากแกลเลอรี วิดเจ็ตรูปภาพแต่ละอันมีรูปของตัวเอง LiteDash ไม่มีโลโก้ยี่ห้อรถให้</string>

@@ -94,7 +94,9 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
         }
     }
 
-    PanelScaffold(stringResource(if (road) R.string.road_customize else R.string.gauge_customize), close) {
+    PanelScaffold(stringResource(if (road) R.string.car_customize else R.string.gauge_customize), close) {
+        // En el mismo lugar que en las otras vistas de «Tu auto»: al cambiar entre ellas no se mueve.
+        if (road) Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { CarViewPicker(d, tile) }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val preview = @Composable { m: Modifier ->
                 Box(m) {
