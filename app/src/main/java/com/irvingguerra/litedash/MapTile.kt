@@ -188,9 +188,11 @@ fun MapTile(
         val turnWidth = maxWidth - if (external) 16.dp else 68.dp
         val withPlaces = maxHeight >= PLACES_HEIGHT
         val withCompass = maxHeight >= COMPASS_HEIGHT
+        // Angosto, la calle no cabe junto a Casa y Trabajo: va arriba de ellos.
+        val placesBeside = withPlaces && maxWidth < PLACES_BESIDE && (d.prefs.homeAddress != null || d.prefs.workAddress != null)
         // Lo de encima va sobre el mapa (un relleno propio): sin la sombra del vidrio.
         Card(Modifier.fillMaxSize()) { OnSolid {
-            LiveMap(d, look, Modifier.fillMaxSize(), tileId, onTap = onTap)
+            LiveMap(d, look, Modifier.fillMaxSize(), tileId, onTap = onTap, lift = if (placesBeside) PLACES_LIFT else 0.dp)
             // La vuelta no llega al botón de la app.
             NextTurn(d, Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = turnWidth))
             if (withPlaces) {
@@ -512,6 +514,8 @@ private fun LiveMap(
     route: IntArray? = null,
     fixedZoom: Int? = null,
     focus: Rect? = null,
+    /** Lo que hay que dejar libre abajo a la izquierda además de los créditos (Casa y Trabajo en un mapa angosto). */
+    lift: Dp = 0.dp,
 ) {
     val c = LocalColors.current
     KeepTripRunning(d.trip)
@@ -550,7 +554,7 @@ private fun LiveMap(
         val showStatus = tall && !narrow
         val bigSign = maxHeight >= BIG_SIGN_HEIGHT
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 8.dp, end = 8.dp, bottom = if (narrow) 44.dp else 8.dp).widthIn(max = if (narrow) maxWidth else maxWidth * 0.55f),
+            Modifier.align(Alignment.BottomStart).padding(start = 8.dp, end = 8.dp, bottom = (if (maxWidth < CREDITS_ALONE) 44.dp else 8.dp) + lift).widthIn(max = if (narrow) maxWidth else maxWidth * 0.55f),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             // En 3D, también si lo pellizcaste (se soltó de ti) aunque el centro no se haya movido.
@@ -780,6 +784,13 @@ private val STATUS_HEIGHT = 220.dp
 
 /** Más angosto, los créditos del mapa van en dos renglones (como en `MapCanvas`). */
 private val NARROW_MAP = 320.dp
+
+/** Hasta este ancho los créditos llegan a lo de la izquierda: va arriba de ellos. */
+private val CREDITS_ALONE = 480.dp
+
+/** Desde este ancho caben la calle y, a su lado, Casa y Trabajo; si no, la calle sube [PLACES_LIFT]. */
+private val PLACES_BESIDE = 400.dp
+private val PLACES_LIFT = 44.dp
 
 /** Como se presenta LiteDash ante los servidores de mapas (lo piden sus políticas de uso). */
 private val MAP_USER_AGENT = "LiteDash/${BuildConfig.VERSION_NAME} (+https://litedash.dev)"

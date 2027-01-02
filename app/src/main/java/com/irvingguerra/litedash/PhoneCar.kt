@@ -104,7 +104,7 @@ private suspend fun Bitmap.webp(): ByteArray = withContext(Dispatchers.Default) 
 }
 
 /** Cambia si cambia cómo se dibuja la imagen (para que el celular la vuelva a pedir). */
-private const val DRAWING_VERSION = 3
+private const val DRAWING_VERSION = 4
 private const val SETTLE_MS = 800L
 /** Ancho del auto en la imagen: se ve nítido a lo ancho de un celular. */
 private const val IMAGE_WIDTH = 840

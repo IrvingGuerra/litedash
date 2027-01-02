@@ -270,6 +270,7 @@ class CarLayers(
  * Con [catalogUrl] vacío no hay catálogo: solo el auto genérico y lo instalado.
  */
 class CarRepository(private val context: Context, val catalogUrl: String) {
+    internal val resources get() = context.resources
     private val root = File(context.filesDir, CarFiles.ROOT)
     private val checks = context.getSharedPreferences(CarFiles.ROOT, Context.MODE_PRIVATE)
     // Lo que se baja o se arregla vive aquí y no en la pantalla que lo pidió: si se cierra
@@ -956,27 +957,6 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
         return BitmapFactory.decodeFile(file.path, scaledDecode(source, width).apply { inMutable = true })
     }
 
-    /** Pinta [base] con [shader] solo donde hay pintura ([mask]); [shine] y [mirror] = capas del acabado. */
-    private fun tint(base: Bitmap, mask: Bitmap, shader: PaintShader, shine: Bitmap?, mirror: Bitmap?) {
-        val w = base.width
-        val h = base.height
-        // Renglón por renglón: dos copias enteras de la imagen eran ~8 MB de basura por
-        // cuadro (48 cuadros por color) y el recolector trababa el giro.
-        val px = IntArray(w)
-        val mp = IntArray(w)
-        val sp = shine?.let { IntArray(w) }
-        val ep = mirror?.let { IntArray(w) }
-        for (y in 0 until h) {
-            base.getPixels(px, 0, w, 0, y, w, 1)
-            mask.getPixels(mp, 0, w, 0, y, w, 1)
-            if (sp != null && ep != null) {
-                shine.getPixels(sp, 0, w, 0, y, w, 1)
-                mirror.getPixels(ep, 0, w, 0, y, w, 1)
-            }
-            if (shader.row(px, mp, sp, ep, w)) base.setPixels(px, 0, w, 0, y, w, 1)
-        }
-    }
-
     private fun note(what: String) = synchronized(notes) {
         if (notes.size == MAX_NOTES) notes.removeFirst()
         notes.addLast(what)
@@ -1110,3 +1090,24 @@ private enum class Extra(
 
 /** Lo que hay en la carpeta de autos: los que se leen y los nombres de las carpetas que no. */
 private class Scan(val installed: List<CarPackage>, val unreadable: List<String>)
+
+/** Pinta [base] con [shader] solo donde hay pintura ([mask]); [shine] y [mirror] = capas del acabado. */
+internal fun tint(base: Bitmap, mask: Bitmap, shader: PaintShader, shine: Bitmap?, mirror: Bitmap?) {
+    val w = base.width
+    val h = base.height
+    // Renglón por renglón: dos copias enteras de la imagen eran ~8 MB de basura por
+    // cuadro (48 cuadros por color) y el recolector trababa el giro.
+    val px = IntArray(w)
+    val mp = IntArray(w)
+    val sp = shine?.let { IntArray(w) }
+    val ep = mirror?.let { IntArray(w) }
+    for (y in 0 until h) {
+        base.getPixels(px, 0, w, 0, y, w, 1)
+        mask.getPixels(mp, 0, w, 0, y, w, 1)
+        if (sp != null && ep != null) {
+            shine.getPixels(sp, 0, w, 0, y, w, 1)
+            mirror.getPixels(ep, 0, w, 0, y, w, 1)
+        }
+        if (shader.row(px, mp, sp, ep, w)) base.setPixels(px, 0, w, 0, y, w, 1)
+    }
+}

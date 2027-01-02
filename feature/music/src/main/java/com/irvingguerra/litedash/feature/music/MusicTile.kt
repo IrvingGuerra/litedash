@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Icons
@@ -33,6 +34,10 @@ fun MusicTile(
     onOpen: (() -> Unit)? = null,
     /** Las ondas que eligió el widget ([WaveStyle.stored]); null = sin ondas (de fábrica). */
     waves: String? = null,
+    /** Los tres botones como íconos sueltos, sin el círculo de play. */
+    minimal: Boolean = false,
+    /** La carátula sola, sin fondo ([MediaTile]). */
+    bareCover: Boolean = false,
 ) {
     val c = LocalColors.current
     val wave = WaveStyle.of(waves)
@@ -48,7 +53,8 @@ fun MusicTile(
             // Sin por dónde darle play a la app de Bluetooth de marca: sin ▶ (lo dice el texto, [SongText]), con la salida a Connect.
             if (repo.phoneOnly) PhoneLinkButton(repo, m) else Controls(
                 repo, song?.playing == true, m, loading = song?.buffering == true, compact = compact,
-                playBackground = c.text, playColor = c.background,
+                playSize = if (minimal) MINIMAL_PLAY else 56.dp, gap = if (minimal) MINIMAL_GAP else 0.dp,
+                playBackground = if (minimal) Color.Transparent else c.text, playColor = if (minimal) c.text else c.background,
             )
         },
         needsAccess = repo.needsAccess,
@@ -56,11 +62,16 @@ fun MusicTile(
         skip = skip,
         onOpen = onOpen,
         tinted = true,
+        bareCover = bareCover,
         onNext = { repo.next() },
         onPrevious = { repo.previous() },
         overlay = wave?.let { style -> { MusicWaves(style, song?.playing == true) } },
     )
 }
+
+/** Sin círculo, play se distingue por su tamaño. */
+private val MINIMAL_PLAY = 76.dp
+private val MINIMAL_GAP = 12.dp
 
 /** De dónde suena, para la etiqueta: la app que suena (o la elegida) o el método; nunca repite el título. */
 @Composable

@@ -31,7 +31,7 @@ import java.util.Calendar
 
 /**
  * Un Diseño: lo que pone de un toque. [template] es su acomodo (con el velocímetro de su estilo y, en Ruta, el mapa de
- * fondo); [wallpaper] el fondo de litedash.dev (null = no se toca); lo demás, lo de toda la app. [carColor] solo se pone
+ * fondo); [wallpaper] el fondo de litedash.dev (null = no se toca o, con [bare], liso: los colores del tema, sin foto); lo demás, lo de toda la app. [carColor] solo se pone
  * si no se eligió un modelo del catálogo (ese es tu auto de verdad).
  */
 @Immutable
@@ -61,13 +61,17 @@ class Design(
     val fixedTheme: Boolean = false,
     /** Tu auto sobre su plataforma de este color (con su orilla de luz); null = como la tengas. */
     val stage: StageColor? = null,
+    /** Sin foto de fondo, aunque tengas una para todas las páginas. */
+    val bare: Boolean = false,
+    /** Tu auto en el mapa (en vez de la flecha); null = como lo tengas. */
+    val mapCar: Boolean? = null,
 ) {
     /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
     fun toned(tone: Tone) = Design(
         id = id, name = name, tagline = tagline, template = template, theme = theme, wallpaper = tone.wallpaper ?: wallpaper,
         carColor = tone.carColor ?: carColor, cardStyle = cardStyle, cardOpacity = cardOpacity, cardColor = tone.cardColor ?: cardColor,
         accent = tone.accent, mapPalette = mapPalette, mapColor = tone.mapColor ?: mapColor, mapStyle = mapStyle, barStyle = barStyle,
-        barPosition = barPosition, tones = tones, fixedTheme = fixedTheme, stage = stage,
+        barPosition = barPosition, tones = tones, fixedTheme = fixedTheme, stage = stage, bare = bare, mapCar = mapCar,
     )
 
     /** Él y sus tonos, en el orden de los puntos de su tarjeta. */
@@ -91,6 +95,13 @@ private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
 
 /** Los Diseños en el orden de su galería; el primero es el de fábrica. Todos gratis. */
 val DESIGNS = listOf(
+    // Mucho blanco y una sola cosa por columna: el mapa, la música y tu auto (con Llantas, sus presiones).
+    Design(
+        "canvas", R.string.design_canvas, R.string.design_canvas_tagline, Template.DESIGN_CANVAS, ThemeMode.LIGHT,
+        wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
+        accent = Color(0xFF2F7BFF), barStyle = BarStyle.FULL, barPosition = BarPosition.BOTTOM,
+        tones = tones(0xFFFF9F0A, 0xFFFF375F, 0xFF30B37A),
+    ),
     Design(
         "graphite", R.string.design_graphite, R.string.design_graphite_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
         wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4), tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
@@ -293,7 +304,7 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
     cards = cardColor?.toArgb(),
     cardStyle = cardStyle,
     cardOpacity = cardOpacity,
-    mapLook = MapLook.parse(now.mapLook.orEmpty()).let { it.copy(style = mapStyle, palette = mapPalette, custom = mapColor ?: it.custom) }.encode().ifEmpty { null },
+    mapLook = MapLook.parse(now.mapLook.orEmpty()).let { it.copy(style = mapStyle, palette = mapPalette, custom = mapColor ?: it.custom, car = mapCar ?: it.car) }.encode().ifEmpty { null },
     barStyle = barStyle,
     carColor = if (ownCar) now.carColor else carColor.toArgb(),
     barPosition = barPosition ?: now.barPosition,
@@ -305,24 +316,25 @@ fun Design.over(now: DesignLook, ownCar: Boolean, keepSun: Boolean = true) = now
  * Lo que tenías antes de que un Diseño te lo impusiera: la barra ([bar]), la plataforma del auto ([stage], [stageColor])
  * y «Día y noche» ([sun]). Se regresa al pasar a un Diseño que no lo define; null/false = nada que regresar.
  */
-data class DesignKept(val bar: BarPosition? = null, val stage: Boolean? = null, val stageColor: String? = null, val sun: Boolean = false) {
+data class DesignKept(val bar: BarPosition? = null, val stage: Boolean? = null, val stageColor: String? = null, val sun: Boolean = false, val mapCar: Boolean? = null) {
     fun encode(): String? = listOfNotNull(
         bar?.let { "bar=${it.stored}" }, stage?.let { "stage=$it" }, stageColor?.let { "color=$it" }, "sun=1".takeIf { sun },
+        mapCar?.let { "mapcar=$it" },
     ).joinToString(";").ifEmpty { null }
 
     companion object {
         fun decode(text: String?): DesignKept {
             val parts = text.orEmpty().split(';').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
             return DesignKept(
-                parts["bar"]?.let { BarPosition.fromStored(it) }, parts["stage"]?.toBooleanStrictOrNull(), parts["color"], parts["sun"] == "1",
+                parts["bar"]?.let { BarPosition.fromStored(it) }, parts["stage"]?.toBooleanStrictOrNull(), parts["color"], parts["sun"] == "1", parts["mapcar"]?.toBooleanStrictOrNull(),
             )
         }
     }
 }
 
 /**
- * [over], regresando lo que el Diseño de ahora ([current]) impuso y este no define: la barra, la plataforma y «Día y
- * noche» vuelven a como estaban ([kept]) solo si siguen como aquel los dejó (lo que cambiaste a mano después se queda).
+ * [over], regresando lo que el Diseño de ahora ([current]) impuso y este no define: la barra, la plataforma, tu auto en
+ * el mapa y «Día y noche» vuelven a como estaban ([kept]) solo si siguen como aquel los dejó (lo que cambiaste a mano después se queda).
  * Da también lo que queda guardado para la siguiente vez.
  */
 fun Design.overKeeping(now: DesignLook, ownCar: Boolean, keepSun: Boolean, current: Design?, kept: DesignKept): Pair<DesignLook, DesignKept> {
@@ -330,7 +342,10 @@ fun Design.overKeeping(now: DesignLook, ownCar: Boolean, keepSun: Boolean, curre
     val barHeld = kept.bar != null && current?.barPosition != null && current.barPosition == now.barPosition
     val stageHeld = kept.stage != null && current?.stage != null && now.carStage == true && now.carStageColor == current.stage.stored
     val sunHeld = kept.sun && current?.fixedTheme == true && now.theme == current.theme
+    val carNow = MapLook.parse(now.mapLook.orEmpty()).car
+    val mapCarHeld = kept.mapCar != null && current?.mapCar != null && carNow == current.mapCar
     var base = now
+    if (mapCar == null && mapCarHeld) base = base.copy(mapLook = withMapCar(now.mapLook, kept.mapCar))
     if (barPosition == null && barHeld) base = base.copy(barPosition = kept.bar)
     if (stage == null && stageHeld) base = base.copy(carStage = kept.stage, carStageColor = kept.stageColor ?: now.carStageColor)
     if (!fixedTheme && sunHeld && keepSun) base = base.copy(theme = ThemeMode.SUN)
@@ -339,9 +354,15 @@ fun Design.overKeeping(now: DesignLook, ownCar: Boolean, keepSun: Boolean, curre
         stage = if (stage == null) null else if (stageHeld) kept.stage else now.carStage,
         stageColor = if (stage == null) null else if (stageHeld) kept.stageColor else now.carStageColor,
         sun = fixedTheme && (now.theme == ThemeMode.SUN || sunHeld),
+        mapCar = if (mapCar == null) null else if (mapCarHeld) kept.mapCar else carNow,
     )
-    return over(base, ownCar, keepSun) to next
+    val look = over(base, ownCar, keepSun)
+    // Cambiar de tono no te quita el auto del mapa si lo prendiste con este mismo Diseño puesto.
+    return (if (mapCar != null && current?.id == id) look.copy(mapLook = withMapCar(look.mapLook, carNow)) else look) to next
 }
+
+private fun withMapCar(look: String?, car: Boolean?) =
+    MapLook.parse(look.orEmpty()).let { it.copy(car = car ?: it.car) }.encode().ifEmpty { null }
 
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
 fun Design.matches(now: DesignLook, ownCar: Boolean) = over(now, ownCar) == now
@@ -524,6 +545,8 @@ internal fun applyDesign(d: Dependencies, context: Context, scope: CoroutineScop
     val turn = ++designTurn
     // El fondo de otro Diseño que esperaba internet ya no: manda este, traiga fondo o no.
     prefs.designWallpaper = null
+    // Liso: la página con su propia clave y sin imagen (si no, saldría la foto de todas las páginas).
+    if (design.bare) d.dashboard.setImage(before.page, newPageKey())
     val own = design.wallpaper ?: return
     // Con «Día y noche» puesto el tema no cambia: va la pareja del tema de ahora; si no, el fondo del Diseño tal cual.
     val id = if (keepSun && !design.fixedTheme && look.theme == ThemeMode.SUN) themedWallpaper(own, dark) ?: own else currentWallpaper(own)

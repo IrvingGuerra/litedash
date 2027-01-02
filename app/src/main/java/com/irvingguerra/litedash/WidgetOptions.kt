@@ -62,6 +62,16 @@ object WidgetFlags {
 
     /** Las ondas del widget Música ("waves=wave|bars|blocks|sand"). De fábrica sin ondas: no se escribe. */
     const val WAVES = "waves"
+
+    /** Música: los botones como íconos sueltos ("controls=minimal"). De fábrica, play en su círculo: no se escribe. */
+    const val CONTROLS = "controls"
+    const val CONTROLS_MINIMAL = "minimal"
+
+    /** Si el reproductor [data] lleva los botones minimalistas ([CONTROLS]). */
+    fun minimalControls(data: String) = value(data, CONTROLS) == CONTROLS_MINIMAL
+
+    /** Música: el fondo de la carátula (su cuadro y el tinte de la tarjeta). */
+    const val BACKDROP = "backdrop"
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -260,6 +270,16 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
             // Solo la Música (la Radio es otro widget, con lo suyo).
             if (tile.type == TileTypes.MUSIC) {
+                if (WidgetFlags.on(tile.data, WidgetFlags.ART)) FlagRow(d, tile, WidgetFlags.BACKDROP, R.string.option_cover_background)
+                Label(stringResource(R.string.option_controls), Typography.label, c.textMuted)
+                Segmented(
+                    listOf(
+                        "" to stringResource(R.string.option_controls_classic),
+                        WidgetFlags.CONTROLS_MINIMAL to stringResource(R.string.option_controls_minimal),
+                    ),
+                    WidgetFlags.value(tile.data, WidgetFlags.CONTROLS).orEmpty(),
+                    { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.CONTROLS, it.ifEmpty { null })) },
+                )
                 Label(stringResource(R.string.option_waves), Typography.label, c.textMuted)
                 Segmented(
                     listOf(

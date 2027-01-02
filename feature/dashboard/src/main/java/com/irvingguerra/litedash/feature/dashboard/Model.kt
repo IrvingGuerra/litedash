@@ -362,6 +362,8 @@ enum class Template(val sizes: Set<ScreenSize>) {
 
     // Los acomodos de los Diseños (app/Designs.kt): uno por Diseño, para cualquier pantalla (de pie, muy ancha desde 2.6:1
     // o ancha). No salen en «Plantillas» (los Diseños tienen su galería).
+    /** Lienzo, el de fábrica: tres columnas grandes y parejas: el mapa, la música y tus llantas (sin Llantas, tu auto en la carretera). */
+    DESIGN_CANVAS(ScreenSize.entries.toSet()),
     /** Grafito: el mapa grande y una columna con la música (de pie, tu auto), la velocidad y el clima. */
     DESIGN_GRAPHITE(ScreenSize.entries.toSet()),
     /** Nube: tu auto y el mapa en dos mitades; abajo la música y el clima. */
@@ -394,7 +396,7 @@ enum class Template(val sizes: Set<ScreenSize>) {
 
 /** Los acomodos de los Diseños, en el orden de su galería. */
 val DESIGN_TEMPLATES = listOf(
-    Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE,
+    Template.DESIGN_CANVAS, Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE,
     Template.DESIGN_COLUMN, Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST,
     Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK,
     Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
@@ -408,6 +410,8 @@ val Template.mapBackground get() = this == Template.MAP_BACKGROUND || this == Te
 /** Las que no llevan auto (para quien no lo quiere ver en el inicio). */
 val Template.hasCar get() = this !in setOf(
     Template.SPEED, Template.MINIMAL, Template.SPEED_WIDGETS, Template.WALL_CARDS, Template.WALL_SIDE, Template.ROUTE, Template.MAP_BACKGROUND,
+    // Lienzo lo lleva en la carretera o en las llantas.
+    Template.DESIGN_CANVAS,
     // Grafito lleva el auto solo de pie o en lugar del mapa si no cabe; el de Ruta es flotante; Neón no lo lleva; Pista
     // lo lleva siempre en la carretera.
     Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
@@ -421,8 +425,44 @@ val Template.hasCar get() = this !in setOf(
  */
 fun Template.tiles(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boolean = { false }): List<Tile> {
     val coarse = c.coarse
+    if (this == Template.DESIGN_CANVAS) canvasFine(c, skip)?.let { return it }
     if (this == Template.DESIGN_BOARDWALK) boardwalkFine(c, hero, skip)?.let { return it }
     return layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
+}
+
+/** Lo que va en la tercera columna de Lienzo: las llantas si su módulo está prendido; si no, tu auto en la carretera. */
+private val CANVAS_CAR = listOf(TileTypes.TIRES, TileTypes.ROAD)
+
+/** El reproductor de Lienzo: la carátula sola y los botones sin círculo (opciones del widget Música). */
+private const val CANVAS_MUSIC = "controls=minimal;backdrop=off"
+
+/**
+ * Lienzo en pantallas anchas, en la cuadrícula fina: tres columnas iguales de todo el alto (en celdas de plantilla una
+ * salía más ancha); lo que sobra de dividir entre tres va a la música. null = no cabe así (de pie o angosta): va [layout].
+ */
+private fun canvasFine(c: Grid, skip: (String) -> Boolean): List<Tile>? {
+    val third = c.columns / 3
+    if (c.vertical || c.coarse.columns < 9) return null
+    // Sin huecos: lo de un módulo apagado deja su columna a lo que sigue.
+    fun pick(vararg types: String) = types.firstOrNull { !skip(it) } ?: types.last()
+    val columns = listOf(
+        Triple(pick(TileTypes.MAP, TileTypes.WEATHER, TileTypes.CLOCK), 0, third),
+        Triple(pick(TileTypes.MUSIC, TileTypes.RADIO, TileTypes.SPEEDOMETER), third, c.columns - third * 2),
+        Triple(pick(*CANVAS_CAR.toTypedArray()), c.columns - third, third),
+    )
+    return columns.mapIndexed { i, (type, col, width) ->
+        Tile("$type-$i", type, col, 0, width, c.rows, if (type == TileTypes.MUSIC) CANVAS_MUSIC else "")
+    }
+}
+
+/**
+ * La página de Lienzo al prender ([on]) o apagar Llantas: la carretera y las llantas comparten lugar, así que una toma
+ * el de la otra. Si ya están las dos (las pusiste tú), nada cambia.
+ */
+internal fun List<Tile>.withTires(on: Boolean): List<Tile> {
+    val (from, to) = if (on) TileTypes.ROAD to TileTypes.TIRES else TileTypes.TIRES to TileTypes.ROAD
+    if (any { it.type == to }) return this
+    return map { if (it.type == from) it.copy(type = to, data = "") else it }
 }
 
 /**
@@ -965,6 +1005,30 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.WEATHER, left + half, 0, rest - half, top)
                 place(TileTypes.SPEEDOMETER, left, top, half, rows - top, gauge)
                 place(TileTypes.MUSIC, left + half, top, rest - half, rows - top)
+            }
+        }
+        Template.DESIGN_CANVAS -> when {
+            c.vertical -> {
+                // De pie: el mapa arriba de lado a lado; abajo, la música y tu auto mitad y mitad.
+                val top = rnd(rows * 0.45)
+                val half = cols / 2
+                mapOr(TileTypes.CLOCK, 0, 0, cols, top)
+                place(TileTypes.MUSIC, 0, top, half, rows - top, CANVAS_MUSIC)
+                firstFree(CANVAS_CAR, half, top, cols - half, rows - top)
+            }
+            cols >= 9 -> {
+                val third = cols / 3
+                place(TileTypes.MAP, 0, 0, third, rows)
+                place(TileTypes.MUSIC, third, 0, cols - third * 2, rows, CANVAS_MUSIC)
+                firstFree(CANVAS_CAR, cols - third, 0, third, rows)
+            }
+            else -> {
+                // Angosta: el mapa a la mitad y, al lado, tu auto arriba de la música.
+                val half = (cols + 1) / 2
+                val low = rows / 2
+                mapOr(TileTypes.CLOCK, 0, 0, half, rows)
+                firstFree(CANVAS_CAR, half, 0, cols - half, rows - low)
+                place(TileTypes.MUSIC, half, rows - low, cols - half, low, CANVAS_MUSIC)
             }
         }
         Template.DESIGN_BOARDWALK -> {

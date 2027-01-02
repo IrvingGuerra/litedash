@@ -127,6 +127,10 @@
     <string name="option_artwork">Mostrar la carátula</string>
     <string name="option_logo">Mostrar el logo de la estación</string>
     <string name="option_skip">Botones de anterior y siguiente</string>
+    <string name="option_cover_background">Fondo de la carátula</string>
+    <string name="option_controls">Estilo de los botones</string>
+    <string name="option_controls_classic">Clásico</string>
+    <string name="option_controls_minimal">Minimalista</string>
     <string name="option_waves">Ondas</string>
     <string name="option_waves_off">Sin</string>
     <string name="option_waves_wave">Onda</string>
@@ -183,8 +187,10 @@
     <string name="design_new_page">Nueva página</string>
     <string name="design_with_changes">Con tus cambios</string>
     <string name="design_applied">Diseño aplicado: %1$s</string>
+    <string name="design_canvas">Lienzo</string>
+    <string name="design_canvas_tagline">Claro y amplio: tu mapa, tu música y tu auto.</string>
     <string name="design_graphite">Grafito</string>
-    <string name="design_graphite_tagline">Oscuro y elegante. El de fábrica.</string>
+    <string name="design_graphite_tagline">Oscuro y elegante.</string>
     <string name="design_cloud">Nube</string>
     <string name="design_cloud_tagline">Claro, ligero y tranquilo.</string>
     <string name="design_track">Pista</string>

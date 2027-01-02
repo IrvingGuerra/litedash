@@ -68,7 +68,8 @@ import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.ui.blockTouches
 import com.irvingguerra.litedash.feature.car.CarColors
-import com.irvingguerra.litedash.feature.car.CarDrawing
+import com.irvingguerra.litedash.feature.car.FactoryCar
+import com.irvingguerra.litedash.feature.car.FactoryView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -255,10 +256,10 @@ private val DESIGN_GAP = 12.dp
 private val DESIGN_NAME = 30.dp
 private val DESIGN_MIN = 120.dp
 /** Cuántos Diseños por fila se prueban (además de todos en una). */
-private val DESIGN_COLUMNS = listOf(2, 3, 4, 6)
+private val DESIGN_COLUMNS = listOf(2, 3, 4, 6, 7)
 
 /**
- * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Grafito de fábrica). Tocar uno lo aplica a la página
+ * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Lienzo de fábrica). Tocar uno lo aplica a la página
  * como en el panel Diseños, sin su aviso de «Deshacer» (aquí basta con tocar otro). Se elige cuántos van por fila
  * ([DESIGN_COLUMNS] o todos; los de la última fila, centrados) para que quepan todos sin desplazar y lo más grandes posible; en pantallas muy bajas, una
  * fila que se desliza.
@@ -319,7 +320,7 @@ private fun NameStep(prefs: Preferences, release: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val name = prefs.driverName
                     Label(greeting(name ?: "…").orEmpty(), Typography.title, if (name == null) c.textMuted else c.text, maxLines = 1)
-                    CarDrawing(prefs.carColor, Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth())
+                    FactoryCar(FactoryView.QUARTER, prefs.carColor, Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth())
                 }
             }
         }
@@ -393,7 +394,7 @@ private fun CarStep(prefs: Preferences, revision: Int, short: Boolean, release: 
                 Modifier.weight(1f, fill = false).widthIn(max = if (short) 200.dp else 340.dp).border(if (chosen) 3.dp else 0.dp, if (chosen) c.accent else Color.Transparent, shape),
                 onClick = { prefs.carColor = color },
             ) {
-                CarDrawing(color, Modifier.fillMaxWidth().padding(16.dp))
+                FactoryCar(FactoryView.QUARTER, color, Modifier.fillMaxWidth().padding(16.dp))
             }
         }
     }

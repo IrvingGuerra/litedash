@@ -39,8 +39,9 @@ import com.irvingguerra.litedash.feature.dashboard.Grid
 import com.irvingguerra.litedash.feature.dashboard.PageBackground
 import com.irvingguerra.litedash.feature.dashboard.Tile
 import com.irvingguerra.litedash.feature.dashboard.TileTypes
-import com.irvingguerra.litedash.feature.car.SEDAN_ASPECT
-import com.irvingguerra.litedash.feature.car.drawSedan
+import com.irvingguerra.litedash.feature.car.FactoryView
+import com.irvingguerra.litedash.feature.car.drawFactoryCar
+import com.irvingguerra.litedash.feature.car.rememberFactoryCar
 import com.irvingguerra.litedash.feature.dashboard.cardless
 import com.irvingguerra.litedash.feature.dashboard.mapBackground
 import com.irvingguerra.litedash.feature.dashboard.tiles
@@ -97,10 +98,12 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
 
         /** De quién es el haz de [d]: suyo o, con un tono que trae el fondo de otro Diseño (Mosaico), el de ese. */
         private fun hazeOf(d: Design): String =
-            if (designOf(d.id)?.wallpaper == d.wallpaper) d.id else DESIGNS.firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
+            if (d.wallpaper == null || designOf(d.id)?.wallpaper == d.wallpaper) d.id else DESIGNS.firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
 
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
+            // Liso, sin foto: el fondo claro del tema.
+            "canvas" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "graphite" to Triple(Color(0xFF111418), Color(0xFF3B352A), Color(0xFF1E2733)),
             "cloud" to Triple(Color(0xFFEDF0F3), Color(0xFFFFFDF8), Color(0xFFD9E1E9)),
             "track" to Triple(Color(0xFF100C0E), Color(0xFF2B1418), Color(0xFF5A0F1A)),
@@ -150,10 +153,23 @@ internal fun MyDesignThumbnail(mine: MyDesign, grid: Grid, dashboard: DashboardS
     Thumbnail(grid, tiles, colors, photo, mine.page.background == PageBackground.MAP, modifier)
 }
 
+/** El auto de las miniaturas: se lee así de ancho (px), no al tamaño del inicio. */
+private const val CAR_PX = 300
+
+/** Las vistas del auto de fábrica ya pintadas; null mientras cargan o si la página no las lleva. */
+private class Cars(val front: ImageBitmap?, val rear: ImageBitmap?, val top: ImageBitmap?)
+
 /** El lienzo de una miniatura: el fondo ([photo]; sin ella, el haz de [k]; [onMap] = el mapa) y cada widget de [tiles]. */
 @Composable
 private fun Thumbnail(grid: Grid, tiles: List<Tile>, k: DesignColors, photo: ImageBitmap?, onMap: Boolean, modifier: Modifier) {
     val text = rememberTextMeasurer()
+    // El auto de fábrica en el color del Diseño, solo las vistas que salen en esta página.
+    val types = remember(tiles) { tiles.mapTo(HashSet()) { it.type } }
+    val cars = Cars(
+        front = if (TileTypes.CAR in types) rememberFactoryCar(FactoryView.QUARTER, k.car, CAR_PX) else null,
+        rear = if (TileTypes.ROAD in types) rememberFactoryCar(FactoryView.REAR, k.car, CAR_PX) else null,
+        top = if (TileTypes.TIRES in types) rememberFactoryCar(FactoryView.TOP, k.car, CAR_PX / 2) else null,
+    )
     Canvas(modifier.fillMaxWidth().aspectRatio(grid.columns.toFloat() / grid.rows).clip(RoundedCornerShape(Radius.inner))) {
         val image = photo
         if (onMap) drawMap(Rect(Offset.Zero, size), k, route = true)
@@ -179,7 +195,7 @@ private fun Thumbnail(grid: Grid, tiles: List<Tile>, k: DesignColors, photo: Ima
             val r = Rect(t.col * cw + gap, t.row * ch + gap, (t.col + t.width) * cw - gap, (t.row + t.height) * ch - gap)
             val card = !t.plain && (!t.cardless || t.type != TileTypes.IMAGE && WidgetFlags.carCard(t.data))
             if (card) drawCard(r, k, onMap)
-            drawWidget(t, r, k, text)
+            drawWidget(t, r, k, text, cars)
         }
     }
 }
@@ -198,15 +214,16 @@ private fun DrawScope.drawCard(r: Rect, k: DesignColors, onMap: Boolean) {
 }
 
 /** El dibujo de un widget dentro de su lugar [r]. */
-private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMeasurer) {
+private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMeasurer, cars: Cars) {
     val c = k.ui
     val p = min(r.width, r.height) * 0.1f
     val inner = Rect(r.left + p, r.top + p, r.right - p, r.bottom - p)
     when (t.type) {
         TileTypes.MAP -> drawMap(r.deflate(size.width * 0.002f), k, route = r.width > size.width * 0.2f, round = true)
-        TileTypes.CAR -> drawCar(inner, k.car)
+        TileTypes.CAR -> cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
+        TileTypes.ROAD -> drawRoad(inner, k, text, cars.rear)
         TileTypes.SPEEDOMETER, TileTypes.GAUGE -> drawGauge(inner, t.data, k, text)
-        TileTypes.MUSIC -> drawMusic(inner, k)
+        TileTypes.MUSIC -> drawMusic(inner, k, WidgetFlags.minimalControls(t.data))
         TileTypes.RADIO -> {
             bar(inner.left, inner.top + inner.height * 0.25f, inner.width * 0.25f, inner.height * 0.12f, c.textMuted)
             label(text, "99.3", Offset(inner.left, inner.top + inner.height * 0.42f), inner.height * 0.32f, c.text)
@@ -223,7 +240,7 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
             bar(inner.left, inner.bottom - inner.height * 0.1f, inner.width, inner.height * 0.06f, c.text.copy(alpha = 0.12f))
             bar(inner.left, inner.bottom - inner.height * 0.1f, inner.width * 0.6f, inner.height * 0.06f, c.accent)
         }
-        TileTypes.TIRES -> drawTires(inner, k)
+        TileTypes.TIRES -> drawTires(inner, k, cars.top)
         TileTypes.VOLUME -> {
             val f = 0.6f
             if (t.width >= t.height) {
@@ -311,13 +328,25 @@ private fun DrawScope.drawMap(r: Rect, k: DesignColors, route: Boolean, round: B
     }
 }
 
-/** Tu auto en su color: el mismo de fábrica que sale en el inicio a quien no ha bajado un modelo ([drawSedan]). */
-private fun DrawScope.drawCar(r: Rect, color: Color) {
-    val w = min(r.width, r.height * SEDAN_ASPECT) * 0.92f
-    val h = w / SEDAN_ASPECT
+/** La carretera: tu velocidad arriba y tu auto de espaldas entre las rayas del carril. */
+private fun DrawScope.drawRoad(r: Rect, k: DesignColors, text: TextMeasurer, car: ImageBitmap?) {
+    val px = min(r.height * 0.16f, r.width * 0.3f)
+    label(text, "48", r.topLeft, px, k.ui.text)
+    val top = r.top + r.height * 0.3f
+    for (side in listOf(-1f, 1f)) drawLine(
+        k.ui.textMuted.copy(alpha = 0.5f), Offset(r.center.x + side * r.width * 0.06f, top), Offset(r.center.x + side * r.width * 0.46f, r.bottom),
+        size.width * 0.003f, cap = StrokeCap.Round,
+    )
+    if (car != null) drawCar(Rect(r.left, r.top + r.height * 0.5f, r.right, r.bottom), car, FactoryView.REAR)
+}
+
+/** Tu auto en su color: el mismo de fábrica que sale en el inicio a quien no ha bajado un modelo. */
+private fun DrawScope.drawCar(r: Rect, car: ImageBitmap, view: FactoryView) {
+    val w = min(r.width, r.height * view.aspect) * 0.92f
+    val h = w / view.aspect
     val x = r.center.x - w / 2
     val y = r.center.y - h / 2
-    inset(x, y, size.width - x - w, size.height - y - h) { drawSedan(color) }
+    inset(x, y, size.width - x - w, size.height - y - h) { drawFactoryCar(car) }
 }
 
 /** El velocímetro (o un medidor): esfera con su arco del color del Diseño, aguja con números o digital. */
@@ -366,7 +395,7 @@ private fun DrawScope.drawGauge(r: Rect, data: String, k: DesignColors, text: Te
 }
 
 /** La música: carátula, título y los controles (en fila si es baja). */
-private fun DrawScope.drawMusic(r: Rect, k: DesignColors) {
+private fun DrawScope.drawMusic(r: Rect, k: DesignColors, minimal: Boolean) {
     val c = k.ui
     val row = r.width > r.height * 1.9f
     val art = if (row) r.height else min(r.width * 0.6f, r.height * 0.5f)
@@ -385,8 +414,8 @@ private fun DrawScope.drawMusic(r: Rect, k: DesignColors) {
         bar(r.center.x - r.width * 0.3f, ty, r.width * 0.6f, r.height * 0.06f, c.text.copy(alpha = 0.85f))
         bar(r.center.x - r.width * 0.2f, ty + r.height * 0.09f, r.width * 0.4f, r.height * 0.05f, c.textMuted)
     }
-    drawCircle(c.text, play, playAt)
-    drawPath(triangle(playAt + Offset(play * 0.1f, 0f), play * 0.5f, right = true), c.surface)
+    if (!minimal) drawCircle(c.text, play, playAt)
+    drawPath(triangle(playAt + Offset(play * 0.1f, 0f), play * (if (minimal) 0.9f else 0.5f), right = true), if (minimal) c.text else c.surface)
     drawPath(triangle(playAt + Offset(play * 2.4f, 0f), play * 0.45f, right = true), c.text)
     drawPath(triangle(playAt - Offset(play * 2.4f, 0f), play * 0.45f, right = false), c.text)
 }
@@ -414,12 +443,12 @@ private fun DrawScope.drawWeather(r: Rect, k: DesignColors, text: TextMeasurer) 
 }
 
 /** Las llantas: el auto visto desde arriba y una bolita por llanta. */
-private fun DrawScope.drawTires(r: Rect, k: DesignColors) {
-    val h = r.height * 0.8f
-    val w = h * 0.45f
+private fun DrawScope.drawTires(r: Rect, k: DesignColors, car: ImageBitmap?) {
+    val h = min(r.height * 0.9f, r.width * 0.5f / FactoryView.TOP.aspect)
+    val w = h * FactoryView.TOP.aspect
     val at = Offset(r.center.x - w / 2, r.center.y - h / 2)
-    drawRoundRect(k.car, at, Size(w, h), CornerRadius(w * 0.35f))
-    for ((fx, fy) in listOf(-0.35f to 0.2f, 1.35f to 0.2f, -0.35f to 0.78f, 1.35f to 0.78f)) {
+    if (car != null) inset(at.x, at.y, size.width - at.x - w, size.height - at.y - h) { drawFactoryCar(car) }
+    for ((fx, fy) in listOf(-0.25f to 0.19f, 1.25f to 0.19f, -0.25f to 0.78f, 1.25f to 0.78f)) {
         drawCircle(k.ui.good, w * 0.12f, at + Offset(w * fx, h * fy))
     }
 }

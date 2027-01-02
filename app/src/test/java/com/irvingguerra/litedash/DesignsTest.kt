@@ -31,9 +31,9 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun designsWithTheirOwnLayoutsAndGraphiteFirst() {
+    fun designsWithTheirOwnLayoutsAndCanvasFirst() {
         assertEquals(
-            listOf("graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("canvas", "graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
@@ -48,9 +48,10 @@ class DesignsTest {
             DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
-        assertEquals("graphite", FACTORY_DESIGN.id)
-        // Todos con su fondo de litedash.dev menos Ruta (su fondo es el mapa).
-        assertEquals(listOf("route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals("canvas", FACTORY_DESIGN.id)
+        // Todos con su fondo de litedash.dev menos Lienzo (liso) y Ruta (su fondo es el mapa).
+        assertEquals(listOf("canvas", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("canvas"), DESIGNS.filter { it.bare }.map { it.id })
     }
 
     @Test
@@ -77,10 +78,34 @@ class DesignsTest {
     }
 
     @Test
-    fun graphiteIsWhatANewInstallAlreadyHas() {
-        // Lo de fábrica ya es Grafito: arrancar con él no cambia ningún color.
-        assertTrue(FACTORY_DESIGN.matches(factory, ownCar = false))
-        assertEquals(factory, FACTORY_DESIGN.over(factory, ownCar = false))
+    fun theUntouchedLookIsStillGraphite() {
+        // Quien actualiza sin haber tocado nada sigue viendo Grafito: los valores de siempre no cambian.
+        val graphite = designOf("graphite")!!
+        assertEquals(factory, graphite.over(factory, ownCar = false))
+    }
+
+    /** Lienzo quita el auto del mapa, respeta a quien lo prende después y lo regresa al pasar a otro Diseño. */
+    @Test
+    fun canvasHidesTheMapCarUntilYouWantIt() {
+        fun car(l: DesignLook) = MapLook.parse(l.mapLook.orEmpty()).car
+        val canvas = designOf("canvas")!!
+        val cloud = designOf("cloud")!!
+        val start = factory.copy(mapLook = MapLook(car = true).encode())
+        val (on, kept) = canvas.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        assertEquals(false, car(on))
+        assertEquals(kept, DesignKept.decode(kept.encode()))
+        assertEquals(true, car(cloud.overKeeping(on, ownCar = true, keepSun = true, current = canvas, kept = kept).first))
+        // Lo prendes con Lienzo puesto y cambias de tono: se queda.
+        val mine = on.copy(mapLook = MapLook.parse(on.mapLook.orEmpty()).copy(car = true).encode())
+        assertEquals(true, car(canvas.variants[1].overKeeping(mine, ownCar = true, keepSun = true, current = canvas, kept = kept).first))
+    }
+
+    @Test
+    fun aNewInstallStartsLightWithTheBarBelow() {
+        val look = FACTORY_DESIGN.over(factory, ownCar = false, keepSun = false)
+        assertEquals(ThemeMode.LIGHT, look.theme)
+        assertEquals(BarStyle.FULL to BarPosition.BOTTOM, look.barStyle to look.barPosition)
+        assertTrue(FACTORY_DESIGN.matches(look, ownCar = false))
     }
 
     @Test

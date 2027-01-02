@@ -50,6 +50,30 @@ class DesignLayoutsTest {
         }
     }
 
+    /** Lienzo: tres columnas iguales de todo el alto; la tercera, las llantas o (sin Llantas) la carretera. */
+    @Test
+    fun canvasHasThreeEvenColumns() {
+        for (c in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 8), Grid(32, 18), Grid(27, 15))) for (tires in listOf(true, false)) {
+            val tiles = Template.DESIGN_CANVAS.tiles(c, skip = { it == TileTypes.TIRES && !tires })
+            assertEquals(listOf(TileTypes.MAP, TileTypes.MUSIC, if (tires) TileTypes.TIRES else TileTypes.ROAD), tiles.map { it.type })
+            assertEquals("${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
+            assertTrue(tiles.all { it.height == c.rows && tiles.fits(it, c) })
+            assertTrue(tiles.maxOf { it.width } - tiles.minOf { it.width } <= 2)
+        }
+    }
+
+    @Test
+    fun canvasSwapsTheRoadAndTheTiresWithTheirModule() {
+        val road = Template.DESIGN_CANVAS.tiles(Grid(26, 14), skip = { it == TileTypes.TIRES })
+        val tires = road.withTires(on = true)
+        assertEquals(listOf(TileTypes.MAP, TileTypes.MUSIC, TileTypes.TIRES), tires.map { it.type })
+        assertEquals(road, tires.withTires(on = false))
+        // Con las dos puestas a mano no se toca nada.
+        val both = road + tires.last().copy(id = "mine")
+        assertEquals(both, both.withTires(on = true))
+        assertEquals(both, both.withTires(on = false))
+    }
+
     @Test
     fun leaveNoGapsAndKeepTheirMainPiece() {
         for (t in DESIGN_TEMPLATES) for (c in grids) {
@@ -59,7 +83,7 @@ class DesignLayoutsTest {
             val gapOnPurpose = t == Template.DESIGN_ROUTE || (t == Template.DESIGN_HORIZON && !c.vertical)
             if (!gapOnPurpose) assertEquals("$t ${c.key} con hueco", c.columns * c.rows, tiles.sumOf { it.width * it.height })
             // Horizonte tiene la hora de protagonista; Pista, la carretera.
-            val main = setOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.ROAD)
+            val main = setOf(TileTypes.MAP, TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.ROAD, TileTypes.TIRES)
             assertTrue("$t ${c.key} sin pieza principal", tiles.any { it.type in main })
         }
     }
@@ -108,6 +132,14 @@ class DesignLayoutsTest {
 
     private companion object {
         val EXPECTED = mapOf(
+        "DESIGN_CANVAS 13x7" to "map@0,0,4x7 music@4,0,5x7 tires@9,0,4x7",
+        "DESIGN_CANVAS 19x6" to "map@0,0,6x6 music@6,0,7x6 tires@13,0,6x6",
+        "DESIGN_CANVAS 7x11" to "map@0,0,7x5 music@0,5,3x6 tires@3,5,4x6",
+        "DESIGN_CANVAS 10x4" to "map@0,0,3x4 music@3,0,4x4 tires@7,0,3x4",
+        "DESIGN_CANVAS 12x4" to "map@0,0,4x4 music@4,0,4x4 tires@8,0,4x4",
+        "DESIGN_CANVAS 10x5" to "map@0,0,3x5 music@3,0,4x5 tires@7,0,3x5",
+        "DESIGN_CANVAS 16x9" to "map@0,0,5x9 music@5,0,6x9 tires@11,0,5x9",
+        "DESIGN_CANVAS 6x9" to "map@0,0,6x4 music@0,4,3x5 tires@3,4,3x5",
         "DESIGN_GRAPHITE 13x7" to "map@0,0,9x7 music@9,0,4x4 speedometer@9,4,4x2 weather@9,6,4x1",
         "DESIGN_GRAPHITE 19x6" to "map@0,0,10x6 music@10,0,5x6 speedometer@15,0,4x3 weather@15,3,4x3",
         "DESIGN_GRAPHITE 7x11" to "map@0,0,7x6 music@0,6,7x1 car@0,7,4x4 speedometer@4,7,3x2 weather@4,9,3x2",

@@ -174,28 +174,33 @@ internal fun severityColor(s: TireSeverity?): Color? = when (s) {
 }
 
 /**
- * Dónde cae cada rueda en la caja de [CarTop] (fracciones de ancho y alto): el dibujo y los
- * renders `planta` usan la misma caja.
+ * Dónde cae cada rueda en la caja de [CarTop] (fracciones de ancho y alto): los renders del catálogo comparten caja; el
+ * auto de fábrica ([factory]) tiene las suyas.
  */
-private fun wheelSpot(w: Wheel) = when (w) {
-    Wheel.FRONT_LEFT -> Offset(0.07f, 0.281f)
-    Wheel.FRONT_RIGHT -> Offset(0.93f, 0.281f)
-    Wheel.REAR_LEFT -> Offset(0.07f, 0.719f)
-    Wheel.REAR_RIGHT -> Offset(0.93f, 0.719f)
+private fun wheelSpot(w: Wheel, factory: Boolean) = when (w) {
+    Wheel.FRONT_LEFT -> if (factory) Offset(0.13f, 0.187f) else Offset(0.07f, 0.281f)
+    Wheel.FRONT_RIGHT -> if (factory) Offset(0.87f, 0.187f) else Offset(0.93f, 0.281f)
+    Wheel.REAR_LEFT -> if (factory) Offset(0.13f, 0.785f) else Offset(0.07f, 0.719f)
+    Wheel.REAR_RIGHT -> if (factory) Offset(0.87f, 0.785f) else Offset(0.93f, 0.719f)
     Wheel.SPARE -> Offset(0.5f, 0.9f)
 }
+
+/** Desde arriba se ve el auto de fábrica (no hay modelo, o el suyo no trae esa vista). */
+private fun factoryTop(d: Dependencies) = d.cars.pkg(d.prefs.carModel)?.topView != true
 
 /**
  * Los halos de las llantas con problema sobre el auto desde arriba (caja de [CarTop]), con
  * [ProblemMarks] (igual que en Salud): solo un peligro late; un aviso leve se queda quieto.
  */
 @Composable
-private fun TireMarks(statuses: Map<Wheel, TireStatus>, modifier: Modifier, radius: Float = 0.06f) {
+private fun TireMarks(d: Dependencies, statuses: Map<Wheel, TireStatus>, modifier: Modifier, radius: Float = 0.06f) {
     val c = LocalColors.current
+    val factory = factoryTop(d)
     val marks = statuses.mapNotNull { (w, st) ->
         if (!st.problem || w == Wheel.SPARE) return@mapNotNull null
         val danger = st.severity == TireSeverity.DANGER
-        ProblemMark(wheelSpot(w).x, wheelSpot(w).y, if (danger) c.danger else c.warning, pulsing = danger)
+        val spot = wheelSpot(w, factory)
+        ProblemMark(spot.x, spot.y, if (danger) c.danger else c.warning, pulsing = danger)
     }
     ProblemMarks(marks, modifier, radius)
 }
@@ -279,7 +284,8 @@ fun TiresView(
             val carW = carH * CAR_TOP_ASPECT
             val carX = (w - carW) / 2
             val carY = (areaH - carH) / 2
-            fun wheelAt(wh: Wheel) = Offset(carX + carW * wheelSpot(wh).x, carY + carH * wheelSpot(wh).y)
+            val factory = factoryTop(d)
+            fun wheelAt(wh: Wheel) = wheelSpot(wh, factory).let { Offset(carX + carW * it.x, carY + carH * it.y) }
             // Lugar de cada tarjeta (dp): las delanteras a la altura de su rueda, las traseras abajo sin encimarse.
             val frontY = (wheelAt(Wheel.FRONT_LEFT).y - ch / 2).coerceIn(0f, (areaH - 2 * ch - gap).coerceAtLeast(0f))
             val rearY = (wheelAt(Wheel.REAR_LEFT).y - ch / 2).coerceIn(frontY + ch + gap, (areaH - ch).coerceAtLeast(frontY + ch + gap))
@@ -310,7 +316,7 @@ fun TiresView(
             }
             Box(Modifier.offset(carX.dp, carY.dp).size(carW.dp, carH.dp)) {
                 MyCarTop(d, Modifier.fillMaxSize(), onReady)
-                TireMarks(statuses, Modifier.fillMaxSize())
+                TireMarks(d, statuses, Modifier.fillMaxSize())
             }
             for (wh in wheels) {
                 val slot = slots.getValue(wh)
@@ -805,6 +811,8 @@ fun TiresTile(d: Dependencies, showCar: Boolean, onOpen: () -> Unit, onSettings:
             val short = maxWidth < 280.dp
             when {
                 !showCar -> TiresSmall(d, header = header, short = short, rich = roomy)
+                // Columna alta (Lienzo): el auto la llena y las presiones van sueltas, sin tarjetas. Con refacción, la vista completa.
+                maxWidth >= 260.dp && maxHeight > maxWidth * 1.2f && Wheel.SPARE !in d.tpms.shownWheels() -> TiresColumn(d, Modifier.fillMaxSize())
                 maxWidth >= 300.dp && maxHeight >= 200.dp -> TiresView(d, compact = maxHeight < 330.dp, onWheel = { onOpen() }, Modifier.fillMaxSize())
                 roomy -> TiresMedium(d, tall = maxHeight > maxWidth * 1.3f, header = header, short = short)
                 else -> TiresSmall(d, header = false, short = true, rich = false)
@@ -922,6 +930,34 @@ private fun TiresSmall(d: Dependencies, header: Boolean, short: Boolean, rich: B
     }
 }
 
+/** Columna alta: tu auto desde arriba, grande, y la presión de cada llanta a la altura de su rueda. */
+@Composable
+private fun TiresColumn(d: Dependencies, modifier: Modifier) {
+    val repo = d.tpms
+    val statuses = Wheel.ROAD.associateWith { repo.statusOf(it) }
+    BoxWithConstraints(modifier) {
+        val w = maxWidth.value
+        val h = maxHeight.value
+        val carH = minOf(h, w * 0.46f / CAR_TOP_ASPECT)
+        val carW = carH * CAR_TOP_ASPECT
+        val sideW = (w - carW) / 2 - 4f
+        val fit = fitTire(repo, sideW, 80f, max = 40f)
+        val factory = factoryTop(d)
+        Box(Modifier.align(Alignment.Center).size(carW.dp, carH.dp)) {
+            MyCarTop(d, Modifier.fillMaxSize())
+            TireMarks(d, statuses, Modifier.fillMaxSize())
+        }
+        for (wheel in Wheel.ROAD) {
+            val right = wheel == Wheel.FRONT_RIGHT || wheel == Wheel.REAR_RIGHT
+            val y = (h - carH) / 2 + carH * wheelSpot(wheel, factory).y
+            Box(
+                Modifier.align(if (right) Alignment.TopEnd else Alignment.TopStart).offset(y = (y - 40f).dp).size(sideW.dp, 80.dp),
+                contentAlignment = if (right) Alignment.CenterEnd else Alignment.CenterStart,
+            ) { TileValue(d, wheel, fit, rich = true, end = right) }
+        }
+    }
+}
+
 /**
  * Mediana: el encabezado y el auto desde arriba con cada llanta a su lado. Ancha: las izquierdas a
  * la izquierda y las derechas a la derecha; alta (1×2): arriba las delanteras y abajo las traseras.
@@ -933,7 +969,7 @@ private fun TiresMedium(d: Dependencies, tall: Boolean, header: Boolean, short: 
     val car = @Composable { m: Modifier ->
         Box(m.aspectRatio(CAR_TOP_ASPECT)) {
             MyCarTop(d, Modifier.fillMaxSize())
-            TireMarks(statuses, Modifier.fillMaxSize(), radius = 0.067f)
+            TireMarks(d, statuses, Modifier.fillMaxSize(), radius = 0.067f)
         }
     }
     Column(Modifier.fillMaxSize()) {

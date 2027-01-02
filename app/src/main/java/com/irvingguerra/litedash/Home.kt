@@ -135,6 +135,8 @@ import com.irvingguerra.litedash.feature.tpms.TpmsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -371,6 +373,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
             // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
             waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
+            minimal = WidgetFlags.minimalControls(p.data), bareCover = !p.flag(WidgetFlags.BACKDROP),
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
@@ -528,6 +531,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         voice?.let { intent -> { runCatching { context.startActivity(intent) }; Unit } }
     }
     val car = d.cars.pkg(d.prefs.carModel)
+    // Solo al prenderla o apagarla (no al abrir): si moviste la carretera o las llantas a mano, así se quedan.
+    LaunchedEffect(Unit) { snapshotFlow { d.hasTpmsSource }.distinctUntilChanged().drop(1).collect(d.dashboard::tiresChanged) }
     // Recién cambiado el idioma, de vuelta en Ajustes, donde se eligió.
     // En la bienvenida (se cambió el idioma desde ahí) no se abre Ajustes debajo.
     var panel by remember { mutableStateOf<Panel?>(Panel.Language.takeIf { MainActivity.takeReopenLanguage() && d.prefs.welcomeSeen }) }

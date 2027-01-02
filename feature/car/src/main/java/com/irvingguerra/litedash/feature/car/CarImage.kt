@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -266,14 +267,19 @@ private fun FloorBox.inCar(car: Rect) = Rect(Offset(car.left + x * car.width, ca
 /**
  * El auto quieto en tres cuartos, como en el inicio, en una imagen suelta de [widthPx] de ancho (el auto; la
  * sombra y el reflejo pueden agrandarla): para LiteDash Connect. Con [turn] (fracción de vuelta desde el primer
- * cuadro del giro), ese cuadro; sin [floor], solo el auto (sin sombra ni reflejo: llena la imagen); sin [p], el sedán
- * genérico. Fondo transparente.
+ * cuadro del giro), ese cuadro; sin [floor], solo el auto (sin sombra ni reflejo: llena la imagen); sin [p], el auto
+ * de fábrica. Fondo transparente.
  */
 suspend fun CarRepository.snapshot(p: CarPackage?, paint: CarPaint, widthPx: Int, turn: Float? = null, floor: Boolean = true): Bitmap? {
     if (p == null) {
-        val image = ImageBitmap(widthPx, (widthPx / SEDAN_ASPECT).roundToInt())
-        withContext(Dispatchers.Default) { image.drawOffscreen { drawSedan(paint.color) } }
-        return image.asAndroidBitmap()
+        val view = FactoryView.QUARTER
+        return withContext(Dispatchers.Default) {
+            val car = view.paint(resources, paint.color, view.sampleFor(widthPx)) ?: return@withContext null
+            val image = ImageBitmap(widthPx, (widthPx / view.aspect).roundToInt())
+            image.drawOffscreen { drawFactoryCar(car.asImageBitmap()) }
+            car.recycle()
+            image.asAndroidBitmap().trimmed()
+        }
     }
     // Sin guardar en la caché: la foto es más grande que el auto en pantalla y sacaría de ella los cuadros del giro.
     val frame = turn?.let { Math.floorMod((it * p.spin).roundToInt(), p.spin) } ?: restFrame(p.spin)

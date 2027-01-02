@@ -192,6 +192,21 @@ class DashboardState(private val store: DashboardStore) {
         onLayoutsChanged()
     }
 
+    /** Llantas se prendió o se apagó ([on]): en las páginas de Lienzo su tercera columna cambia con ella ([withTires]). */
+    fun tiresChanged(on: Boolean) {
+        val c = grid ?: return
+        for (p in 0 until pageCount) {
+            if (store.template(p) != Template.DESIGN_CANVAS) continue
+            val before = if (p == page) tiles else pageTiles.getOrPut(p) { load(c, p) }
+            val after = before.withTires(on)
+            if (after == before) continue
+            if (p == page) change(after) else {
+                pageTiles[p] = after
+                store.save(c, after, p)
+            }
+        }
+    }
+
     fun setBackground(p: Int, b: PageBackground) {
         store.setBackground(p, b)
         backgrounds = List(pageCount) { store.background(it) }

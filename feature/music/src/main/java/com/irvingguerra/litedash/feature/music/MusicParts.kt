@@ -61,16 +61,16 @@ import com.irvingguerra.litedash.core.ui.horizontalSwipe
 
 // Partes que comparten la pieza de música y la música en grande.
 
-/** Carátula cuadrada con esquinas [radius]; sin carátula, [icon] (la música o la radio). */
+/** Carátula con esquinas [radius]; sin carátula, [icon] (la música o la radio). Con [bare], sin su cuadro gris detrás. */
 @Composable
-internal fun Artwork(song: Song?, modifier: Modifier, radius: Dp, icon: ImageVector = Icons.music) {
+internal fun Artwork(song: Song?, modifier: Modifier, radius: Dp, icon: ImageVector = Icons.music, bare: Boolean = false) {
     val c = LocalColors.current
-    BoxWithConstraints(modifier.clip(RoundedCornerShape(radius)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.clip(RoundedCornerShape(radius)).background(if (bare) Color.Transparent else c.surfaceHigh), contentAlignment = Alignment.Center) {
         val bmp = song?.artwork
         if (bmp != null) {
             Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            Icon(icon, c.textMuted, (minOf(maxWidth, maxHeight) * 0.4f).coerceAtMost(56.dp))
+            Icon(icon, c.textMuted, (minOf(maxWidth, maxHeight) * 0.4f).coerceAtMost(if (bare) 120.dp else 56.dp))
         }
     }
 }
@@ -187,6 +187,8 @@ internal fun MediaTile(
     artwork: Boolean = true,
     skip: Boolean = true,
     tinted: Boolean = false,
+    /** La carátula sola: cuadrada, sin cuadro detrás, sin teñir la tarjeta ni llenarla (opción del widget). */
+    bareCover: Boolean = false,
     /** Un toque fuera de los botones: la pantalla Música en grande. */
     onOpen: (() -> Unit)? = null,
     /** Deslizar a lo ancho: siguiente y anterior, igual que sus botones (también sin datos de la canción). */
@@ -206,9 +208,9 @@ internal fun MediaTile(
         if (check != null) {
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
-        if (tinted && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
+        if (tinted && !bareCover && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
         // Con piel de vidrio y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
-        val bleed = song?.takeIf { artwork && it.artwork != null && LocalCardLook.current.style.see && !LocalPlainCard.current }
+        val bleed = song?.takeIf { artwork && !bareCover && it.artwork != null && LocalCardLook.current.style.see && !LocalPlainCard.current }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
             BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
@@ -226,7 +228,10 @@ internal fun MediaTile(
                         // La carátula toma lo que sobra arriba; si es una rendija (se veía cortada) o no se quiere, el título
                         // y los botones van al centro de la columna.
                         if (artwork) BoxWithConstraints(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                            if (maxHeight >= ARTWORK_MIN) Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
+                            if (maxHeight >= ARTWORK_MIN) {
+                                if (bareCover) Artwork(song, Modifier.align(Alignment.Center).size(minOf(maxWidth, maxHeight)), Radius.inner, icon, bare = true)
+                                else Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
+                            }
                         }
                         Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 14.dp)) { labeled() }
                         controls(Modifier.padding(top = 8.dp), !skip)
@@ -237,7 +242,7 @@ internal fun MediaTile(
                 val stacked: @Composable (Dp) -> Unit = { top ->
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon)
+                            Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon, bareCover)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) { labeled() }
                         }
                         controls(Modifier.align(Alignment.CenterHorizontally).padding(top = top), !skip)
@@ -254,7 +259,7 @@ internal fun MediaTile(
                 // Alta pero sin ancho para la carátula a un lado: una chica junto al título y los botones abajo, al centro.
                 if (artwork && tall && !withArtwork && maxHeight >= STACKED_TALL_MIN) return@BoxWithConstraints stacked(10.dp)
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon)
+                    if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon, bareCover)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
                         labeled()
                         if (tall) {

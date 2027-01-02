@@ -164,6 +164,8 @@ Code under [GPL-3.0](LICENSE). The LiteDash name and logo are not covered by tha
 
 The factory tire-pressure recipes over OBD (`feature/obd/.../FactoryTires.kt`) are derived from [OBDb](https://github.com/OBDb), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), adapted.
 
+The factory car pictures (`feature/car/src/main/res/drawable-nodpi/factory_car_*.webp`) are rendered from [“Tesla M3 model”](https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705) by wintrez, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified: simplified, without badges, repainted.
+
 FM radio control on NWD and Hengchen units (`feature/music/.../NwdRadio.kt`, `HcnRadio.kt`) is based on information from [OpenRadioFM](https://github.com/kapi21/OpenRadioFM) (Apache-2.0) and [Radio+](https://github.com/edman01/radio-plus-open) (MIT).
 
 Headlights, power-on, equalizer and Bluetooth song signals on NWD units (`CarLights.kt`, `BootLaunch.kt`, `NwdEqualizer.kt`, `FactoryBluetooth.kt`) follow the names documented by [CleanLauncher](https://github.com/jhontandazo008/CleanLauncher) by Jhon Jairo; the code is our own.
