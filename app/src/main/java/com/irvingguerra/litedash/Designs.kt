@@ -149,10 +149,12 @@ val DESIGNS = listOf(
             Tone(Color(0xFFB07CFF), wallpaper = "neon-luna"),
         ),
     ),
+    // El velocímetro enorme de arco fino, liso y sin foto: el número es lo único que pesa.
     Design(
-        "ring", R.string.design_ring, R.string.design_ring_tagline, Template.DESIGN_RING, ThemeMode.DARK,
-        wallpaper = "grafito-cinta", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.9f),
-        accent = Color(0xFFFF3B30), barPosition = BarPosition.SIDE, tones = tones(0xFFFFB224, 0xFF35D0FF, 0xFF34C759),
+        "ring", R.string.design_ring, R.string.design_ring_tagline, Template.DESIGN_RING, ThemeMode.SUN,
+        wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
+        accent = Color(0xFFFF3B30), mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barPosition = BarPosition.SIDE,
+        tones = tones(0xFFFF9F0A, 0xFF1FA8E0, 0xFF30B37A),
     ),
     // El rosa de la costa, siempre de noche: el atardecer morado es lo suyo (en claro se apaga).
     Design(

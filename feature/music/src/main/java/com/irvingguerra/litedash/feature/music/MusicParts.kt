@@ -189,6 +189,8 @@ internal fun MediaTile(
     tinted: Boolean = false,
     /** La carátula sola: cuadrada, sin cuadro detrás, sin teñir la tarjeta ni llenarla (opción del widget). */
     bareCover: Boolean = false,
+    /** La carátula llena la tarjeta aunque no sea de vidrio (opción del widget). */
+    fullCover: Boolean = false,
     /** Un toque fuera de los botones: la pantalla Música en grande. */
     onOpen: (() -> Unit)? = null,
     /** Deslizar a lo ancho: siguiente y anterior, igual que sus botones (también sin datos de la canción). */
@@ -209,8 +211,8 @@ internal fun MediaTile(
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
         if (tinted && !bareCover && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
-        // Con piel de vidrio y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
-        val bleed = song?.takeIf { artwork && !bareCover && it.artwork != null && LocalCardLook.current.style.see && !LocalPlainCard.current }
+        // Con piel de vidrio (o si así se eligió) y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
+        val bleed = song?.takeIf { artwork && !bareCover && it.artwork != null && (fullCover || LocalCardLook.current.style.see) && !LocalPlainCard.current }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
             BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {

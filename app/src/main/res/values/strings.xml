@@ -96,6 +96,7 @@
     <string name="gauge_color_red">Rojo</string>
     <string name="gauge_color_white">Blanco</string>
     <string name="gauge_style_gradient">Degradado</string>
+    <string name="gauge_style_thin">Arco fino</string>
     <!-- Esfera y auto al frente del velocímetro -->
     <string name="gauge_style_dial">Esfera</string>
     <string name="gauge_front">Al frente</string>
@@ -130,7 +131,10 @@
     <string name="option_artwork">Mostrar la carátula</string>
     <string name="option_logo">Mostrar el logo de la estación</string>
     <string name="option_skip">Botones de anterior y siguiente</string>
-    <string name="option_cover_background">Fondo de la carátula</string>
+    <string name="option_cover">Carátula</string>
+    <string name="option_cover_alone">Sola</string>
+    <string name="option_cover_framed">Con fondo</string>
+    <string name="option_cover_full">Llena el widget</string>
     <string name="option_controls">Estilo de los botones</string>
     <string name="option_controls_classic">Clásico</string>
     <string name="option_controls_minimal">Minimalista</string>
@@ -211,7 +215,7 @@
     <string name="design_mosaic">Mosaico</string>
     <string name="design_mosaic_tagline">Todo en tarjetas, con el atardecer.</string>
     <string name="design_ring">Aro</string>
-    <string name="design_ring_tagline">Un arco enorme marca tu velocidad.</string>
+    <string name="design_ring_tagline">Un velocímetro enorme al centro y lo demás a los lados.</string>
     <string name="design_boardwalk">Malecón</string>
     <string name="design_boardwalk_tagline">Rosa neón y mar turquesa, siempre de noche.</string>
     <string name="design_cockpit">Cabina</string>

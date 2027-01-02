@@ -121,7 +121,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             "emerald" to Triple(Color(0xFF061014), Color(0xFF0E4A44), Color(0xFF12303A)),
             "zenith" to Triple(Color(0xFF101720), Color(0xFF1E2E42), Color(0xFF2A4361)),
             "mosaic" to Triple(Color(0xFF3D1B1B), Color(0xFF9D4A3E), Color(0xFF582723)),
-            "ring" to Triple(Color(0xFF1E242C), Color(0xFF4C3B47), Color(0xFF3A5679)),
+            "ring" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "boardwalk" to Triple(Color(0xFF311A57), Color(0xFFB55190), Color(0xFF4A2A7E)),
             "cockpit" to Triple(Color(0xFF241A1C), Color(0xFF453042), Color(0xFF5C3D2E)),
             "horizon" to Triple(Color(0xFF212449), Color(0xFF525DA8), Color(0xFF394280)),
@@ -235,7 +235,7 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
         else cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
         TileTypes.ROAD -> drawRoad(inner, t.data, k, text, cars.rear)
         TileTypes.SPEEDOMETER, TileTypes.GAUGE -> drawGauge(inner, t.data, k, text)
-        TileTypes.MUSIC -> drawMusic(inner, k, WidgetFlags.minimalControls(t.data))
+        TileTypes.MUSIC -> drawMusic(inner, r, k, WidgetFlags.minimalControls(t.data), full = k.glass && WidgetFlags.on(t.data, WidgetFlags.BACKDROP) || WidgetFlags.fullCover(t.data))
         TileTypes.RADIO -> {
             bar(inner.left, inner.top + inner.height * 0.25f, inner.width * 0.25f, inner.height * 0.12f, c.textMuted)
             label(text, "99.3", Offset(inner.left, inner.top + inner.height * 0.42f), inner.height * 0.32f, c.text)
@@ -396,7 +396,8 @@ private fun DrawScope.drawGauge(r: Rect, data: String, k: DesignColors, text: Te
     val rad = min(r.width * 0.45f, r.height * 0.5f)
     val center = Offset(r.center.x, r.top + r.height * 0.55f)
     val box = Rect(center, rad)
-    val stroke = rad * 0.08f
+    val thin = GaugeStyle.THIN.stored in data
+    val stroke = rad * (if (thin) 0.05f else 0.08f)
     drawArc(c.text.copy(alpha = 0.12f), 150f, 240f, false, box.topLeft, box.size, style = Stroke(stroke, cap = StrokeCap.Round))
     if ("needle" in data) {
         for (i in 0..8) {
@@ -413,35 +414,43 @@ private fun DrawScope.drawGauge(r: Rect, data: String, k: DesignColors, text: Te
     }
     if ("neon" in data) drawArc(color.copy(alpha = 0.3f), 150f, 72f, false, box.topLeft, box.size, style = Stroke(stroke * 3f, cap = StrokeCap.Round))
     drawArc(color, 150f, 72f, false, box.topLeft, box.size, style = Stroke(stroke, cap = StrokeCap.Round))
-    val fs = rad * 0.55f
+    if (thin) {
+        val a = Math.toRadians(222.0)
+        drawCircle(color, stroke * 1.3f, Offset(center.x + rad * cos(a).toFloat(), center.y + rad * sin(a).toFloat()))
+    }
+    val fs = rad * (if (thin) 0.75f else 0.55f)
     val measured = text.measure("48", TextStyle(fontSize = fs.toSp(), fontWeight = FontWeight.SemiBold))
     drawText(measured, c.text, Offset(center.x - measured.size.width / 2f, center.y - measured.size.height / 2f))
 }
 
 /** La música: carátula, título y los controles (en fila si es baja). */
-private fun DrawScope.drawMusic(r: Rect, k: DesignColors, minimal: Boolean) {
-    val c = k.ui
+private fun DrawScope.drawMusic(r: Rect, card: Rect, k: DesignColors, minimal: Boolean, full: Boolean) {
+    // Con la carátula de fondo todo va en blanco encima.
+    val text = if (full) Color.White else k.ui.text
+    val muted = if (full) Color.White.copy(alpha = 0.7f) else k.ui.textMuted
     val row = r.width > r.height * 1.9f
     val art = if (row) r.height else min(r.width * 0.6f, r.height * 0.5f)
     val artAt = if (row) r.topLeft else Offset(r.center.x - art / 2, r.top)
-    drawRoundRect(Brush.linearGradient(listOf(Color(0xFF2B2350), Color(0xFF8E3B6B), Color(0xFFF08A4B)), artAt, artAt + Offset(art, art)), artAt, Size(art, art), CornerRadius(art * 0.16f))
-    drawCircle(Color(0xFFFFD7A8).copy(alpha = 0.85f), art * 0.16f, artAt + Offset(art * 0.64f, art * 0.38f))
+    val at = if (full) card.topLeft else artAt
+    val box = if (full) card.size else Size(art, art)
+    drawRoundRect(Brush.linearGradient(listOf(Color(0xFF2B2350), Color(0xFF8E3B6B), Color(0xFFF08A4B)), at, at + Offset(box.width, box.height)), at, box, CornerRadius(if (full) size.width * 0.012f else art * 0.16f))
+    if (!full || !row) drawCircle(Color(0xFFFFD7A8).copy(alpha = 0.85f), art * 0.16f, artAt + Offset(art * 0.64f, art * 0.38f))
     val play = min(r.height * (if (row) 0.32f else 0.11f), r.width * 0.1f)
-    val playAt = if (row) Offset(r.right - play * 1.2f, r.center.y) else Offset(r.center.x, r.bottom - play)
+    val playAt = if (row) Offset(r.right - play * (if (full) 2.9f else 1.2f), r.center.y) else Offset(r.center.x, r.bottom - play)
     if (row) {
-        val tx = r.left + art + r.height * 0.18f
+        val tx = if (full) r.left else r.left + art + r.height * 0.18f
         val tw = (playAt.x - play * 4f - tx).coerceAtLeast(0f)
-        bar(tx, r.center.y - r.height * 0.2f, tw, r.height * 0.14f, c.text.copy(alpha = 0.85f))
-        bar(tx, r.center.y + r.height * 0.06f, tw * 0.6f, r.height * 0.12f, c.textMuted)
+        bar(tx, r.center.y - r.height * 0.2f, tw, r.height * 0.14f, text.copy(alpha = 0.85f))
+        bar(tx, r.center.y + r.height * 0.06f, tw * 0.6f, r.height * 0.12f, muted)
     } else {
         val ty = artAt.y + art + r.height * 0.06f
-        bar(r.center.x - r.width * 0.3f, ty, r.width * 0.6f, r.height * 0.06f, c.text.copy(alpha = 0.85f))
-        bar(r.center.x - r.width * 0.2f, ty + r.height * 0.09f, r.width * 0.4f, r.height * 0.05f, c.textMuted)
+        bar(r.center.x - r.width * 0.3f, ty, r.width * 0.6f, r.height * 0.06f, text.copy(alpha = 0.85f))
+        bar(r.center.x - r.width * 0.2f, ty + r.height * 0.09f, r.width * 0.4f, r.height * 0.05f, muted)
     }
-    if (!minimal) drawCircle(c.text, play, playAt)
-    drawPath(triangle(playAt + Offset(play * 0.1f, 0f), play * (if (minimal) 0.9f else 0.5f), right = true), if (minimal) c.text else c.surface)
-    drawPath(triangle(playAt + Offset(play * 2.4f, 0f), play * 0.45f, right = true), c.text)
-    drawPath(triangle(playAt - Offset(play * 2.4f, 0f), play * 0.45f, right = false), c.text)
+    if (!minimal) drawCircle(text, play, playAt)
+    drawPath(triangle(playAt + Offset(play * 0.1f, 0f), play * (if (minimal) 0.9f else 0.5f), right = true), if (minimal) text else if (full) Color(0xFF15171A) else k.ui.surface)
+    drawPath(triangle(playAt + Offset(play * 2.4f, 0f), play * 0.45f, right = true), text)
+    drawPath(triangle(playAt - Offset(play * 2.4f, 0f), play * 0.45f, right = false), text)
 }
 
 /** Un triángulo de [s] de alto que apunta a la derecha (o a la izquierda), centrado en [at]. */

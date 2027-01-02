@@ -125,6 +125,32 @@ class DesignLayoutsTest {
     }
 
     @Test
+    fun ringIsAHugeSpeedometerBetweenTwoNarrowColumns() {
+        for (g in listOf(Grid(13, 7), Grid(19, 6), Grid(10, 5))) {
+            val tiles = Template.DESIGN_RING.layout(g)
+            val speed = tiles.single { it.type == TileTypes.SPEEDOMETER }
+            assertEquals("style=thin", speed.data)
+            assertEquals(g.rows, speed.height)
+            assertEquals(g.columns - speed.col - speed.width, speed.col)
+            assertEquals("rpm;style=thin", tiles.single { it.type == TileTypes.GAUGE }.data)
+        }
+        // Sin mapas tampoco queda el hueco.
+        val bare = Template.DESIGN_RING.layout(Grid(13, 7), skip = { it == TileTypes.MAP })
+        assertEquals(13 * 7, bare.sumOf { it.width * it.height })
+    }
+
+    /** Irving, 2027-01-01: «variar los widgets»: la música no se ve igual en todos los Diseños. */
+    @Test
+    fun theMusicWidgetChangesFromDesignToDesign() {
+        fun music(t: Template) = t.layout(Grid(13, 7)).single { it.type == TileTypes.MUSIC }.data
+        assertEquals("", music(Template.DESIGN_CLASSIC))
+        assertEquals("controls=minimal;backdrop=off", music(Template.DESIGN_SIMPLE))
+        assertEquals("controls=minimal", music(Template.DESIGN_ROUTE))
+        assertEquals("backdrop=off", music(Template.DESIGN_ZENITH))
+        assertEquals("backdrop=full", music(Template.DESIGN_RING))
+    }
+
+    @Test
     fun noDesignRepeatsAWidget() {
         val more = grids + listOf(Grid(5, 3), Grid(4, 6), Grid(8, 3), Grid(3, 5))
         val modules = listOf(noObd, { type: String -> type == TileTypes.TIRES || type == TileTypes.GAUGE }, { _: String -> false })
@@ -265,14 +291,14 @@ class DesignLayoutsTest {
         "DESIGN_MOSAIC 10x5" to "map@0,0,3x5 clock@3,0,3x2 weather@6,0,4x2 speedometer@3,2,3x3 music@6,2,4x3",
         "DESIGN_MOSAIC 16x9" to "map@0,0,5x9 clock@5,0,5x2 weather@10,0,6x2 speedometer@5,2,5x7 music@10,2,6x7",
         "DESIGN_MOSAIC 6x9" to "clock@0,0,6x2 map@0,2,6x4 speedometer@0,6,3x2 weather@3,6,3x2 music@0,8,6x1",
-        "DESIGN_RING 13x7" to "speedometer@0,0,7x5p music@0,5,7x2 projection@7,0,6x2 volume@7,2,6x1 car@7,3,6x4",
-        "DESIGN_RING 19x6" to "speedometer@0,0,10x4p music@0,4,10x2 projection@10,0,9x2 volume@10,2,9x1 car@10,3,9x3",
-        "DESIGN_RING 7x11" to "speedometer@0,0,7x5p projection@0,5,7x2 car@0,7,7x2 music@0,9,7x2",
-        "DESIGN_RING 10x4" to "speedometer@0,0,5x3p music@0,3,5x1 projection@5,0,5x1 volume@5,1,5x1 car@5,2,5x2",
-        "DESIGN_RING 12x4" to "speedometer@0,0,6x3p music@0,3,6x1 projection@6,0,6x1 volume@6,1,6x1 car@6,2,6x2",
-        "DESIGN_RING 10x5" to "speedometer@0,0,5x3p music@0,3,5x2 projection@5,0,5x1 volume@5,1,5x1 car@5,2,5x3",
-        "DESIGN_RING 16x9" to "speedometer@0,0,8x7p music@0,7,8x2 projection@8,0,8x2 volume@8,2,8x1 car@8,3,8x6",
-        "DESIGN_RING 6x9" to "speedometer@0,0,6x5p projection@0,5,6x2 music@0,7,6x2",
+        "DESIGN_RING 13x7" to "map@0,0,3x4 weather@0,4,3x3 speedometer@3,0,7x7p music@10,0,3x4 trip@10,4,3x3",
+        "DESIGN_RING 19x6" to "map@0,0,5x3 weather@0,3,5x3 speedometer@5,0,9x6p music@14,0,5x3 trip@14,3,5x3",
+        "DESIGN_RING 7x11" to "speedometer@0,0,7x5p map@0,5,4x4 music@4,5,3x4 weather@0,9,4x2 trip@4,9,3x2",
+        "DESIGN_RING 10x4" to "map@0,0,3x2 weather@0,2,3x2 speedometer@3,0,4x4p music@7,0,3x2 trip@7,2,3x2",
+        "DESIGN_RING 12x4" to "map@0,0,3x2 weather@0,2,3x2 speedometer@3,0,6x4p music@9,0,3x2 trip@9,2,3x2",
+        "DESIGN_RING 10x5" to "map@0,0,3x3 weather@0,3,3x2 speedometer@3,0,4x5p music@7,0,3x3 trip@7,3,3x2",
+        "DESIGN_RING 16x9" to "map@0,0,4x5 weather@0,5,4x4 speedometer@4,0,8x9p music@12,0,4x5 trip@12,5,4x4",
+        "DESIGN_RING 6x9" to "speedometer@0,0,6x4p map@0,4,3x3 music@3,4,3x3 weather@0,7,3x2 trip@3,7,3x2",
         "DESIGN_BOARDWALK 7x11" to "car@0,0,7x4 map@0,4,3x3 speedometer@3,4,4x3p music@0,7,7x4",
         "DESIGN_BOARDWALK 6x9" to "car@0,0,6x3 map@0,3,3x3 speedometer@3,3,3x3p music@0,6,6x3",
         "DESIGN_COCKPIT 13x7" to "speedometer@0,0,4x5p map@4,0,9x5 trip@0,5,4x2 music@4,5,5x2 weather@9,5,4x2",

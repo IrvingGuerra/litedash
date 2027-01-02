@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Segmented
@@ -70,8 +71,12 @@ object WidgetFlags {
     /** Si el reproductor [data] lleva los botones minimalistas ([CONTROLS]). */
     fun minimalControls(data: String) = value(data, CONTROLS) == CONTROLS_MINIMAL
 
-    /** Música: el fondo de la carátula (su cuadro y el tinte de la tarjeta). */
+    /** Música: la carátula con su cuadro de fondo y la tarjeta teñida (de fábrica), sola ("off") o llenando la tarjeta ("full"). */
     const val BACKDROP = "backdrop"
+    const val BACKDROP_OFF = "off"
+    const val BACKDROP_FULL = "full"
+
+    fun fullCover(data: String) = value(data, BACKDROP) == BACKDROP_FULL
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -139,6 +144,23 @@ object WidgetFlags {
     /** [data] con la opción [key] en [value] (null la borra); las demás no se tocan. */
     fun put(data: String, key: String, value: String?): String =
         (data.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") } + listOfNotNull(value?.let { "$key=$it" })).joinToString(";")
+}
+
+/** Cómo va la carátula del widget Música. Con vidrio, la de fábrica ya llena la tarjeta: solo quedan dos. */
+@Composable
+private fun CoverRow(d: Dependencies, tile: Tile) {
+    val glass = LocalCardLook.current.style.see
+    val stored = WidgetFlags.value(tile.data, WidgetFlags.BACKDROP).orEmpty()
+    Label(stringResource(R.string.option_cover), Typography.label, LocalColors.current.textMuted)
+    Segmented(
+        listOfNotNull(
+            WidgetFlags.BACKDROP_OFF to stringResource(R.string.option_cover_alone),
+            ("" to stringResource(R.string.option_cover_framed)).takeIf { !glass },
+            WidgetFlags.BACKDROP_FULL to stringResource(R.string.option_cover_full),
+        ),
+        if (glass && stored.isEmpty()) WidgetFlags.BACKDROP_FULL else stored,
+        { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.BACKDROP, it.ifEmpty { null })) },
+    )
 }
 
 /** La app que eligió el widget (lo de antes del primer ";", si no es una opción), o null. */
@@ -280,7 +302,7 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
             // Solo la Música (la Radio es otro widget, con lo suyo).
             if (tile.type == TileTypes.MUSIC) {
-                if (WidgetFlags.on(tile.data, WidgetFlags.ART)) FlagRow(d, tile, WidgetFlags.BACKDROP, R.string.option_cover_background)
+                if (WidgetFlags.on(tile.data, WidgetFlags.ART)) CoverRow(d, tile)
                 Label(stringResource(R.string.option_controls), Typography.label, c.textMuted)
                 Segmented(
                     listOf(

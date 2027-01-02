@@ -95,6 +95,7 @@
     <string name="gauge_color_red">Red</string>
     <string name="gauge_color_white">White</string>
     <string name="gauge_style_gradient">Gradient</string>
+    <string name="gauge_style_thin">Thin arc</string>
     <!-- Dial and car in front of the speedometer -->
     <string name="gauge_style_dial">Dial</string>
     <string name="gauge_front">In front</string>
@@ -129,7 +130,10 @@
     <string name="option_artwork">Show the cover</string>
     <string name="option_logo">Show the station logo</string>
     <string name="option_skip">Previous and next buttons</string>
-    <string name="option_cover_background">Cover background</string>
+    <string name="option_cover">Cover</string>
+    <string name="option_cover_alone">On its own</string>
+    <string name="option_cover_framed">With background</string>
+    <string name="option_cover_full">Fills the widget</string>
     <string name="option_controls">Button style</string>
     <string name="option_controls_classic">Classic</string>
     <string name="option_controls_minimal">Minimal</string>
@@ -210,7 +214,7 @@
     <string name="design_mosaic">Mosaic</string>
     <string name="design_mosaic_tagline">All in cards, over the sunset.</string>
     <string name="design_ring">Ring</string>
-    <string name="design_ring_tagline">A huge arc shows your speed.</string>
+    <string name="design_ring_tagline">A huge speedometer in the middle, the rest at its sides.</string>
     <string name="design_boardwalk">Boardwalk</string>
     <string name="design_boardwalk_tagline">Neon pink and teal sea, always at night.</string>
     <string name="design_cockpit">Cockpit</string>

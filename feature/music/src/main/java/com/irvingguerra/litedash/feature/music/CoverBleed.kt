@@ -74,7 +74,7 @@ internal fun CoverBleed(
         val image = rememberCoverBleed(song, side, w, h)
         image?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
         val c = LocalColors.current
-        val onImage = remember(c) { c.copy(text = Color.White, textMuted = Color.White.copy(alpha = MUTED_ALPHA)) }
+        val onImage = remember(c) { c.copy(background = ON_LIGHT, text = Color.White, textMuted = Color.White.copy(alpha = MUTED_ALPHA)) }
         val shadow = remember(density) { with(density) { Shadow(Color.Black.copy(alpha = SHADOW_ALPHA), Offset(0f, 1.dp.toPx()), 4.dp.toPx()) } }
         val tall = maxHeight > 150.dp
         val room = (maxWidth - maxHeight * ART_COVERED).coerceAtLeast(maxWidth * TEXT_MIN_SHARE)
@@ -128,6 +128,9 @@ internal fun artKey(art: Bitmap?): Int {
         key
     }.getOrDefault(System.identityHashCode(art))
 }
+
+/** El ícono sobre el círculo blanco de play, también con el tema claro. */
+private val ON_LIGHT = Color(0xFF15171A)
 
 private const val ART_KEY_GRID = 4
 

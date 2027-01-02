@@ -419,6 +419,8 @@ val Template.hasCar get() = this !in setOf(
     Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
     // Navidad, Cabina y Horizonte van sin auto 3D a propósito (el auto solo donde va grande).
     Template.DESIGN_FOREST, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
+    // En Aro manda el velocímetro.
+    Template.DESIGN_RING,
 )
 
 /**
@@ -460,10 +462,7 @@ private fun classic(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
         val left = c.columns * n / each
         val top = c.rows - low + low * line / lines
         val type = slots[i]
-        list += Tile(
-            "$type-${i + 1}", type, left, top, c.columns * (n + 1) / each - left, c.rows - low + low * (line + 1) / lines - top,
-            if (type == TileTypes.MUSIC) BARE_MUSIC else "",
-        )
+        list += Tile("$type-${i + 1}", type, left, top, c.columns * (n + 1) / each - left, c.rows - low + low * (line + 1) / lines - top)
     }
     return list
 }
@@ -487,7 +486,8 @@ private fun route(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
         val type = widgets[i]
         val data = when (type) {
             TileTypes.SPEEDOMETER -> ROUTE_SPEED
-            TileTypes.MUSIC -> BARE_MUSIC
+            // Con la carátula llenando la tarjeta, en esta columna angosta no caben anterior y siguiente.
+            TileTypes.MUSIC -> MINIMAL_MUSIC
             else -> ""
         }
         return Tile("$type-${i + 1}", type, left, top, right - left, bottom - top, data)
@@ -515,8 +515,21 @@ private fun route(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
         (0 until count).map { i -> tile(i, 0, c.rows * i / count, side, c.rows * (i + 1) / count) }
 }
 
-/** El reproductor de Clásico, de Simple y de Route: la carátula sola y los botones sin círculo (opciones del widget Música). */
+/**
+ * El widget Música cambia de un Diseño a otro (sus opciones: la carátula y los botones), para que no se vean iguales.
+ * De fábrica (""): la carátula en su cuadro con fondo y play en su círculo.
+ */
+/** La carátula sola y los botones sin círculo. */
 private const val BARE_MUSIC = "controls=minimal;backdrop=off"
+/** La carátula sola y play en su círculo. */
+private const val ALONE_MUSIC = "backdrop=off"
+/** La carátula llena el widget, con play en su círculo. */
+private const val COVER_MUSIC = "backdrop=full"
+/** La carátula de fábrica y los botones sin círculo. */
+private const val MINIMAL_MUSIC = "controls=minimal"
+
+/** El velocímetro de Aro. */
+private const val THIN_GAUGE = "style=thin"
 
 /**
  * Simple en pantallas anchas, en la cuadrícula fina: tres columnas iguales de todo el alto (en celdas de plantilla una
@@ -1020,7 +1033,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val weather = maxOf(2, a / 2 - 1)
                 place(TileTypes.CAR, 0, 0, s, a, CAR_FROM_ABOVE_SPEED)
                 place(TileTypes.WEATHER, s, 0, cols - s, weather)
-                place(TileTypes.MUSIC, s, weather, cols - s, a - weather)
+                place(TileTypes.MUSIC, s, weather, cols - s, a - weather, ALONE_MUSIC)
                 main(0, a, cols, rows - a)
             } else {
                 val side = maxOf(3, rnd(cols * 0.32))
@@ -1029,7 +1042,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val weather = if (rest >= 7) maxOf(3, rnd(rest * 0.4)) else 0
                 place(TileTypes.CAR, 0, 0, side, rows, CAR_FROM_ABOVE_SPEED)
                 main(side, 0, rest, rows - low)
-                place(TileTypes.MUSIC, side, rows - low, rest - weather, low)
+                place(TileTypes.MUSIC, side, rows - low, rest - weather, low, ALONE_MUSIC)
                 place(TileTypes.WEATHER, cols - weather, rows - low, weather, low)
             }
         }
@@ -1045,7 +1058,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val top = (h + 1).floorDiv(2)
                 place(TileTypes.SPEEDOMETER, 0, y, half, top, gauge)
                 place(TileTypes.WEATHER, half, y, cols - half, top)
-                place(TileTypes.MUSIC, 0, y + top, cols, h - top)
+                place(TileTypes.MUSIC, 0, y + top, cols, h - top, MINIMAL_MUSIC)
             } else {
                 val left = maxOf(3, rnd(cols * 0.3))
                 val rest = cols - left
@@ -1055,7 +1068,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.CLOCK, left, 0, half, top, plain = false)
                 place(TileTypes.WEATHER, left + half, 0, rest - half, top)
                 place(TileTypes.SPEEDOMETER, left, top, half, rows - top, gauge)
-                place(TileTypes.MUSIC, left + half, top, rest - half, rows - top)
+                place(TileTypes.MUSIC, left + half, top, rest - half, rows - top, MINIMAL_MUSIC)
             }
         }
         Template.DESIGN_CLASSIC -> list += classic(c, 1, skip)
@@ -1112,7 +1125,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 val g = rnd(rows * 0.3)
                 place(TileTypes.SPEEDOMETER, 0, 0, cols, g, gauge, plain = true)
                 mapOr(TileTypes.CLOCK, 0, g, cols, rows - g - 2)
-                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2, MINIMAL_MUSIC)
             } else {
                 // El tablero: la aguja a la izquierda y el mapa en todo lo demás (sin auto: aquí mandan ellos dos);
                 // abajo, lo que se toca.
@@ -1123,7 +1136,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.SPEEDOMETER, 0, 0, side, rows - low, gauge, plain = true)
                 mapOr(TileTypes.CLOCK, side, 0, rest, rows - low)
                 place(tripType, 0, rows - low, side, low, tripData)
-                place(TileTypes.MUSIC, side, rows - low, music, low)
+                place(TileTypes.MUSIC, side, rows - low, music, low, MINIMAL_MUSIC)
                 place(TileTypes.WEATHER, side + music, rows - low, rest - music, low)
             }
         }
@@ -1135,42 +1148,45 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.CLOCK, 0, 0, cols, rows - 4, plain = true)
                 place(TileTypes.WEATHER, 0, rows - 4, half, 2)
                 place(TileTypes.SPEEDOMETER, half, rows - 4, cols - half, 2, "style=digital")
-                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+                place(TileTypes.MUSIC, 0, rows - 2, cols, 2, BARE_MUSIC)
             } else {
                 // La hora, enorme y sin tarjeta, sola sobre el paisaje (sin auto); abajo una franja baja con lo demás.
                 val low = if (rows >= 5) 2 else 1
                 place(TileTypes.CLOCK, 0, 0, cols, rows - low, plain = true)
                 val third = cols / 3
                 place(TileTypes.WEATHER, 0, rows - low, third, low)
-                place(TileTypes.MUSIC, third, rows - low, cols - third * 2, low)
+                place(TileTypes.MUSIC, third, rows - low, cols - third * 2, low, BARE_MUSIC)
                 place(TileTypes.SPEEDOMETER, cols - third, rows - low, third, low, "style=digital")
             }
         }
+        // El velocímetro enorme al centro, sin tarjeta; a los lados, una columna angosta con lo que se mira de reojo.
         Template.DESIGN_RING -> {
-            val gauge = "style=gradient"
+            fun map(col: Int, row: Int, width: Int, height: Int) =
+                firstFree(listOfNotNull(TileTypes.MAP.takeIf { width >= 3 && height >= 2 }, TileTypes.TIRES, TileTypes.CLOCK), col, row, width, height)
+            val trip = if (tripData.isEmpty()) "" else "$tripData;$THIN_GAUGE"
             if (c.vertical) {
-                val g = rnd(rows * 0.42)
-                val car = rows - g - 4
-                // Un auto de menos de 2×3 no luce: no va y su alto se lo queda el arco.
-                val arc = if (car < 2 || cols < 3) g + car else g
-                place(TileTypes.SPEEDOMETER, 0, 0, cols, arc, gauge, plain = true)
-                firstFree(listOf(TileTypes.PROJECTION), 0, arc, cols, 2)
-                if (arc == g) place(TileTypes.CAR, 0, g + 2, cols, car)
-                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+                val arc = rnd(rows * 0.45)
+                val half = (cols + 1).floorDiv(2)
+                val low = if (rows - arc >= 4) 2 else 0
+                val top = rows - arc - low
+                place(TileTypes.SPEEDOMETER, 0, 0, cols, arc, THIN_GAUGE, plain = true)
+                map(0, arc, half, top)
+                place(TileTypes.MUSIC, half, arc, cols - half, top, COVER_MUSIC)
+                place(TileTypes.WEATHER, 0, rows - low, half, low)
+                place(tripType, half, rows - low, cols - half, low, trip)
             } else {
-                val left = rnd(cols * 0.5)
-                val right = cols - left
-                val low = if (rows >= 5) 2 else 1
-                val phone = if (rows >= 6) 2 else 1
-                place(TileTypes.SPEEDOMETER, 0, 0, left, rows - low, gauge, plain = true)
-                place(TileTypes.MUSIC, 0, rows - low, left, low)
-                val car = rows - phone - 1
-                // Un auto de menos de 2×3 no va (pantallas muy bajas o angostas): su alto se lo queda la
-                // proyección.
-                val noCar = car < 2 || right < 3
-                firstFree(listOf(TileTypes.PROJECTION), left, 0, right, if (noCar) phone + car else phone)
-                place(TileTypes.VOLUME, left, if (noCar) phone + car else phone, right, 1, plain = false)
-                if (!noCar) place(TileTypes.CAR, left, phone + 1, right, car)
+                // Angosta (no caben dos columnas): solo la de la derecha.
+                val both = cols >= 9
+                val side = if (both) maxOf(3, rnd(cols * 0.25)) else minOf(3, cols / 2)
+                val left = if (both) side else 0
+                val top = rnd(rows * 0.57)
+                if (both) {
+                    map(0, 0, side, top)
+                    place(TileTypes.WEATHER, 0, top, side, rows - top)
+                }
+                place(TileTypes.SPEEDOMETER, left, 0, cols - left - side, rows, THIN_GAUGE, plain = true)
+                place(TileTypes.MUSIC, cols - side, 0, side, top, COVER_MUSIC)
+                place(tripType, cols - side, top, side, rows - top, trip)
             }
         }
         Template.MAP_CAR -> {

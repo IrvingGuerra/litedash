@@ -376,6 +376,7 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
             // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
             waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
             minimal = WidgetFlags.minimalControls(p.data), bareCover = !p.flag(WidgetFlags.BACKDROP),
+            fullCover = WidgetFlags.fullCover(p.data),
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,

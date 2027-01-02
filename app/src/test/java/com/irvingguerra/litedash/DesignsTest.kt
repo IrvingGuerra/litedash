@@ -49,9 +49,9 @@ class DesignsTest {
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
         assertEquals("classic", FACTORY_DESIGN.id)
-        // Todos con su fondo de litedash.dev menos los tres principales (lisos).
-        assertEquals(listOf("classic", "simple", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
-        assertEquals(listOf("classic", "simple", "route"), DESIGNS.filter { it.bare }.map { it.id })
+        // Todos con su fondo de litedash.dev menos los tres principales y Aro (lisos).
+        assertEquals(listOf("classic", "simple", "route", "ring"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("classic", "simple", "route", "ring"), DESIGNS.filter { it.bare }.map { it.id })
     }
 
     @Test
@@ -352,7 +352,7 @@ class DesignsTest {
     /** Los principales van en claro y en oscuro: el tema que elijas después no cuenta como cambio tuyo ni se pierde. */
     @Test
     fun mainDesignsWorkInLightAndDark() {
-        for (id in listOf("classic", "simple", "route", "zenith")) {
+        for (id in listOf("classic", "simple", "route", "zenith", "ring")) {
             val design = designOf(id)!!
             val (look, kept) = design.overKeeping(factory, ownCar = false, keepSun = true, current = null, kept = DesignKept())
             assertEquals(ThemeMode.SUN, look.theme)

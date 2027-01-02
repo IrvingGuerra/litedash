@@ -38,8 +38,9 @@ fun MusicTile(
     minimal: Boolean = false,
     /** La carátula sola, sin fondo ([MediaTile]). */
     bareCover: Boolean = false,
+    /** La carátula llena la tarjeta, también sin vidrio ([MediaTile]). */
+    fullCover: Boolean = false,
 ) {
-    val c = LocalColors.current
     val wave = WaveStyle.of(waves)
     val song = repo.song
     val label = sourceLabel(repo, song)
@@ -51,10 +52,12 @@ fun MusicTile(
         // Cargando se pinta como pausa: tocarlo cancela la carga.
         controls = { m, compact ->
             // Sin por dónde darle play a la app de Bluetooth de marca: sin ▶ (lo dice el texto, [SongText]), con la salida a Connect.
+            // Los de aquí, no los del tema: sobre la carátula van en blanco ([CoverBleed]).
+            val on = LocalColors.current
             if (repo.phoneOnly) PhoneLinkButton(repo, m) else Controls(
                 repo, song?.playing == true, m, loading = song?.buffering == true, compact = compact,
                 playSize = if (minimal) MINIMAL_PLAY else 56.dp, gap = if (minimal) MINIMAL_GAP else 0.dp,
-                playBackground = if (minimal) Color.Transparent else c.text, playColor = if (minimal) c.text else c.background,
+                playBackground = if (minimal) Color.Transparent else on.text, playColor = if (minimal) on.text else on.background,
             )
         },
         needsAccess = repo.needsAccess,
@@ -63,6 +66,7 @@ fun MusicTile(
         onOpen = onOpen,
         tinted = true,
         bareCover = bareCover,
+        fullCover = fullCover,
         onNext = { repo.next() },
         onPrevious = { repo.previous() },
         overlay = wave?.let { style -> { MusicWaves(style, song?.playing == true) } },

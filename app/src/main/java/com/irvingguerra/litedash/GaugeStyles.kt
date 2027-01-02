@@ -87,6 +87,8 @@ enum class GaugeStyle(val stored: String, val title: Int) {
     BAR("bar", R.string.gauge_style_bar),
     /** Arco de rayitas que se encienden en degradado, sin aguja (elegante). */
     GRADIENT("gradient", R.string.gauge_style_gradient),
+    /** Un arco delgado con rayitas finas que se encienden, un punto en la punta y el número enorme. */
+    THIN("thin", R.string.gauge_style_thin),
 }
 
 /** El aro de la Esfera: liso (de fábrica), con brillo de neón o de cuadritos que se llenan. */
@@ -450,6 +452,7 @@ fun GaugeCard(
                 GaugeStyle.BAR -> BarGauge(number, unit, tag, parts, maxWidth, above)
                 GaugeStyle.GRADIENT -> GradientGauge(number, unit, tag, parts, side)
                 GaugeStyle.DIAL -> DialGauge(number, unit, tag, parts, side)
+                GaugeStyle.THIN -> ThinGauge(number, unit, tag, parts, side)
             }
             if (front != null && frontSpace > 0.dp) front(Modifier.align(Alignment.BottomCenter).width(frontWidth).height(frontSpace))
         }
@@ -518,11 +521,11 @@ private class Glow(private val center: Offset, private val radius: Float, privat
 
 /** El número grande, su unidad y la etiqueta (OBD, GPS…) debajo si cabe. */
 @Composable
-private fun Readout(number: String, unit: String, tag: String, size: Float, color: Color, showTag: Boolean, beside: Boolean, modifier: Modifier = Modifier) {
+private fun Readout(number: String, unit: String, tag: String, size: Float, color: Color, showTag: Boolean, beside: Boolean, modifier: Modifier = Modifier, unitStyle: TextStyle = Typography.small) {
     val c = LocalColors.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Label(number, Typography.clock.copy(fontSize = size.sp), maxLines = 1)
-        Label(if (beside && !showTag && tag.isNotEmpty()) stringResource(R.string.two_parts, unit, tag) else unit, Typography.small, c.textMuted, maxLines = 1)
+        Label(if (beside && !showTag && tag.isNotEmpty()) stringResource(R.string.two_parts, unit, tag) else unit, unitStyle, c.textMuted, maxLines = 1)
         if (showTag && tag.isNotEmpty()) Box(Modifier.padding(top = 6.dp)) { Label(tag, Typography.label, color, maxLines = 1) }
     }
 }
@@ -660,6 +663,7 @@ private fun GaugeParts.showTag(fits: Boolean) = fits && frontSpace == 0.dp
  */
 private fun GaugeParts.centerNumberSize(side: Dp): Float {
     val front = if (frontSpace > 0.dp) 0.9f else 1f
+    if (look.style == GaugeStyle.THIN) return (side.value * 0.31f).coerceIn(30f, 260f) * front
     val rim = if (look.style == GaugeStyle.DIAL && look.rim != GaugeRim.SMOOTH) 0.9f else 1f
     return (side.value * 0.235f).coerceIn(28f, 108f) * front * rim
 }
@@ -677,7 +681,11 @@ private val GaugeParts.fills get() = frontSpace == 0.dp && look.style != GaugeSt
 @Composable
 private fun CenterReadout(number: String, unit: String, tag: String, p: GaugeParts, side: Dp) {
     val c = LocalColors.current
-    Readout(number, unit, tag, p.centerNumberSize(side), p.readoutColor(c), p.showTag(side > 220.dp), p.tagBeside, Modifier.offset(y = p.centerOffset(side)))
+    // Con el número enorme del arco fino, la unidad también crece.
+    val unitStyle = if (p.look.style == GaugeStyle.THIN && side > 320.dp) Typography.title else Typography.small
+    // Cuatro cifras (las revoluciones) no pisan las rayitas.
+    val fits = if (p.look.style == GaugeStyle.THIN && number.count { it.isDigit() } > 3) 0.8f else 1f
+    Readout(number, unit, tag, p.centerNumberSize(side) * fits, p.readoutColor(c), p.showTag(side > 220.dp), p.tagBeside, Modifier.offset(y = p.centerOffset(side)), unitStyle)
 }
 
 @Composable
@@ -735,6 +743,54 @@ private fun GradientGauge(number: String, unit: String, tag: String, p: GaugePar
             drawArc(c.text.copy(alpha = 0.12f + 0.16f * big), START_ANGLE, SWEEP, false, rimAt, rimBox, style = rim)
             if (f > 0.002f) drawArc(c.text.copy(alpha = 0.85f), START_ANGLE, SWEEP * f, false, rimAt, rimBox, style = rim)
             ends.forEach { draw(it) }
+        }
+    })
+    CenterReadout(number, unit, tag, p, side)
+}
+
+/** El arco fino: poca tinta y mucho número, para que la velocidad se lea de un vistazo. */
+@Composable
+private fun ThinGauge(number: String, unit: String, tag: String, p: GaugeParts, side: Dp) {
+    val c = LocalColors.current
+    val measurer = rememberTextMeasurer()
+    val tickStyle = tickText(side, c.text.copy(alpha = 0.7f))
+    // Como los demás: lo que no cambia con el valor se arma una vez por tamaño.
+    Spacer(Modifier.fillMaxSize().drawWithCache {
+        val shades = c.shades(p)
+        val line = (size.minDimension * 0.016f).coerceIn(3.dp.toPx(), 12.dp.toPx())
+        val knob = line * 1.35f
+        val d = Dial(size, knob * 1.9f, fill = p.fills)
+        val stroke = Stroke(line, cap = StrokeCap.Round)
+        // Las rayitas, por dentro: una larga en cada marca y cuatro cortas entre una y otra.
+        val steps = p.ticks * 5
+        val outer = d.radius - line * 3f
+        val long = (d.radius * 0.075f).coerceAtLeast(5.dp.toPx())
+        val numbers = if (!p.look.numbers) emptyList() else (0..p.ticks step 2).map { i ->
+            place(measurer, p.label(i), d.at(START_ANGLE + SWEEP * i / p.ticks, outer - long - tickStyle.fontSize.toPx() * 1.2f), tickStyle)
+        }
+        onDrawBehind {
+            val f = p.fraction()
+            val color = c.gauge(p.look.color, p.car, f, p.warning)
+            drawArc(c.text.copy(alpha = 0.12f), START_ANGLE, SWEEP, false, d.topLeft, d.box, style = stroke)
+            if (p.look.redline) drawArc(c.danger.copy(alpha = 0.45f), START_ANGLE + SWEEP * p.redFrom, SWEEP * (1 - p.redFrom), false, d.topLeft, d.box, style = stroke)
+            if (p.look.ticks) for (i in 0..steps) {
+                val pos = i.toFloat() / steps
+                val major = i % 5 == 0
+                val tick = when {
+                    pos <= f && f > 0.002f -> colorAt(shades, pos)
+                    p.look.redline && pos >= p.redFrom -> c.danger.copy(alpha = 0.6f)
+                    else -> c.text.copy(alpha = if (major) 0.5f else 0.22f)
+                }
+                val angle = START_ANGLE + SWEEP * pos
+                drawLine(tick, d.at(angle, outer), d.at(angle, outer - if (major) long else long * 0.55f), line * (if (major) 0.32f else 0.22f), StrokeCap.Round)
+            }
+            numbers.forEach { draw(it) }
+            if (f > 0.002f) drawArc(color, START_ANGLE, SWEEP * f, false, d.topLeft, d.box, style = stroke)
+            // El punto marca dónde vas, también en cero.
+            val tip = d.at(START_ANGLE + SWEEP * f, d.radius)
+            drawCircle(color.copy(alpha = 0.25f), knob * 1.9f, tip)
+            drawCircle(color, knob, tip)
+            drawCircle(Color.White, knob * 0.5f, tip)
         }
     })
     CenterReadout(number, unit, tag, p, side)
