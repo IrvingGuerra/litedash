@@ -33,7 +33,7 @@ class DesignsTest {
     @Test
     fun designsWithTheirOwnLayoutsAndClassicFirst() {
         assertEquals(
-            listOf("classic", "simple", "route", "track", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("classic", "simple", "route", "track", "zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
@@ -336,7 +336,7 @@ class DesignsTest {
     @Test
     fun audit04A12_everyNewDesignHasItsOwnColorsWithoutInternet() {
         fun haze(d: Design) = DesignColors.of(d, dark = false).let { listOf(it.base, it.glowA, it.glowB) }
-        val new = listOf("zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
+        val new = listOf("zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
         // Ninguno cae al fondo liso del tema ni se parece a otro (Ruta lleva el mapa).
         for (d in new) assertTrue(d.id, DesignColors.of(d, dark = false).let { it.base != it.ui.background })
         val all = (DESIGNS + RETIRED_DESIGNS).filter { it.wallpaper != null }
@@ -352,7 +352,7 @@ class DesignsTest {
     /** Los principales van en claro y en oscuro: el tema que elijas después no cuenta como cambio tuyo ni se pierde. */
     @Test
     fun mainDesignsWorkInLightAndDark() {
-        for (id in listOf("classic", "simple", "route", "zenith", "ring")) {
+        for (id in listOf("classic", "simple", "route", "zenith", "ring", "round")) {
             val design = designOf(id)!!
             val (look, kept) = design.overKeeping(factory, ownCar = false, keepSun = true, current = null, kept = DesignKept())
             assertEquals(ThemeMode.SUN, look.theme)

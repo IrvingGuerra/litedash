@@ -79,6 +79,7 @@ import com.irvingguerra.litedash.feature.music.NotificationService
 import com.irvingguerra.litedash.feature.navigation.NavigationRepository
 import com.irvingguerra.litedash.feature.navigation.TurnInstruction
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 import kotlinx.coroutines.delay
@@ -153,7 +154,7 @@ fun isShortScreen(): Boolean = windowHeightDp() < 480
  * pintarla en chico junto a un reloj grande, y la fecha. [markerFirst]: el idioma pone la marca antes
  * de la hora (japonés, coreano, chino: «午後 3:36»).
  */
-data class Clock(val time: String, val marker: String?, val date: String, val markerFirst: Boolean = false) {
+data class Clock(val time: String, val marker: String?, val date: String, val markerFirst: Boolean = false, val hour: Int = 0, val minute: Int = 0) {
     val full get() = when {
         marker == null -> time
         markerFirst -> "$marker $time"
@@ -208,7 +209,8 @@ fun rememberClock(): Clock {
     // La zona se lee al formatear: muchas pantallas la ponen por red o GPS después de arrancar.
     val zone = TimeZone.getDefault()
     listOfNotNull(time, marker, date).forEach { it.timeZone = zone }
-    return Clock(time.format(now), marker?.format(now), date.format(now).replaceFirstChar { it.uppercase(language) }, markerFirst)
+    val calendar = Calendar.getInstance(zone).apply { this.time = now }
+    return Clock(time.format(now), marker?.format(now), date.format(now).replaceFirstChar { it.uppercase(language) }, markerFirst, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE))
 }
 
 /** La hora en grande con la marca de 12 h en chico a un lado (si la hay). */
@@ -236,7 +238,7 @@ fun BigTime(clock: Clock, style: TextStyle) {
 }
 
 @Composable
-fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true) {
+fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true, hands: Boolean = false) {
     val c = LocalColors.current
     val clock = rememberClock()
     val hello = greeting(driverName)
@@ -245,6 +247,7 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
     val line = if (hello != null && shownDate != null) stringResource(R.string.two_parts, hello, shownDate) else hello ?: shownDate.orEmpty()
     // Solo si ya hay temperatura vigente (con permiso y ya bajada): si no, ni esquina ni píldora vacía.
     val current = if (weather != null && weather.active) rememberWeather(weather) else null
+    if (hands) return CardOrBare(Modifier.fillMaxSize()) { HandsClock(clock, hello, shownDate, current) }
     val fontScale = LocalDensity.current.fontScale
     CardOrBare(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.CenterStart) {

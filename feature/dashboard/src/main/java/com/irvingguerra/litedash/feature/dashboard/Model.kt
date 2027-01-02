@@ -388,6 +388,8 @@ enum class Template(val sizes: Set<ScreenSize>) {
     DESIGN_MOSAIC(ScreenSize.entries.toSet()),
     /** Aro: el velocímetro de arco enorme sin tarjeta; al lado el celular, el volumen y tu auto; abajo la música. */
     DESIGN_RING(ScreenSize.entries.toSet()),
+    /** Esfera: dos círculos iguales a los lados, la música y el reloj de manecillas, y tu auto al centro con la velocidad. */
+    DESIGN_ROUND(ScreenSize.entries.toSet()),
     /** Malecón: como la pantalla de un juego de manejo: tu auto grande sobre el atardecer y abajo el minimapa, la música y la velocidad. */
     DESIGN_BOARDWALK(ScreenSize.entries.toSet()),
     /** Cabina: como el tablero de un auto: la aguja a un lado y el mapa en lo demás; abajo, el viaje, la música y el clima. */
@@ -400,7 +402,7 @@ enum class Template(val sizes: Set<ScreenSize>) {
 val DESIGN_TEMPLATES = listOf(
     Template.DESIGN_CLASSIC, Template.DESIGN_SIMPLE, Template.DESIGN_ROUTE, Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK,
     Template.DESIGN_COLUMN, Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST,
-    Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK,
+    Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_ROUND, Template.DESIGN_BOARDWALK,
     Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
 )
 
@@ -433,7 +435,15 @@ fun Template.tiles(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Bool
     if (this == Template.DESIGN_ROUTE) return route(c, FINE, skip)
     if (this == Template.DESIGN_SIMPLE) simpleFine(c, skip)?.let { return it }
     if (this == Template.DESIGN_BOARDWALK) boardwalkFine(c, hero, skip)?.let { return it }
-    return layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
+    val tiles = layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
+    return if (this == Template.DESIGN_ROUND && c.vertical) tiles.map { it.halved(c.columns) } else tiles
+}
+
+/** Esfera de pie: lo que va de dos en dos se parte justo a la mitad, para que los dos círculos sean iguales. */
+private fun Tile.halved(columns: Int): Tile {
+    if (width == columns) return this
+    val half = columns / 2
+    return if (col == 0) copy(width = half) else copy(col = half, width = columns - half)
 }
 
 /** Lo que va en la tercera columna de Simple: las llantas si su módulo está prendido; si no, tu auto en la carretera. */
@@ -531,6 +541,10 @@ private const val MINIMAL_MUSIC = "controls=minimal"
 
 /** El velocímetro de Aro. */
 private const val THIN_GAUGE = "style=thin"
+
+/** Los dos círculos de Esfera: la música y la hora (sin saludo, para que queden del mismo tamaño). */
+private const val ROUND_MUSIC = "shape=round"
+private const val CLOCK_HANDS = "face=hands;greeting=off"
 
 /**
  * Simple en pantallas anchas, en la cuadrícula fina: tres columnas iguales de todo el alto (en celdas de plantilla una
@@ -1188,6 +1202,34 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.SPEEDOMETER, left, 0, cols - left - side, rows, THIN_GAUGE, plain = true)
                 place(TileTypes.MUSIC, cols - side, 0, side, top, COVER_MUSIC)
                 place(tripType, cols - side, top, side, rows - top, trip)
+            }
+        }
+        Template.DESIGN_ROUND -> {
+            val low = if (rows >= 6) 2 else 1
+            if (c.vertical) {
+                val half = (cols + 1).floorDiv(2)
+                val speed = if (rows >= 9) 2 else 1
+                val discs = minOf(half, rows - low - speed - 2)
+                place(TileTypes.SPEEDOMETER, 0, 0, cols, speed, ROUTE_SPEED, plain = true)
+                place(TileTypes.CAR, 0, speed, cols, rows - speed - discs - low)
+                place(TileTypes.MUSIC, 0, rows - low - discs, half, discs, ROUND_MUSIC, plain = true)
+                place(TileTypes.CLOCK, half, rows - low - discs, cols - half, discs, CLOCK_HANDS)
+                place(TileTypes.WEATHER, 0, rows - low, half, low)
+                place(tripType, half, rows - low, cols - half, low, tripData)
+            } else {
+                // Angosta (no caben dos columnas): solo la música y el clima.
+                val both = cols >= 9
+                val side = if (both) maxOf(3, rnd(cols * 0.29)) else minOf(3, cols / 2)
+                val mid = if (both) cols - side * 2 else cols - side
+                val speed = if (rows >= 6) 2 else 1
+                place(TileTypes.MUSIC, 0, 0, side, rows - low, ROUND_MUSIC, plain = true)
+                place(TileTypes.WEATHER, 0, rows - low, side, low)
+                place(TileTypes.SPEEDOMETER, side, 0, mid, speed, ROUTE_SPEED, plain = true)
+                place(TileTypes.CAR, side, speed, mid, rows - speed)
+                if (both) {
+                    place(TileTypes.CLOCK, cols - side, 0, side, rows - low, CLOCK_HANDS)
+                    place(tripType, cols - side, rows - low, side, low, tripData)
+                }
             }
         }
         Template.MAP_CAR -> {

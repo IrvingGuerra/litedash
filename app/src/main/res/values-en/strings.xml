@@ -120,6 +120,9 @@
     <string name="clock_show_weather">Show the weather</string>
     <string name="clock_weather_in_widget">You have the Weather widget on your home: the clock won\'t repeat it.</string>
     <string name="widget_customize">Options · %1$s</string>
+    <string name="option_face">Clock style</string>
+    <string name="option_face_numbers">Numbers</string>
+    <string name="option_face_hands">Hands</string>
     <string name="option_date">Show the date</string>
     <string name="option_greeting">Show the greeting</string>
     <string name="option_range">Today\'s high and low</string>
@@ -130,6 +133,9 @@
     <string name="option_artwork">Show the cover</string>
     <string name="option_logo">Show the station logo</string>
     <string name="option_skip">Previous and next buttons</string>
+    <string name="option_shape">Shape</string>
+    <string name="option_shape_card">Card</string>
+    <string name="option_shape_round">Round</string>
     <string name="option_cover">Cover</string>
     <string name="option_cover_alone">On its own</string>
     <string name="option_cover_framed">With background</string>
@@ -216,6 +222,8 @@
     <string name="design_mosaic_tagline">Glass cards, with everything in view.</string>
     <string name="design_ring">Ring</string>
     <string name="design_ring_tagline">A huge speedometer in the middle, the rest at its sides.</string>
+    <string name="design_round">Dial</string>
+    <string name="design_round_tagline">Music and time in circles, with your car in the middle.</string>
     <string name="design_boardwalk">Boardwalk</string>
     <string name="design_boardwalk_tagline">Neon pink and teal sea, always at night.</string>
     <string name="design_cockpit">Cockpit</string>

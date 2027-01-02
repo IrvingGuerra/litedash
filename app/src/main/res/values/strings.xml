@@ -121,6 +121,9 @@
     <string name="clock_show_weather">Mostrar el clima</string>
     <string name="clock_weather_in_widget">Tienes el widget Clima en el inicio: el reloj no lo repite.</string>
     <string name="widget_customize">Opciones · %1$s</string>
+    <string name="option_face">Estilo del reloj</string>
+    <string name="option_face_numbers">Números</string>
+    <string name="option_face_hands">Manecillas</string>
     <string name="option_date">Mostrar la fecha</string>
     <string name="option_greeting">Mostrar el saludo</string>
     <string name="option_range">Máxima y mínima de hoy</string>
@@ -131,6 +134,9 @@
     <string name="option_artwork">Mostrar la carátula</string>
     <string name="option_logo">Mostrar el logo de la estación</string>
     <string name="option_skip">Botones de anterior y siguiente</string>
+    <string name="option_shape">Forma</string>
+    <string name="option_shape_card">Tarjeta</string>
+    <string name="option_shape_round">Redonda</string>
     <string name="option_cover">Carátula</string>
     <string name="option_cover_alone">Sola</string>
     <string name="option_cover_framed">Con fondo</string>
@@ -217,6 +223,8 @@
     <string name="design_mosaic_tagline">Tarjetas de cristal, con todo a la vista.</string>
     <string name="design_ring">Aro</string>
     <string name="design_ring_tagline">Un velocímetro enorme al centro y lo demás a los lados.</string>
+    <string name="design_round">Esfera</string>
+    <string name="design_round_tagline">La música y la hora en círculos, con tu auto al centro.</string>
     <string name="design_boardwalk">Malecón</string>
     <string name="design_boardwalk_tagline">Rosa neón y mar turquesa, siempre de noche.</string>
     <string name="design_cockpit">Cabina</string>

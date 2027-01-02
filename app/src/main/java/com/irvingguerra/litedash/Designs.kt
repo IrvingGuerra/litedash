@@ -157,6 +157,13 @@ val DESIGNS = listOf(
         accent = Color(0xFFFF3B30), mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barPosition = BarPosition.SIDE,
         tones = tones(0xFFFF9F0A, 0xFF1FA8E0, 0xFF30B37A),
     ),
+    // Dos círculos como los de un tablero y tu auto parado en la foto; el fondo, sin color para que mande lo redondo.
+    Design(
+        "round", R.string.design_round, R.string.design_round_tagline, Template.DESIGN_ROUND, ThemeMode.SUN,
+        wallpaper = "grafito-cielo", carColor = Color(0xFFF4F6F8), cardOpacity = glass(0.3f), accent = Color(0xFFFF8A3D),
+        mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barPosition = BarPosition.BOTTOM,
+        tones = tones(0xFF4DA3FF, 0xFF3CCB8B, 0xFFFF5D73),
+    ),
     // El rosa de la costa, siempre de noche: el atardecer morado es lo suyo (en claro se apaga).
     Design(
         "boardwalk", R.string.design_boardwalk, R.string.design_boardwalk_tagline, Template.DESIGN_BOARDWALK, ThemeMode.DARK,

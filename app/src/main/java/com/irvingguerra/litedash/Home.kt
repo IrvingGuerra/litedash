@@ -376,7 +376,7 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
             // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
             waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
             minimal = WidgetFlags.minimalControls(p.data), bareCover = !p.flag(WidgetFlags.BACKDROP),
-            fullCover = WidgetFlags.fullCover(p.data),
+            fullCover = WidgetFlags.fullCover(p.data), round = WidgetFlags.round(p.data),
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
@@ -392,7 +392,7 @@ fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage
             artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
         )
-        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
+        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.CAMERA -> CameraTile(d, editing = actions.editing(), onOpen = { actions.onPanel(Panel.CameraSettings) })

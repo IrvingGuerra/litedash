@@ -139,6 +139,24 @@ class DesignLayoutsTest {
         assertEquals(13 * 7, bare.sumOf { it.width * it.height })
     }
 
+    @Test
+    fun roundHasTwoEqualCirclesWithTheCarBetweenThem() {
+        for (g in listOf(Grid(13, 7), Grid(19, 6), Grid(10, 5))) {
+            val tiles = Template.DESIGN_ROUND.layout(g)
+            val music = tiles.single { it.type == TileTypes.MUSIC }
+            val clock = tiles.single { it.type == TileTypes.CLOCK }
+            val car = tiles.single { it.type == TileTypes.CAR }
+            assertEquals("shape=round", music.data)
+            assertEquals("face=hands;greeting=off", clock.data)
+            assertEquals(listOf(music.row, music.width, music.height), listOf(clock.row, clock.width, clock.height))
+            assertEquals(music.width, car.col)
+            assertEquals(clock.col, car.col + car.width)
+        }
+        // De pie, aunque las columnas de plantilla sean impares.
+        val tall = Template.DESIGN_ROUND.tiles(Grid(14, 22))
+        assertEquals(tall.single { it.type == TileTypes.MUSIC }.width, tall.single { it.type == TileTypes.CLOCK }.width)
+    }
+
     /** Irving, 2027-01-01: «variar los widgets»: la música no se ve igual en todos los Diseños. */
     @Test
     fun theMusicWidgetChangesFromDesignToDesign() {
@@ -299,6 +317,14 @@ class DesignLayoutsTest {
         "DESIGN_RING 10x5" to "map@0,0,3x3 weather@0,3,3x2 speedometer@3,0,4x5p music@7,0,3x3 trip@7,3,3x2",
         "DESIGN_RING 16x9" to "map@0,0,4x5 weather@0,5,4x4 speedometer@4,0,8x9p music@12,0,4x5 trip@12,5,4x4",
         "DESIGN_RING 6x9" to "speedometer@0,0,6x4p map@0,4,3x3 music@3,4,3x3 weather@0,7,3x2 trip@3,7,3x2",
+        "DESIGN_ROUND 13x7" to "music@0,0,4x5p weather@0,5,4x2 speedometer@4,0,5x2p car@4,2,5x5 clock@9,0,4x5p trip@9,5,4x2",
+        "DESIGN_ROUND 19x6" to "music@0,0,6x4p weather@0,4,6x2 speedometer@6,0,7x2p car@6,2,7x4 clock@13,0,6x4p trip@13,4,6x2",
+        "DESIGN_ROUND 7x11" to "speedometer@0,0,7x2p car@0,2,7x3 music@0,5,4x4p clock@4,5,3x4p weather@0,9,4x2 trip@4,9,3x2",
+        "DESIGN_ROUND 10x4" to "music@0,0,3x3p weather@0,3,3x1 speedometer@3,0,4x1p car@3,1,4x3 clock@7,0,3x3p trip@7,3,3x1",
+        "DESIGN_ROUND 12x4" to "music@0,0,3x3p weather@0,3,3x1 speedometer@3,0,6x1p car@3,1,6x3 clock@9,0,3x3p trip@9,3,3x1",
+        "DESIGN_ROUND 10x5" to "music@0,0,3x4p weather@0,4,3x1 speedometer@3,0,4x1p car@3,1,4x4 clock@7,0,3x4p trip@7,4,3x1",
+        "DESIGN_ROUND 16x9" to "music@0,0,5x7p weather@0,7,5x2 speedometer@5,0,6x2p car@5,2,6x7 clock@11,0,5x7p trip@11,7,5x2",
+        "DESIGN_ROUND 6x9" to "speedometer@0,0,6x2p car@0,2,6x2 music@0,4,3x3p clock@3,4,3x3p weather@0,7,3x2 trip@3,7,3x2",
         "DESIGN_BOARDWALK 7x11" to "car@0,0,7x4 map@0,4,3x3 speedometer@3,4,4x3p music@0,7,7x4",
         "DESIGN_BOARDWALK 6x9" to "car@0,0,6x3 map@0,3,3x3 speedometer@3,3,3x3p music@0,6,6x3",
         "DESIGN_COCKPIT 13x7" to "speedometer@0,0,4x5p map@4,0,9x5 trip@0,5,4x2 music@4,5,5x2 weather@9,5,4x2",

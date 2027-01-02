@@ -104,6 +104,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
         /** El haz de los que van en claro y en oscuro con foto, cuando se enseñan en claro. */
         private val HAZE_DAY = mapOf(
             "zenith" to Triple(Color(0xFFE2E8EF), Color(0xFFF3EFE8), Color(0xFFD5DEE9)),
+            "round" to Triple(Color(0xFFE6E8EB), Color(0xFFF6F7F8), Color(0xFFC9CDD2)),
             "horizon" to Triple(Color(0xFFE9E1DA), Color(0xFFF7EEE2), Color(0xFFD9CFC8)),
         )
 
@@ -124,6 +125,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             "bosque-luz" to Triple(Color(0xFF0B2A1C), Color(0xFF14603F), Color(0xFF17524A)),
             "neon-orbes" to Triple(Color(0xFF2A1A55), Color(0xFF8A2A9E), Color(0xFF1B6E92)),
             "ring" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
+            "round" to Triple(Color(0xFF14171B), Color(0xFF2A2F36), Color(0xFF3A3F46)),
             "boardwalk" to Triple(Color(0xFF311A57), Color(0xFFB55190), Color(0xFF4A2A7E)),
             "cockpit" to Triple(Color(0xFF241A1C), Color(0xFF453042), Color(0xFF5C3D2E)),
             "horizon" to Triple(Color(0xFF212449), Color(0xFF525DA8), Color(0xFF394280)),
@@ -237,12 +239,17 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
         else cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
         TileTypes.ROAD -> drawRoad(inner, t.data, k, text, cars.rear)
         TileTypes.SPEEDOMETER, TileTypes.GAUGE -> drawGauge(inner, t.data, k, text)
-        TileTypes.MUSIC -> drawMusic(inner, r, k, WidgetFlags.minimalControls(t.data), full = k.glass && WidgetFlags.on(t.data, WidgetFlags.BACKDROP) || WidgetFlags.fullCover(t.data))
+        TileTypes.MUSIC -> if (WidgetFlags.round(t.data)) drawRoundMusic(r, k) else drawMusic(inner, r, k, WidgetFlags.minimalControls(t.data), full = k.glass && WidgetFlags.on(t.data, WidgetFlags.BACKDROP) || WidgetFlags.fullCover(t.data))
         TileTypes.RADIO -> {
             bar(inner.left, inner.top + inner.height * 0.25f, inner.width * 0.25f, inner.height * 0.12f, c.textMuted)
             label(text, "99.3", Offset(inner.left, inner.top + inner.height * 0.42f), inner.height * 0.32f, c.text)
         }
-        TileTypes.CLOCK -> {
+        TileTypes.CLOCK -> if (WidgetFlags.clockHands(t.data)) {
+            val rad = min(r.width, r.height) * 0.46f
+            drawCircle(c.surface.copy(alpha = if (k.glass) 0.75f else 1f), rad, r.center)
+            for (i in 0 until 12) drawLine(c.text.copy(alpha = 0.7f), polar(i * 30f, rad * 0.92f, r.center), polar(i * 30f, rad * 0.82f, r.center), rad * 0.03f)
+            drawClockHands(rad, 10, 9, c, r.center)
+        } else {
             val fs = min(inner.height * 0.5f, inner.width * 0.24f)
             label(text, "12:30", Offset(inner.left, inner.center.y - fs * 0.75f), fs, c.text)
             bar(inner.left, inner.center.y + fs * 0.55f, inner.width * 0.5f, fs * 0.16f, c.textMuted)
@@ -453,6 +460,21 @@ private fun DrawScope.drawMusic(r: Rect, card: Rect, k: DesignColors, minimal: B
     drawPath(triangle(playAt + Offset(play * 0.1f, 0f), play * (if (minimal) 0.9f else 0.5f), right = true), if (minimal) text else if (full) Color(0xFF15171A) else k.ui.surface)
     drawPath(triangle(playAt + Offset(play * 2.4f, 0f), play * 0.45f, right = true), text)
     drawPath(triangle(playAt - Offset(play * 2.4f, 0f), play * 0.45f, right = false), text)
+}
+
+/** La música redonda: la carátula en su círculo con el avance en la orilla. */
+private fun DrawScope.drawRoundMusic(r: Rect, k: DesignColors) {
+    val rad = min(r.width, r.height) * 0.46f
+    val box = Rect(r.center, rad)
+    drawCircle(Brush.linearGradient(listOf(Color(0xFF2B2350), Color(0xFF8E3B6B), Color(0xFFF08A4B)), box.topLeft, box.bottomRight), rad * 0.93f, r.center)
+    drawCircle(Brush.verticalGradient(0.3f to Color.Transparent, 0.8f to Color.Black.copy(alpha = 0.6f), startY = box.top, endY = box.bottom), rad * 0.93f, r.center)
+    drawArc(k.ui.accent, -90f, 130f, false, box.topLeft, box.size, style = Stroke(rad * 0.05f, cap = StrokeCap.Round))
+    bar(r.center.x - rad * 0.45f, r.center.y + rad * 0.05f, rad * 0.9f, rad * 0.11f, Color.White.copy(alpha = 0.85f))
+    val at = r.center + Offset(0f, rad * 0.48f)
+    drawCircle(Color.White, rad * 0.19f, at)
+    drawPath(triangle(at, rad * 0.18f, right = true), Color(0xFF15171A))
+    drawPath(triangle(at + Offset(rad * 0.44f, 0f), rad * 0.16f, right = true), Color.White)
+    drawPath(triangle(at - Offset(rad * 0.44f, 0f), rad * 0.16f, right = false), Color.White)
 }
 
 /** Un triángulo de [s] de alto que apunta a la derecha (o a la izquierda), centrado en [at]. */

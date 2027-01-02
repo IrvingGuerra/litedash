@@ -191,6 +191,8 @@ internal fun MediaTile(
     bareCover: Boolean = false,
     /** La carátula llena la tarjeta aunque no sea de vidrio (opción del widget). */
     fullCover: Boolean = false,
+    /** En lugar de la tarjeta con su acomodo, este dibujo (la música redonda). */
+    disc: (@Composable BoxScope.() -> Unit)? = null,
     /** Un toque fuera de los botones: la pantalla Música en grande. */
     onOpen: (() -> Unit)? = null,
     /** Deslizar a lo ancho: siguiente y anterior, igual que sus botones (también sin datos de la canción). */
@@ -210,6 +212,7 @@ internal fun MediaTile(
         if (check != null) {
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
+        if (disc != null) return@Card disc()
         if (tinted && !bareCover && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
         // Con piel de vidrio, si así se eligió, o si en su cuadro quedaría muy chica (Irving, 2027-01-01), la carátula
         // llena la tarjeta ([CoverBleed]). La radio, no: ahí son logos.

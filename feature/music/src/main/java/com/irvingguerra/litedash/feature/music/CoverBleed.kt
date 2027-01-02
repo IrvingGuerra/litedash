@@ -141,7 +141,7 @@ internal fun artKey(art: Bitmap?): Int {
 }
 
 /** El ícono sobre el círculo blanco de play, también con el tema claro. */
-private val ON_LIGHT = Color(0xFF15171A)
+internal val ON_LIGHT = Color(0xFF15171A)
 
 private const val ART_KEY_GRID = 4
 

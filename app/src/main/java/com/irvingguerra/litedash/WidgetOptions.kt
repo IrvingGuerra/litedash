@@ -77,6 +77,18 @@ object WidgetFlags {
     const val BACKDROP_FULL = "full"
 
     fun fullCover(data: String) = value(data, BACKDROP) == BACKDROP_FULL
+
+    /** Música: en un círculo ("shape=round"). De fábrica, su tarjeta: no se escribe. */
+    const val SHAPE = "shape"
+    const val SHAPE_ROUND = "round"
+
+    fun round(data: String) = value(data, SHAPE) == SHAPE_ROUND
+
+    /** Hora: con manecillas ("face=hands"). De fábrica, en números: no se escribe. */
+    const val FACE = "face"
+    const val FACE_HANDS = "hands"
+
+    fun clockHands(data: String) = value(data, FACE) == FACE_HANDS
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -144,6 +156,17 @@ object WidgetFlags {
     /** [data] con la opción [key] en [value] (null la borra); las demás no se tocan. */
     fun put(data: String, key: String, value: String?): String =
         (data.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") } + listOfNotNull(value?.let { "$key=$it" })).joinToString(";")
+}
+
+/** Un título y sus opciones excluyentes, guardadas en [key] ("" = la de fábrica: no se escribe). */
+@Composable
+private fun ChoiceRow(d: Dependencies, tile: Tile, title: Int, key: String, vararg options: Pair<String, Int>) {
+    Label(stringResource(title), Typography.label, LocalColors.current.textMuted)
+    Segmented(
+        options.map { (value, name) -> value to stringResource(name) },
+        WidgetFlags.value(tile.data, key).orEmpty(),
+        { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, key, it.ifEmpty { null })) },
+    )
 }
 
 /** Cómo va la carátula del widget Música. Con vidrio, la de fábrica ya llena la tarjeta: solo quedan dos. */
@@ -273,6 +296,7 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
     val c = LocalColors.current
     when (tile.type) {
         TileTypes.CLOCK -> {
+            ChoiceRow(d, tile, R.string.option_face, WidgetFlags.FACE, "" to R.string.option_face_numbers, WidgetFlags.FACE_HANDS to R.string.option_face_hands)
             // Sin el módulo Clima no hay nada que mostrar: el renglón no sale.
             if (d.weather.enabled) {
                 FlagRow(d, tile, WidgetFlags.WEATHER, R.string.clock_show_weather)
@@ -303,16 +327,12 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
             // Solo la Música (la Radio es otro widget, con lo suyo).
             if (tile.type == TileTypes.MUSIC) {
-                if (WidgetFlags.on(tile.data, WidgetFlags.ART)) CoverRow(d, tile)
-                Label(stringResource(R.string.option_controls), Typography.label, c.textMuted)
-                Segmented(
-                    listOf(
-                        "" to stringResource(R.string.option_controls_classic),
-                        WidgetFlags.CONTROLS_MINIMAL to stringResource(R.string.option_controls_minimal),
-                    ),
-                    WidgetFlags.value(tile.data, WidgetFlags.CONTROLS).orEmpty(),
-                    { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.CONTROLS, it.ifEmpty { null })) },
-                )
+                ChoiceRow(d, tile, R.string.option_shape, WidgetFlags.SHAPE, "" to R.string.option_shape_card, WidgetFlags.SHAPE_ROUND to R.string.option_shape_round)
+                // Redonda, la carátula siempre llena el círculo y no lleva ondas: esas opciones no salen.
+                val round = WidgetFlags.round(tile.data)
+                if (!round && WidgetFlags.on(tile.data, WidgetFlags.ART)) CoverRow(d, tile)
+                ChoiceRow(d, tile, R.string.option_controls, WidgetFlags.CONTROLS, "" to R.string.option_controls_classic, WidgetFlags.CONTROLS_MINIMAL to R.string.option_controls_minimal)
+                if (round) return
                 Label(stringResource(R.string.option_waves), Typography.label, c.textMuted)
                 Segmented(
                     listOf(
