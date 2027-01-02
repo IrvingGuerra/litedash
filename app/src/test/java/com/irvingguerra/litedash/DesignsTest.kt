@@ -31,13 +31,13 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun designsWithTheirOwnLayoutsAndGraphiteFirst() {
+    fun designsWithTheirOwnLayoutsAndClassicFirst() {
         assertEquals(
-            listOf("graphite", "cloud", "track", "route", "neon", "emerald", "zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon"),
+            listOf("classic", "simple", "route", "zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon"),
             DESIGNS.map { it.id },
         )
         // Los de un solo modo, con el suyo; solo Malecón pone la plataforma del auto.
-        assertEquals(listOf("cloud" to ThemeMode.LIGHT, "boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
+        assertEquals(listOf("boardwalk" to ThemeMode.DARK), DESIGNS.filter { it.fixedTheme }.map { it.id to it.theme })
         assertEquals(listOf("boardwalk"), DESIGNS.filter { it.stage != null }.map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (Columna se queda sin Diseño y Bosque solo lo
         // usa el de Navidad, que va aparte: las páginas que ya las tienen se siguen armando con ellas; la de Arena es
@@ -45,12 +45,13 @@ class DesignsTest {
         assertEquals(DESIGN_TEMPLATES.filter { t -> DESIGNS.any { it.template == t } }, DESIGNS.map { it.template })
         assertEquals(
             listOf(Template.DESIGN_COLUMN, Template.DESIGN_FOREST),
-            DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
+            DESIGN_TEMPLATES.filter { t -> (DESIGNS + RETIRED_DESIGNS).none { it.template == t } },
         )
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
-        assertEquals("graphite", FACTORY_DESIGN.id)
-        // Todos con su fondo de litedash.dev menos Ruta (su fondo es el mapa).
-        assertEquals(listOf("route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals("classic", FACTORY_DESIGN.id)
+        // Todos con su fondo de litedash.dev menos los tres principales y Aro (lisos).
+        assertEquals(listOf("classic", "simple", "route", "ring", "cockpit"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("classic", "simple", "route", "ring", "cockpit"), DESIGNS.filter { it.bare }.map { it.id })
     }
 
     @Test
@@ -62,6 +63,20 @@ class DesignsTest {
         assertEquals("navidad-bosque-hd", themedWallpaper(HOLIDAY_DESIGN.wallpaper!!, dark = true))
         assertEquals("navidad-nieve-hd", themedWallpaper(HOLIDAY_DESIGN.wallpaper!!, dark = false))
         assertEquals(3, HOLIDAY_DESIGN.carColors().toSet().size)
+    }
+
+    /** Los retirados no se ofrecen, pero a quien trae uno puesto no se le quita ni se le cambia de nombre. */
+    @Test
+    fun retiredDesignsStayOnlyForWhoeverUsesThem() {
+        val november = Calendar.getInstance().apply { clear(); set(2026, Calendar.NOVEMBER, 30, 12, 0) }
+        assertEquals(listOf("graphite", "cloud", "neon", "track", "emerald"), RETIRED_DESIGNS.map { it.id })
+        for (d in RETIRED_DESIGNS) {
+            assertEquals(d, designOf(d.id))
+            assertTrue(DESIGNS.none { it.id == d.id })
+            assertEquals(DESIGNS + d, galleryDesigns(november, using = d.id))
+            assertTrue(d.matches(d.over(mine, ownCar = false), ownCar = false))
+        }
+        assertEquals(DESIGNS, galleryDesigns(november, using = "zenith"))
     }
 
     @Test
@@ -77,10 +92,34 @@ class DesignsTest {
     }
 
     @Test
-    fun graphiteIsWhatANewInstallAlreadyHas() {
-        // Lo de fábrica ya es Grafito: arrancar con él no cambia ningún color.
-        assertTrue(FACTORY_DESIGN.matches(factory, ownCar = false))
-        assertEquals(factory, FACTORY_DESIGN.over(factory, ownCar = false))
+    fun theUntouchedLookIsStillGraphite() {
+        // Quien actualiza sin haber tocado nada sigue viendo Grafito: los valores de siempre no cambian.
+        val graphite = designOf("graphite")!!
+        assertEquals(factory, graphite.over(factory, ownCar = false))
+    }
+
+    /** Simple quita el auto del mapa, respeta a quien lo prende después y lo regresa al pasar a otro Diseño. */
+    @Test
+    fun simpleHidesTheMapCarUntilYouWantIt() {
+        fun car(l: DesignLook) = MapLook.parse(l.mapLook.orEmpty()).car
+        val simple = designOf("simple")!!
+        val cloud = designOf("cloud")!!
+        val start = factory.copy(mapLook = MapLook(car = true).encode())
+        val (on, kept) = simple.overKeeping(start, ownCar = true, keepSun = true, current = null, kept = DesignKept())
+        assertEquals(false, car(on))
+        assertEquals(kept, DesignKept.decode(kept.encode()))
+        assertEquals(true, car(cloud.overKeeping(on, ownCar = true, keepSun = true, current = simple, kept = kept).first))
+        // Lo prendes con Simple puesto y cambias de tono: se queda.
+        val mine = on.copy(mapLook = MapLook.parse(on.mapLook.orEmpty()).copy(car = true).encode())
+        assertEquals(true, car(simple.variants[1].overKeeping(mine, ownCar = true, keepSun = true, current = simple, kept = kept).first))
+    }
+
+    @Test
+    fun aNewInstallFollowsDayAndNightWithTheBarBelow() {
+        val look = FACTORY_DESIGN.over(factory, ownCar = false, keepSun = false)
+        assertEquals(ThemeMode.SUN, look.theme)
+        assertEquals(BarStyle.FULL to BarPosition.BOTTOM, look.barStyle to look.barPosition)
+        assertTrue(FACTORY_DESIGN.matches(look, ownCar = false))
     }
 
     @Test
@@ -89,6 +128,8 @@ class DesignsTest {
             val colors = design.carColors()
             assertEquals(3, colors.toSet().size)
             assertEquals(design.carColor, colors.first())
+            // Blanco y plata, uno junto al otro, parecían el mismo.
+            assertTrue(!(CarColors[0] in colors && CarColors[1] in colors))
         }
     }
 
@@ -189,9 +230,8 @@ class DesignsTest {
             // En la bienvenida, el tema del Diseño tal cual.
             assertEquals(design.theme, design.over(sun, ownCar = false, keepSun = false).theme)
         }
-        // Un tema fijo sí lo cambia el Diseño (y Ruta pone «Día y noche»).
+        // Un tema fijo sí lo cambia el Diseño.
         assertEquals(ThemeMode.DARK, designOf("graphite")!!.over(mine, ownCar = false).theme)
-        assertEquals(ThemeMode.SUN, designOf("route")!!.over(mine, ownCar = false).theme)
         // Deshacer regresa el tema de antes aunque no haya cambiado.
         val page = PageSnapshot(0, Grid(40, 13), "", PageBackground.WALLPAPER, null)
         assertEquals(sun, DesignUndo.decode(DesignUndo("cloud", sun, page, "").encode())!!.look)
@@ -297,15 +337,40 @@ class DesignsTest {
 
     @Test
     fun audit04A12_everyNewDesignHasItsOwnColorsWithoutInternet() {
-        fun haze(d: Design) = DesignColors.of(d).let { listOf(it.base, it.glowA, it.glowB) }
-        val new = listOf("zenith", "mosaic", "ring", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
+        fun haze(d: Design) = DesignColors.of(d, dark = false).let { listOf(it.base, it.glowA, it.glowB) }
+        val new = listOf("zenith", "mosaic", "ring", "round", "boardwalk", "cockpit", "horizon").map { designOf(it)!! }
         // Ninguno cae al fondo liso del tema ni se parece a otro (Ruta lleva el mapa).
-        for (d in new) assertTrue(d.id, DesignColors.of(d).let { it.base != it.ui.background })
-        val all = DESIGNS.filter { it.wallpaper != null }
+        for (d in new) assertTrue(d.id, DesignColors.of(d, dark = false).let { it.base != it.ui.background })
+        val all = (DESIGNS + RETIRED_DESIGNS).filter { it.wallpaper != null }
         assertEquals(all.size, all.map(::haze).toSet().size)
-        // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
+        // Un tono con su propio fondo lleva los colores de ese fondo; con el mismo fondo, los del Diseño.
         val mosaic = designOf("mosaic")!!
-        assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
+        assertEquals(mosaic.variants.size, mosaic.variants.map(::haze).toSet().size)
         assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
+        // Cenit va en claro y en oscuro: en la galería se enseña como se vería ahora.
+        for (dark in listOf(false, true)) assertEquals(dark, DesignColors.of(designOf("zenith")!!, dark).ui.dark)
+    }
+
+    /** Los principales van en claro y en oscuro: el tema que elijas después no cuenta como cambio tuyo ni se pierde. */
+    @Test
+    fun mainDesignsWorkInLightAndDark() {
+        for (id in listOf("classic", "simple", "route", "zenith", "ring", "round", "cockpit")) {
+            val design = designOf(id)!!
+            val (look, kept) = design.overKeeping(factory, ownCar = false, keepSun = true, current = null, kept = DesignKept())
+            assertEquals(ThemeMode.SUN, look.theme)
+            for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+                val chosen = look.copy(theme = theme)
+                assertTrue(design.matches(chosen, ownCar = false))
+                // Otro tono del mismo Diseño conserva tu claro u oscuro.
+                assertEquals(theme, design.variants[1].overKeeping(chosen, ownCar = false, keepSun = true, current = design, kept = kept).first.theme)
+            }
+            // «Día y noche» lo puso el Diseño: el que sigue trae su propio tema.
+            val stored = DesignKept.decode(kept.encode())
+            assertEquals(ThemeMode.DARK, designOf("graphite")!!.overKeeping(look, ownCar = false, keepSun = true, current = design, kept = stored).first.theme)
+            // Si ya lo usabas, se queda.
+            val mySun = factory.copy(theme = ThemeMode.SUN)
+            val (again, keptSun) = design.overKeeping(mySun, ownCar = false, keepSun = true, current = null, kept = DesignKept())
+            assertEquals(ThemeMode.SUN, designOf("graphite")!!.overKeeping(again, ownCar = false, keepSun = true, current = design, kept = keptSun).first.theme)
+        }
     }
 }

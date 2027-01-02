@@ -192,6 +192,25 @@ class DashboardState(private val store: DashboardStore) {
         onLayoutsChanged()
     }
 
+    /** Llantas se prendió o se apagó ([on]): en las páginas de Clásico, Simple y Route su lugar cambia con ella ([withTires]). */
+    fun tiresChanged(on: Boolean) {
+        val c = grid ?: return
+        for (p in 0 until pageCount) {
+            val other = when (pageTemplate(p)) {
+                Template.DESIGN_CLASSIC, Template.DESIGN_ROUTE -> TileTypes.TRIP
+                Template.DESIGN_SIMPLE -> TileTypes.ROAD
+                else -> continue
+            }
+            val before = if (p == page) tiles else pageTiles.getOrPut(p) { load(c, p) }
+            val after = before.withTires(on, other)
+            if (after == before) continue
+            if (p == page) change(after) else {
+                pageTiles[p] = after
+                store.save(c, after, p)
+            }
+        }
+    }
+
     fun setBackground(p: Int, b: PageBackground) {
         store.setBackground(p, b)
         backgrounds = List(pageCount) { store.background(it) }
@@ -207,7 +226,7 @@ class DashboardState(private val store: DashboardStore) {
         savedLayoutFor(c, store.grids(p), { store.read(it, p) }, { store.savedAt(it, p) })?.fittedTo(c)
             // Sin acomodo guardado, la plantilla que se le puso; si no, una página nueva empieza vacía y solo la primera
             // trae la recomendada.
-            ?: (store.template(p)?.let { fromTemplate(c, it) } ?: if (p == 0) suggested(c) else emptyList()).withHostWidgetsOf(p, c)
+            ?: (pageTemplate(p)?.let { fromTemplate(c, it) } ?: if (p == 0) suggested(c) else emptyList()).withHostWidgetsOf(p, c)
 
     /**
      * Una cuadrícula sin acomodo (otra escala u orientación) se arma de la plantilla, que nunca trae widgets de otras
@@ -315,7 +334,7 @@ class DashboardState(private val store: DashboardStore) {
      */
     fun fitted(s: PageSnapshot): List<Tile> {
         val c = grid ?: return emptyList()
-        val template = s.template?.takeIf { c.vertical != s.grid.vertical }
+        val template = s.template?.over(s.background)?.takeIf { c.vertical != s.grid.vertical }
         val placed = when {
             template != null -> fromTemplate(c, template)
             c == s.grid -> parseLayout(s.layout)
@@ -362,6 +381,15 @@ class DashboardState(private val store: DashboardStore) {
     private var lastCompare: Triple<String, String, Boolean>? = null
 
     /** La plantilla [t] en [c], con la pieza grande que se eligió la última vez (los Diseños siempre con el auto). */
+    private fun pageTemplate(p: Int): Template? = store.template(p)?.over(store.background(p))
+
+    /**
+     * Hasta la 1.15.30, Ruta era el mapa de fondo con widgets encima. Las páginas que se quedaron así en otra cuadrícula se
+     * arman con la plantilla del mapa de fondo: con la de ahora habría un mapa encima de otro.
+     */
+    private fun Template.over(b: PageBackground) =
+        if (this == Template.DESIGN_ROUTE && b == PageBackground.MAP) Template.MAP_BACKGROUND else this
+
     private fun fromTemplate(c: Grid, t: Template): List<Tile> {
         val (hero, data) = if (t.isDesign) TileTypes.CAR to "" else store.hero()
         return t.tiles(c, hero, hidden).map { if (it.type == hero && data.isNotEmpty()) it.copy(data = data) else it }
@@ -387,6 +415,12 @@ class DashboardState(private val store: DashboardStore) {
 
     /** Cambia los datos de una pieza. */
     fun setData(id: String, data: String) = changeData(mapOf(id to data))
+
+    /** Cambia una pieza por [tile] (mismo id), en su lugar. */
+    fun replace(tile: Tile) {
+        val after = tiles.map { if (it.id == tile.id) tile else it }
+        if (after != tiles) change(after)
+    }
 
     /** Cambia los datos de varias piezas ([updates]: id → datos) con una sola escritura (ninguna si nada cambia). */
     fun changeData(updates: Map<String, String>) {

@@ -3,6 +3,26 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
+## [1.15.31] - 2027-01-02
+
+### Added
+- **New Designs:** Classic, with your car front and center and what you use most below; Simple, with your map, music and car in three columns; and Dial, with music and time in circles.
+- **New built-in car:** more realistic, in the color you choose.
+- **Your car, one widget:** see it in 3D, on the road or from above. It can also switch to Road on its own when you start moving.
+- **Clock hands and centered time:** new options for the Clock widget.
+- **Music your way:** a round widget, cover on its own, with a background or filling the widget, and minimal buttons.
+- **"Thin arc" gauge:** a new style for any gauge.
+
+### Changed
+- **Route, Zenith, Ring, Mosaic, Boardwalk, Cockpit and Horizon redesigned:** cleaner, and each one distinct. If you already use one, your home screen stays as it is until you pick it again.
+- **Fewer look-alike Designs:** Graphite, Cloud, Neon, Track and Emerald are no longer listed. If you use one, you keep it.
+- **Light and dark:** Classic, Simple, Route and others follow day and night on their own.
+
+### Fixed
+- **Small map:** the street name no longer overlaps Home, Work or your arrow.
+- **No location permission:** the button says what it turns on, and the map's title is no longer cut off.
+- With glass cards and a light background photo, the date at the top could end up the same gray as the photo when LiteDash opened. The background is also read only once now and takes less memory.
+
 ## [1.15.30] - 2027-01-01
 
 ### Added

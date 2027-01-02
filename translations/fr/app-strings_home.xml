@@ -4,6 +4,7 @@
 <resources>
     <string name="road_speed">Vitesse</string>
     <string name="road_speed_text">Chiffre seul</string>
+    <string name="road_speed_center">Centrée</string>
     <string name="road_speed_gauge">Compteur</string>
     <string name="road_speed_show">Afficher la vitesse</string>
     <string name="trip_time">Durée</string>

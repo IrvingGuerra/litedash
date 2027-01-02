@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Card
+import com.irvingguerra.litedash.core.ui.Disc
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Icon
 import com.irvingguerra.litedash.core.ui.IconButton
@@ -53,7 +52,6 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.LocalCardLook
-import com.irvingguerra.litedash.core.ui.CardStyle
 import com.irvingguerra.litedash.core.ui.TilePadding
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.Typography
@@ -61,16 +59,16 @@ import com.irvingguerra.litedash.core.ui.horizontalSwipe
 
 // Partes que comparten la pieza de música y la música en grande.
 
-/** Carátula cuadrada con esquinas [radius]; sin carátula, [icon] (la música o la radio). */
+/** Carátula con esquinas [radius]; sin carátula, [icon] (la música o la radio). Con [bare], sin su cuadro gris detrás. */
 @Composable
-internal fun Artwork(song: Song?, modifier: Modifier, radius: Dp, icon: ImageVector = Icons.music) {
+internal fun Artwork(song: Song?, modifier: Modifier, radius: Dp, icon: ImageVector = Icons.music, bare: Boolean = false) {
     val c = LocalColors.current
-    BoxWithConstraints(modifier.clip(RoundedCornerShape(radius)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.clip(RoundedCornerShape(radius)).background(if (bare) Color.Transparent else c.surfaceHigh), contentAlignment = Alignment.Center) {
         val bmp = song?.artwork
         if (bmp != null) {
             Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            Icon(icon, c.textMuted, (minOf(maxWidth, maxHeight) * 0.4f).coerceAtMost(56.dp))
+            Icon(icon, c.textMuted, (minOf(maxWidth, maxHeight) * 0.4f).coerceAtMost(if (bare) 120.dp else 56.dp))
         }
     }
 }
@@ -187,6 +185,12 @@ internal fun MediaTile(
     artwork: Boolean = true,
     skip: Boolean = true,
     tinted: Boolean = false,
+    /** La carátula sola: cuadrada, sin cuadro detrás, sin teñir la tarjeta ni llenarla (opción del widget). */
+    bareCover: Boolean = false,
+    /** La carátula llena la tarjeta aunque no sea de vidrio (opción del widget). */
+    fullCover: Boolean = false,
+    /** En lugar de la tarjeta con su acomodo, este dibujo (la música redonda). */
+    disc: (@Composable BoxScope.() -> Unit)? = null,
     /** Un toque fuera de los botones: la pantalla Música en grande. */
     onOpen: (() -> Unit)? = null,
     /** Deslizar a lo ancho: siguiente y anterior, igual que sus botones (también sin datos de la canción). */
@@ -202,15 +206,19 @@ internal fun MediaTile(
     // opciones del widget ("solo play/pausa"), no se desliza.
     val swipe = Modifier.horizontalSwipe(onNext.takeIf { skip && permission && check == null }, onPrevious)
     Card(modifier.fillMaxSize().then(swipe), onClick = onOpen.takeIf { permission }) {
-        if (!permission) return@Card NoPermission(repo, icon, title, explain)
+        if (!permission) return@Card if (disc != null) RoundNoPermission(repo, icon, title, explain) else NoPermission(repo, icon, title, explain)
         if (check != null) {
             return@Card Box(Modifier.fillMaxSize().padding(TilePadding), contentAlignment = Alignment.CenterStart) { SoundCheckPrompt(repo, check) }
         }
-        if (tinted && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
-        // Con piel de vidrio y carátula, la carátula llena la tarjeta ([CoverBleed]); en los chicos, en su cuadro.
-        val bleed = song?.takeIf { artwork && it.artwork != null && LocalCardLook.current.style.see && !LocalPlainCard.current }
+        if (disc != null) return@Card disc()
+        if (tinted && !bareCover && !LocalPlainCard.current) song?.let { ArtworkTint(it) }
+        // Con piel de vidrio, si así se eligió, o si en su cuadro quedaría muy chica (Irving, 2027-01-01), la carátula
+        // llena la tarjeta ([CoverBleed]). La radio, no: ahí son logos.
+        val cover = song?.takeIf { artwork && !bareCover && it.artwork != null && !LocalPlainCard.current }
+        val always = fullCover || LocalCardLook.current.style.see
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (bleed != null && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(bleed, label, skip, text, controls)
+            val fills = always || tinted && coverIsTiny(maxWidth - TilePadding * 2, maxHeight - TilePadding * 2)
+            if (cover != null && fills && bleedFits(maxWidth, maxHeight)) return@BoxWithConstraints CoverBleed(cover, label, skip, text, controls)
             BoxWithConstraints(Modifier.fillMaxSize().padding(TilePadding)) {
                 val tall = maxHeight > 150.dp
                 // La etiqueta solo si deja lugar al título, el subtítulo y la barra.
@@ -226,7 +234,10 @@ internal fun MediaTile(
                         // La carátula toma lo que sobra arriba; si es una rendija (se veía cortada) o no se quiere, el título
                         // y los botones van al centro de la columna.
                         if (artwork) BoxWithConstraints(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                            if (maxHeight >= ARTWORK_MIN) Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
+                            if (maxHeight >= ARTWORK_MIN) {
+                                if (bareCover) Artwork(song, Modifier.align(Alignment.Center).size(minOf(maxWidth, maxHeight)), Radius.inner, icon, bare = true)
+                                else Artwork(song, Modifier.fillMaxSize(), Radius.inner, icon)
+                            }
                         }
                         Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 14.dp)) { labeled() }
                         controls(Modifier.padding(top = 8.dp), !skip)
@@ -237,13 +248,13 @@ internal fun MediaTile(
                 val stacked: @Composable (Dp) -> Unit = { top ->
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon)
+                            Artwork(song, Modifier.size(ARTWORK_ROW_MIN), Radius.inner, icon, bareCover)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) { labeled() }
                         }
                         controls(Modifier.align(Alignment.CenterHorizontally).padding(top = top), !skip)
                     }
                 }
-                if (artwork && !tall && maxHeight >= STACKED_MIN_HEIGHT && maxWidth < STACKED_MAX_WIDTH) return@BoxWithConstraints stacked(8.dp)
+                if (artwork && !tall && coverIsTiny(maxWidth, maxHeight)) return@BoxWithConstraints stacked(8.dp)
                 // Angosta (la fila de abajo en 7"): solo play/pausa, para que el título se lea.
                 val compact = !skip || !tall && maxWidth < 400.dp
                 // Carátula cuadrada con esquinas, dentro de la tarjeta: se achica a lo que deje libre el título (y los
@@ -254,7 +265,7 @@ internal fun MediaTile(
                 // Alta pero sin ancho para la carátula a un lado: una chica junto al título y los botones abajo, al centro.
                 if (artwork && tall && !withArtwork && maxHeight >= STACKED_TALL_MIN) return@BoxWithConstraints stacked(10.dp)
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon)
+                    if (withArtwork) Artwork(song, Modifier.size(art), Radius.inner, icon, bareCover)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
                         labeled()
                         if (tall) {
@@ -299,6 +310,9 @@ private val ARTWORK_ROW_MIN = 52.dp
 /** Desde este alto y hasta este ancho, el widget pone los botones abajo del título (ver [MediaTile]). */
 private val STACKED_MIN_HEIGHT = 116.dp
 private val STACKED_MAX_WIDTH = 320.dp
+
+/** ¿Mediana y angosta? Ahí la carátula va en [ARTWORK_ROW_MIN], junto al título. Medidas sin el margen. */
+internal fun coverIsTiny(width: Dp, height: Dp): Boolean = height >= STACKED_MIN_HEIGHT && height <= 150.dp && width < STACKED_MAX_WIDTH
 
 /** En grande: ancha desde aquí (carátula a un lado); arriba solo si queda de [ARTWORK_ABOVE_MIN] o más; si no, chica junto al título. */
 private val WIDE_MIN = 480.dp
@@ -358,6 +372,26 @@ private fun NoPermission(repo: MusicRepository, icon: ImageVector, title: String
             Label(explain, Typography.small, c.textMuted, maxLines = 2)
         }
         Button(stringResource(R.string.enable), { repo.requestPermission() }, primary = true)
+    }
+}
+
+/** [NoPermission] en el círculo de [RoundPlayer]; la explicación, solo si cabe. */
+@Composable
+private fun RoundNoPermission(repo: MusicRepository, icon: ImageVector, title: String, explain: String) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
+        val size = minOf(maxWidth, maxHeight)
+        Disc(Modifier.size(size)) {
+            Column(
+                Modifier.width(size * 0.76f), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val c = LocalColors.current
+                Icon(icon, c.accent, 28.dp)
+                Label(title, Typography.subtitle, maxLines = 1)
+                if (size >= 240.dp) Label(explain, Typography.small, c.textMuted, maxLines = 2)
+                Button(stringResource(R.string.enable), { repo.requestPermission() }, primary = true)
+            }
+        }
     }
 }
 

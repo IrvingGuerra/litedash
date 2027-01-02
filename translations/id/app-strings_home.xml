@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Kecepatan</string>
     <string name="road_speed_text">Angka saja</string>
+    <string name="road_speed_center">Di tengah</string>
     <string name="road_speed_gauge">Speedometer</string>
     <string name="road_speed_show">Tampilkan kecepatan</string>
     <string name="trip_time">Waktu</string>

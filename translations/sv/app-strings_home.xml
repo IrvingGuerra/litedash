@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Hastighet</string>
     <string name="road_speed_text">Bara siffra</string>
+    <string name="road_speed_center">Centrerad</string>
     <string name="road_speed_gauge">Hastighetsmätare</string>
     <string name="road_speed_show">Visa hastighet</string>
     <string name="trip_time">Tid</string>

@@ -94,7 +94,9 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
         }
     }
 
-    PanelScaffold(stringResource(if (road) R.string.road_customize else R.string.gauge_customize), close) {
+    PanelScaffold(stringResource(if (road) R.string.car_customize else R.string.gauge_customize), close) {
+        // En el mismo lugar que en las otras vistas de «Tu auto»: al cambiar entre ellas no se mueve.
+        if (road) Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { CarViewPicker(d, tile) }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val preview = @Composable { m: Modifier ->
                 Box(m) {
@@ -127,6 +129,7 @@ fun CustomizeGaugePanel(d: Dependencies, tileId: String, cardLook: CardLook, clo
                     if (tile.type == TileTypes.GAUGE && signal == Signal.TRIP_CONSUMPTION) Label(stringResource(R.string.gauge_trip_consumption_help), Typography.small, c.textMuted)
                     if (tile.type == TileTypes.GAUGE && signal == Signal.RANGE) Label(stringResource(R.string.gauge_range_help), Typography.small, c.textMuted)
                     if (roadLook != null) {
+                        AutoRoadOption(d, tile)
                         // La tarjeta de los demás widgets detrás, como en el auto 3D (D#119).
                         SwitchRow(stringResource(R.string.car_card), roadLook.card, { setRoad(roadLook.copy(card = it)) }, stringResource(R.string.car_card_help))
                         // Lo del viaje (como la pieza Viaje), cada dato con su interruptor.

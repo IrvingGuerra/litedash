@@ -17,7 +17,7 @@
 .ld-designs-name { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; color: var(--mundo); }
 .ld-designs-tag { font-size: clamp(16px, 1.8vw, 19px); color: var(--texto); }
 
-.ld-designs-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.ld-designs-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .ld-designs-list button { all: unset; box-sizing: border-box; cursor: pointer; display: block; padding: 5px 5px 9px; border-radius: 14px; border: 1px solid var(--linea);
   background: var(--grafito-2); text-align: center; font-size: 13.5px; font-weight: 600; color: var(--texto); transition: border-color .2s, color .2s, transform .2s, background .2s; }
 .ld-designs-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; margin-bottom: 7px; }
@@ -26,11 +26,11 @@
 .ld-designs-list button:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
 .ld-designs-note { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--suave); }
 
-@media (max-width: 900px) { .ld-designs-list { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 900px) { .ld-designs-list { gap: 8px; } }
 @media (max-width: 640px) {
   .ld-designs-frame { padding: 6px; border-radius: 18px; }
   .ld-designs-screen { border-radius: 12px; }
-  .ld-designs-list { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ld-designs-list { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .ld-designs-list button { font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {

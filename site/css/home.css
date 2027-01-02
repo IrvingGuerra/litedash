@@ -14,17 +14,14 @@
 .ld-home { --ld-accent: #ffb224; --ld-ink: #f4f6f8; --ld-soft: rgb(244 246 248 / .62); --ld-glass: rgb(22 26 32 / .34); --ld-edge: rgb(255 255 255 / .16);
   --ld-hi: rgb(255 255 255 / .22); --ld-track: rgb(255 255 255 / .16); --ld-map: #1a1f27; --ld-block: #222833; --ld-road: #3a4250; --ld-btn: #f4f6f8; --ld-btn-ink: #111; --ld-shade: rgb(0 0 0 / .32); }
 .ld-home[data-design="malecon"] { --ld-accent: #ff4fa3; --ld-glass: rgb(59 20 112 / .42); --ld-edge: rgb(255 170 230 / .26); --ld-hi: rgb(255 210 240 / .3); --ld-map: #1d1038; --ld-block: #14656b; --ld-road: #ff6fb5; --ld-shade: rgb(20 0 40 / .5); }
-.ld-home[data-design="nube"] { --ld-accent: #ff9f0a; --ld-ink: #16191e; --ld-soft: rgb(22 25 30 / .6); --ld-glass: rgb(255 255 255 / .5); --ld-edge: rgb(255 255 255 / .75);
-  --ld-hi: rgb(255 255 255 / .9); --ld-track: rgb(22 25 30 / .14); --ld-map: #eef0f2; --ld-block: #e1e5ea; --ld-road: #fff; --ld-btn: #16191e; --ld-btn-ink: #fff; --ld-shade: rgb(60 70 90 / .16); }
-.ld-home[data-design="pista"] { --ld-accent: #ff453a; --ld-glass: rgb(18 14 16 / .66); --ld-edge: rgb(255 255 255 / .12); }
-.ld-home[data-design="neon"] { --ld-accent: #ff4f9a; --ld-glass: rgb(122 63 224 / .24); --ld-edge: rgb(214 180 255 / .24); --ld-hi: rgb(235 215 255 / .3); --ld-map: #1c1530; --ld-block: #251c3f; --ld-road: #43366a; }
-.ld-home[data-design="esmeralda"] { --ld-accent: #3ddbb4; --ld-glass: rgb(12 30 30 / .32); --ld-map: #13201f; --ld-block: #1a2b2a; --ld-road: #2f4846; }
+.ld-home[data-design="mosaic"] { --ld-accent: #ff5a4f; --ld-glass: rgb(30 14 18 / .3); --ld-edge: rgb(255 255 255 / .2); }
+.ld-home[data-design="round"] { --ld-accent: #ff8a3d; }
+.ld-home[data-design="horizon"] { --ld-accent: #8e9bff; --ld-glass: rgb(40 48 96 / .3); --ld-map: #1a2040; --ld-block: #222a52; --ld-road: #3d4880; }
 
 /* ── Background (two layers for a crossfade) ── */
 .ld-home-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; }
 .ld-home-bg.is-on { opacity: 1; }
 .ld-home-live::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / .1), transparent 30%, transparent 70%, rgb(0 0 0 / .12)); }
-.ld-home[data-design="nube"] .ld-home-live::after { background: none; }
 
 /* ── Glass card ── */
 .ld-home-glass { position: absolute; border-radius: calc(var(--k) * 1.7cqw); background: var(--ld-glass); border: 1px solid var(--ld-edge);

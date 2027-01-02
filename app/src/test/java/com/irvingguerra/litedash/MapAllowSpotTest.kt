@@ -18,9 +18,9 @@ class MapAllowSpotTest {
 
     @Test
     fun withoutPlacesItStaysAsItWas() {
-        assertEquals(AllowSpot.BOTTOM, allowSpot(300.dp, 120.dp, places = false))
+        assertEquals(AllowSpot.BOTTOM, allowSpot(260.dp, 120.dp, places = false))
         assertEquals(AllowSpot.BOTTOM, allowSpot(520.dp, 300.dp, places = false))
-        assertEquals(AllowSpot.ICON, allowSpot(299.dp, 300.dp, places = false))
+        assertEquals(AllowSpot.ICON, allowSpot(259.dp, 300.dp, places = false))
         assertEquals(AllowSpot.ICON, allowSpot(520.dp, 119.dp, places = false))
     }
 }

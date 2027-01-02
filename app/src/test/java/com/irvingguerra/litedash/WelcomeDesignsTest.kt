@@ -17,10 +17,10 @@ class WelcomeDesignsTest {
     }
 
     @Test
-    fun audit04A2_theTwelveDesignsShowTogether() {
+    fun audit04A2_everyDesignShowsTogether() {
         // 1024×600 a 160 dpi: lo que queda sin los puntos, los títulos y los botones (con y sin barras de Android).
         for (h in listOf(260, 300, 340)) {
-            assertEquals(6, designFit(960.dp, h.dp, 1.7f).first)
+            assertEquals(5, designFit(960.dp, h.dp, 1.7f).first)
             assertEquals(DESIGNS.size, visible(960.dp, h.dp, 1.7f))
             assertTrue(designFit(960.dp, h.dp, 1.7f).second >= 120.dp)
         }

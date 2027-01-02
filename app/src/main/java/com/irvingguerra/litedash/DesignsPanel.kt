@@ -117,7 +117,7 @@ fun DesignsPanel(d: Dependencies, close: () -> Unit, onCustomize: () -> Unit) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 // El Diseño Navidad aparece en cuanto empieza su temporada (p. ej. al ponerse la hora).
                 val season = rememberHolidaySeason()
-                val designs = remember(season) { galleryDesigns() }
+                val designs = remember(season) { galleryDesigns(using = prefs.design) }
                 val columns = if (grid.vertical || maxWidth < THREE_COLUMNS) 2 else 3
                 val gap = 16.dp
                 // Un pelo menos: con el ancho justo, el redondeo a pixeles mandaba al último al renglón de abajo.
@@ -236,7 +236,7 @@ internal fun DesignCard(
                 Label(stringResource(design.name), Typography.subtitle, maxLines = 1, modifier = Modifier.weight(1f, fill = !brief))
                 // Sus colores de un vistazo: fondo, tarjetas, realce y auto.
                 if (!brief) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (color in remember(shown) { DesignColors.of(shown).swatches }) {
+                    for (color in remember(shown, c.dark) { DesignColors.of(shown, c.dark).swatches }) {
                         Box(Modifier.size(12.dp).clip(CircleShape).background(color).border(1.dp, c.text.copy(alpha = 0.2f), CircleShape))
                     }
                 }

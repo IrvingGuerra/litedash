@@ -68,7 +68,8 @@ import com.irvingguerra.litedash.core.ui.TextInput
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.ui.blockTouches
 import com.irvingguerra.litedash.feature.car.CarColors
-import com.irvingguerra.litedash.feature.car.CarDrawing
+import com.irvingguerra.litedash.feature.car.FactoryCar
+import com.irvingguerra.litedash.feature.car.FactoryView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -255,10 +256,10 @@ private val DESIGN_GAP = 12.dp
 private val DESIGN_NAME = 30.dp
 private val DESIGN_MIN = 120.dp
 /** Cuántos Diseños por fila se prueban (además de todos en una). */
-private val DESIGN_COLUMNS = listOf(2, 3, 4, 6)
+private val DESIGN_COLUMNS = listOf(2, 3, 4, 5, 6, 7)
 
 /**
- * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Grafito de fábrica). Tocar uno lo aplica a la página
+ * Paso 1: los Diseños de siempre ([DESIGNS]), el puesto marcado (Simple de fábrica). Tocar uno lo aplica a la página
  * como en el panel Diseños, sin su aviso de «Deshacer» (aquí basta con tocar otro). Se elige cuántos van por fila
  * ([DESIGN_COLUMNS] o todos; los de la última fila, centrados) para que quepan todos sin desplazar y lo más grandes posible; en pantallas muy bajas, una
  * fila que se desliza.
@@ -299,7 +300,7 @@ internal fun designFit(w: Dp, h: Dp, ratio: Float): Pair<Int, Dp> {
         val byWidth = (w - DESIGN_GAP * (columns - 1)) / columns - 1.dp
         val byHeight = ((h - DESIGN_GAP * (rows - 1)) / rows - pad - DESIGN_NAME) * ratio + pad
         columns to minOf(byWidth, byHeight)
-    }.maxBy { it.second.value }
+    }.maxBy { it.second.value } // Del mismo ancho, con menos columnas: filas parejas.
     // Si ni así salen de buen tamaño (pantalla muy baja), todos en una fila del alto que hay, que se desliza.
     return if (width >= DESIGN_MIN) columns to width
     else DESIGNS.size to ((h - pad - DESIGN_NAME) * ratio + pad).coerceAtLeast(DESIGN_MIN)
@@ -319,7 +320,7 @@ private fun NameStep(prefs: Preferences, release: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val name = prefs.driverName
                     Label(greeting(name ?: "…").orEmpty(), Typography.title, if (name == null) c.textMuted else c.text, maxLines = 1)
-                    CarDrawing(prefs.carColor, Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth())
+                    FactoryCar(FactoryView.QUARTER, prefs.carColor, Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth())
                 }
             }
         }
@@ -393,7 +394,7 @@ private fun CarStep(prefs: Preferences, revision: Int, short: Boolean, release: 
                 Modifier.weight(1f, fill = false).widthIn(max = if (short) 200.dp else 340.dp).border(if (chosen) 3.dp else 0.dp, if (chosen) c.accent else Color.Transparent, shape),
                 onClick = { prefs.carColor = color },
             ) {
-                CarDrawing(color, Modifier.fillMaxWidth().padding(16.dp))
+                FactoryCar(FactoryView.QUARTER, color, Modifier.fillMaxWidth().padding(16.dp))
             }
         }
     }
@@ -419,7 +420,14 @@ private fun CarStep(prefs: Preferences, revision: Int, short: Boolean, release: 
 
 /** Tres colores para tu auto que van con el Diseño: el suyo, su realce (si tiene) y uno neutro. */
 internal fun Design.carColors(): List<Color> =
-    (listOfNotNull(carColor, accent, if (theme == ThemeMode.LIGHT) CarColors[1] else CarColors[3]) + CarColors).distinct().take(3)
+    (listOfNotNull(carColor, accent, neutralCar()) + CarColors).distinct().take(3)
+
+/** El neutro de [carColors]: gris si el del Diseño ya es blanco o plata (juntos no se distinguían). */
+private fun Design.neutralCar(): Color = when {
+    carColor in CarColors.take(2) -> CarColors[2]
+    theme == ThemeMode.LIGHT || bare -> CarColors[1]
+    else -> CarColors[3]
+}
 
 /**
  * Pide ser la pantalla de inicio: el diálogo del sistema (Android 10+) y, si la

@@ -188,9 +188,11 @@ fun MapTile(
         val turnWidth = maxWidth - if (external) 16.dp else 68.dp
         val withPlaces = maxHeight >= PLACES_HEIGHT
         val withCompass = maxHeight >= COMPASS_HEIGHT
+        // Angosto, la calle no cabe junto a Casa y Trabajo: va arriba de ellos.
+        val placesBeside = withPlaces && maxWidth < PLACES_BESIDE && (d.prefs.homeAddress != null || d.prefs.workAddress != null)
         // Lo de encima va sobre el mapa (un relleno propio): sin la sombra del vidrio.
         Card(Modifier.fillMaxSize()) { OnSolid {
-            LiveMap(d, look, Modifier.fillMaxSize(), tileId, onTap = onTap)
+            LiveMap(d, look, Modifier.fillMaxSize(), tileId, onTap = onTap, lift = if (placesBeside) PLACES_LIFT else 0.dp, places = withPlaces && (d.prefs.homeAddress != null || d.prefs.workAddress != null))
             // La vuelta no llega al botón de la app.
             NextTurn(d, Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = turnWidth))
             if (withPlaces) {
@@ -468,7 +470,7 @@ private fun NextTurn(d: Dependencies, modifier: Modifier, shown: Boolean = true)
 private val COMPACT_HEIGHT = 120.dp
 
 /** Desde este ancho, sin permiso de ubicación el botón que lo pide lleva su nombre. */
-private val ALLOW_WIDTH = 300.dp
+private val ALLOW_WIDTH = 260.dp
 
 /** Con Casa o Trabajo guardados, desde este alto el botón con nombre cabe arriba de ellos. */
 private val ALLOW_ABOVE_PLACES = 180.dp
@@ -512,6 +514,10 @@ private fun LiveMap(
     route: IntArray? = null,
     fixedZoom: Int? = null,
     focus: Rect? = null,
+    /** Lo que hay que dejar libre abajo a la izquierda además de los créditos (Casa y Trabajo en un mapa angosto). */
+    lift: Dp = 0.dp,
+    /** Casa o Trabajo van encima, abajo a la derecha. */
+    places: Boolean = false,
 ) {
     val c = LocalColors.current
     KeepTripRunning(d.trip)
@@ -531,26 +537,28 @@ private fun LiveMap(
             return@BoxWithConstraints
         }
         // De viaje, la calle donde vas va debajo de tu flecha (estilo Tesla); detenido o con el mapa movido, abajo a la izquierda.
-        val streetUnder = overlay && camera.driving && centered && route == null && pin == null
+        // Donde en la esquina quedaría encima de tu flecha, también detenido.
+        val streetUnder = overlay && (camera.driving || streetHitsArrow(maxWidth, maxHeight, lift)) && centered && route == null && pin == null
+        // Angosto, los créditos ocupan dos renglones a lo ancho: lo de la izquierda va arriba de ellos y sin el estado.
+        val narrow = maxWidth < NARROW_MAP
+        val tall = maxHeight >= STATUS_HEIGHT
+        val showStatus = tall && !narrow
         // Tu auto de espaldas en vez de la flecha, si lo pediste y hay uno bajado (si no, la flecha).
         val marker = if (look.car) rememberRearMarker(d, d.cars.pkg(d.prefs.carModel)) else null
         MapCanvas(
             store, position.latitude, position.longitude, d.trip.bearing, kmh, look, Modifier.fillMaxSize(), camera, navigating,
             active = active, onTap = onTap, pin = pin, onLongPress = onLongPress, route = route, fixedZoom = fixedZoom, focus = focus,
             marker = marker, roadMarks = rememberMapCameras(d), crossStreets = rememberCrossStreets(look),
-            underArrow = if (streetUnder) camera.street?.let { { StreetPill(it) } } else null,
+            underArrow = if (streetUnder) camera.street?.let { { StreetPill(it, streetWidth(maxWidth)) } } else null,
+            underClear = streetClearance(maxWidth, lift, places, showStatus),
         )
         // Con la tarjeta de un lugar abajo a la izquierda, lo de aquí estorba (al cerrarla vuelve a ti).
         if (!overlay) return@BoxWithConstraints
         // Abajo a la izquierda (a la derecha van los créditos): centrar si lo moviste, la calle y si es en línea o bajado.
         val offline = MapPacks.get(context).covers(position.latitude, position.longitude) || OfflineMaps.get(context).covers(position.latitude, position.longitude)
-        // Angosto, los créditos ocupan dos renglones a lo ancho: lo de la izquierda va arriba de ellos y sin el estado.
-        val narrow = maxWidth < NARROW_MAP
-        val tall = maxHeight >= STATUS_HEIGHT
-        val showStatus = tall && !narrow
         val bigSign = maxHeight >= BIG_SIGN_HEIGHT
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 8.dp, end = 8.dp, bottom = if (narrow) 44.dp else 8.dp).widthIn(max = if (narrow) maxWidth else maxWidth * 0.55f),
+            Modifier.align(Alignment.BottomStart).padding(start = 8.dp, end = 8.dp, bottom = (if (maxWidth < CREDITS_ALONE) 44.dp else 8.dp) + lift).widthIn(max = if (narrow) maxWidth else maxWidth * 0.55f),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             // En 3D, también si lo pellizcaste (se soltó de ti) aunque el centro no se haya movido.
@@ -762,11 +770,11 @@ private fun MapPill(icon: ImageVector, text: String, color: Color, maxLines: Int
 
 /** La calle donde vas, debajo de tu flecha (de viaje): centrada, un poco más grande que las de la esquina. */
 @Composable
-private fun StreetPill(street: String) {
+private fun StreetPill(street: String, max: Dp = STREET_PILL_MAX) {
     val c = LocalColors.current
     Label(
         street, Typography.body, c.text, maxLines = 1,
-        modifier = Modifier.widthIn(max = STREET_PILL_MAX)
+        modifier = Modifier.widthIn(max = max)
             .floatingGlass(LocalCardLook.current, c.dark, RoundedCornerShape(50), c.surface.copy(alpha = 0.9f))
             .padding(horizontal = 14.dp, vertical = 5.dp),
     )
@@ -775,11 +783,46 @@ private fun StreetPill(street: String) {
 /** Lo más ancha que va la calle bajo la flecha (un nombre largo se corta). */
 private val STREET_PILL_MAX = 320.dp
 
+/** Desde este ancho, la calle al centro no llega a lo de las esquinas de abajo por larga que sea. */
+private val STREET_APART = 580.dp
+
+/** Lo que dejan libre a cada lado el letrero del límite y la brújula. */
+private val STREET_SIDES = 60.dp
+
+/** En un mapa de [width] × [height] la calle de la esquina tocaría tu flecha: angosto y subida ([lift]), o bajito. */
+internal fun streetHitsArrow(width: Dp, height: Dp, lift: Dp): Boolean = lift > 0.dp || (width < STREET_APART && height < STATUS_HEIGHT)
+
+/** Lo más ancha que va la calle en un mapa de [width], sin llegar al letrero del límite ni a la brújula. */
+internal fun streetWidth(width: Dp): Dp = minOf(STREET_PILL_MAX, width - STREET_SIDES * 2).coerceAtLeast(80.dp)
+
+/**
+ * Lo que ocupan abajo Casa y Trabajo ([places]) y si el mapa es en línea o bajado ([status], subido [lift]) en un mapa de
+ * [width]: si la calle no cabe bajo tu flecha sin encimarse con ellos, va arriba de ella.
+ */
+internal fun streetClearance(width: Dp, lift: Dp, places: Boolean, status: Boolean): Dp = when {
+    width >= STREET_APART -> 0.dp
+    else -> maxOf(
+        if (places) ATTRIBUTION_CLEARANCE + PLACES_TALL else 0.dp,
+        if (status) (if (width < CREDITS_ALONE) 44.dp else 8.dp) + lift + STATUS_TALL else 0.dp,
+    )
+}
+
+/** Alto de Casa y Trabajo, y de la pastilla del estado, con algo de aire. */
+private val PLACES_TALL = 42.dp
+private val STATUS_TALL = 28.dp
+
 /** Más bajo, el mapa no lleva la pastilla de en línea o sin conexión (estorba). */
 private val STATUS_HEIGHT = 220.dp
 
 /** Más angosto, los créditos del mapa van en dos renglones (como en `MapCanvas`). */
 private val NARROW_MAP = 320.dp
+
+/** Hasta este ancho los créditos llegan a lo de la izquierda: va arriba de ellos. */
+private val CREDITS_ALONE = 480.dp
+
+/** Desde este ancho caben la calle y, a su lado, Casa y Trabajo; si no, la calle sube [PLACES_LIFT]. */
+private val PLACES_BESIDE = 400.dp
+private val PLACES_LIFT = 44.dp
 
 /** Como se presenta LiteDash ante los servidores de mapas (lo piden sus políticas de uso). */
 private val MAP_USER_AGENT = "LiteDash/${BuildConfig.VERSION_NAME} (+https://litedash.dev)"

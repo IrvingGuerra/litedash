@@ -10,10 +10,11 @@ class OptionsPanelTest {
     fun eachWidgetGoesToItsOwnPanel() {
         assertEquals(Panel.CustomizeImage("a"), optionsPanelOf(TileTypes.IMAGE, "a"))
         assertEquals(Panel.CustomizeMap("a"), optionsPanelOf(TileTypes.MAP, "a"))
-        assertEquals(Panel.CustomizeCar("a"), optionsPanelOf(TileTypes.CAR, "a"))
+        // «Tu auto», en cualquiera de sus vistas.
+        for (type in listOf(TileTypes.CAR, TileTypes.ROAD)) assertEquals(Panel.CustomizeCar("a"), optionsPanelOf(type, "a"))
         for (type in WIDGET_OPTIONS) assertEquals(Panel.CustomizeWidget("a"), optionsPanelOf(type, "a"))
-        // Solo los medidores (y la carretera, que lleva velocímetro) abren el panel del medidor.
-        for (type in listOf(TileTypes.SPEEDOMETER, TileTypes.GAUGE, TileTypes.ROAD)) assertEquals(Panel.CustomizeGauge("a"), optionsPanelOf(type, "a"))
+        // Solo los medidores abren el panel del medidor.
+        for (type in listOf(TileTypes.SPEEDOMETER, TileTypes.GAUGE)) assertEquals(Panel.CustomizeGauge("a"), optionsPanelOf(type, "a"))
     }
 
     @Test

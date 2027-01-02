@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Velocità</string>
     <string name="road_speed_text">Solo numero</string>
+    <string name="road_speed_center">Al centro</string>
     <string name="road_speed_gauge">Tachimetro</string>
     <string name="road_speed_show">Mostra velocità</string>
     <string name="trip_time">Tempo</string>

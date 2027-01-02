@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Tốc độ</string>
     <string name="road_speed_text">Chỉ số</string>
+    <string name="road_speed_center">Ở giữa</string>
     <string name="road_speed_gauge">Đồng hồ tốc độ</string>
     <string name="road_speed_show">Hiện tốc độ</string>
     <string name="trip_time">Thời gian</string>

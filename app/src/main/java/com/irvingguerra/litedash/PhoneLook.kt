@@ -77,7 +77,7 @@ private fun readLook(context: Context, d: Dependencies): PhoneLook {
         solid = solidOf(prefs.cardOpacity),
         depth = prefs.glassDepth.stored,
         design = prefs.design.orEmpty(),
-        designs = galleryDesigns().map { PhoneDesign(it.id, context.getString(it.name)) } + prefs.mine.map { PhoneDesign(it.id, it.name) },
+        designs = galleryDesigns(using = prefs.design).map { PhoneDesign(it.id, context.getString(it.name)) } + prefs.mine.map { PhoneDesign(it.id, it.name) },
         page = d.dashboard.page,
         pages = d.dashboard.pageCount,
     )

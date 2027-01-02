@@ -15,10 +15,10 @@
 <b>English</b> · <a href="README.es.md">Español</a> &nbsp;|&nbsp; <b><a href="https://litedash.dev/en/">litedash.dev</a></b>
 </div>
 
-**LiteDash** is a **free, ad-free, open-source** home screen (launcher) for Android car and motorcycle head units, tablets and phones. It installs like any other app, **no flashing and no root**: if you don’t like it, uninstall it and everything is as it was. In **2.8 MB** it packs twelve one-tap Designs, your car in 3D, offline turn-by-turn navigation, an OBD2 scanner, tire pressure and your unit’s own FM radio. Everything is optional and off by default, so it stays fast even on 1 GB units.
+**LiteDash** is a **free, ad-free, open-source** home screen (launcher) for Android car and motorcycle head units, tablets and phones. It installs like any other app, **no flashing and no root**: if you don’t like it, uninstall it and everything is as it was. In **3.1 MB** it packs ten one-tap Designs, your car in 3D, offline turn-by-turn navigation, an OBD2 scanner, tire pressure and your unit’s own FM radio. Everything is optional and off by default, so it stays fast even on 1 GB units.
 
 <table>
-<tr><td width="50%" align="center"><img src="site/img/beforeafter/factory.webp" alt="Factory menu"><br><sub><b>Before:</b> the factory menu</sub></td><td width="50%" align="center"><img src="site/img/designs/boardwalk-en.webp" alt="LiteDash with the Boardwalk Design"><br><sub><b>After:</b> LiteDash with Boardwalk, one of twelve free Designs</sub></td></tr>
+<tr><td width="50%" align="center"><img src="site/img/beforeafter/factory.webp" alt="Factory menu"><br><sub><b>Before:</b> the factory menu</sub></td><td width="50%" align="center"><img src="site/img/designs/boardwalk-en.webp" alt="LiteDash with the Boardwalk Design"><br><sub><b>After:</b> LiteDash with Boardwalk, one of ten free Designs</sub></td></tr>
 </table>
 
 **Like it? Star the repo** ⭐ (top right). It helps more people find it.
@@ -27,13 +27,13 @@
 
 ## Designs
 
-Twelve complete styles. One tap changes the layout, colors, map and wallpaper, and **Undo** takes you back. Most come in several tones, and day and night follow the clock, the light sensor or your headlights. Save your own home screen as **Your Design**, with a name.
+Ten complete styles. One tap changes the layout, colors, map and wallpaper, and **Undo** takes you back. Most come in several tones, and day and night follow the clock, the light sensor or your headlights. Save your own home screen as **Your Design**, with a name.
 
 <table>
-<tr><td width="33%" align="center"><img src="site/img/designs/boardwalk-en.webp" alt="Boardwalk"><br><b>Boardwalk</b><br><sub>Neon pink and teal sea, always at night.</sub></td><td width="33%" align="center"><img src="site/img/designs/zenith-en.webp" alt="Zenith"><br><b>Zenith</b><br><sub>Your car from above, everything at hand.</sub></td><td width="33%" align="center"><img src="site/img/designs/mosaic-en.webp" alt="Mosaic"><br><b>Mosaic</b><br><sub>All in cards, over the sunset.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/ring-en.webp" alt="Ring"><br><b>Ring</b><br><sub>A huge arc shows your speed.</sub></td><td width="33%" align="center"><img src="site/img/designs/cockpit-en.webp" alt="Cockpit"><br><b>Cockpit</b><br><sub>A car’s dashboard: the needle and the map.</sub></td><td width="33%" align="center"><img src="site/img/designs/horizon-en.webp" alt="Horizon"><br><b>Horizon</b><br><sub>A huge clock over the landscape.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/graphite-en.webp" alt="Graphite"><br><b>Graphite</b><br><sub>Dark and refined. The default.</sub></td><td width="33%" align="center"><img src="site/img/designs/cloud-en.webp" alt="Cloud"><br><b>Cloud</b><br><sub>Light, airy and calm.</sub></td><td width="33%" align="center"><img src="site/img/designs/track-en.webp" alt="Track"><br><b>Track</b><br><sub>Sporty, black and red.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/route-en.webp" alt="Route"><br><b>Route</b><br><sub>The map is the page.</sub></td><td width="33%" align="center"><img src="site/img/designs/neon-en.webp" alt="Neon"><br><b>Neon</b><br><sub>Night mode with a glow.</sub></td><td width="33%" align="center"><img src="site/img/designs/emerald-en.webp" alt="Emerald"><br><b>Emerald</b><br><sub>Aurora at night, mist by day.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/classic-en.webp" alt="Classic"><br><b>Classic</b><br><sub>Your car front and center, with what you use most below.</sub></td><td width="33%" align="center"><img src="site/img/designs/simple-en.webp" alt="Simple"><br><b>Simple</b><br><sub>Clean and roomy: your map, your music and your car.</sub></td><td width="33%" align="center"><img src="site/img/designs/route-en.webp" alt="Route"><br><b>Route</b><br><sub>A big map, with your speed, music and tires beside it.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/zenith-en.webp" alt="Zenith"><br><b>Zenith</b><br><sub>Your car from above, full size, next to your map.</sub></td><td width="33%" align="center"><img src="site/img/designs/mosaic-en.webp" alt="Mosaic"><br><b>Mosaic</b><br><sub>Glass cards, with everything in view.</sub></td><td width="33%" align="center"><img src="site/img/designs/ring-en.webp" alt="Ring"><br><b>Ring</b><br><sub>A huge speedometer in the middle, the rest at its sides.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/round-en.webp" alt="Dial"><br><b>Dial</b><br><sub>Music and time in circles, with your car in the middle.</sub></td><td width="33%" align="center"><img src="site/img/designs/boardwalk-en.webp" alt="Boardwalk"><br><b>Boardwalk</b><br><sub>Neon pink and teal sea, always at night.</sub></td><td width="33%" align="center"><img src="site/img/designs/cockpit-en.webp" alt="Cockpit"><br><b>Cockpit</b><br><sub>Your car's dashboard: speed in the center, your gauges at the sides.</sub></td></tr>
+<tr><td></td><td width="33%" align="center"><img src="site/img/designs/horizon-en.webp" alt="Horizon"><br><b>Horizon</b><br><sub>A huge clock over the landscape.</sub></td><td></td></tr>
 </table>
 
 They are in **Settings → Home and appearance → Design**.
@@ -116,7 +116,7 @@ No. Internet is used only for what you ask for: maps, online routes, weather, ca
 </details>
 
 <details><summary><b>Will it slow down my unit?</b></summary>
-It is built for modest units: 2.8 MB, and every module is off until you turn it on. What is off uses no memory, battery or permissions.
+It is built for modest units: 3.1 MB, and every module is off until you turn it on. What is off uses no memory, battery or permissions.
 </details>
 
 <details><summary><b>I built it from source and some cars are missing</b></summary>
@@ -163,6 +163,8 @@ LiteDash is free and will stay free. If it helps you:
 Code under [GPL-3.0](LICENSE). The LiteDash name and logo are not covered by that license. Maps © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 The factory tire-pressure recipes over OBD (`feature/obd/.../FactoryTires.kt`) are derived from [OBDb](https://github.com/OBDb), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), adapted.
+
+The factory car pictures (`feature/car/src/main/res/drawable-nodpi/factory_car_*.webp`) are rendered from [“Tesla M3 model”](https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705) by wintrez, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified: simplified, without badges, repainted.
 
 FM radio control on NWD and Hengchen units (`feature/music/.../NwdRadio.kt`, `HcnRadio.kt`) is based on information from [OpenRadioFM](https://github.com/kapi21/OpenRadioFM) (Apache-2.0) and [Radio+](https://github.com/edman01/radio-plus-open) (MIT).
 

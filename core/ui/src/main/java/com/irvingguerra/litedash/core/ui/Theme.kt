@@ -329,6 +329,17 @@ fun Card(
     Box(m) { CompositionLocalProvider(LocalColors provides inner, LocalTextShadow provides shadow) { content() } }
 }
 
+/** Una tarjeta redonda con la misma piel que las demás (la esfera del reloj, la música redonda). */
+@Composable
+fun Disc(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val c = LocalColors.current
+    val look = LocalCardLook.current
+    val inner = remember(c, look.style) { contentColors(c, look, plain = false) }
+    Box(modifier.clip(CircleShape).skinSurface(look, c, CircleShape), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalColors provides inner) { content() }
+    }
+}
+
 /**
  * Botón redondo con ícono, objetivo táctil de 56 dp como pide el plan; [label] = lo que dice el lector de pantalla.
  * Con un [background] translúcido propio (los que flotan sobre el mapa) lleva la orilla de luz del vidrio.

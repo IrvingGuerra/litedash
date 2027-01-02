@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">ความเร็ว</string>
     <string name="road_speed_text">ตัวเลขอย่างเดียว</string>
+    <string name="road_speed_center">ตรงกลาง</string>
     <string name="road_speed_gauge">มาตรวัดความเร็ว</string>
     <string name="road_speed_show">แสดงความเร็ว</string>
     <string name="trip_time">เวลา</string>

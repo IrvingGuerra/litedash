@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">车速</string>
     <string name="road_speed_text">仅数字</string>
+    <string name="road_speed_center">居中</string>
     <string name="road_speed_gauge">车速表</string>
     <string name="road_speed_show">显示车速</string>
     <string name="trip_time">时间</string>

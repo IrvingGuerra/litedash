@@ -79,6 +79,7 @@ import com.irvingguerra.litedash.feature.music.NotificationService
 import com.irvingguerra.litedash.feature.navigation.NavigationRepository
 import com.irvingguerra.litedash.feature.navigation.TurnInstruction
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 import kotlinx.coroutines.delay
@@ -87,8 +88,9 @@ import kotlinx.coroutines.delay
 data class TileSpec(val type: String, val name: Int, val limits: SizeLimits, val initialSize: Pair<Int, Int>, val detail: Int? = null)
 
 val TileSpecs = listOf(
-    TileSpec(TileTypes.CAR, R.string.tile_car, SizeLimits(4, 4), 10 to 6, R.string.tile_car_help),
-    TileSpec(TileTypes.ROAD, R.string.tile_road, SizeLimits(4, 4), 10 to 6, R.string.tile_road_help),
+    TileSpec(TileTypes.CAR, R.string.your_car, SizeLimits(4, 4), 10 to 6, R.string.car_widget_help),
+    // La vista en carretera del mismo widget ([CarView]): no se ofrece aparte.
+    TileSpec(TileTypes.ROAD, R.string.your_car, SizeLimits(4, 4), 10 to 6, R.string.car_widget_help),
     TileSpec(TileTypes.IMAGE, R.string.tile_image, SizeLimits(4, 2), 6 to 4, R.string.tile_image_help),
     TileSpec(TileTypes.MUSIC, R.string.tile_music, SizeLimits(6, 2), 8 to 2, R.string.tile_music_help),
     TileSpec(TileTypes.RADIO, R.string.tile_radio, SizeLimits(6, 2), 8 to 2, R.string.tile_radio_help),
@@ -152,7 +154,7 @@ fun isShortScreen(): Boolean = windowHeightDp() < 480
  * pintarla en chico junto a un reloj grande, y la fecha. [markerFirst]: el idioma pone la marca antes
  * de la hora (japonés, coreano, chino: «午後 3:36»).
  */
-data class Clock(val time: String, val marker: String?, val date: String, val markerFirst: Boolean = false) {
+data class Clock(val time: String, val marker: String?, val date: String, val markerFirst: Boolean = false, val hour: Int = 0, val minute: Int = 0) {
     val full get() = when {
         marker == null -> time
         markerFirst -> "$marker $time"
@@ -207,7 +209,8 @@ fun rememberClock(): Clock {
     // La zona se lee al formatear: muchas pantallas la ponen por red o GPS después de arrancar.
     val zone = TimeZone.getDefault()
     listOfNotNull(time, marker, date).forEach { it.timeZone = zone }
-    return Clock(time.format(now), marker?.format(now), date.format(now).replaceFirstChar { it.uppercase(language) }, markerFirst)
+    val calendar = Calendar.getInstance(zone).apply { this.time = now }
+    return Clock(time.format(now), marker?.format(now), date.format(now).replaceFirstChar { it.uppercase(language) }, markerFirst, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE))
 }
 
 /** La hora en grande con la marca de 12 h en chico a un lado (si la hay). */
@@ -235,7 +238,7 @@ fun BigTime(clock: Clock, style: TextStyle) {
 }
 
 @Composable
-fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true) {
+fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true, hands: Boolean = false, centered: Boolean = false) {
     val c = LocalColors.current
     val clock = rememberClock()
     val hello = greeting(driverName)
@@ -244,9 +247,10 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
     val line = if (hello != null && shownDate != null) stringResource(R.string.two_parts, hello, shownDate) else hello ?: shownDate.orEmpty()
     // Solo si ya hay temperatura vigente (con permiso y ya bajada): si no, ni esquina ni píldora vacía.
     val current = if (weather != null && weather.active) rememberWeather(weather) else null
+    if (hands) return CardOrBare(Modifier.fillMaxSize()) { HandsClock(clock, hello, shownDate, current) }
     val fontScale = LocalDensity.current.fontScale
     CardOrBare(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.CenterStart) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart) {
             // El reloj crece con la pieza: en 1 fila es discreto, en 2 o más es protagonista; lo limita lo que
             // quepa a lo ancho (con la a.m./p.m.) y a lo alto (con la fecha y el clima), para que nunca se corte.
             val tall = maxHeight > 120.dp
@@ -265,15 +269,18 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
             val withWeather = hasWeather &&
                 if (tall) room(pill = true) >= CLOCK_MIN_FONT * CLOCK_LINE else maxWidth.value - corner.value >= width(CLOCK_MIN_FONT)
             val timeWidth = if (withWeather && !tall) maxWidth - corner else maxWidth
-            val fits = fitFont(clock.time, timeWidth, maxHeight, if (tall) 0.42f else 0.5f, min = CLOCK_MIN_FONT, max = if (maxHeight > CLOCK_HUGE_FROM) 220f else 104f, extraChars = extra)
+            // Al centro y con alto de sobra, la hora manda en la página: llena lo que haya.
+            val huge = maxHeight > CLOCK_HUGE_FROM
+            val share = if (centered && huge) 0.66f else if (tall) 0.42f else 0.5f
+            val fits = fitFont(clock.time, timeWidth, maxHeight, share, min = CLOCK_MIN_FONT, max = if (!huge) 104f else if (centered) 400f else 220f, extraChars = extra)
             // Que la hora, la fecha y la píldora quepan juntas a lo alto (sin bajar de la letra más chica)…
             var size = minOf(fits, room(withWeather && tall) / CLOCK_LINE / fontScale).coerceAtLeast(CLOCK_MIN_FONT / fontScale)
             // …y a lo ancho con la a.m./p.m. a su tamaño real (con letra chica pesa más de lo que supone fitFont).
             while (size * fontScale > CLOCK_MIN_FONT && width(size * fontScale) > timeWidth.value) size -= 1f
             if (withWeather && !tall) Box(Modifier.align(Alignment.TopEnd)) { WeatherChip(current!!) }
-            Column {
+            Column(horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
                 BigTime(clock, Typography.clock.copy(fontSize = size.sp))
-                if (line.isNotEmpty()) Label(line, Typography.body, c.textMuted, maxLines = 1)
+                if (line.isNotEmpty()) Label(line, if (centered && huge) Typography.subtitle else Typography.body, c.textMuted, maxLines = 1)
                 if (withWeather && tall) Box(
                     Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50)).background(c.surfaceHigh).padding(horizontal = 12.dp, vertical = 4.dp),
                 ) { WeatherChip(current!!) }
@@ -482,7 +489,9 @@ private fun Places(app: App?, home: String?, work: String?, onPlace: (String) ->
     // Angosta con atajos: el mapa y los botones (ellos dicen a dónde); el título, si cabe.
     // Muy angosta: sin mapa, para que "Casa" y "Trabajo" no se corten.
     val withMap = !hasPlaces || width - thumb >= 180.dp
-    val withTitle = !hasPlaces || width - thumb >= 360.dp
+    // Sin atajos y angosta, solo el mapa: el título quedaba en «…».
+    val withTitle = width - thumb >= if (hasPlaces) 360.dp else TITLE_ROOM
+    if (!hasPlaces && !withTitle) return MapArt(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.inner)))
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         if (withMap) MapArt(Modifier.size(thumb).clip(RoundedCornerShape(Radius.inner)))
         if (withTitle) Box(Modifier.weight(1f).padding(horizontal = 12.dp)) { title() }
@@ -490,6 +499,9 @@ private fun Places(app: App?, home: String?, work: String?, onPlace: (String) ->
         Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { places() }
     }
 }
+
+/** Junto al mapa dibujado, con menos de esto el título no se lee. */
+private val TITLE_ROOM = 120.dp
 
 /**
  * Un mapa sugerido: calles y una ruta del color de la interfaz que llega a su pin. Dibujado, así que

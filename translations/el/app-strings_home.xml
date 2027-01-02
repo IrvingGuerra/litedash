@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Ταχύτητα</string>
     <string name="road_speed_text">Μόνο αριθμός</string>
+    <string name="road_speed_center">Στο κέντρο</string>
     <string name="road_speed_gauge">Ταχύμετρο</string>
     <string name="road_speed_show">Εμφάνιση ταχύτητας</string>
     <string name="trip_time">Χρόνος</string>

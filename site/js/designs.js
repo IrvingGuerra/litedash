@@ -1,11 +1,11 @@
-/* Twelve Designs: a thumbnail swaps the big screenshot, the caption and the page colour (--mundo).
+/* Ten Designs: a thumbnail swaps the big screenshot, the caption and the page colour (--mundo).
    It walks through them on its own while in view, until you pick one. No JS = the first screenshot and the list. */
 (() => {
   const root = document.querySelector('[data-demo="designs"]');
   if (!root) return;
   const BASE = document.body.dataset.base || '';
   const SUF = document.body.dataset.suffix || '';
-  const url = id => BASE + 'img/designs/' + id + SUF + '.webp';
+  const url = id => BASE + 'img/designs/' + id + SUF + '.webp?v=20270102';
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const screen = root.querySelector('.ld-designs-screen');
   const first = screen.querySelector('img');

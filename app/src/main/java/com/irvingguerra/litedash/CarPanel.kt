@@ -18,7 +18,7 @@ import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 
 /**
- * Personalizar el auto 3D ([tileId]): su vista (3D o desde arriba, y ahí sus faros), si lleva la tarjeta de fondo de los
+ * Personalizar «Tu auto» ([tileId]) en 3D o desde arriba (en carretera, [CustomizeGaugePanel]): su vista ([CarViewPicker]), desde arriba sus faros, si lleva la tarjeta de fondo de los
  * demás widgets ([WidgetFlags.CARD]) y, con el módulo Llantas y en la vista 3D, si lleva la presión de las llantas (se
  * guarda en la pieza, [TileTires]) y dónde van (en las ruedas o en las esquinas, como en Ajustes → Llantas). Sin vista
  * previa: un segundo auto 3D pesaría de más en las pantallas sencillas, y el de atrás ya se ve.
@@ -40,16 +40,17 @@ fun CustomizeCarPanel(d: Dependencies, tileId: String, close: () -> Unit) {
             Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Label(stringResource(R.string.car_view), Typography.label, c.textMuted)
-            Segmented(
-                listOf(false to stringResource(R.string.car_view_3d), true to stringResource(R.string.car_view_top)),
-                WidgetFlags.carFromAbove(tile.data),
-                { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.VIEW, if (it) WidgetFlags.VIEW_TOP else null)) },
-            )
+            CarViewPicker(d, tile)
+            AutoRoadOption(d, tile)
             if (WidgetFlags.carFromAbove(tile.data)) SwitchRow(
                 stringResource(R.string.car_lights),
                 WidgetFlags.carLights(tile.data),
                 { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.LIGHTS, if (it) WidgetFlags.LIGHTS_ON else null)) },
+            )
+            if (WidgetFlags.carFromAbove(tile.data)) SwitchRow(
+                stringResource(R.string.road_speed_show),
+                WidgetFlags.carSpeed(tile.data),
+                { d.dashboard.setData(tileId, WidgetFlags.put(tile.data, WidgetFlags.TOP_SPEED, if (it) WidgetFlags.TOP_SPEED_ON else null)) },
             )
             SwitchRow(
                 stringResource(R.string.car_card),

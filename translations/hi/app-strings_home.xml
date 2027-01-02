@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">स्पीड</string>
     <string name="road_speed_text">सिर्फ़ नंबर</string>
+    <string name="road_speed_center">बीच में</string>
     <string name="road_speed_gauge">स्पीडोमीटर</string>
     <string name="road_speed_show">स्पीड दिखाएँ</string>
     <string name="trip_time">समय</string>

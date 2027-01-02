@@ -1,8 +1,10 @@
 package com.irvingguerra.litedash.feature.music
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Icons
@@ -33,8 +36,33 @@ fun MusicTile(
     onOpen: (() -> Unit)? = null,
     /** Las ondas que eligió el widget ([WaveStyle.stored]); null = sin ondas (de fábrica). */
     waves: String? = null,
+    /** Los tres botones como íconos sueltos, sin el círculo de play. */
+    minimal: Boolean = false,
+    /** La carátula sola, sin fondo ([MediaTile]). */
+    bareCover: Boolean = false,
+    /** La carátula llena la tarjeta, también sin vidrio ([MediaTile]). */
+    fullCover: Boolean = false,
+    /** En un círculo ([RoundPlayer]); en un widget muy bajo no se leería y va la tarjeta de siempre. */
+    round: Boolean = false,
 ) {
-    val c = LocalColors.current
+    val tile: @Composable (Boolean) -> Unit = { disc -> MusicCard(repo, revision, modifier, artwork, skip, onOpen, waves, minimal, bareCover, fullCover, disc) }
+    if (round) BoxWithConstraints(Modifier.fillMaxSize()) { tile(minOf(maxWidth, maxHeight) >= ROUND_MIN) } else tile(false)
+}
+
+@Composable
+private fun MusicCard(
+    repo: MusicRepository,
+    revision: Int,
+    modifier: Modifier,
+    artwork: Boolean,
+    skip: Boolean,
+    onOpen: (() -> Unit)?,
+    waves: String?,
+    minimal: Boolean,
+    bareCover: Boolean,
+    fullCover: Boolean,
+    round: Boolean,
+) {
     val wave = WaveStyle.of(waves)
     val song = repo.song
     val label = sourceLabel(repo, song)
@@ -46,9 +74,12 @@ fun MusicTile(
         // Cargando se pinta como pausa: tocarlo cancela la carga.
         controls = { m, compact ->
             // Sin por dónde darle play a la app de Bluetooth de marca: sin ▶ (lo dice el texto, [SongText]), con la salida a Connect.
+            // Los de aquí, no los del tema: sobre la carátula van en blanco ([CoverBleed]).
+            val on = LocalColors.current
             if (repo.phoneOnly) PhoneLinkButton(repo, m) else Controls(
                 repo, song?.playing == true, m, loading = song?.buffering == true, compact = compact,
-                playBackground = c.text, playColor = c.background,
+                playSize = if (minimal) MINIMAL_PLAY else 56.dp, gap = if (minimal) MINIMAL_GAP else 0.dp,
+                playBackground = if (minimal) Color.Transparent else on.text, playColor = if (minimal) on.text else on.background,
             )
         },
         needsAccess = repo.needsAccess,
@@ -56,11 +87,18 @@ fun MusicTile(
         skip = skip,
         onOpen = onOpen,
         tinted = true,
+        bareCover = bareCover,
+        fullCover = fullCover,
+        disc = if (round) ({ RoundPlayer(repo, song, label, artwork, skip, minimal) }) else null,
         onNext = { repo.next() },
         onPrevious = { repo.previous() },
         overlay = wave?.let { style -> { MusicWaves(style, song?.playing == true) } },
     )
 }
+
+/** Sin círculo, play se distingue por su tamaño. */
+private val MINIMAL_PLAY = 76.dp
+private val MINIMAL_GAP = 12.dp
 
 /** De dónde suena, para la etiqueta: la app que suena (o la elegida) o el método; nunca repite el título. */
 @Composable
@@ -75,7 +113,7 @@ private fun sourceLabel(repo: MusicRepository, song: Song?): String {
 
 /** Título, artista (o lo que esté pasando) y la barra de avance; sin nada, la pista que no repite [label]. */
 @Composable
-private fun SongText(repo: MusicRepository, song: Song?, tall: Boolean, label: String) {
+internal fun SongText(repo: MusicRepository, song: Song?, tall: Boolean, label: String) {
     val c = LocalColors.current
     val opening = repo.starting
     if (song == null && opening != null) {

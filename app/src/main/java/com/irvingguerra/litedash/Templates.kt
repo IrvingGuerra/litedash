@@ -77,8 +77,8 @@ private fun nameOf(p: Template) = when (p) {
     Template.VERTICAL_MAP -> R.string.template_vertical_map
     Template.MAP_BACKGROUND -> R.string.template_map_background
     // Las de los Diseños no salen aquí (tienen su galería): ninguna pestaña las lleva.
-    Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_ROUTE, Template.DESIGN_COLUMN,
-    Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST, Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_BOARDWALK, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON -> error("$p es de un Diseño")
+    Template.DESIGN_CLASSIC, Template.DESIGN_SIMPLE, Template.DESIGN_ROUTE, Template.DESIGN_GRAPHITE, Template.DESIGN_CLOUD, Template.DESIGN_TRACK, Template.DESIGN_COLUMN,
+    Template.DESIGN_NEON, Template.DESIGN_SAND, Template.DESIGN_FOREST, Template.DESIGN_ZENITH, Template.DESIGN_MOSAIC, Template.DESIGN_RING, Template.DESIGN_ROUND, Template.DESIGN_BOARDWALK, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON -> error("$p es de un Diseño")
 }
 
 /**

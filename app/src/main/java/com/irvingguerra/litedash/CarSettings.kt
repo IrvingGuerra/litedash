@@ -67,7 +67,8 @@ import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.feature.apps.normalize
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
-import com.irvingguerra.litedash.feature.car.CarDrawing
+import com.irvingguerra.litedash.feature.car.FactoryCar
+import com.irvingguerra.litedash.feature.car.FactoryView
 import com.irvingguerra.litedash.feature.car.CarExtras
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.CarRepository
@@ -190,7 +191,7 @@ private fun CarPicture(prefs: Preferences, cars: CarRepository, pkg: CarPackage?
         if (pkg != null) {
             CarTurntable(cars, pkg, prefs.carPaint, Modifier.fillMaxWidth().fillMaxHeight(0.72f), prefs.carAngle, { prefs.carAngle = it }, stage = prefs.carStageLook)
         } else {
-            CarDrawing(prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
+            FactoryCar(FactoryView.QUARTER, prefs.carColor, Modifier.fillMaxWidth().align(Alignment.Center))
         }
     }
 }
@@ -338,7 +339,7 @@ private fun DownloadedModels(prefs: Preferences, cars: CarRepository, catalog: L
     val installed = cars.installed
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ModelCard(stringResource(R.string.model_generic), selected = prefs.carModel == null, onClick = { prefs.carModel = null }) { m ->
-            CarDrawing(prefs.carColor, m)
+            FactoryCar(FactoryView.QUARTER, prefs.carColor, m)
         }
         for (p in installed) {
             ModelCard("${p.make} ${p.name}", selected = prefs.carModel == p.id, onClick = { prefs.carModel = p.id }) { m ->

@@ -1,6 +1,5 @@
 package com.irvingguerra.litedash
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -25,7 +25,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -47,6 +46,8 @@ import com.irvingguerra.litedash.core.ui.Typography
 import com.irvingguerra.litedash.core.vehicle.Signal
 import com.irvingguerra.litedash.core.vehicle.watch
 import com.irvingguerra.litedash.feature.car.CAR_ASPECT
+import com.irvingguerra.litedash.feature.car.FactoryCar
+import com.irvingguerra.litedash.feature.car.FactoryView
 import com.irvingguerra.litedash.feature.car.CarPackage
 import com.irvingguerra.litedash.feature.car.CarStill
 import com.irvingguerra.litedash.feature.car.REAR_TURN
@@ -165,8 +166,7 @@ fun RoadView(
                 // Sin reflejo: va sobre el asfalto (el reflejo es del auto 3D en su piso).
                 CarStill(d.cars, pkg, d.prefs.carPaint, Modifier.fillMaxSize(), turn = REAR_TURN, onReady = onReady, reflection = false)
             } else {
-                ReadyNow(onReady)
-                Canvas(Modifier.fillMaxSize()) { drawRear(d.prefs.carColor) }
+                FactoryCar(FactoryView.REAR, d.prefs.carColor, Modifier.fillMaxHeight().align(Alignment.Center), onReady)
             }
         }
         if (onTires != null) RoadTirePills(d, onTires, carBox)
@@ -179,6 +179,11 @@ fun RoadView(
         val big = (height.value * 0.16f).coerceIn(30f, 96f)
         when (look.speed) {
             RoadSpeed.TEXT -> Column(Modifier.padding(16.dp)) {
+                Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
+                Label(speedUnit(miles), Typography.small, c.textMuted, maxLines = 1)
+            }
+            // Al centro, arriba del auto: el número grande y su unidad debajo.
+            RoadSpeed.CENTER -> Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), maxLines = 1)
                 Label(speedUnit(miles), Typography.small, c.textMuted, maxLines = 1)
             }
@@ -208,11 +213,30 @@ fun RoadView(
             }
         }
         if (!obdOn && !gps) {
-            Box(Modifier.align(Alignment.TopCenter).padding(top = 16.dp)) {
-                Button(stringResource(R.string.tap_to_enable), ask, primary = true)
+            // Con la velocidad al centro, el botón va debajo de ella.
+            Box(Modifier.align(Alignment.TopCenter).padding(top = if (look.speed == RoadSpeed.CENTER) height * 0.34f else 16.dp)) {
+                Button(stringResource(R.string.map_allow_location), ask, primary = true)
             }
         }
     }
+}
+
+/**
+ * Tu velocidad al momento (escáner o GPS) para ponerla sobre otro dibujo de tu auto, con el número de [big] sp y su
+ * unidad al lado. Sin escáner ni permiso de ubicación, el botón para darlo.
+ */
+@Composable
+internal fun LiveSpeed(d: Dependencies, big: Float, modifier: Modifier = Modifier) {
+    val obdOn = rememberObd(d)?.state == ObdState.ON
+    val (gps, ask) = rememberGpsPermission(d)
+    if (gps) KeepTripRunning(d.trip)
+    val shown = shownKmh(watchShownSpeed(d), d.prefs.speedCorrection)
+    val miles = d.prefs.units.miles
+    if (obdOn || gps) Row(modifier) {
+        val silent = shown == null && d.trip.speedSilent
+        Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), modifier = Modifier.alignByBaseline(), maxLines = 1)
+        Label(speedUnit(miles), Typography.body, LocalColors.current.textMuted, modifier = Modifier.alignByBaseline().padding(start = 8.dp), maxLines = 1)
+    } else Box(modifier) { Button(stringResource(R.string.map_allow_location), ask, primary = true) }
 }
 
 /** Las máscaras que desvanecen la carretera hacia las cuatro orillas (no dependen de nada). */
@@ -251,8 +275,9 @@ private fun DrawScope.drawRoad(paint: RoadPaint, lines: Color, phase: Float, eff
     val h = size.height
     val horizon = h * HORIZON
     val center = w / 2
-    // Media carretera a la altura de abajo: casi todo el ancho.
-    val halfNear = w * 0.62f
+    // Media carretera a la altura de abajo: casi todo el ancho; en un widget muy ancho, la que le queda al auto (que se
+    // mide por el alto).
+    val halfNear = minOf(w * 0.62f, h * 1.24f)
     fun y(z: Float) = horizon + (h - horizon) * NEAR_M / z
     fun half(z: Float) = halfNear * NEAR_M / z
 
@@ -325,23 +350,4 @@ private fun DrawScope.drawRoad(paint: RoadPaint, lines: Color, phase: Float, eff
             drawLine(lines.copy(alpha = 0.45f * effect * t), a, b, strokeWidth = (1f + 2.5f * t) * density, cap = StrokeCap.Round)
         }
     }
-}
-
-/** Sin modelo del catálogo: un auto de espaldas sencillo, del color del tuyo. */
-private fun DrawScope.drawRear(color: Color) {
-    val w = size.width
-    val h = size.height
-    val bodyW = w * 0.34f
-    val left = (w - bodyW) / 2
-    val wheel = Color(0xFF121417)
-    // Llantas, carrocería, cristal trasero y calaveras.
-    drawRoundRect(wheel, Offset(left + bodyW * 0.04f, h * 0.70f), Size(bodyW * 0.16f, h * 0.24f), CornerRadius(h * 0.03f))
-    drawRoundRect(wheel, Offset(left + bodyW * 0.80f, h * 0.70f), Size(bodyW * 0.16f, h * 0.24f), CornerRadius(h * 0.03f))
-    drawRoundRect(color, Offset(left + bodyW * 0.08f, h * 0.22f), Size(bodyW * 0.84f, h * 0.36f), CornerRadius(h * 0.10f))
-    drawRoundRect(color, Offset(left, h * 0.46f), Size(bodyW, h * 0.36f), CornerRadius(h * 0.07f))
-    drawRoundRect(Color(0xFF1B1F24), Offset(left + bodyW * 0.17f, h * 0.27f), Size(bodyW * 0.66f, h * 0.19f), CornerRadius(h * 0.05f))
-    val light = Color(0xFFE5484D)
-    drawRoundRect(light, Offset(left + bodyW * 0.03f, h * 0.53f), Size(bodyW * 0.24f, h * 0.07f), CornerRadius(h * 0.03f))
-    drawRoundRect(light, Offset(left + bodyW * 0.73f, h * 0.53f), Size(bodyW * 0.24f, h * 0.07f), CornerRadius(h * 0.03f))
-    drawRoundRect(Color.Black.copy(alpha = 0.25f), Offset(left + bodyW * 0.30f, h * 0.66f), Size(bodyW * 0.40f, h * 0.08f), CornerRadius(h * 0.02f))
 }

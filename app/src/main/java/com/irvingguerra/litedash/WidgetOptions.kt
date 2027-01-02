@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.LocalCardLook
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.LocalPlainCard
 import com.irvingguerra.litedash.core.ui.Segmented
@@ -62,6 +63,38 @@ object WidgetFlags {
 
     /** Las ondas del widget Música ("waves=wave|bars|blocks|sand"). De fábrica sin ondas: no se escribe. */
     const val WAVES = "waves"
+
+    /** Música: los botones como íconos sueltos ("controls=minimal"). De fábrica, play en su círculo: no se escribe. */
+    const val CONTROLS = "controls"
+    const val CONTROLS_MINIMAL = "minimal"
+
+    /** Si el reproductor [data] lleva los botones minimalistas ([CONTROLS]). */
+    fun minimalControls(data: String) = value(data, CONTROLS) == CONTROLS_MINIMAL
+
+    /** Música: la carátula con su cuadro de fondo y la tarjeta teñida (de fábrica), sola ("off") o llenando la tarjeta ("full"). */
+    const val BACKDROP = "backdrop"
+    const val BACKDROP_OFF = "off"
+    const val BACKDROP_FULL = "full"
+
+    fun fullCover(data: String) = value(data, BACKDROP) == BACKDROP_FULL
+
+    /** Música: en un círculo ("shape=round"). De fábrica, su tarjeta: no se escribe. */
+    const val SHAPE = "shape"
+    const val SHAPE_ROUND = "round"
+
+    fun round(data: String) = value(data, SHAPE) == SHAPE_ROUND
+
+    /** Hora: con manecillas ("face=hands"). De fábrica, en números: no se escribe. */
+    const val FACE = "face"
+    const val FACE_HANDS = "hands"
+
+    fun clockHands(data: String) = value(data, FACE) == FACE_HANDS
+
+    /** Hora en números: al centro del widget ("align=center"). De fábrica, a la izquierda: no se escribe. */
+    const val ALIGN = "align"
+    const val ALIGN_CENTER = "center"
+
+    fun clockCentered(data: String) = value(data, ALIGN) == ALIGN_CENTER
     const val NAME = "name"
     const val BUTTONS = "buttons"
     const val NUMBER = "number"
@@ -104,6 +137,16 @@ object WidgetFlags {
     /** Si el auto [data] visto desde arriba lleva los faros prendidos ([LIGHTS]). */
     fun carLights(data: String) = value(data, LIGHTS) == LIGHTS_ON
 
+    /** Tu velocidad adelante del auto visto desde arriba ("top_speed=on"). De fábrica sin ella: no se escribe. */
+    const val TOP_SPEED = "top_speed"
+    const val TOP_SPEED_ON = "on"
+
+    /** Si el auto [data] visto desde arriba lleva tu velocidad adelante ([TOP_SPEED]). */
+    fun carSpeed(data: String) = value(data, TOP_SPEED) == TOP_SPEED_ON
+
+    /** Desde qué velocidad «Tu auto» pasa solo a la carretera ("road_at=20", [RoadAt]). De fábrica nunca: no se escribe. */
+    const val ROAD_AT = "road_at"
+
     /** Si el auto 3D o la carretera [data] lleva tarjeta de fondo ([CARD]). */
     fun carCard(data: String) = value(data, CARD) == CARD_ON
 
@@ -119,6 +162,35 @@ object WidgetFlags {
     /** [data] con la opción [key] en [value] (null la borra); las demás no se tocan. */
     fun put(data: String, key: String, value: String?): String =
         (data.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") } + listOfNotNull(value?.let { "$key=$it" })).joinToString(";")
+}
+
+/** Un título y sus opciones excluyentes, guardadas en [key] ("" = la de fábrica: no se escribe). */
+@Composable
+private fun ChoiceRow(d: Dependencies, tile: Tile, title: Int, key: String, vararg options: Pair<String, Int>) {
+    Label(stringResource(title), Typography.label, LocalColors.current.textMuted)
+    Segmented(
+        options.map { (value, name) -> value to stringResource(name) },
+        WidgetFlags.value(tile.data, key).orEmpty(),
+        { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, key, it.ifEmpty { null })) },
+    )
+}
+
+/** Cómo va la carátula del widget Música. Con vidrio, la de fábrica ya llena la tarjeta: solo quedan dos. */
+@Composable
+private fun CoverRow(d: Dependencies, tile: Tile) {
+    val glass = LocalCardLook.current.style.see
+    val stored = WidgetFlags.value(tile.data, WidgetFlags.BACKDROP).orEmpty()
+    Label(stringResource(R.string.option_cover), Typography.label, LocalColors.current.textMuted)
+    Segmented(
+        listOfNotNull(
+            WidgetFlags.BACKDROP_OFF to stringResource(R.string.option_cover_alone),
+            ("" to stringResource(R.string.option_cover_framed)).takeIf { !glass },
+            WidgetFlags.BACKDROP_FULL to stringResource(R.string.option_cover_full),
+        ),
+        if (glass && stored.isEmpty()) WidgetFlags.BACKDROP_FULL else stored,
+        { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.BACKDROP, it.ifEmpty { null })) },
+    )
+    if (!glass && stored.isEmpty()) Label(stringResource(R.string.option_cover_framed_help), Typography.small, LocalColors.current.textMuted, maxLines = 2)
 }
 
 /** La app que eligió el widget (lo de antes del primer ";", si no es una opción), o null. */
@@ -230,6 +302,9 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
     val c = LocalColors.current
     when (tile.type) {
         TileTypes.CLOCK -> {
+            ChoiceRow(d, tile, R.string.option_face, WidgetFlags.FACE, "" to R.string.option_face_numbers, WidgetFlags.FACE_HANDS to R.string.option_face_hands)
+            // Las manecillas siempre van al centro.
+            if (!WidgetFlags.clockHands(tile.data)) ChoiceRow(d, tile, R.string.bar_place, WidgetFlags.ALIGN, "" to R.string.split_left, WidgetFlags.ALIGN_CENTER to R.string.road_speed_center)
             // Sin el módulo Clima no hay nada que mostrar: el renglón no sale.
             if (d.weather.enabled) {
                 FlagRow(d, tile, WidgetFlags.WEATHER, R.string.clock_show_weather)
@@ -260,6 +335,12 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
             FlagRow(d, tile, WidgetFlags.SKIP, R.string.option_skip)
             // Solo la Música (la Radio es otro widget, con lo suyo).
             if (tile.type == TileTypes.MUSIC) {
+                ChoiceRow(d, tile, R.string.option_shape, WidgetFlags.SHAPE, "" to R.string.option_shape_card, WidgetFlags.SHAPE_ROUND to R.string.option_shape_round)
+                // Redonda, la carátula siempre llena el círculo y no lleva ondas: esas opciones no salen.
+                val round = WidgetFlags.round(tile.data)
+                if (!round && WidgetFlags.on(tile.data, WidgetFlags.ART)) CoverRow(d, tile)
+                ChoiceRow(d, tile, R.string.option_controls, WidgetFlags.CONTROLS, "" to R.string.option_controls_classic, WidgetFlags.CONTROLS_MINIMAL to R.string.option_controls_minimal)
+                if (round) return
                 Label(stringResource(R.string.option_waves), Typography.label, c.textMuted)
                 Segmented(
                     listOf(

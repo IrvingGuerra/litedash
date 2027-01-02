@@ -120,12 +120,14 @@ fun HeroTile(
             ReadyNow(onReady)
             ImageTile(ImageData.name(tile.data), onClick, modifier)
         }
-        else -> if (WidgetFlags.carFromAbove(tile.data)) CarFromAbove(d, WidgetFlags.carLights(tile.data), onClick, modifier, onReady) else HomeCar(d, pkg, onClick, modifier, onReady, onTires)
+        else -> if (WidgetFlags.carFromAbove(tile.data)) CarFromAbove(d, WidgetFlags.carLights(tile.data), WidgetFlags.carSpeed(tile.data), onClick, modifier, onReady) else HomeCar(d, pkg, onClick, modifier, onReady, onTires)
     }
 }
 
 /** Cuánto del alto ocupa el auto con los faros prendidos: lo de arriba es para el haz. */
 private const val LIT_CAR_SHARE = 0.72f
+/** Lo mismo con la velocidad adelante y sin el haz: le basta con menos lugar. */
+private const val SPEED_CAR_SHARE = 0.8f
 /** El aire del auto desde arriba en su widget, arriba y abajo. */
 private val TOP_CAR_AIR = 12.dp
 private val HeadlightGlow = Color(0xFFFFF1CF)
@@ -135,12 +137,14 @@ private const val WIDE_CAR = 2.2f
 
 /**
  * Tu auto visto desde arriba, quieto, tan alto como quepa en su widget (el mismo dibujo del Taller y de Llantas). Con
- * [lights], más chico y pegado abajo: adelante se abren los dos haces de los faros, que se pierden hacia arriba.
+ * [lights], más chico y pegado abajo: adelante se abren los dos haces de los faros, que se pierden hacia arriba. Con
+ * [speed], tu velocidad en ese lugar.
  */
 @Composable
-private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, modifier: Modifier, onReady: (() -> Unit)?) {
+private fun CarFromAbove(d: Dependencies, lights: Boolean, speed: Boolean, onClick: () -> Unit, modifier: Modifier, onReady: (() -> Unit)?) {
     val doors = rememberOpenDoors(d, shown = !LocalHomeCovered.current)
-    Box(modifier.clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = if (lights) Alignment.BottomCenter else Alignment.Center) {
+    val share = topCarShare(lights, speed)
+    BoxWithConstraints(modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = if (share < 1f) Alignment.BottomCenter else Alignment.Center) {
         if (lights) Spacer(Modifier.fillMaxSize().drawWithCache {
             val pad = TOP_CAR_AIR.toPx()
             val carH = size.height * LIT_CAR_SHARE - pad
@@ -168,7 +172,8 @@ private fun CarFromAbove(d: Dependencies, lights: Boolean, onClick: () -> Unit, 
             )
             onDrawBehind { beams.forEach { pair -> pair.forEach { drawPath(it, light) } } }
         })
-        MyCarTop(d, (if (lights) Modifier.fillMaxHeight(LIT_CAR_SHARE) else Modifier.fillMaxHeight()).padding(vertical = TOP_CAR_AIR), onReady)
+        MyCarTop(d, Modifier.fillMaxHeight(share).padding(vertical = TOP_CAR_AIR), onReady)
+        if (speed) LiveSpeed(d, (maxHeight.value * 0.14f).coerceIn(26f, 96f), Modifier.align(Alignment.TopCenter))
         DoorsNotice(doors, Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
     }
 }
@@ -214,9 +219,9 @@ fun CarOnly(
             from.isEmpty -> 0.6f
             tile.type == TileTypes.ROAD || tile.type == TileTypes.IMAGE -> from.height / to.height
             WidgetFlags.carFromAbove(tile.data) -> {
-                val lights = WidgetFlags.carLights(tile.data)
+                val share = topCarShare(WidgetFlags.carLights(tile.data), WidgetFlags.carSpeed(tile.data))
                 val air = with(density) { TOP_CAR_AIR.toPx() }
-                topCarHeight(from.width, from.height, lights, air) / topCarHeight(to.width, to.height, lights, air)
+                topCarHeight(from.width, from.height, share, air) / topCarHeight(to.width, to.height, share, air)
             }
             else -> carWidth(from, density) / carWidth(to, density)
         }
@@ -268,9 +273,12 @@ private const val TALL_CAR_SHARE = 0.4f
 private fun carWidth(box: Rect, density: Density) =
     minOf(box.width, box.height * CAR_ASPECT) - with(density) { 16.dp.toPx() }
 
-/** Alto con que [CarFromAbove] dibuja el auto en una caja de [width] × [height], con [air] arriba y abajo (px). */
-internal fun topCarHeight(width: Float, height: Float, lights: Boolean, air: Float): Float =
-    minOf(height * (if (lights) LIT_CAR_SHARE else 1f) - air * 2, width / CAR_TOP_ASPECT).coerceAtLeast(1f)
+/** Qué parte del alto ocupa el auto desde arriba, según lo que lleva adelante: el haz de sus faros, la velocidad o nada. */
+internal fun topCarShare(lights: Boolean, speed: Boolean) = if (lights) LIT_CAR_SHARE else if (speed) SPEED_CAR_SHARE else 1f
+
+/** Alto con que [CarFromAbove] dibuja el auto en una caja de [width] × [height], con [air] arriba y abajo (px) y [share] del alto ([topCarShare]). */
+internal fun topCarHeight(width: Float, height: Float, share: Float, air: Float): Float =
+    minOf(height * share - air * 2, width / CAR_TOP_ASPECT).coerceAtLeast(1f)
 
 /** Dónde queda la pieza en grande en una pantalla de [width] × [height] px: sin las barras, con 24 dp de aire y [top] px libres arriba. */
 private fun Density.bigBox(width: Float, height: Float, insets: WindowInsets, direction: LayoutDirection, top: Float): Rect {

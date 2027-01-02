@@ -135,6 +135,8 @@ import com.irvingguerra.litedash.feature.tpms.TpmsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -207,9 +209,9 @@ sealed interface Panel {
 internal fun optionsPanelOf(type: String, id: String): Panel? = when (type) {
     TileTypes.IMAGE -> Panel.CustomizeImage(id)
     TileTypes.MAP -> Panel.CustomizeMap(id)
-    TileTypes.CAR -> Panel.CustomizeCar(id)
+    TileTypes.CAR, TileTypes.ROAD -> Panel.CustomizeCar(id)
     in WIDGET_OPTIONS -> Panel.CustomizeWidget(id)
-    TileTypes.SPEEDOMETER, TileTypes.GAUGE, TileTypes.ROAD -> Panel.CustomizeGauge(id)
+    TileTypes.SPEEDOMETER, TileTypes.GAUGE -> Panel.CustomizeGauge(id)
     else -> null
 }
 
@@ -321,7 +323,9 @@ class TileActions(
 
 /** Cada tipo de pieza dibujado según su tipo. */
 @Composable
-fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, revision: Int, actions: TileActions) {
+fun TileContent(d: Dependencies, tile: Tile, loaded: List<App>?, car: CarPackage?, revision: Int, actions: TileActions) {
+    // «Tu auto» puede pasar solo a la carretera al avanzar: de aquí en adelante, la vista que toca.
+    val p = tile.autoRoad?.let { rememberMovingCar(d, tile, it) } ?: tile
     val context = LocalContext.current
     val apps = loaded.orEmpty()
     when (p.type) {
@@ -371,6 +375,8 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
             // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
             waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
+            minimal = WidgetFlags.minimalControls(p.data), bareCover = !p.flag(WidgetFlags.BACKDROP),
+            fullCover = WidgetFlags.fullCover(p.data), round = WidgetFlags.round(p.data),
         )
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
@@ -386,7 +392,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
         )
-        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
+        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE), hands = WidgetFlags.clockHands(p.data), centered = WidgetFlags.clockCentered(p.data))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.CAMERA -> CameraTile(d, editing = actions.editing(), onOpen = { actions.onPanel(Panel.CameraSettings) })
@@ -528,6 +534,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         voice?.let { intent -> { runCatching { context.startActivity(intent) }; Unit } }
     }
     val car = d.cars.pkg(d.prefs.carModel)
+    // Solo al prenderla o apagarla (no al abrir): si moviste la carretera o las llantas a mano, así se quedan.
+    LaunchedEffect(Unit) { snapshotFlow { d.hasTpmsSource }.distinctUntilChanged().drop(1).collect(d.dashboard::tiresChanged) }
     // Recién cambiado el idioma, de vuelta en Ajustes, donde se eligió.
     // En la bienvenida (se cambió el idioma desde ahí) no se abre Ajustes debajo.
     var panel by remember { mutableStateOf<Panel?>(Panel.Language.takeIf { MainActivity.takeReopenLanguage() && d.prefs.welcomeSeen }) }
@@ -580,14 +588,17 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     val carLayer = rememberOverlay(CAR_WAIT_MS, CAR_GROW_MS, CAR_SHRINK_MS)
     // Las llantas a pantalla completa: aparecen cuando el auto de arriba ya está pintado (la primera vez tarda en leerse).
     val tiresLayer = rememberOverlay(TIRES_WAIT_MS, TIRES_FADE_MS, TIRES_FADE_MS)
-    // El auto en grande con sus opciones al lado («Personalizar») y, si las llantas se abrieron desde el auto 3D, esa
-    // pieza: así las dos vistas se cambian entre sí arriba («3D | Llantas») y la siguiente vez abre la última.
+    // El auto en grande con sus opciones al lado («Personalizar») y, si las llantas se abrieron desde «Tu auto», esa
+    // pieza: así las dos vistas se cambian entre sí arriba ([BigCarViews]) y la siguiente vez abre la última.
     var carStudio by remember { mutableStateOf(false) }
     var tiresOfCar by remember { mutableStateOf<Tile?>(null) }
     fun openTires(from: Tile? = null) {
         tiresOfCar = from
         tiresLayer.open = true
     }
+    // «Tu auto» en otra vista: se queda así en el inicio, salvo que cambie solo con la velocidad (ahí es solo por ahora).
+    fun showCarAs(tile: Tile, view: CarView): Tile =
+        tile.seenAs(view).also { if (d.dashboard.tile(it.id)?.autoRoad == null) d.dashboard.replace(it) }
     LaunchedEffect(carLayer.open) { if (!carLayer.open) carStudio = false }
     // Cambio directo entre las dos vistas en grande, sin animación propia: la que llega tapa a la otra (las llantas
     // se funden encima del auto; el auto aparece de golpe debajo de las llantas, que se van) y la tapada se quita.
@@ -849,8 +860,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             onPanel = { panel = it },
             onNavigate = { app -> openNavigation(context, d.apps, app) },
             onCarOnly = {
-                // Con Llantas activo, tocar el auto 3D abre la vista que se dejó la última vez (el auto o sus llantas).
-                if (it.type == TileTypes.CAR && d.hasTpmsSource && d.prefs.carTap == CarTap.TIRES) openTires(from = it)
+                // Con Llantas activo, tocar «Tu auto» abre la vista que se dejó la última vez (el auto o sus llantas).
+                if (it.isCar && d.hasTpmsSource && d.prefs.carTap == CarTap.TIRES) openTires(from = it)
                 else {
                     bigTile = it
                     carLayer.open = true
@@ -1307,7 +1318,10 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                         d, p.tileId, close = { panel = null },
                         openLook = { openMapLook(); panel = Panel.NavigationSettings }, openOffline = { openOfflineMaps(); panel = Panel.NavigationSettings },
                     )
-                    is Panel.CustomizeCar -> CustomizeCarPanel(d, p.tileId, close = { panel = null })
+                    // «Tu auto»: las opciones de la vista que tenga (al cambiarla aquí mismo, cambian con ella).
+                    is Panel.CustomizeCar ->
+                        if (d.dashboard.tile(p.tileId)?.type == TileTypes.ROAD) CustomizeGaugePanel(d, p.tileId, homeLook, close = { panel = null }, onPickSignal = {})
+                        else CustomizeCarPanel(d, p.tileId, close = { panel = null })
                     is Panel.CustomizeWidget -> CustomizeWidgetPanel(
                         d, p.tileId, apps, cell,
                         close = { panel = null },
@@ -1328,13 +1342,14 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
 
         val big = bigTile
         if (carLayer.shown && panel == null && big != null) {
-            // El auto 3D lleva arriba sus botones (la carretera y la imagen, no) y, con «Personalizar», sus opciones al lado.
-            val isCar = big.type == TileTypes.CAR
+            // «Tu auto» lleva arriba sus botones (la imagen, no) y, con «Personalizar», sus opciones al lado.
+            val isCar = big.isCar
             CarOnly(
                 d, car, big, tileBounds[big.id] ?: Rect.Zero, { carLayer.progress.value }, backdrop,
                 // Con las opciones abiertas, el primer toque las cierra.
                 onTap = { if (carStudio) carStudio = false else carLayer.open = false }, onReady = { carLayer.ready = true },
-                top = if (isCar && carStudio) CAR_BAR_HEIGHT else 0.dp,
+                // La carretera (y el auto desde arriba, si la lleva) enseña arriba la velocidad: siempre debajo de los botones.
+                top = if (isCar && (carStudio || big.carView == CarView.ROAD || big.carView == CarView.TOP && WidgetFlags.carSpeed(big.data))) CAR_BAR_HEIGHT else 0.dp,
                 side = if (isCar && carStudio) { m -> CarLookPanel(d, car, m) } else null,
             )
             // Con la guía, su pastilla arriba (como en la música en grande); el resto de la pantalla sigue cerrando el auto.
@@ -1346,18 +1361,21 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { guidePill?.invoke() }
-                // Con el módulo Llantas: cambiar a verlas, y así se queda para la siguiente vez.
-                if (d.hasTpmsSource) Segmented(
-                    listOf(CarTap.BIG to stringResource(R.string.car_view_3d), CarTap.TIRES to stringResource(R.string.tires)),
-                    CarTap.BIG,
-                    {
-                        if (it == CarTap.TIRES) {
-                            d.prefs.carTap = CarTap.TIRES
-                            tiresOfCar = big
-                            carSwap = CarTap.TIRES
-                        }
+                // La vista que se elija se queda en el widget; las llantas, para la siguiente vez que se toque.
+                BigCarViews(
+                    d, big, big.carView, { bigTile = showCarAs(big, it) },
+                    onTires = {
+                        d.prefs.carTap = CarTap.TIRES
+                        tiresOfCar = big
+                        carSwap = CarTap.TIRES
                     },
                 )
+                // Sin modelo bajado, el 3D es una imagen quieta: el camino para elegir uno que gira.
+                if (car == null && big.carView == CarView.THREE_D) Button(stringResource(R.string.car_pick_model), {
+                    carLayer.open = false
+                    openCarModels()
+                    panel = Panel.Settings
+                })
                 Button(stringResource(R.string.design_customize), { carStudio = !carStudio }, primary = carStudio)
                 IconButton(Icons.close, { carLayer.open = false }, background = LocalColors.current.surfaceHigh)
             }
@@ -1371,12 +1389,18 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                     onClose = { tiresLayer.open = false },
                     onSettings = { tiresLayer.open = false; panel = Panel.TiresSettings },
                     onReady = { tiresLayer.ready = true },
-                    // Abiertas desde el auto 3D: de regreso al auto, y así se queda para la siguiente vez.
-                    onCar = tiresOfCar?.let { tile ->
+                    // Abiertas desde «Tu auto»: de regreso a la vista elegida, y así se queda para la siguiente vez.
+                    views = tiresOfCar?.let { tile ->
                         {
-                            d.prefs.carTap = CarTap.BIG
-                            bigTile = tile
-                            carSwap = CarTap.BIG
+                            BigCarViews(
+                                d, tile, null,
+                                onView = {
+                                    d.prefs.carTap = CarTap.BIG
+                                    bigTile = showCarAs(tile, it)
+                                    carSwap = CarTap.BIG
+                                },
+                                onTires = {},
+                            )
                         }
                     },
                 )

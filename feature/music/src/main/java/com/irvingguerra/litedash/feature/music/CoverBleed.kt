@@ -47,8 +47,11 @@ import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** De qué lado va el texto sobre la carátula: abajo (widget alto) o a la izquierda (ancho). */
-internal enum class BleedSide { BOTTOM, LEFT }
+/**
+ * De qué lado va el texto sobre la carátula: abajo (widget alto), a la izquierda (ancho) o, si a la izquierda no caben
+ * los tres botones ([SMALL]), el título a la izquierda y los botones abajo, a todo lo ancho.
+ */
+internal enum class BleedSide { BOTTOM, LEFT, SMALL }
 
 /** ¿Cabe la carátula a sangre en un widget de [width] × [height]? En los chicos se queda la carátula en su cuadro. */
 internal fun bleedFits(width: Dp, height: Dp): Boolean = height >= BLEED_MIN_HEIGHT && width >= BLEED_MIN_WIDTH
@@ -67,17 +70,21 @@ internal fun CoverBleed(
     controls: @Composable (Modifier, compact: Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val side = if (maxWidth < maxHeight * 1.5f) BleedSide.BOTTOM else BleedSide.LEFT
+        val room = (maxWidth - maxHeight * ART_COVERED).coerceAtLeast(maxWidth * TEXT_MIN_SHARE)
+        val side = when {
+            maxWidth < maxHeight * 1.5f -> BleedSide.BOTTOM
+            skip && room < COMPACT_BELOW -> BleedSide.SMALL
+            else -> BleedSide.LEFT
+        }
         val density = LocalDensity.current
         val w = with(density) { maxWidth.toPx() }.roundToInt()
         val h = with(density) { maxHeight.toPx() }.roundToInt()
         val image = rememberCoverBleed(song, side, w, h)
         image?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
         val c = LocalColors.current
-        val onImage = remember(c) { c.copy(text = Color.White, textMuted = Color.White.copy(alpha = MUTED_ALPHA)) }
+        val onImage = remember(c) { c.copy(background = ON_LIGHT, text = Color.White, textMuted = Color.White.copy(alpha = MUTED_ALPHA)) }
         val shadow = remember(density) { with(density) { Shadow(Color.Black.copy(alpha = SHADOW_ALPHA), Offset(0f, 1.dp.toPx()), 4.dp.toPx()) } }
         val tall = maxHeight > 150.dp
-        val room = (maxWidth - maxHeight * ART_COVERED).coerceAtLeast(maxWidth * TEXT_MIN_SHARE)
         CompositionLocalProvider(LocalColors provides onImage, LocalTextShadow provides shadow) {
             val title: @Composable () -> Unit = {
                 if (label != null) Label(label.uppercase(), Typography.label, onImage.textMuted, 1, Modifier.padding(bottom = 2.dp))
@@ -87,6 +94,10 @@ internal fun CoverBleed(
                 BleedSide.BOTTOM -> Column(Modifier.fillMaxSize().padding(TilePadding), verticalArrangement = Arrangement.Bottom) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) { title() }
                     controls(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp), !skip)
+                }
+                BleedSide.SMALL -> Column(Modifier.fillMaxSize().padding(TilePadding), verticalArrangement = Arrangement.Center) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) { title() }
+                    controls(Modifier.align(Alignment.CenterHorizontally), false)
                 }
                 BleedSide.LEFT -> Box(Modifier.fillMaxSize()) {
                     // El texto ocupa lo que deja la carátula nítida de la derecha (puede pisar su orilla, que ya se fundió).
@@ -129,6 +140,9 @@ internal fun artKey(art: Bitmap?): Int {
     }.getOrDefault(System.identityHashCode(art))
 }
 
+/** El ícono sobre el círculo blanco de play, también con el tema claro. */
+internal val ON_LIGHT = Color(0xFF15171A)
+
 private const val ART_KEY_GRID = 4
 
 /**
@@ -150,7 +164,7 @@ internal fun coverBleed(src: Bitmap, side: BleedSide, width: Int, height: Int): 
             canvas.drawBitmap(filled, 0f, 0f, null)
             canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = eased(0f, h * 0.40f, 0f, h.toFloat(), rising = true, peak = VEIL ushr 24) })
         }
-        BleedSide.LEFT -> {
+        BleedSide.LEFT, BleedSide.SMALL -> {
             val blurred = blurred(filled)
             canvas.drawBitmap(blurred, 0f, 0f, null)
             blurred.recycle()
@@ -162,6 +176,8 @@ internal fun coverBleed(src: Bitmap, side: BleedSide, width: Int, height: Int): 
             art.recycle()
             val textEnd = (w - h * ART_COVERED).coerceAtLeast(w * TEXT_MIN_SHARE)
             canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = eased(0f, 0f, textEnd, 0f, rising = false, peak = VEIL ushr 24) })
+            // Los botones pasan sobre la parte nítida: abajo también lleva velo.
+            if (side == BleedSide.SMALL) canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = eased(0f, 0f, 0f, h.toFloat(), rising = true, peak = VEIL ushr 24) })
         }
     }
     filled.recycle()

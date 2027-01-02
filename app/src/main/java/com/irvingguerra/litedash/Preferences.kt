@@ -477,8 +477,8 @@ class Preferences(context: Context) {
             // Tus favoritas de la barra empiezan vacías (antes se sugerían las instaladas, y quien ya tenía LiteDash las
             // conserva).
             putString(PrefKeys.DOCK, "")
-            // Arranca con el Diseño de fábrica (sus colores ya son los de fábrica; su fondo se baja cuando haya internet).
-            // Quien actualiza no ve nada distinto.
+            // Arranca con el Diseño de fábrica (sus colores los pone LiteDashApp; su fondo, si lleva, se baja cuando haya
+            // internet). Quien actualiza no ve nada distinto.
             putString(PrefKeys.DESIGN, FACTORY_DESIGN.id)
             FACTORY_DESIGN.wallpaper?.let { putString(PrefKeys.DESIGN_WALLPAPER, currentWallpaper(it)) }
         }

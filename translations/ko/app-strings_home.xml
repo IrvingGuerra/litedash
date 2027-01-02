@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">속도</string>
     <string name="road_speed_text">숫자만</string>
+    <string name="road_speed_center">가운데</string>
     <string name="road_speed_gauge">속도계</string>
     <string name="road_speed_show">속도 표시</string>
     <string name="trip_time">시간</string>
