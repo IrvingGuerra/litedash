@@ -1,11 +1,11 @@
 # LiteDash
 
-> LiteDash is a free, open-source (GPL-3.0), ad-free home screen (launcher) for Android car and motorcycle head units ("Chinese" Android car stereos from 6" to 11"), tablets and phones. The APK is about 2.9 MB and runs on Android 6.0 or newer, even with 1 GB of RAM. In that size it includes an OBD2 scanner, TPMS tire pressure, control of the head unit's factory FM radio, its own USB music player, internet radio, offline navigation in 84 countries (search, route and turn-by-turn voice guidance on the screen, no internet), speedometers, your car in 3D, and one-tap Designs that restyle the whole home screen. Everything is optional and off by default. Made in Mexico by Irving Guerra. 23 languages (Spanish and English built in, 21 more downloadable).
+> LiteDash is a free, open-source (GPL-3.0), ad-free home screen (launcher) for Android car and motorcycle head units ("Chinese" Android car stereos from 6" to 11"), tablets and phones. The APK is about 3.1 MB and runs on Android 6.0 or newer, even with 1 GB of RAM. In that size it includes an OBD2 scanner, TPMS tire pressure, control of the head unit's factory FM radio, its own USB music player, internet radio, offline navigation in 84 countries (search, route and turn-by-turn voice guidance on the screen, no internet), speedometers, your car in 3D, and one-tap Designs that restyle the whole home screen. Everything is optional and off by default. Made in Mexico by Irving Guerra. 23 languages (Spanish and English built in, 21 more downloadable).
 
 Key facts:
 
-- Latest version: 1.15.30 (January 2027).
-- Download size: ~2.9 MB (measured on every release; the website reads it live from GitHub). About 4 times lighter than AGAMA Car Launcher (11.6 MB) and 10 times lighter than CarWebGuru (29.3 MB).
+- Latest version: 1.15.31 (January 2027).
+- Download size: ~3.1 MB (measured on every release; the website reads it live from GitHub). About 4 times lighter than AGAMA Car Launcher (11.6 MB) and 10 times lighter than CarWebGuru (29.3 MB).
 - Minimum Android: 6.0 (API 23). Tested on Android 6 with 1 GB of RAM.
 - Price: free, no ads, no account needed for the launcher. Optional donations on Ko-fi.
 - Source code: https://github.com/IrvingGuerra/litedash (GPL-3.0).
