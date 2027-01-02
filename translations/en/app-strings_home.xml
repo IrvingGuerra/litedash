@@ -4,6 +4,7 @@
 <resources>
     <string name="road_speed">Speed</string>
     <string name="road_speed_text">Number only</string>
+    <string name="road_speed_center">Centered</string>
     <string name="road_speed_gauge">Speedometer</string>
     <string name="road_speed_show">Show speed</string>
     <string name="trip_time">Time</string>

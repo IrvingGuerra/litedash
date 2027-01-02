@@ -3,7 +3,7 @@
 What people using LiteDash notice, in English. The full history (in Spanish) is in [CHANGELOG.md](CHANGELOG.md).
 Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.15.31] - 2027-01-02
 
 ### Added
 - **New Designs:** Classic, with your car front and center and what you use most below; Simple, with your map, music and car in three columns; and Dial, with music and time in circles.

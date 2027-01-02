@@ -4,7 +4,7 @@ Todos los cambios que nota quien usa LiteDash. Formato
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versiones
 [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.15.31] - 2027-01-02
 
 ### Agregado
 - **Diseños nuevos:** Clásico, con tu auto al centro y lo que más usas abajo; Simple, con tu mapa, tu música y tu auto en tres columnas; y Esfera, con la música y la hora en círculos.
@@ -22,7 +22,7 @@ Todos los cambios que nota quien usa LiteDash. Formato
 ### Corregido
 - **Mapa chico:** el nombre de la calle ya no se encima con Casa, Trabajo ni tu flecha.
 - **Sin permiso de ubicación:** el botón dice qué activa y el título del mapa ya no se corta.
-- Con tarjetas de vidrio y una foto de fondo clara, la fecha de arriba podía quedar del mismo gris que la foto al abrir LiteDash. Además, el fondo ya se lee una sola vez y ocupa menos memoria.
+- **Fecha de arriba:** con tarjetas de vidrio y una foto de fondo clara, la fecha de arriba podía quedar del mismo gris que la foto al abrir LiteDash. Además, el fondo ya se lee una sola vez y ocupa menos memoria.
 
 ## [1.15.30] - 2027-01-01
 

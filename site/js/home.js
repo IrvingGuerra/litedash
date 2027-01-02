@@ -14,14 +14,14 @@
       demo: 'Demo del inicio de LiteDash', design: 'Diseño', car: 'Tu auto', models: '28 modelos en la app',
       hint: 'Arrástralo para girarlo', src: 'ARCHIVOS', play: 'Reproducir', pause: 'Pausar', next: 'Siguiente canción', prev: 'Canción anterior',
       unit: 'km/h', street: 'Calle Amberes', spin: 'en 3D: arrástralo o usa las flechas para girarlo',
-      designs: { malecon: 'Malecón', grafito: 'Grafito', nube: 'Nube', pista: 'Pista', neon: 'Neón', esmeralda: 'Esmeralda' },
+      designs: { malecon: 'Malecón', mosaic: 'Mosaico', round: 'Esfera', horizon: 'Horizonte' },
       tracks: ['Midnight Drive', 'Luces de la ciudad', 'Carretera 15']
     },
     en: {
       demo: 'LiteDash home screen demo', design: 'Design', car: 'Your car', models: '28 models in the app',
       hint: 'Drag to spin it', src: 'FILES', play: 'Play', pause: 'Pause', next: 'Next song', prev: 'Previous song',
       unit: 'mph', street: 'Amberes St', spin: 'in 3D: drag it or use the arrow keys to spin it',
-      designs: { malecon: 'Boardwalk', grafito: 'Graphite', nube: 'Cloud', pista: 'Track', neon: 'Neon', esmeralda: 'Emerald' },
+      designs: { malecon: 'Boardwalk', mosaic: 'Mosaic', round: 'Dial', horizon: 'Horizon' },
       tracks: ['Midnight Drive', 'City Lights', 'Highway 15']
     }
   }[EN ? 'en' : 'es'];
@@ -29,11 +29,9 @@
   // Each Design: its background (img/home/<id>.webp, a lighter copy of the app's wallpaper), thumb and accent.
   const DESIGNS = [
     { id: 'malecon', thumb: 'malecon-neon', c: '#FF4FA3' },
-    { id: 'grafito', thumb: 'grafito-cielo', c: '#FFB224' },
-    { id: 'nube', thumb: 'nube-dunas', c: '#FF9F0A' },
-    { id: 'pista', thumb: 'pista-ocaso', c: '#FF453A' },
-    { id: 'neon', thumb: 'neon-luna', c: '#FF4F9A' },
-    { id: 'esmeralda', thumb: 'cristal-aurora', c: '#3DDBB4' }
+    { id: 'mosaic', thumb: 'pista-estela', c: '#FF5A4F' },
+    { id: 'round', thumb: 'grafito-cielo', c: '#FF8A3D' },
+    { id: 'horizon', thumb: 'nube-estrellas', c: '#8E9BFF' }
   ];
   const CARS = [
     { id: 'lancer', name: 'Lancer Evo X', img: 'mitsubishi-lancer-evo-2010', spin: true },

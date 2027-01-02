@@ -15,10 +15,10 @@
 <a href="README.md">English</a> · <b>Español</b> &nbsp;|&nbsp; <b><a href="https://litedash.dev/">litedash.dev</a></b>
 </div>
 
-**LiteDash** es una pantalla de inicio (launcher) **gratis, sin anuncios y de código abierto** para las pantallas Android de autos y motos, tablets y teléfonos. Se instala como cualquier app, **sin flashear y sin root**: si no te gusta, la quitas y todo queda como estaba. En **2.8 MB** trae doce Diseños de un toque, tu auto en 3D, navegación sin conexión vuelta por vuelta, escáner OBD2, presión de llantas y la radio FM de tu pantalla. Todo es opcional y viene apagado, para que vuele hasta en pantallas de 1 GB.
+**LiteDash** es una pantalla de inicio (launcher) **gratis, sin anuncios y de código abierto** para las pantallas Android de autos y motos, tablets y teléfonos. Se instala como cualquier app, **sin flashear y sin root**: si no te gusta, la quitas y todo queda como estaba. En **3.1 MB** trae diez Diseños de un toque, tu auto en 3D, navegación sin conexión vuelta por vuelta, escáner OBD2, presión de llantas y la radio FM de tu pantalla. Todo es opcional y viene apagado, para que vuele hasta en pantallas de 1 GB.
 
 <table>
-<tr><td width="50%" align="center"><img src="site/img/beforeafter/factory.webp" alt="Menú de fábrica"><br><sub><b>Antes:</b> el menú de fábrica</sub></td><td width="50%" align="center"><img src="site/img/designs/boardwalk.webp" alt="LiteDash con el Diseño Malecón"><br><sub><b>Después:</b> LiteDash con Malecón, uno de doce Diseños gratis</sub></td></tr>
+<tr><td width="50%" align="center"><img src="site/img/beforeafter/factory.webp" alt="Menú de fábrica"><br><sub><b>Antes:</b> el menú de fábrica</sub></td><td width="50%" align="center"><img src="site/img/designs/boardwalk.webp" alt="LiteDash con el Diseño Malecón"><br><sub><b>Después:</b> LiteDash con Malecón, uno de diez Diseños gratis</sub></td></tr>
 </table>
 
 **¿Te sirve? Dale una estrella al repo** ⭐ (arriba a la derecha). Ayuda a que más gente lo encuentre.
@@ -27,13 +27,13 @@
 
 ## Diseños
 
-Doce estilos completos. Un toque cambia el acomodo, los colores, el mapa y el fondo, y **Deshacer** te regresa. Casi todos traen varios tonos, y el día y la noche siguen la hora, el sensor de luz o tus faros. Guarda tu propio inicio como **Diseño tuyo**, con su nombre.
+Diez estilos completos. Un toque cambia el acomodo, los colores, el mapa y el fondo, y **Deshacer** te regresa. Casi todos traen varios tonos, y el día y la noche siguen la hora, el sensor de luz o tus faros. Guarda tu propio inicio como **Diseño tuyo**, con su nombre.
 
 <table>
-<tr><td width="33%" align="center"><img src="site/img/designs/boardwalk.webp" alt="Malecón"><br><b>Malecón</b><br><sub>Rosa neón y mar turquesa, siempre de noche.</sub></td><td width="33%" align="center"><img src="site/img/designs/zenith.webp" alt="Cenit"><br><b>Cenit</b><br><sub>Tu auto desde arriba, todo a la mano.</sub></td><td width="33%" align="center"><img src="site/img/designs/mosaic.webp" alt="Mosaico"><br><b>Mosaico</b><br><sub>Todo en tarjetas, con el atardecer.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/ring.webp" alt="Aro"><br><b>Aro</b><br><sub>Un arco enorme marca tu velocidad.</sub></td><td width="33%" align="center"><img src="site/img/designs/cockpit.webp" alt="Cabina"><br><b>Cabina</b><br><sub>El tablero de un auto: la aguja y el mapa.</sub></td><td width="33%" align="center"><img src="site/img/designs/horizon.webp" alt="Horizonte"><br><b>Horizonte</b><br><sub>La hora enorme sobre el paisaje.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/graphite.webp" alt="Grafito"><br><b>Grafito</b><br><sub>Oscuro y elegante. El de fábrica.</sub></td><td width="33%" align="center"><img src="site/img/designs/cloud.webp" alt="Nube"><br><b>Nube</b><br><sub>Claro, ligero y tranquilo.</sub></td><td width="33%" align="center"><img src="site/img/designs/track.webp" alt="Pista"><br><b>Pista</b><br><sub>Deportivo, negro y rojo.</sub></td></tr>
-<tr><td width="33%" align="center"><img src="site/img/designs/route.webp" alt="Ruta"><br><b>Ruta</b><br><sub>El mapa es la página.</sub></td><td width="33%" align="center"><img src="site/img/designs/neon.webp" alt="Neón"><br><b>Neón</b><br><sub>De noche, con resplandor.</sub></td><td width="33%" align="center"><img src="site/img/designs/emerald.webp" alt="Esmeralda"><br><b>Esmeralda</b><br><sub>Aurora de noche, niebla de día.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/classic.webp" alt="Clásico"><br><b>Clásico</b><br><sub>Tu auto al centro, en la carretera, y abajo lo que más usas.</sub></td><td width="33%" align="center"><img src="site/img/designs/simple.webp" alt="Simple"><br><b>Simple</b><br><sub>Limpio y amplio: tu mapa, tu música y tu auto.</sub></td><td width="33%" align="center"><img src="site/img/designs/route.webp" alt="Route"><br><b>Route</b><br><sub>El mapa en grande y, a un lado, tu velocidad, tu música y tus llantas.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/zenith.webp" alt="Cenit"><br><b>Cenit</b><br><sub>Tu auto desde arriba, a lo grande, junto a tu mapa.</sub></td><td width="33%" align="center"><img src="site/img/designs/mosaic.webp" alt="Mosaico"><br><b>Mosaico</b><br><sub>Tarjetas de cristal, con todo a la vista.</sub></td><td width="33%" align="center"><img src="site/img/designs/ring.webp" alt="Aro"><br><b>Aro</b><br><sub>Un velocímetro enorme al centro y lo demás a los lados.</sub></td></tr>
+<tr><td width="33%" align="center"><img src="site/img/designs/round.webp" alt="Esfera"><br><b>Esfera</b><br><sub>La música y la hora en círculos, con tu auto al centro.</sub></td><td width="33%" align="center"><img src="site/img/designs/boardwalk.webp" alt="Malecón"><br><b>Malecón</b><br><sub>Rosa neón y mar turquesa, siempre de noche.</sub></td><td width="33%" align="center"><img src="site/img/designs/cockpit.webp" alt="Cabina"><br><b>Cabina</b><br><sub>El tablero de tu auto: la velocidad al centro y tus medidores a los lados.</sub></td></tr>
+<tr><td></td><td width="33%" align="center"><img src="site/img/designs/horizon.webp" alt="Horizonte"><br><b>Horizonte</b><br><sub>La hora enorme sobre el paisaje.</sub></td><td></td></tr>
 </table>
 
 Están en **Ajustes → Inicio y apariencia → Diseño**.
@@ -116,7 +116,7 @@ No. Usa internet solo para lo que pides: mapas, ruta en línea, clima, autos del
 </details>
 
 <details><summary><b>¿Va a alentar mi pantalla?</b></summary>
-Está hecho para pantallas modestas: 2.8 MB, y cada módulo viene apagado hasta que lo prendes. Lo apagado no gasta memoria, batería ni permisos.
+Está hecho para pantallas modestas: 3.1 MB, y cada módulo viene apagado hasta que lo prendes. Lo apagado no gasta memoria, batería ni permisos.
 </details>
 
 <details><summary><b>Lo compilé desde el código y faltan autos</b></summary>
