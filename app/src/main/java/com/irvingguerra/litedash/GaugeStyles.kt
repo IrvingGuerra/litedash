@@ -486,12 +486,14 @@ private class PlacedText(val layout: TextLayoutResult, val topLeft: Offset)
 
 /**
  * Mide [text] para dibujarlo centrado en [at] (sin salirse por los lados del lienzo); null si está vacío.
+ * [aside] (−1 izquierda, 1 derecha) aparta un texto ancho hacia ese lado, para que no toque el arco.
  * Va en el caché del dibujo: se mide una vez por tamaño, no en cada cuadro de la animación ni en cada lectura.
  */
-private fun CacheDrawScope.place(measurer: TextMeasurer, text: String, at: Offset, style: TextStyle): PlacedText? {
+private fun CacheDrawScope.place(measurer: TextMeasurer, text: String, at: Offset, style: TextStyle, aside: Float = 0f): PlacedText? {
     if (text.isEmpty()) return null
     val layout = measurer.measure(text, style)
-    val x = (at.x - layout.size.width / 2f).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f))
+    val wider = ((layout.size.width - layout.size.height) / 2f).coerceAtLeast(0f)
+    val x = (at.x + aside * wider - layout.size.width / 2f).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f))
     return PlacedText(layout, Offset(x, at.y - layout.size.height / 2f))
 }
 
@@ -570,7 +572,8 @@ private fun NeedleGauge(number: String, unit: String, tag: String, p: GaugeParts
         val steps = p.ticks * 2
         // Un número cada dos marcas largas.
         val numbers = if (!p.look.numbers) emptyList() else (0..steps step 4).map { i ->
-            place(measurer, p.label(i / 2), d.at(START_ANGLE + SWEEP * i / steps, d.radius + stroke * 0.4f + margin * 0.55f), tickStyle)
+            val angle = START_ANGLE + SWEEP * i / steps
+            place(measurer, p.label(i / 2), d.at(angle, d.radius + stroke * 0.4f + margin * 0.55f), tickStyle, aside = cos(Math.toRadians(angle.toDouble())).toFloat())
         }
         val hubRadius = hubText.sp.toPx() * 1.25f
         val hubRing = Stroke(stroke * 0.3f)

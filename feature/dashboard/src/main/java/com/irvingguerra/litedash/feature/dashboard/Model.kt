@@ -433,6 +433,7 @@ fun Template.tiles(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Bool
     val coarse = c.coarse
     if (this == Template.DESIGN_CLASSIC) return classic(c, FINE, skip)
     if (this == Template.DESIGN_ROUTE) return route(c, FINE, skip)
+    if (this == Template.DESIGN_COCKPIT) return cockpit(c, skip)
     if (this == Template.DESIGN_SIMPLE) simpleFine(c, skip)?.let { return it }
     if (this == Template.DESIGN_BOARDWALK) boardwalkFine(c, hero, skip)?.let { return it }
     val tiles = layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
@@ -473,6 +474,50 @@ private fun classic(c: Grid, cell: Int, skip: (String) -> Boolean): List<Tile> {
         val top = c.rows - low + low * line / lines
         val type = slots[i]
         list += Tile("$type-${i + 1}", type, left, top, c.columns * (n + 1) / each - left, c.rows - low + low * (line + 1) / lines - top)
+    }
+    return list
+}
+
+/** Aguja con sus números, como en un tablero; la zona roja, solo donde de verdad la hay. */
+private const val NEEDLE_GAUGE = "style=needle;numbers=1"
+private const val NEEDLE_RED_GAUGE = "$NEEDLE_GAUGE;redline=1"
+
+/**
+ * Cabina, en las celdas de [c]: puros medidores, sin tarjeta, como el tablero de un auto. La
+ * velocidad al centro, a todo lo alto, y a sus lados rpm, gasolina, temperatura y batería; de pie, la
+ * velocidad arriba y ellos de dos en dos. Sin el módulo del escáner, a los lados van la hora, el clima, el viaje y la música.
+ */
+private fun cockpit(c: Grid, skip: (String) -> Boolean): List<Tile> {
+    val sides = if (skip(TileTypes.GAUGE)) listOf(
+        TileTypes.CLOCK to CLOCK_HANDS, TileTypes.WEATHER to "", TileTypes.TRIP to "", TileTypes.MUSIC to MINIMAL_MUSIC,
+    ) else listOf(
+        TileTypes.GAUGE to "rpm;$NEEDLE_RED_GAUGE", TileTypes.GAUGE to "fuel;$NEEDLE_GAUGE",
+        TileTypes.GAUGE to "coolant_temp;$NEEDLE_RED_GAUGE", TileTypes.GAUGE to "voltage;$NEEDLE_GAUGE",
+    )
+    val list = mutableListOf<Tile>()
+    fun put(type: String, left: Int, top: Int, right: Int, bottom: Int, data: String) {
+        if (skip(type)) return
+        val plain = type == TileTypes.GAUGE || type == TileTypes.SPEEDOMETER || type in BARE_BY_DEFAULT
+        list += Tile("$type-${list.size}", type, left, top, right - left, bottom - top, data, plain)
+    }
+    fun share(whole: Int, part: Float) = (whole * part + 0.5f).toInt()
+    if (c.vertical) {
+        val top = share(c.rows, 0.4f)
+        val half = c.columns / 2
+        val mid = top + (c.rows - top) / 2
+        put(TileTypes.SPEEDOMETER, 0, 0, c.columns, top, NEEDLE_GAUGE)
+        sides.forEachIndexed { i, (type, data) ->
+            val right = i >= 2
+            put(type, if (right) half else 0, if (i % 2 == 0) top else mid, if (right) c.columns else half, if (i % 2 == 0) mid else c.rows, data)
+        }
+    } else {
+        val side = share(c.columns, 0.24f)
+        val half = c.rows / 2
+        put(TileTypes.SPEEDOMETER, side, 0, c.columns - side, c.rows, NEEDLE_GAUGE)
+        sides.forEachIndexed { i, (type, data) ->
+            val left = if (i < 2) 0 else c.columns - side
+            put(type, left, if (i % 2 == 0) 0 else half, left + side, if (i % 2 == 0) half else c.rows, data)
+        }
     }
     return list
 }
@@ -1134,27 +1179,7 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.SPEEDOMETER, cols - side, rows - low, side, low, gauge, plain = true)
             }
         }
-        Template.DESIGN_COCKPIT -> {
-            val gauge = "style=needle;numbers=1"
-            if (c.vertical) {
-                val g = rnd(rows * 0.3)
-                place(TileTypes.SPEEDOMETER, 0, 0, cols, g, gauge, plain = true)
-                mapOr(TileTypes.CLOCK, 0, g, cols, rows - g - 2)
-                place(TileTypes.MUSIC, 0, rows - 2, cols, 2, MINIMAL_MUSIC)
-            } else {
-                // El tablero: la aguja a la izquierda y el mapa en todo lo demás (sin auto: aquí mandan ellos dos);
-                // abajo, lo que se toca.
-                val low = if (rows >= 5) 2 else 1
-                val side = maxOf(3, rnd(cols * 0.34))
-                val rest = cols - side
-                val music = rnd(rest * 0.6)
-                place(TileTypes.SPEEDOMETER, 0, 0, side, rows - low, gauge, plain = true)
-                mapOr(TileTypes.CLOCK, side, 0, rest, rows - low)
-                place(tripType, 0, rows - low, side, low, tripData)
-                place(TileTypes.MUSIC, side, rows - low, music, low, MINIMAL_MUSIC)
-                place(TileTypes.WEATHER, side + music, rows - low, rest - music, low)
-            }
-        }
+        Template.DESIGN_COCKPIT -> list += cockpit(c, skip)
         Template.DESIGN_HORIZON -> {
             if (c.vertical) {
                 // La hora llena todo lo de arriba (antes dejaba un hueco en medio); abajo clima y velocidad digital

@@ -175,16 +175,12 @@ val DESIGNS = listOf(
         ),
         fixedTheme = true, stage = StageColor.BLACK,
     ),
-    // El tablero de un auto: aguja gruesa, mapa al centro, todo en placas lisas y oscuras con un cian frío.
+    // Puros medidores de aguja, sin tarjeta ni foto: el tablero de un auto, blanco de día y negro de noche.
     Design(
-        "cockpit", R.string.design_cockpit, R.string.design_cockpit_tagline, Template.DESIGN_COCKPIT, ThemeMode.DARK,
-        wallpaper = "arena-noche", carColor = Color(0xFF2B2F36), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.8f),
-        accent = Color(0xFF35D0FF), mapPalette = MapPalettes.CUSTOM, mapColor = 0x10161D, barPosition = BarPosition.SIDE,
-        tones = listOf(
-            Tone(Color(0xFFFFB224), mapColor = 0x1A1610),
-            Tone(Color(0xFFFF453A), mapColor = 0x1B1213),
-            Tone(Color(0xFF3DDC84), mapColor = 0x101A15),
-        ),
+        "cockpit", R.string.design_cockpit, R.string.design_cockpit_tagline, Template.DESIGN_COCKPIT, ThemeMode.SUN,
+        wallpaper = null, bare = true, mapCar = false, carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(1f),
+        accent = Color(0xFF12A5D8), mapPalette = MapPalettes.CUSTOM, mapColor = 0x1A1D22, barPosition = BarPosition.SIDE,
+        tones = tones(0xFFFFB224, 0xFFFF453A, 0xFF30B37A),
     ),
     // La hora enorme sobre el paisaje, que cambia con el día; lo demás, en vidrio y abajo.
     Design(

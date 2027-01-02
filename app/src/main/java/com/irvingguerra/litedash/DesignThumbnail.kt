@@ -127,7 +127,7 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
             "ring" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "round" to Triple(Color(0xFF14171B), Color(0xFF2A2F36), Color(0xFF3A3F46)),
             "boardwalk" to Triple(Color(0xFF311A57), Color(0xFFB55190), Color(0xFF4A2A7E)),
-            "cockpit" to Triple(Color(0xFF241A1C), Color(0xFF453042), Color(0xFF5C3D2E)),
+            "cockpit" to Triple(Color(0xFFEFF1F4), Color(0xFFF7F8FA), Color(0xFFE9ECF0)),
             "horizon" to Triple(Color(0xFF212449), Color(0xFF525DA8), Color(0xFF394280)),
             "christmas" to Triple(Color(0xFF07123A), Color(0xFF16307A), Color(0xFF2A4FA8)),
         )

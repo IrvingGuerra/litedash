@@ -157,6 +157,20 @@ class DesignLayoutsTest {
         assertEquals(tall.single { it.type == TileTypes.MUSIC }.width, tall.single { it.type == TileTypes.CLOCK }.width)
     }
 
+    /** Irving, 2027-01-01: «puros medidores de todo»: la velocidad al centro y cuatro medidores iguales a los lados. */
+    @Test
+    fun cockpitIsAllGauges() {
+        for (g in listOf(Grid(26, 14), Grid(38, 12), Grid(20, 8), Grid(14, 22))) {
+            val tiles = Template.DESIGN_COCKPIT.tiles(g)
+            val gauges = tiles.filter { it.type == TileTypes.GAUGE }
+            assertEquals(listOf("rpm", "fuel", "coolant_temp", "voltage"), gauges.map { it.data.substringBefore(';') })
+            assertEquals(1, gauges.map { it.width }.toSet().size)
+            assertTrue(tiles.all { it.type in setOf(TileTypes.GAUGE, TileTypes.SPEEDOMETER) })
+            // La zona roja solo en rpm y temperatura: en la gasolina y la batería, arriba es bueno.
+            assertEquals(listOf("rpm", "coolant_temp"), gauges.filter { "redline=1" in it.data }.map { it.data.substringBefore(';') })
+        }
+    }
+
     /** Irving, 2027-01-01: «variar los widgets»: la música no se ve igual en todos los Diseños. */
     @Test
     fun theMusicWidgetChangesFromDesignToDesign() {
@@ -173,7 +187,8 @@ class DesignLayoutsTest {
         val more = grids + listOf(Grid(5, 3), Grid(4, 6), Grid(8, 3), Grid(3, 5))
         val modules = listOf(noObd, { type: String -> type == TileTypes.TIRES || type == TileTypes.GAUGE }, { _: String -> false })
         for (t in DESIGN_TEMPLATES) for (g in more) for (skip in modules) {
-            val types = t.layout(g, skip = skip).map { it.type }
+            // Dos medidores de datos distintos no se repiten (Cabina es puros medidores).
+            val types = t.layout(g, skip = skip).map { if (it.type == TileTypes.GAUGE) it.type + it.data.substringBefore(';') else it.type }
             // Neón de pie pone el clima donde el mapa no cabe y abajo el suyo (su especificación; no venía de la Pila).
             if (t == Template.DESIGN_NEON) continue
             assertEquals("${t.name} ${g.key}: $types", types.distinct(), types)
@@ -327,14 +342,14 @@ class DesignLayoutsTest {
         "DESIGN_ROUND 6x9" to "speedometer@0,0,6x2p car@0,2,6x2 music@0,4,3x3p clock@3,4,3x3p weather@0,7,3x2 trip@3,7,3x2",
         "DESIGN_BOARDWALK 7x11" to "car@0,0,7x4 map@0,4,3x3 speedometer@3,4,4x3p music@0,7,7x4",
         "DESIGN_BOARDWALK 6x9" to "car@0,0,6x3 map@0,3,3x3 speedometer@3,3,3x3p music@0,6,6x3",
-        "DESIGN_COCKPIT 13x7" to "speedometer@0,0,4x5p map@4,0,9x5 trip@0,5,4x2 music@4,5,5x2 weather@9,5,4x2",
-        "DESIGN_COCKPIT 19x6" to "speedometer@0,0,6x4p map@6,0,13x4 trip@0,4,6x2 music@6,4,8x2 weather@14,4,5x2",
-        "DESIGN_COCKPIT 7x11" to "speedometer@0,0,7x3p map@0,3,7x6 music@0,9,7x2",
-        "DESIGN_COCKPIT 10x4" to "speedometer@0,0,3x3p map@3,0,7x3 trip@0,3,3x1 music@3,3,4x1 weather@7,3,3x1",
-        "DESIGN_COCKPIT 12x4" to "speedometer@0,0,4x3p map@4,0,8x3 trip@0,3,4x1 music@4,3,5x1 weather@9,3,3x1",
-        "DESIGN_COCKPIT 10x5" to "speedometer@0,0,3x3p map@3,0,7x3 trip@0,3,3x2 music@3,3,4x2 weather@7,3,3x2",
-        "DESIGN_COCKPIT 16x9" to "speedometer@0,0,5x7p map@5,0,11x7 trip@0,7,5x2 music@5,7,7x2 weather@12,7,4x2",
-        "DESIGN_COCKPIT 6x9" to "speedometer@0,0,6x3p map@0,3,6x4 music@0,7,6x2",
+        "DESIGN_COCKPIT 13x7" to "speedometer@3,0,7x7p clock@0,0,3x3p weather@0,3,3x4 trip@10,0,3x3 music@10,3,3x4",
+        "DESIGN_COCKPIT 19x6" to "speedometer@5,0,9x6p clock@0,0,5x3p weather@0,3,5x3 trip@14,0,5x3 music@14,3,5x3",
+        "DESIGN_COCKPIT 7x11" to "speedometer@0,0,7x4p clock@0,4,3x3p weather@0,7,3x4 trip@3,4,4x3 music@3,7,4x4",
+        "DESIGN_COCKPIT 10x4" to "speedometer@2,0,6x4p clock@0,0,2x2p weather@0,2,2x2 trip@8,0,2x2 music@8,2,2x2",
+        "DESIGN_COCKPIT 12x4" to "speedometer@3,0,6x4p clock@0,0,3x2p weather@0,2,3x2 trip@9,0,3x2 music@9,2,3x2",
+        "DESIGN_COCKPIT 10x5" to "speedometer@2,0,6x5p clock@0,0,2x2p weather@0,2,2x3 trip@8,0,2x2 music@8,2,2x3",
+        "DESIGN_COCKPIT 16x9" to "speedometer@4,0,8x9p clock@0,0,4x4p weather@0,4,4x5 trip@12,0,4x4 music@12,4,4x5",
+        "DESIGN_COCKPIT 6x9" to "speedometer@0,0,6x4p clock@0,4,3x2p weather@0,6,3x3 trip@3,4,3x2 music@3,6,3x3",
         "DESIGN_HORIZON 13x7" to "clock@0,0,13x5p weather@0,5,4x2 music@4,5,5x2 speedometer@9,5,4x2",
         "DESIGN_HORIZON 19x6" to "clock@0,0,19x4p weather@0,4,6x2 music@6,4,7x2 speedometer@13,4,6x2",
         "DESIGN_HORIZON 7x11" to "clock@0,0,7x7p weather@0,7,3x2 speedometer@3,7,4x2 music@0,9,7x2",
