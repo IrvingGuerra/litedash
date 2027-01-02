@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Viteză</string>
     <string name="road_speed_text">Doar numărul</string>
+    <string name="road_speed_center">Centrat</string>
     <string name="road_speed_gauge">Vitezometru</string>
     <string name="road_speed_show">Arată viteza</string>
     <string name="trip_time">Timp</string>

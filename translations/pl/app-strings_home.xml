@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Prędkość</string>
     <string name="road_speed_text">Tylko liczba</string>
+    <string name="road_speed_center">Na środku</string>
     <string name="road_speed_gauge">Prędkościomierz</string>
     <string name="road_speed_show">Pokaż prędkość</string>
     <string name="trip_time">Czas</string>

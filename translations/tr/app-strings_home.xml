@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Hız</string>
     <string name="road_speed_text">Sadece sayı</string>
+    <string name="road_speed_center">Ortada</string>
     <string name="road_speed_gauge">Hız göstergesi</string>
     <string name="road_speed_show">Hızı göster</string>
     <string name="trip_time">Süre</string>

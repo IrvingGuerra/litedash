@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">速度</string>
     <string name="road_speed_text">数字のみ</string>
+    <string name="road_speed_center">中央</string>
     <string name="road_speed_gauge">スピードメーター</string>
     <string name="road_speed_show">速度を表示</string>
     <string name="trip_time">時間</string>

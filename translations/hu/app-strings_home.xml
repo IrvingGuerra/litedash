@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Sebesség</string>
     <string name="road_speed_text">Csak a szám</string>
+    <string name="road_speed_center">Középen</string>
     <string name="road_speed_gauge">Sebességmérő</string>
     <string name="road_speed_show">Sebesség mutatása</string>
     <string name="trip_time">Idő</string>

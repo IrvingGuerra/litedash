@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Rychlost</string>
     <string name="road_speed_text">Jen číslo</string>
+    <string name="road_speed_center">Uprostřed</string>
     <string name="road_speed_gauge">Tachometr</string>
     <string name="road_speed_show">Zobrazit rychlost</string>
     <string name="trip_time">Čas</string>

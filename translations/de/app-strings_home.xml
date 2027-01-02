@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Tempo</string>
     <string name="road_speed_text">Nur Zahl</string>
+    <string name="road_speed_center">Zentriert</string>
     <string name="road_speed_gauge">Tacho</string>
     <string name="road_speed_show">Tempo anzeigen</string>
     <string name="trip_time">Zeit</string>

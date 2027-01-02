@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Скорость</string>
     <string name="road_speed_text">Только число</string>
+    <string name="road_speed_center">По центру</string>
     <string name="road_speed_gauge">Спидометр</string>
     <string name="road_speed_show">Показывать скорость</string>
     <string name="trip_time">Время</string>

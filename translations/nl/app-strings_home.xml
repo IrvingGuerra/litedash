@@ -2,6 +2,7 @@
 <resources>
     <string name="road_speed">Snelheid</string>
     <string name="road_speed_text">Alleen getal</string>
+    <string name="road_speed_center">Gecentreerd</string>
     <string name="road_speed_gauge">Snelheidsmeter</string>
     <string name="road_speed_show">Snelheid tonen</string>
     <string name="trip_time">Tijd</string>
