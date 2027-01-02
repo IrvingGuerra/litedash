@@ -598,6 +598,8 @@ fun MapCanvas(
     lanes: LaneLayout? = null,
     /** Lo que va debajo de tu flecha (p. ej. la calle de viaje); si abajo no cabe, va arriba. null = nada. */
     underArrow: (@Composable () -> Unit)? = null,
+    /** Lo ocupado en la orilla de abajo: si [underArrow] no cabe antes, va arriba de ti. */
+    underClear: Dp = 0.dp,
     /** De dónde salen las marcas del camino que se dibujan (los radares); null = ninguna. */
     roadMarks: RoadMarkSource? = null,
     /** De dónde salen las calles que vas a cruzar (con «Calles que cruzan» prendido en [look]); null = ninguna. */
@@ -940,7 +942,7 @@ fun MapCanvas(
                         // tu auto, como lo dibuja MapFrame.
                         val f = focus ?: WHOLE
                         val holeTop = (f.top * cons.maxHeight).roundToInt()
-                        val holeBottom = (f.bottom * cons.maxHeight).roundToInt() - creditsHeight
+                        val holeBottom = (f.bottom * cons.maxHeight).roundToInt() - maxOf(creditsHeight, underClear.roundToPx())
                         val you = if (youMarker == null) YouExtent(0f, ARROW_REACH_DP * density)
                         else youExtent(youMarker, cons.maxWidth * f.width, cons.maxHeight * f.height, density, look.carSize)
                         val gap = UNDER_ARROW_GAP.roundToPx()
