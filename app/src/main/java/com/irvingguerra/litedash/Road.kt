@@ -221,6 +221,24 @@ fun RoadView(
     }
 }
 
+/**
+ * Tu velocidad al momento (escáner o GPS) para ponerla sobre otro dibujo de tu auto, con el número de [big] sp y su
+ * unidad al lado. Sin escáner ni permiso de ubicación, el botón para darlo.
+ */
+@Composable
+internal fun LiveSpeed(d: Dependencies, big: Float, modifier: Modifier = Modifier) {
+    val obdOn = rememberObd(d)?.state == ObdState.ON
+    val (gps, ask) = rememberGpsPermission(d)
+    if (gps) KeepTripRunning(d.trip)
+    val shown = shownKmh(watchShownSpeed(d), d.prefs.speedCorrection)
+    val miles = d.prefs.units.miles
+    if (obdOn || gps) Row(modifier) {
+        val silent = shown == null && d.trip.speedSilent
+        Label(if (silent) NO_SPEED else speedText(shown, miles), Typography.clock.copy(fontSize = big.sp), modifier = Modifier.alignByBaseline(), maxLines = 1)
+        Label(speedUnit(miles), Typography.body, LocalColors.current.textMuted, modifier = Modifier.alignByBaseline().padding(start = 8.dp), maxLines = 1)
+    } else Box(modifier) { Button(stringResource(R.string.tap_to_enable), ask, primary = true) }
+}
+
 /** Las máscaras que desvanecen la carretera hacia las cuatro orillas (no dependen de nada). */
 private val FADE_X = Brush.horizontalGradient(0f to Color.Transparent, 0.12f to Color.Black, 0.88f to Color.Black, 1f to Color.Transparent)
 private val FADE_Y = Brush.verticalGradient(0f to Color.Transparent, 0.2f to Color.Black, 0.8f to Color.Black, 1f to Color.Transparent)

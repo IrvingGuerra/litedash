@@ -345,12 +345,14 @@ class DesignsTest {
         val mosaic = designOf("mosaic")!!
         assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
         assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
+        // Cenit va en claro y en oscuro: en la galería se enseña como se vería ahora.
+        for (dark in listOf(false, true)) assertEquals(dark, DesignColors.of(designOf("zenith")!!, dark).ui.dark)
     }
 
     /** Los principales van en claro y en oscuro: el tema que elijas después no cuenta como cambio tuyo ni se pierde. */
     @Test
     fun mainDesignsWorkInLightAndDark() {
-        for (id in listOf("classic", "simple", "route")) {
+        for (id in listOf("classic", "simple", "route", "zenith")) {
             val design = designOf(id)!!
             val (look, kept) = design.overKeeping(factory, ownCar = false, keepSun = true, current = null, kept = DesignKept())
             assertEquals(ThemeMode.SUN, look.theme)

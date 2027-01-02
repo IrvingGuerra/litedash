@@ -114,6 +114,17 @@ class DesignLayoutsTest {
     }
 
     @Test
+    fun zenithIsACarFromAboveBesideTheMap() {
+        val tiles = Template.DESIGN_ZENITH.layout(Grid(13, 7), skip = noObd)
+        assertEquals(listOf(TileTypes.CAR, TileTypes.MAP, TileTypes.MUSIC, TileTypes.WEATHER), tiles.map { it.type })
+        assertEquals(CAR_FROM_ABOVE_SPEED, tiles.first().data)
+        // Sin mapas, las llantas; sin ellas tampoco queda el hueco.
+        assertEquals(TileTypes.TIRES, Template.DESIGN_ZENITH.layout(Grid(13, 7), skip = { it == TileTypes.MAP })[1].type)
+        val bare = Template.DESIGN_ZENITH.layout(Grid(13, 7), skip = { it == TileTypes.MAP || it == TileTypes.TIRES })
+        assertEquals(13 * 7, bare.sumOf { it.width * it.height })
+    }
+
+    @Test
     fun noDesignRepeatsAWidget() {
         val more = grids + listOf(Grid(5, 3), Grid(4, 6), Grid(8, 3), Grid(3, 5))
         val modules = listOf(noObd, { type: String -> type == TileTypes.TIRES || type == TileTypes.GAUGE }, { _: String -> false })
@@ -238,14 +249,14 @@ class DesignLayoutsTest {
         "DESIGN_FOREST 10x5" to "map@0,0,5x5 clock@5,0,5x3p music@5,3,3x2 weather@8,3,2x2",
         "DESIGN_FOREST 16x9" to "map@0,0,8x9 clock@8,0,8x7p music@8,7,4x2 weather@12,7,4x2",
         "DESIGN_FOREST 6x9" to "map@0,0,6x5 clock@0,5,6x3p music@0,8,3x1 weather@3,8,3x1",
-        "DESIGN_ZENITH 13x7" to "speedometer@0,0,3x2p car@0,2,3x5 map@3,0,6x5 weather@9,0,4x2 trip@9,2,4x3 music@3,5,6x2 tires@9,5,4x2",
-        "DESIGN_ZENITH 19x6" to "speedometer@0,0,5x2p car@0,2,5x4 map@5,0,9x4 weather@14,0,5x2 trip@14,2,5x2 music@5,4,9x2 tires@14,4,5x2",
-        "DESIGN_ZENITH 7x11" to "car@0,0,3x4 speedometer@3,0,4x2p weather@3,2,4x2 map@0,4,7x5 music@0,9,7x2",
-        "DESIGN_ZENITH 10x4" to "speedometer@0,0,3x1p car@0,1,3x3 map@3,0,7x3 music@3,3,7x1",
-        "DESIGN_ZENITH 12x4" to "speedometer@0,0,3x1p car@0,1,3x3 map@3,0,6x3 weather@9,0,3x2 trip@9,2,3x1 music@3,3,9x1",
-        "DESIGN_ZENITH 10x5" to "speedometer@0,0,3x1p car@0,1,3x4 map@3,0,7x3 music@3,3,7x2",
-        "DESIGN_ZENITH 16x9" to "speedometer@0,0,4x2p car@0,2,4x7 map@4,0,8x7 weather@12,0,4x2 trip@12,2,4x5 music@4,7,8x2 tires@12,7,4x2",
-        "DESIGN_ZENITH 6x9" to "car@0,0,3x4 speedometer@3,0,3x2p weather@3,2,3x2 map@0,4,6x3 music@0,7,6x2",
+        "DESIGN_ZENITH 13x7" to "car@0,0,4x7 map@4,0,9x5 music@4,5,5x2 weather@9,5,4x2",
+        "DESIGN_ZENITH 19x6" to "car@0,0,6x6 map@6,0,13x4 music@6,4,8x2 weather@14,4,5x2",
+        "DESIGN_ZENITH 7x11" to "car@0,0,4x5 weather@4,0,3x2 music@4,2,3x3 map@0,5,7x6",
+        "DESIGN_ZENITH 10x4" to "car@0,0,3x4 map@3,0,7x3 music@3,3,4x1 weather@7,3,3x1",
+        "DESIGN_ZENITH 12x4" to "car@0,0,4x4 map@4,0,8x3 music@4,3,5x1 weather@9,3,3x1",
+        "DESIGN_ZENITH 10x5" to "car@0,0,3x5 map@3,0,7x3 music@3,3,4x2 weather@7,3,3x2",
+        "DESIGN_ZENITH 16x9" to "car@0,0,5x9 map@5,0,11x7 music@5,7,7x2 weather@12,7,4x2",
+        "DESIGN_ZENITH 6x9" to "car@0,0,3x4 weather@3,0,3x2 music@3,2,3x2 map@0,4,6x5",
         "DESIGN_MOSAIC 13x7" to "map@0,0,4x7 clock@4,0,4x2 weather@8,0,5x2 speedometer@4,2,4x5 music@8,2,5x5",
         "DESIGN_MOSAIC 19x6" to "map@0,0,6x6 clock@6,0,6x2 weather@12,0,7x2 speedometer@6,2,6x4 music@12,2,7x4",
         "DESIGN_MOSAIC 7x11" to "clock@0,0,7x2 map@0,2,7x4 speedometer@0,6,3x3 weather@3,6,4x3 music@0,9,7x2",

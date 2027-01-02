@@ -66,6 +66,9 @@ class Design(
     /** Tu auto en el mapa (en vez de la flecha); null = como lo tengas. */
     val mapCar: Boolean? = null,
 ) {
+    /** Va en claro y en oscuro: pone «Día y noche», y elegir Claro u Oscuro después es tuyo (no cuenta como cambio). */
+    val bothThemes get() = theme == ThemeMode.SUN
+
     /** Este Diseño con el [tone] puesto (mismo id: sigue siendo él). */
     fun toned(tone: Tone) = Design(
         id = id, name = name, tagline = tagline, template = template, theme = theme, wallpaper = tone.wallpaper ?: wallpaper,
@@ -128,10 +131,10 @@ val DESIGNS = listOf(
             Tone(Color(0xFF4CD98A), carColor = Color(0xFF1E7A4C)),
         ),
     ),
-    // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba, las tarjetas, el arco).
+    // Los tres de la barra abajo: cada uno con su pieza protagonista (tu auto desde arriba junto al mapa, las tarjetas, el arco).
     Design(
-        "zenith", R.string.design_zenith, R.string.design_zenith_tagline, Template.DESIGN_ZENITH, ThemeMode.DARK,
-        wallpaper = "columna-acero", carColor = Color(0xFFC9CED4), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.85f),
+        "zenith", R.string.design_zenith, R.string.design_zenith_tagline, Template.DESIGN_ZENITH, ThemeMode.SUN,
+        wallpaper = "columna-acero", carColor = Color(0xFFF4F6F8), cardStyle = CardStyle.SOLID, cardOpacity = glass(0.85f),
         accent = Color(0xFFFF6A3D), mapPalette = MapPalettes.CUSTOM, mapColor = 0x16181C, barPosition = BarPosition.BOTTOM,
         tones = tones(0xFF4CC9FF, 0xFF7BE07B, 0xFFB18CFF),
     ),
@@ -379,7 +382,7 @@ fun Design.overKeeping(now: DesignLook, ownCar: Boolean, keepSun: Boolean, curre
         gave = theme == ThemeMode.SUN && (gaveHeld || (now.theme != ThemeMode.SUN && !sunHeld)),
     )
     // Cambiar de tono un Diseño liso tampoco te quita el claro o el oscuro que elegiste.
-    val look = over(base, ownCar, keepSun).let { if (bare && current?.id == id) it.copy(theme = now.theme) else it }
+    val look = over(base, ownCar, keepSun).let { if (bothThemes && current?.id == id) it.copy(theme = now.theme) else it }
     // Cambiar de tono no te quita el auto del mapa si lo prendiste con este mismo Diseño puesto.
     return (if (mapCar != null && current?.id == id) look.copy(mapLook = withMapCar(look.mapLook, carNow)) else look) to next
 }
@@ -388,7 +391,7 @@ private fun withMapCar(look: String?, car: Boolean?) =
     MapLook.parse(look.orEmpty()).let { it.copy(car = car ?: it.car) }.encode().ifEmpty { null }
 
 /** ¿Sigue todo como lo puso el Diseño? (si no, en la galería sale «con tus cambios»). */
-fun Design.matches(now: DesignLook, ownCar: Boolean) = over(now, ownCar).let { if (bare) it.copy(theme = now.theme) else it } == now
+fun Design.matches(now: DesignLook, ownCar: Boolean) = over(now, ownCar).let { if (bothThemes) it.copy(theme = now.theme) else it } == now
 
 /** El Diseño o el tono suyo que está puesto tal cual sobre [now]; null si ya tiene cambios tuyos. */
 fun Design.variantOn(now: DesignLook, ownCar: Boolean): Design? = variants.firstOrNull { it.matches(now, ownCar) }

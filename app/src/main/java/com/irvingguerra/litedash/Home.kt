@@ -1347,8 +1347,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 d, car, big, tileBounds[big.id] ?: Rect.Zero, { carLayer.progress.value }, backdrop,
                 // Con las opciones abiertas, el primer toque las cierra.
                 onTap = { if (carStudio) carStudio = false else carLayer.open = false }, onReady = { carLayer.ready = true },
-                // La carretera lleva arriba su velocidad y el viaje: siempre debajo de los botones.
-                top = if (isCar && (carStudio || big.carView == CarView.ROAD)) CAR_BAR_HEIGHT else 0.dp,
+                // La carretera (y el auto desde arriba, si la lleva) enseña arriba la velocidad: siempre debajo de los botones.
+                top = if (isCar && (carStudio || big.carView == CarView.ROAD || big.carView == CarView.TOP && WidgetFlags.carSpeed(big.data))) CAR_BAR_HEIGHT else 0.dp,
                 side = if (isCar && carStudio) { m -> CarLookPanel(d, car, m) } else null,
             )
             // Con la guía, su pastilla arriba (como en la música en grande); el resto de la pantalla sigue cerrando el auto.

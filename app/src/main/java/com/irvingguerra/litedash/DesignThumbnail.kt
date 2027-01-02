@@ -71,11 +71,11 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
     val swatches get() = listOf(base, ui.surface, ui.accent, car)
 
     companion object {
-        /** [dark] = la app va en oscuro: los lisos se enseñan como se verían ahora. */
+        /** [dark] = la app va en oscuro: los de «Día y noche» se enseñan como se verían ahora. */
         fun of(d: Design, dark: Boolean): DesignColors {
             val map = MapLook(style = d.mapStyle, palette = d.mapPalette, custom = d.mapColor)
-            val theme = if (!d.bare) d.theme else if (dark) ThemeMode.DARK else ThemeMode.LIGHT
-            return of(theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, HAZE[hazeOf(d)].takeUnless { d.bare && dark })
+            val theme = if (!d.bothThemes) d.theme else if (dark) ThemeMode.DARK else ThemeMode.LIGHT
+            return of(theme, d.accent, d.cardColor, d.cardStyle, d.cardOpacity, map, d.carColor, (HAZE_DAY[hazeOf(d)].takeIf { d.bothThemes && !dark } ?: HAZE[hazeOf(d)]).takeUnless { d.bare && dark })
         }
 
         /** Los de un Diseño tuyo: lo que guardó de toda la app (sin haz propio: sin foto, el fondo del tema). */
@@ -101,6 +101,12 @@ internal class DesignColors(val ui: Colors, val base: Color, val glowA: Color, v
         /** De quién es el haz de [d]: suyo o, con un tono que trae el fondo de otro Diseño (Mosaico), el de ese. */
         private fun hazeOf(d: Design): String =
             if (d.wallpaper == null || designOf(d.id)?.wallpaper == d.wallpaper) d.id else (DESIGNS + RETIRED_DESIGNS).firstOrNull { it.wallpaper == d.wallpaper }?.id ?: d.id
+
+        /** El haz de los que van en claro y en oscuro con foto, cuando se enseñan en claro. */
+        private val HAZE_DAY = mapOf(
+            "zenith" to Triple(Color(0xFFE2E8EF), Color(0xFFF3EFE8), Color(0xFFD5DEE9)),
+            "horizon" to Triple(Color(0xFFE9E1DA), Color(0xFFF7EEE2), Color(0xFFD9CFC8)),
+        )
 
         /** El haz de cada fondo de litedash.dev (base, luz de arriba a la izquierda, luz de abajo a la derecha). */
         private val HAZE = mapOf(
@@ -138,8 +144,8 @@ internal fun DesignThumbnail(design: Design, grid: Grid, dashboard: DashboardSta
     val colors = remember(design, dark) { DesignColors.of(design, dark) }
     // Su foto de verdad (la miniatura del sitio, 1–7 KB, se baja una vez); sin internet, el haz de sus colores.
     val context = LocalContext.current
-    val photo by produceState<ImageBitmap?>(null, design.wallpaper) {
-        value = design.wallpaper?.let { wallpaperThumb(context, currentWallpaper(it)) }
+    val photo by produceState<ImageBitmap?>(null, design.wallpaper, dark) {
+        value = design.wallpaper?.let { if (design.bothThemes) themedWallpaper(it, dark) ?: it else it }?.let { wallpaperThumb(context, currentWallpaper(it)) }
     }
     Thumbnail(grid, tiles, colors, photo, onMap = false, modifier)
 }
@@ -171,9 +177,9 @@ private fun Thumbnail(grid: Grid, tiles: List<Tile>, k: DesignColors, photo: Ima
     // El auto de fábrica en el color del Diseño, solo las vistas que salen en esta página.
     val types = remember(tiles) { tiles.mapTo(HashSet()) { it.type } }
     val cars = Cars(
-        front = if (TileTypes.CAR in types) rememberFactoryCar(FactoryView.QUARTER, k.car, CAR_PX) else null,
+        front = if (tiles.any { it.type == TileTypes.CAR && !WidgetFlags.carFromAbove(it.data) }) rememberFactoryCar(FactoryView.QUARTER, k.car, CAR_PX) else null,
         rear = if (TileTypes.ROAD in types) rememberFactoryCar(FactoryView.REAR, k.car, CAR_PX) else null,
-        top = if (TileTypes.TIRES in types) rememberFactoryCar(FactoryView.TOP, k.car, CAR_PX / 2) else null,
+        top = if (TileTypes.TIRES in types || tiles.any { WidgetFlags.carFromAbove(it.data) }) rememberFactoryCar(FactoryView.TOP, k.car, CAR_PX / 2) else null,
     )
     Canvas(modifier.fillMaxWidth().aspectRatio(grid.columns.toFloat() / grid.rows).clip(RoundedCornerShape(Radius.inner))) {
         val image = photo
@@ -225,7 +231,8 @@ private fun DrawScope.drawWidget(t: Tile, r: Rect, k: DesignColors, text: TextMe
     val inner = Rect(r.left + p, r.top + p, r.right - p, r.bottom - p)
     when (t.type) {
         TileTypes.MAP -> drawMap(r.deflate(size.width * 0.002f), k, route = r.width > size.width * 0.2f, round = true)
-        TileTypes.CAR -> cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
+        TileTypes.CAR -> if (WidgetFlags.carFromAbove(t.data)) drawCarFromAbove(r, t.data, k, text, cars.top)
+        else cars.front?.let { drawCar(inner, it, FactoryView.QUARTER) }
         TileTypes.ROAD -> drawRoad(inner, t.data, k, text, cars.rear)
         TileTypes.SPEEDOMETER, TileTypes.GAUGE -> drawGauge(inner, t.data, k, text)
         TileTypes.MUSIC -> drawMusic(inner, k, WidgetFlags.minimalControls(t.data))
@@ -345,6 +352,16 @@ private fun DrawScope.drawRoad(r: Rect, data: String, k: DesignColors, text: Tex
         size.width * 0.003f, cap = StrokeCap.Round,
     )
     if (car != null) drawCar(Rect(r.left, r.top + r.height * 0.5f, r.right, r.bottom), car, FactoryView.REAR)
+}
+
+/** El auto desde arriba, a todo lo alto; con su velocidad ([WidgetFlags.TOP_SPEED]), el número adelante. */
+private fun DrawScope.drawCarFromAbove(r: Rect, data: String, k: DesignColors, text: TextMeasurer, car: ImageBitmap?) {
+    val ahead = r.height * (1f - topCarShare(WidgetFlags.carLights(data), WidgetFlags.carSpeed(data)))
+    if (WidgetFlags.carSpeed(data)) {
+        val fs = ahead * 0.75f
+        label(text, "48", Offset(r.center.x - fs * 0.58f, r.top + ahead * 0.1f), fs, k.ui.text)
+    }
+    if (car != null) drawCar(Rect(r.left, r.top + ahead, r.right, r.bottom - r.height * 0.03f), car, FactoryView.TOP)
 }
 
 /** Tu auto en su color: el mismo de fábrica que sale en el inicio a quien no ha bajado un modelo. */

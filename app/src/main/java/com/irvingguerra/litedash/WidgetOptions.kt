@@ -114,6 +114,13 @@ object WidgetFlags {
     /** Si el auto [data] visto desde arriba lleva los faros prendidos ([LIGHTS]). */
     fun carLights(data: String) = value(data, LIGHTS) == LIGHTS_ON
 
+    /** Tu velocidad adelante del auto visto desde arriba ("top_speed=on"). De fábrica sin ella: no se escribe. */
+    const val TOP_SPEED = "top_speed"
+    const val TOP_SPEED_ON = "on"
+
+    /** Si el auto [data] visto desde arriba lleva tu velocidad adelante ([TOP_SPEED]). */
+    fun carSpeed(data: String) = value(data, TOP_SPEED) == TOP_SPEED_ON
+
     /** Desde qué velocidad «Tu auto» pasa solo a la carretera ("road_at=20", [RoadAt]). De fábrica nunca: no se escribe. */
     const val ROAD_AT = "road_at"
 

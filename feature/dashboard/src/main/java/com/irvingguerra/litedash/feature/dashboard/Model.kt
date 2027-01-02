@@ -1008,35 +1008,29 @@ fun Template.layout(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boo
                 place(TileTypes.WEATHER, m + s, rows - strip, rest - s, strip)
             }
         }
+        // Tu auto desde arriba, enorme y sin tarjeta, con tu velocidad adelante; al lado, el mapa grande y
+        // abajo de él solo la música y el clima.
         Template.DESIGN_ZENITH -> {
+            // Sin el módulo del mapa (o donde no luce, menos de 3×2), lo que siga.
+            fun main(col: Int, row: Int, width: Int, height: Int) =
+                firstFree(listOfNotNull(TileTypes.MAP.takeIf { width >= 3 && height >= 2 }, TileTypes.TIRES, tripType), col, row, width, height)
             if (c.vertical) {
-                val a = rnd(rows * 0.4)
-                val s = rnd(cols * 0.45)
-                place(TileTypes.CAR, 0, 0, s, a, CAR_FROM_ABOVE)
-                place(TileTypes.SPEEDOMETER, s, 0, cols - s, 2, "style=digital", plain = true)
-                place(TileTypes.WEATHER, s, 2, cols - s, a - 2)
-                mapOr(TileTypes.RADIO, 0, a, cols, rows - a - 2)
-                place(TileTypes.MUSIC, 0, rows - 2, cols, 2)
+                val a = rnd(rows * 0.45)
+                val s = (cols + 1).floorDiv(2)
+                val weather = maxOf(2, a / 2 - 1)
+                place(TileTypes.CAR, 0, 0, s, a, CAR_FROM_ABOVE_SPEED)
+                place(TileTypes.WEATHER, s, 0, cols - s, weather)
+                place(TileTypes.MUSIC, s, weather, cols - s, a - weather)
+                main(0, a, cols, rows - a)
             } else {
-                // Tu auto desde arriba, alto, del lado del conductor, con la velocidad encima; lo demás en tarjetas.
-                val side = maxOf(3, rnd(cols * 0.24))
+                val side = maxOf(3, rnd(cols * 0.32))
                 val low = if (rows >= 5) 2 else 1
-                val speed = if (rows >= 6) 2 else 1
-                place(TileTypes.SPEEDOMETER, 0, 0, side, speed, "style=digital", plain = true)
-                place(TileTypes.CAR, 0, speed, side, rows - speed, CAR_FROM_ABOVE)
                 val rest = cols - side
-                val right = if (rest >= 8) maxOf(3, rnd(rest * 0.36)) else 0
-                val mid = rest - right
-                mapOr(TileTypes.CLOCK, side, 0, mid, rows - low)
-                if (right > 0) {
-                    val weather = minOf(2, rows - low)
-                    place(TileTypes.WEATHER, side + mid, 0, right, weather)
-                    place(tripType, side + mid, weather, right, rows - low - weather, tripData)
-                }
-                // La música a todo lo ancho se veía vacía: bajo la columna derecha va otra pieza (llantas, radio…).
-                val extra = if (right > 0 && low >= 2) right else 0
-                place(TileTypes.MUSIC, side, rows - low, rest - extra, low)
-                if (extra > 0) firstFree(listOf(TileTypes.TIRES, TileTypes.RADIO, TileTypes.PROJECTION), side + mid, rows - low, extra, low)
+                val weather = if (rest >= 7) maxOf(3, rnd(rest * 0.4)) else 0
+                place(TileTypes.CAR, 0, 0, side, rows, CAR_FROM_ABOVE_SPEED)
+                main(side, 0, rest, rows - low)
+                place(TileTypes.MUSIC, side, rows - low, rest - weather, low)
+                place(TileTypes.WEATHER, cols - weather, rows - low, weather, low)
             }
         }
         Template.DESIGN_MOSAIC -> {
@@ -1225,8 +1219,8 @@ private val STACK_AUDIO = listOf(TileTypes.MUSIC, TileTypes.RADIO)
 /** Tu auto en la carretera sin su velocidad (va junto a un velocímetro): lo que guarda la pieza. */
 private const val ROAD_NO_SPEED = "speed=hidden"
 private const val GRAPHITE_GAUGE = "style=gradient;color=white"
-/** Tu auto visto desde arriba en lugar del 3D: lo que guarda la pieza (la app lo lee con `WidgetFlags`). */
-const val CAR_FROM_ABOVE = "view=top;lights=on"
+/** Tu auto desde arriba en lugar del 3D, con tu velocidad adelante: lo que guarda la pieza (la app lo lee con `WidgetFlags`). */
+const val CAR_FROM_ABOVE_SPEED = "view=top;top_speed=on"
 private val FREE_FALLBACK = listOf(TileTypes.CLOCK, TileTypes.WEATHER)
 
 /**
